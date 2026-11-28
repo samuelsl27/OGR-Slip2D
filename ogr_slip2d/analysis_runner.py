@@ -2330,6 +2330,104 @@ class AnalysisNotConfigured(ValueError):
         super().__init__("  ".join(self.problems))
 
 
+#: v0.1.530 (D258) — at the end of a run with several methods, each method
+#: takes the lowest of its own critical surface and the other methods'
+#: critical surfaces evaluated with it. The reference documents exactly this
+#: as the reason a result changes when a method is added or removed ("at the
+#: end of the computation, [it] takes all the global minima surfaces from all
+#: methods, and computes them with the other methods, in case one turns out
+#: to be a better surface"). A module switch, so the bank can attribute what
+#: it moves (``_auditoria/D258_cruce`` of the bank: with the optimised
+#: surfaces it wins in 14-16 of some 85 non-circular rows, mostly by less
+#: than 0.1 points).
+CROSS_METHOD_CRITICALS = True
+
+
+def _already_seen(search_k, result_k, surface_k, search_m) -> bool:
+    """Whether method m's own search has already evaluated ``surface_k``,
+    method k's critical surface, so the cross cannot change anything.
+
+    It has when the surface is one the geometry and the seed generate for
+    every method (a search with ``SAME_SURFACES_EVERY_SAMPLE``: the grid's
+    circles, the Slope, Block and Path populations, measured the same for
+    every method in D258) and the two searches are of the same kind, unless
+    the surface was STEERED (optimised, or the Slope Search's walk), which
+    another method's search does not produce; and when it is a surface the
+    user defined, which every method evaluates. Skipping them is what keeps
+    a circular grid's run slicing exactly as before (the slice share of
+    v0.1.397, ``tests/test_slice_share_v1397.py``).
+    """
+    if result_k.is_user_surface(surface_k):
+        return True
+    if not getattr(search_k, "SAME_SURFACES_EVERY_SAMPLE", False)             or type(search_k) is not type(search_m):
+        return False
+    return not any(r is surface_k for r in result_k.steered)
+
+
+def _cross_method_criticals(project, searches, results) -> dict:
+    """Evaluate each method's critical surface with the other methods, and
+    give a method the one that beats its own (v0.1.530, D258).
+
+    ``searches`` maps the VERTICAL methods of the run to their search: each
+    candidate is evaluated through the method's own search
+    (``BaseSearch.evaluate_surface``), so its admissibility, filters, focus
+    and objective are the ones its own surfaces met. A surface clipped onto
+    a weak layer is handed on as its base, so the method picks its own worst
+    case of the layers. The surfaces handed on are the critical ones BEFORE
+    any cross: one method's win is not passed to a third. A surface the
+    method's own search has already evaluated is not handed on
+    (``_already_seen``): there the cross cannot win, and evaluating it again
+    would only slice it twice.
+
+    A winner joins the method's population as Optimize Surfaces' does
+    (``evaluations``, ``steered``, ``valid_count`` and ``attempts``, the
+    identity of D377), and ``critical`` then reports it by its own rule
+    (``rank_key``). ``crossed`` and ``crossed_from`` say where it came from.
+
+    Returns ``{method: note}`` for the methods whose critical surface
+    changed. A method with non-vertical slices (Sarma) neither gives nor
+    takes: its wedges are its own.
+    """
+    import copy
+
+    from .search import frozen_evaluation
+    from .surface import WeakLayerSurface
+
+    owners = [m for m in searches
+              if getattr(results.get(m), "critical", None) is not None]
+    if len(owners) < 2:
+        return {}
+    handed = {m: results[m].critical for m in owners}
+    out = {}
+    for m in owners:
+        search, sr = searches[m], results[m]
+        own = handed[m]
+        best = source = None
+        for k in owners:
+            if k == m or _already_seen(searches[k], results[k], handed[k],
+                                       search):
+                continue
+            surface = handed[k].surface
+            if isinstance(surface, WeakLayerSurface):
+                surface = surface.base
+            with frozen_evaluation(search, project):
+                r = search.evaluate_surface(project, copy.deepcopy(surface))
+            if r is None or not r.is_valid:
+                continue
+            if best is None or sr.rank_key(r) < sr.rank_key(best):
+                best, source = r, k
+        if best is None or not sr.rank_key(best) < sr.rank_key(own):
+            continue
+        sr.evaluations.append(best)
+        sr.steered.append(best)
+        sr.valid_count += 1
+        sr.attempts += 1
+        sr.crossed, sr.crossed_from = best, source
+        out[m] = _mnote(MN.CROSSED_CRITICAL, source=source,
+                        factor=sr.score(best), own=sr.score(own))
+    return out
+
+
 @pooled   # v0.1.396 (V17): one process pool for every method's search
 def run_analysis(project, method_ids=None,
                  progress_cb: Optional[Callable] = None,
@@ -2398,6 +2496,13 @@ def run_analysis(project, method_ids=None,
                   and not getattr(known[mid], "NON_VERTICAL", False))
     share = SliceShare(followers=n_known - 1) if n_known > 1 else None
     store = None
+    # v0.1.530 (D258) -- the run goes in two passes: every search first,
+    # then the cross of their critical surfaces (``_cross_method_criticals``),
+    # then each method's notes, on the surface it finally reports. What used
+    # to be said between two methods is kept in ``said``, in its order, so
+    # the warnings come out in the order they always did.
+    said: list = []            # ("line", text) or ("run", mid, search, nv)
+    searches: dict = {}        # the vertical methods' searches, for the cross
 
     for i, mid in enumerate(method_ids):
         if mid not in known:
@@ -2405,19 +2510,17 @@ def run_analysis(project, method_ids=None,
             # how "Janbu Corrected" could be ticked in Project Settings
             # and produce nothing whatsoever. An unrunnable method now
             # leaves a trace.
-            warnings.append(_mnote(MN.UNREGISTERED, method=mid,
-                                   available=", ".join(sorted(known))))
+            said.append(("line", _mnote(MN.UNREGISTERED, method=mid,
+                                        available=", ".join(sorted(known)))))
             continue
         non_vertical = getattr(known[mid], "NON_VERTICAL", False)
         if non_vertical and skip_nv is not None:
-            line = method_note(mid, _mnote(skip_nv))
-            if line not in warnings:
-                warnings.append(line)
+            said.append(("once", method_note(mid, _mnote(skip_nv))))
             continue
         bad = sarma_setting_problem(project) if non_vertical else None
         if bad is not None:
-            warnings.append(method_note(mid, _mnote(
-                MN.SARMA_BAD_SETTING, field=bad[0], value=bad[1])))
+            said.append(("line", method_note(mid, _mnote(
+                MN.SARMA_BAD_SETTING, field=bad[0], value=bad[1]))))
             continue
 
         def _progress(done, total, _i=i, _n=n_methods):
@@ -2436,6 +2539,26 @@ def run_analysis(project, method_ids=None,
                 store = SliceStore()
             search.slice_store = store
         results[mid] = search.run(project)
+        said.append(("run", mid, search, non_vertical))
+        if not non_vertical:
+            searches[mid] = search
+
+    # v0.1.530 (D258) -- each method takes the lowest of its own critical
+    # surface and the others' evaluated with it, as the reference does
+    crossed = (_cross_method_criticals(project, searches, results)
+               if CROSS_METHOD_CRITICALS else {})
+
+    for item in said:
+        if item[0] == "line":
+            warnings.append(item[1])
+            continue
+        if item[0] == "once":
+            if item[1] not in warnings:
+                warnings.append(item[1])
+            continue
+        _kind, mid, search, non_vertical = item
+        if mid in crossed:
+            warnings.append(method_note(mid, crossed[mid]))
         # v0.1.499 (D437) — the seismic lines are computed HERE, before any
         # note reads ``critical``: with upslope sliding they decide which
         # surface the run publishes (the largest net displacement), and the

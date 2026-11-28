@@ -337,6 +337,12 @@ def search_summary(method_id: str, search_result, factor_report=None,
         "counts": counts(search_result),
         "optimized": getattr(search_result, "optimized", None) is not None,
     }
+    # v0.1.530 (D258) -- the critical surface came from another method's
+    # search (the cross at the end of the run): said only when it did
+    source = getattr(search_result, "crossed_from", None)
+    if source is not None and getattr(search_result, "crossed",
+                                      None) is crit:
+        out["crossed_from"] = source
     minima = getattr(search_result, "minima", None) or []
     if minima:
         out["minima"] = [lem_summary(m) for m in minima[:10]]

@@ -35,6 +35,8 @@ from ogr_core.messages import Coded, MessageSpec, as_nested, coded
 
 # --- the run --------------------------------------------------------------
 UNREGISTERED = "method.unregistered"
+#: v0.1.530 (D258): the critical surface came from another method's search
+CROSSED_CRITICAL = "method.crossed_critical"
 # v0.1.464 (D357) -- Sarma's method with non-vertical slices
 SARMA_DRAWDOWN = "method.sarma_drawdown"
 SARMA_EXCESS = "method.sarma_excess"
@@ -335,6 +337,11 @@ METHOD_NOTES = {s.code: s for s in (
     MessageSpec(SARMA_WEDGES_REFUSED,
                 "{count} surface(s) have no factor because their wedges could "
                 "not be built (their code says why)."),
+    MessageSpec(CROSSED_CRITICAL,
+                "its critical surface is the one the {source} search found: "
+                "evaluated with this method it gives {factor:.4f}, below the "
+                "{own:.4f} of this method's own search.",
+                kinds=(("source", "method_id"),)),
     MessageSpec(UNREGISTERED,
                 "'{method}' is not a registered analysis method, so it was "
                 "not computed. Available: {available}.",

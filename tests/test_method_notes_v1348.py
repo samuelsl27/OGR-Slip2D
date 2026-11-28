@@ -85,6 +85,12 @@ _V1347 = [{'code': 'method.sarma_near_pole',
  {'code': 'method.sarma_wedges_refused',
   'english': '3 surface(s) have no factor because their wedges could not be built (their code says why).',
   'args': {'count': 3}},
+ # v0.1.530 (D258) -- the cross of the critical surfaces between methods
+ {'code': 'method.crossed_critical',
+  'english': 'its critical surface is the one the spencer search found: '
+             "evaluated with this method it gives 1.2346, below the 1.5000 "
+             "of this method's own search.",
+  'args': {'source': 'spencer', 'factor': 1.23456789, 'own': 1.5}},
  {'code': 'method.unregistered',
   'english': "'janbu_corected' is not a registered analysis method, so it "
              'was not computed. Available: bishop_simplified, spencer.',

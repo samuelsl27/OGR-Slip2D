@@ -6218,6 +6218,12 @@ _DICTS: dict[str, dict[str, str]] = {
         'evaluations, {accepted} accepted':
             '{initial:.4f} → {final:.4f} ({improvement:+.4f}) en '
             '{iterations} evaluaciones, {accepted} aceptadas',
+        'its critical surface is the one the {source} search found: '
+        "evaluated with this method it gives {factor:.4f}, below the "
+        "{own:.4f} of this method's own search.":
+            'su superficie crítica es la que encontró la búsqueda de '
+            '{source}: evaluada con este método da {factor:.4f}, por debajo del '
+            '{own:.4f} de la búsqueda propia de este método.',
         'Optimize Surfaces left out {n} surface(s) clipped onto a weak '
         'layer: the walk moves the base of such a surface, and this base is '
         'not a polyline. What is reported for them is what the search '

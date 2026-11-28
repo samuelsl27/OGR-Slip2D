@@ -453,6 +453,13 @@ class SearchResult:
     # (``BaseSearch.SAME_SURFACES_EVERY_SAMPLE``); the ones that steer
     # throughout do not need it, since no such surface is named for them.
     steered: list[LEMResult] = field(default_factory=list)
+    # v0.1.530 (D258) — the critical surface this method took from another
+    # method's search at the end of a run with several methods
+    # (``analysis_runner._cross_method_criticals``), and that method's id.
+    # Also in ``evaluations`` and ``steered``; None when the method's own
+    # search found its critical surface.
+    crossed: Optional[LEMResult] = None
+    crossed_from: Optional[str] = None
     # v0.1.126 — the DISTINCT local minima, best first. Empty for the six
     # searches that predate the multimodal one, so nothing that reads a
     # SearchResult today has to change: ``critical`` is still the answer,
