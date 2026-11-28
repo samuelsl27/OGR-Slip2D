@@ -77,12 +77,13 @@ superficie, y la corrida lo dice con una nota con código. El interruptor de mó
 
 ## 2. Tests
 
-- **`tests/test_cross_critical_methods_v1530.py`**: 5 tests, unos 3 s.
+- **`tests/test_cross_critical_methods_v1530.py`**: 6 tests, unos 3 s.
   - **Regla 7.** Con el interruptor apagado no hay cruce. Encendido, Janbu toma la superficie de Bishop.
   - **La identidad que describe la referencia, como referencia externa.** El factor publicado es el de
     `evaluate_surfaces` sobre la superficie del otro. Para cada par de métodos, el mínimo publicado no queda por
     encima de la crítica del otro.
   - La nota, `crossed_from`, el resumen del agente y la identidad de D377 están.
+  - Sin semilla (Random Numbers = random), ningún método queda por encima de la crítica de otro (§5).
   - Una rejilla circular no cruza nada.
 - **Mutante:** con el interruptor a False fallan 4 de 5.
 - **`tests/test_method_notes_v1348.py`**: la muestra del código nuevo.
@@ -97,6 +98,48 @@ superficie, y la corrida lo dice con una nota con código. El interruptor de mó
 - **El flujo del banco no ve este cambio.** `ejecutar_no_circular.py` optimiza fuera de `run_analysis` para guardar
   separadas la columna de la búsqueda y la de la optimizada. El censo de arriba es lo que el cruce movería ahí.
   Llevarlo al flujo del banco es una decisión aparte.
+
+## 5. La revisión adversaria de 0.1.527–0.1.530
+
+**Arreglado:**
+
+- **Media: sin semilla, el cruce se saltaba.** Con Random Numbers = random no hay semilla, y Path, Block y Slope
+  sortean para cada método una población distinta (D417). `_already_seen` daba por hecho que la población era la
+  misma y no pasaba nada al otro método.
+  - Medido por la revisión en el talud de ejemplo (Path de 10, sin Optimize): Bishop publicaba 1,2572 y la crítica de
+    Janbu le daba 1,2084.
+  - Ahora `_already_seen` exige semilla en las dos búsquedas.
+  - Lo prueba un test nuevo, que con el mutante falla dos de dos.
+- **Baja: la nota con Newmark y deslizamiento hacia arriba.** El cruce ordena por Ky. Después, `_seismic_notes` puede
+  publicar otra superficie, la de mayor desplazamiento neto (D437). La nota del cruce salía igual.
+  - Ahora se dice después de las líneas sísmicas, y solo si la superficie cruzada sigue siendo la crítica.
+- **Cosmético:** una barra de continuación perdida en `_already_seen`.
+
+**Reportado sin arreglar, a decisión de la propietaria:**
+
+- **Media: Overall Slope compara cosas distintas.** La corrida determinista de la estadística sale de `run_analysis`,
+  así que ya lleva el cruce. Las muestras, en cambio, buscan con `search.run`, sin cruce.
+  - Con varios métodos y Optimize, el factor determinista puede salir de la superficie de otro método, mientras la
+    media y la PF salen de búsquedas sin cruzar.
+  - Global Minimum es coherente: evalúa la superficie determinista ya cruzada.
+  - Opciones: cruzar también en cada muestra, o no cruzar la corrida determinista de la estadística.
+- **Baja: varios mínimos (el enjambre).** La crítica cruzada no está en `minima`. «Show GM Surfaces» y `minima`, en el
+  resumen del agente, no enseñan la superficie publicada.
+- **Baja: los trabajos del agente.** En capa débil, la clave `"surface"` del trabajo de optimización
+  (`ogr_api/jobs/worker.py`) es la base sin recortar, y `res.surface` es la recortada. No se encontró ningún
+  consumidor de esa clave.
+- **Baja: diccionarios antiguos de `OptimizeSettings`.** Un `to_dict()` escrito por 0.1.528 o antes lleva
+  `"move_endpoints": False`, que era el valor por defecto, y `from_dict` lo lee como una decisión. En el repositorio
+  no hay ningún consumidor.
+
+**Se comprobó que estaba bien:**
+
+- el bit a bit de D261 y el NaN del API;
+- todo `move_endpoints` pasa por `ends_move()`;
+- el orden de los avisos;
+- la copia factorizada, `slice_store`, Sarma, las superficies del usuario y la rejilla circular, que no cuesta nada;
+- los únicos consumidores de `OPTIMISE_A_WEAK_LAYER`;
+- las traducciones y la restauración de los interruptores.
 
 ## 4. Pendiente
 

@@ -2353,13 +2353,20 @@ def _already_seen(search_k, result_k, surface_k, search_m) -> bool:
     every method in D258) and the two searches are of the same kind, unless
     the surface was STEERED (optimised, or the Slope Search's walk), which
     another method's search does not produce; and when it is a surface the
-    user defined, which every method evaluates. Skipping them is what keeps
+    user defined, which every method evaluates. Not when either search draws
+    without a seed: then the populations differ. Skipping them is what keeps
     a circular grid's run slicing exactly as before (the slice share of
     v0.1.397, ``tests/test_slice_share_v1397.py``).
     """
     if result_k.is_user_surface(surface_k):
         return True
     if not getattr(search_k, "SAME_SURFACES_EVERY_SAMPLE", False)             or type(search_k) is not type(search_m):
+        return False
+    # With Random Numbers set to "random" there is no seed, and each method
+    # draws other surfaces (``probabilistic._draws_from_the_clock``, D417):
+    # the populations differ, and the other's critical surface is new to it
+    # (found by the review of v0.1.530 on the demo slope's Path Search).
+    if getattr(search_k, "seed", 0) is None             or getattr(search_m, "seed", 0) is None:
         return False
     return not any(r is surface_k for r in result_k.steered)
 
@@ -2557,14 +2564,18 @@ def run_analysis(project, method_ids=None,
                 warnings.append(item[1])
             continue
         _kind, mid, search, non_vertical = item
-        if mid in crossed:
-            warnings.append(method_note(mid, crossed[mid]))
         # v0.1.499 (D437) — the seismic lines are computed HERE, before any
         # note reads ``critical``: with upslope sliding they decide which
         # surface the run publishes (the largest net displacement), and the
         # notes below are about that surface. Said where they always were,
         # further down, so the order of the warnings does not change.
         seismic_lines = _seismic_notes(project, mid, results[mid])
+        # v0.1.530 (D258) -- said only if the crossed surface is still the
+        # one published: on a Newmark run with upslope sliding the lines
+        # above may have published another (the review of v0.1.530)
+        if mid in crossed and results[mid].crossed is getattr(
+                results[mid], "critical", None):
+            warnings.append(method_note(mid, crossed[mid]))
         # v0.1.100 — a surface that daylights near-vertically has a factor
         # of safety that moves with the slice count. Said once per method,
         # on the surface the run actually reports.

@@ -130,6 +130,33 @@ class TestTheCross:
             "bishop_simplified", on.results["bishop_simplified"])
 
 
+class TestWithoutASeedThePopulationsDiffer:
+    """Found by the review of v0.1.530: with Random Numbers = random each
+    method draws its own Path population, so the other method's critical
+    surface is new to it and has to be crossed (``_already_seen``)."""
+
+    def test_no_method_is_above_another_critical_surface(self):
+        from ogr_core.project.demo import build_demo_project
+        from ogr_slip2d.analysis_runner import run_analysis
+        p = build_demo_project()
+        s = p.settings.search
+        s.surface_type, s.search_method, s.path_num_surfaces = (
+            "non_circular", "path", 10)
+        s.optimize_enabled = False
+        p.settings.statistics.seed = None
+        p.settings.random_numbers.method = "random"
+        assert p.settings.analysis_seed() is None
+        p.settings.methods.enabled_methods = list(_METHODS)
+        out = run_analysis(p)
+        for m in _METHODS:
+            for k in _METHODS:
+                if k == m:
+                    continue
+                f = _with(p, out.results[k].critical.surface, m)
+                if f is not None:
+                    assert out.results[m].critical.fos <= f + 1e-12, (m, k)
+
+
 class TestACircularGridCannotMove:
 
     def test_nothing_crosses_on_a_grid(self):
