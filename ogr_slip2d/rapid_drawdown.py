@@ -771,6 +771,47 @@ def rapid_drawdown_fos(
     already invalid and stay so, on the verdict of their own capped pass.
     Invalidating them instead would have raised three minima of 096 by 3.5
     to 5.3 %, for factors the cap does solve.
+
+    v0.1.525 (D448) -- a base that runs along a contact between two
+    materials reads the material ABOVE it, in both stages (and in B-bar's
+    single slicing), and that is a decision, not a source. Outside rapid
+    drawdown the slicer gives such a base the weaker of the two
+    (``slicer.BASE_ON_CONTACT``, D447): c' + sigma' tan phi' at its static
+    Fellenius stress, with the water of the level being sliced. Here that
+    rule compares the wrong strengths, because stage 2 does not compute
+    with c', phi' but with the drawdown envelope at the stage-1
+    consolidation stress, so it can pick the material that is the
+    STRONGER in what stage 2 computes with. The sources only say that the
+    strength is the one of the soil at the centre of the base (EM
+    1110-2-1902, Eq. C-12), that slice boundaries go where the surface
+    crosses a contact (Duncan, Wright & Brandon 2014, 14.5.2), and that in
+    a drawdown whether a slice drains is decided by the soil its base lies
+    in (EM 1110-2-1902, G-2b): none of them covers a base ALONG a contact,
+    and the material immediately above is given only for a boundary nothing
+    lies below. No case of the verification bank has a drawdown base on a
+    contact (problem 098, five materials: 0 of 3039 slicings of its search
+    read another material with the weaker rule).
+
+    Measured on the two-layer slope of ``test_base_on_contact_v1462``
+    (Spencer, 40 slices, 25 of them on the contact), the factor of each
+    candidate against this rule (a):
+
+    ===============================  ======  =========  =======
+    rule (stage 1 / stage 2)          B-bar   DWW = LK   Corps 2
+    ===============================  ======  =========  =======
+    (b) weaker in 1, same in 2       -0.002    +1.356    +3.124
+    (c) weaker by each stage's own   -1.292    -0.032    -0.027
+    (d) weaker (D447) in both        -0.002    +4.747    +8.127
+    ===============================  ======  =========  =======
+
+    (percent; "Lower" reads 7 and 14 of the 25 bases with the weaker rule
+    at the full and the drawn-down level, 0 with this one). (c) compares
+    the drawdown envelopes in stage 2 and the drained strength at B-bar's
+    own pore pressure in B-bar; on this slope it reads the material above
+    on all 25 bases of stage 2, so this rule agreeing with it here is the
+    slope's, not a property of the rule. (d) moves the factor to the
+    unsafe side, and with no published case none of (b)-(d) could be
+    validated against anything external (owner's decision, 2026-11-28).
     """
     from .slicer import slice_surface
 
@@ -784,10 +825,10 @@ def rapid_drawdown_fos(
     # v0.1.462 (D447) -- a base along a contact keeps the material ABOVE
     # here, as before v0.1.462. The weaker of the two is decided with the
     # drained c', phi' and the water of the level being sliced, so the two
-    # stages decided differently on the same base and the factor rose 14 to
-    # 25 % (Duncan-Wright, Corps 2, Lowe-Karafiath, B-bar; the review of
-    # v0.1.462). Deciding it once, with the strength each stage uses, is
-    # its own entry of the bank (owner's decision, 2026-11-16).
+    # stages decide differently on the same base. v0.1.525 (D448): kept as
+    # a decision, with the candidates measured, in the docstring (the "14 to
+    # 25 %" of the review of v0.1.462 is not reproduced: +4.7 % and +8.1 %
+    # on the slope of the test, and its script was not archived).
     sl1 = slice_surface(p1, surface, num_slices=num_slices,
                         base_on_contact="above")
     if sl1 is None:
