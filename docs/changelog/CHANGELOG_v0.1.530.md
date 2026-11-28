@@ -146,3 +146,24 @@ superficie, y la corrida lo dice con una nota con código. El interruptor de mó
 - La suite entera, al cerrar la tanda P5d.
 - Prueba a mano, apuntada en `PRUEBAS_A_MANO.md`: en una corrida de varios métodos con Path y Optimize, la nota de
   la superficie cruzada en el panel de avisos, en castellano.
+
+## 6. Cierre de la tanda P5d (0.1.527–0.1.530), 2026-11-28
+
+- **La suite entera** con `--jobs 4` sobre 45d8447 sale en verde: 7793 tests, 0 fallos, 2 saltados, sin fugas y sin
+  tramos muertos. La última serie en verde (7aff40b) fue hace 80 commits, así que la siguiente toca a los 100.
+- **El banco**, con 0.1.530 instalado:
+  - `verificar_cierres.py D258 D260 D261 D264` en el 02: las cuatro salen CUBIERTO POR TEST, con 0 bajadas.
+  - D264 se escribe como CUBIERTO POR TEST y no como el «CERRADO» que pedía su prompt, porque esa es la palabra que
+    reconoce `retirar_cerrados.py`.
+  - Cada `dNNN()` se probó primero contra el árbol de 0.1.526 (`PYTHONPATH`), y las cuatro dieron NO SE SOSTIENE.
+  - Pasos siguientes: `instantanea.py 0.1.530`, `retirar_cerrados.py --escribir D258 D260 D261 D264` (4 secciones
+    retiradas y 4 renglones en el índice), poda de `PAQUETES` (P5 queda vacío), la cadena de P5 tachada y
+    `generar_prompts.py` (22 prompts; las 2 FALTA son D469 y D470, anteriores).
+  - `auditoria_invariantes.py`: 0 ERROR en la raíz y en el 02. Después, `instantanea.py 0.1.530 --forzar`.
+- **No se ha re-corrido el banco no circular.** Sus `resultados*.json` son de 0.1.185 a 0.1.257, así que una
+  re-corrida mezclaría unas 270 versiones de motor con esta tanda. Las A/B en disco
+  (`_auditoria/P5_D264/` y `_auditoria/D258_cruce/`) atribuyen fila a fila lo que mueve cada cambio. Re-correrlo es
+  decisión de la propietaria: son unas 4 h en serie, según los `segundos` archivados.
+- **Una trampa de esta tanda.** Varias ediciones con `Path.write_text` pasaron a CRLF `verificar_cierres.py`,
+  `sonda_d261.py`, `PRUEBAS_A_MANO.md`, `INDICE.md`, `NOTAS.md` y tres archivos del repositorio. Se devolvieron a LF
+  antes de cerrar. En el repositorio, git ya normalizaba al hacer commit.
