@@ -85,3 +85,28 @@ Lo mide `_auditoria/P9_D466/medir_d466.py` del banco, con su log, sin tocar el m
   `tests/_runner.py sarma core_messages i18n spanish method_notes version_consistency license --jobs 4`.
 - **Banco:** `d466()` del `verificar_cierres.py` de la raíz da CUBIERTO POR TEST con 0.1.526 y SIGUE ABIERTO con
   0.1.524, con las dos salidas viejas: `lem.sarma_no_root` y `ValueError`.
+
+## 3. Suite y cierre en el banco
+
+- **La suite entera con `--jobs 4`** (núcleo `ogr_core 0.2.15`), sobre 1a45eae, sale en verde: **7768 casos, 0
+  fallos**, 2 saltados, sin fugas y sin tramos muertos. Cubre 0.1.525 y 0.1.526. La última serie en verde fue
+  hace 74 commits.
+  - La primera corrida dio 1 fallo, en `test_shared_test_caches_v1378`: el test nuevo tomaba el círculo de la
+    caché de `test_sarma_sweep_v1487`, y con `--jobs` habría recibido otro objeto que en serie. Ahora lo
+    calcula él mismo. El arreglo se metió en el commit de esta versión, que no estaba subido.
+- **Banco, raíz**, el 2026-11-28:
+  - `verificar_cierres.py` entero: `d448()` da CIERRE DOCUMENTAL y `d466()` CUBIERTO POR TEST. Las fichas de
+    Sarma que miden el solver (D357, D451, D452, D454, D457, D458 y D460–D462) se sostienen.
+  - **38 bajadas que el verificador no escribe** (D190, D265–D270, D273, D275, D276, D279, D280, D285, D287,
+    D294, D295, D297, D313, D329, D335, D338, D341–D344, D356, D364–D367, D370, D372, D374, D384, D388, D406,
+    D411 y D433).
+    - Ninguna es de esta tanda: las que no dependen de rutas bajan igual con el árbol de 0.1.524 (D297, D329,
+      D370, D374, D384, D406 y D433).
+    - La mayoría lee código que se fue a OGR-Core con la spec 010 (`No module named 'ogr_fem2d'` y rutas
+      `ogr_core/...` dentro del repositorio).
+    - Las demás piden algo que el código de hoy ya no tiene (un argumento `mp_context`, una nota de Newmark, el
+      final del runner).
+    - Quedan como estaban en el JSON: se reportan aquí, no se corrigen.
+  - Instantánea `Evaluaciones/0.1.526`. D448 y D466 están retiradas y podadas de P9, que queda terminado.
+  - `generar_prompts.py` da 25 prompts, con 2 FALTA (D469 y D470, anteriores, sin prompt largo).
+  - Auditoría de invariantes: 0 ERROR en la raíz y en el 02.
