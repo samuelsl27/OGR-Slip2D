@@ -104,7 +104,8 @@ _STALL_PASSES = _CONVERGENCE_WINDOW
 #:   segment about V2 so that V1 moves to V1' along the ground.
 #:
 #: Greco (1996) itself, the walk's own source, has NOT been read: the copy
-#: filed under its name is the 1988 paper. Measured on the bank's 98
+#: once filed under its name was the 1988 paper, renamed since. Measured on
+#: the bank's 98
 #: non-circular rows (``_auditoria/P5_D264``, 0.1.526): within 0.5 % of the
 #: published factor 21 rows with fixed ends and 35 free, median deviation
 #: +0.49 % and +0.06 %; problem 109 from +53 % to +0.19 %. A module switch,
