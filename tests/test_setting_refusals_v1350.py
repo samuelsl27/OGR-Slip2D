@@ -310,6 +310,24 @@ _SINCE = [
            'available': 'monte_carlo, latin_hypercube'}}]
 
 
+def _core_has(code):
+    from ogr_core.project.messages import REFUSALS
+    return code in REFUSALS
+
+
+#: OGR-Core 0.2.16 (D261 of this program): the rule of the Optimize Surfaces
+#: tolerance moved to the core. Only when the core in use has the code: the
+#: pinned v0.2.15 does not, and the suite has to stay green against it.
+#: When the pin moves to v0.2.16 the condition goes.
+if _core_has("rule.optimize_tolerance_not_positive"):
+    _SINCE.append(
+        {'cat': 'core',
+         'code': 'rule.optimize_tolerance_not_positive',
+         'english': 'The Optimize Surfaces tolerance must be a positive '
+                    'number, got -1.0.',
+         'args': {'value': -1.0}})
+
+
 def _cat(name):
     from ogr_core.project.messages import REFUSALS, RULES
     from ogr_slip2d.setting_messages import SETTING_NOTES

@@ -6777,6 +6777,12 @@ _DICTS: dict[str, dict[str, str]] = {
         '{allowed}.':
             'Técnica de optimización desconocida {value!r}: tiene que ser '
             'una de {allowed}.',
+        # OGR-Core 0.2.16 (D261 de Slip2D) -- la regla del nucleo; ya puesta
+        # para que la suite siga en verde contra el nucleo sin etiquetar
+        'The Optimize Surfaces tolerance must be a positive number, got '
+        '{value}.':
+            'La tolerancia de Optimizar superficies tiene que ser un número '
+            'positivo; vale {value}.',
         'kh must not be negative, got {value}. It is the magnitude of the '
         'horizontal seismic force, which always acts in the sliding '
         'direction of each surface, out of the slope; its sign does not '
