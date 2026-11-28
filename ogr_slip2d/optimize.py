@@ -80,6 +80,45 @@ _CONVERGENCE_WINDOW = 5
 #: what *Maximum Iterations* means and every number of the bank: no.
 _STALL_PASSES = _CONVERGENCE_WINDOW
 
+#: v0.1.529 (D264) — the Monte Carlo walk moves the two END POINTS of the
+#: surface too, each sliding along the ground (the rule of D244,
+#: ``slicer.END_ON_GROUND``). Until this version they stayed where the search
+#: had put them, a default no source gave ("keeping them fixed preserves the
+#: entry and exit found by the search").
+#:
+#: The sources of this walk's family all move them along the ground:
+#:
+#: * Greco (1988), "Numerical methods for locating the critical slip surface
+#:   in slope stability analysis", Numerical Methods in Geomechanics
+#:   (Innsbruck), pp. 1219-1223: a broken line of n vertices has 2n
+#:   coordinates and "m = 2n-2 are the free variables" (p. 1221), with
+#:   (x1, y1) and (xn, yn) on the ground y = f(x) in its fig. 1 (p. 1220;
+#:   fixed ends would leave 2n-4); in its fig. 2 (p. 1222) the critical
+#:   surface leaves the slope elsewhere than the start;
+#: * Greco (2003), discussion in Can. Geotech. J. 40: 221: "if a broken line
+#:   with n vertices describes such a surface, then the problem is governed
+#:   by 2n - 2 independent variables";
+#: * Husein Malkawi, Hassan and Sarma (2001), J. Geotech. Geoenviron. Eng.
+#:   127(8), 688-698, the second source of ``optimize_surface``: eq. (7)
+#:   puts y_i = g(x_i) for i = 1 and n, and figs. 3-4 rotate the first
+#:   segment about V2 so that V1 moves to V1' along the ground.
+#:
+#: Greco (1996) itself, the walk's own source, has NOT been read: the copy
+#: filed under its name is the 1988 paper. Measured on the bank's 98
+#: non-circular rows (``_auditoria/P5_D264``, 0.1.526): within 0.5 % of the
+#: published factor 21 rows with fixed ends and 35 free, median deviation
+#: +0.49 % and +0.06 %; problem 109 from +53 % to +0.19 %. A module switch,
+#: so the bank can attribute what it moves.
+ENDPOINTS_SLIDE_ON_GROUND = True
+
+
+def ends_move(opts) -> bool:
+    """Whether the walk moves the two end points of the surface:
+    ``opts.move_endpoints`` when the caller set it, the module's default
+    (``ENDPOINTS_SLIDE_ON_GROUND``) when it is None."""
+    m = getattr(opts, "move_endpoints", None)
+    return ENDPOINTS_SLIDE_ON_GROUND if m is None else bool(m)
+
 #: Automatic minimum distance between the slip surface and the ground, as a
 #: fraction of the model's own relief, used when *Snap Shallow Surfaces to
 #: Slope* is on and *Specify Distance* is off. The reference says only that
@@ -176,10 +215,10 @@ class OptimizeSettings:
     # the method effective, and it is why the reference calls it a search
     # rather than a mere post-process.
     densify_to: int = 12
-    # Whether the two end points may move. Keeping them fixed preserves
-    # the entry and exit found by the search; freeing them lets the whole
-    # surface migrate, which is occasionally what is wanted.
-    move_endpoints: bool = False
+    # Whether the two end points may move (sliding along the ground, D244).
+    # None, the default, reads the module switch ``ENDPOINTS_SLIDE_ON_GROUND``
+    # (v0.1.529, D264); True or False is the caller's own choice and wins.
+    move_endpoints: Optional[bool] = None
 
     #: v0.1.260 (D259) — which technique moves the surface. Surface
     #: Altering does NOT read ``step_reduction_factor``,
@@ -235,8 +274,10 @@ class OptimizeSettings:
                        d.get("min_step_fraction", base.min_step_fraction)),
                    seed=d.get("seed"),
                    densify_to=int(d.get("densify_to", base.densify_to)),
-                   move_endpoints=bool(
-                       d.get("move_endpoints", base.move_endpoints)),
+                   # v0.1.529 (D264) -- None is "the module's default",
+                   # and bool(None) would have read it as fixed ends
+                   move_endpoints=(None if d.get("move_endpoints") is None
+                                   else bool(d["move_endpoints"])),
                    technique=str(d.get("technique", base.technique)))
 
 
@@ -839,8 +880,9 @@ def _walk(project, search, surface, opts, rep, rng, pts, progress_cb):
     # it to the floor on the first unproductive pass.
     reduction = min(max(float(opts.step_reduction_factor), 0.01), 0.99)
 
-    first = 0 if opts.move_endpoints else 1
-    last = len(pts) if opts.move_endpoints else len(pts) - 1
+    move_ends = ends_move(opts)
+    first = 0 if move_ends else 1
+    last = len(pts) if move_ends else len(pts) - 1
 
     # v0.1.258 (D244) — a free end moves ALONG the ground. Until now it
     # moved in the plane like any vertex, and the slicer accepted an end
@@ -853,7 +895,7 @@ def _walk(project, search, surface, opts, rep, rng, pts, progress_cb):
     # profile (``search._moved``). The same two random numbers are drawn
     # as before: only what is done with them at an end changes.
     _ground_line = None
-    if opts.move_endpoints:
+    if move_ends:
         from ogr_slip2d import slicer as _slicer
         ext = project.external_boundary()
         if _slicer.END_ON_GROUND and ext is not None:

@@ -58,9 +58,12 @@ def _walk(tolerance, ceiling, explore):
     from ogr_slip2d.optimize import optimize_surface, settings_from_project
 
     p = build_demo_project()
+    # fixed ends: the flat start rejects every trial only while its ends
+    # stay put (since v0.1.529, D264, a free end slides along the ground
+    # and some of those trials are evaluated)
     opts = replace(settings_from_project(p.settings), seed=1,
                    tolerance=tolerance, max_concave_angle_deg=ceiling,
-                   explore_all_vertices=explore)
+                   explore_all_vertices=explore, move_endpoints=False)
     return optimize_surface(p, build_evaluator(p, "bishop_simplified"),
                             _flat(), opts)
 

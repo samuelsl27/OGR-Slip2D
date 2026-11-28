@@ -473,15 +473,21 @@ class TestOptimisation:
                                           densify_to=10))
         assert len(best.polyline.vertices) == 10
 
-    def test_endpoints_are_fixed_by_default(self):
-        """Keeping them preserves the entry and exit the search found."""
+    def test_endpoints_stay_when_told_to(self):
+        """Fixed ends keep the entry and exit the search found.
+
+        v0.1.529 (D264), changed ON PURPOSE: until 0.1.528 this was the
+        DEFAULT, with no source; the walk now slides the ends along the
+        ground unless told otherwise (``optimize.ENDPOINTS_SLIDE_ON_GROUND``,
+        ``tests/test_optimize_endpoints_v1529.py``)."""
         p, ev, surf, _f0 = self._start()
         first = (surf.polyline.vertices[0].x, surf.polyline.vertices[0].y)
         last = (surf.polyline.vertices[-1].x,
                 surf.polyline.vertices[-1].y)
         best, _r, _rep = optimize_surface(
             p, ev, surf, OptimizeSettings(max_iterations=50, seed=4,
-                                          densify_to=8))
+                                          densify_to=8,
+                                          move_endpoints=False))
         assert abs(best.polyline.vertices[0].x - first[0]) < 1e-9
         assert abs(best.polyline.vertices[-1].x - last[0]) < 1e-9
 
