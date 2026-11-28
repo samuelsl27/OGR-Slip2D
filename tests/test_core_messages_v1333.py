@@ -145,6 +145,13 @@ def _samples() -> dict:
             {"kh": 0.0, "f_min": 0.01},
             f"Kc stays below kh = {0.0:.4g} for every factor of safety "
             f"down to {0.01:g}"),
+        # v0.1.526 (D466): a new code, its sentence the one this version
+        # writes.
+        m.SARMA_OVERFLOW: (
+            {"kh": 0.0, "f_stop": 0.0782, "wedges": 400},
+            f"Kc stays below kh = {0.0:.4g} down to F = {0.0782:.4g}; below "
+            f"it, with {400} wedges, the arithmetic overflows and the search "
+            f"cannot go on"),
         m.SARMA_FACE_PARALLEL: (
             {"face": 3, "wedge": 2},
             f"Face {3} is parallel to the base of wedge {2}"),

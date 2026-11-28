@@ -66,6 +66,8 @@ The search is not a sweep of fixed step since v0.1.487 (D457): with many
 wedges the roots come closer than any step (every 1.3 % on a circle with
 100), and two inside one step hide the largest. H times a positive factor
 is a polynomial in 1/F, and its roots are told apart on it (:func:`_nodes`).
+With many wedges H overflows at a small F; the descent stops where it does
+and says so, ``SARMA_OVERFLOW`` (v0.1.526, D466, :func:`_first_change`).
 
 Q is NOT the product of every qᵢ. When qₖ and Ẽⱼ (J > K) are the same
 function of F, which happens when bases K and J have the same α and tan φ
@@ -785,7 +787,9 @@ def _lower_root(fr: _Frame, kh: float, below: float, tolerance: float,
         below = below * (1.0 - 1e-9)
         h_prev = _H(fr, 1.0 / below, kh)
     found = _first_change(fr, kh, below, h_prev, _SCALAR)
-    if found is None:
+    if found is None or isinstance(found, _Overflow):
+        # an overflow first (D466): no next root to give; the note says
+        # only how near the pole is
         return None
     x, F_prev = found
     if _H(fr, 1.0 / x, kh) == 0.0:
@@ -969,12 +973,36 @@ def _nodes(fr: _Frame, kh: float):
                    _pieces(a, b, m, h[s], w[s])]
 
 
+class _Overflow(NamedTuple):
+    """The descent of :func:`_first_change` met an H that is not finite
+    before any change of sign: ``F`` is the last trial factor above it,
+    where H still was."""
+    F: float
+
+
 def _first_change(fr: _Frame, kh: float, F_hi: float, h_hi: float,
                   ops: "_Ops"):
     """(lo, hi): the first change of sign of H below ``F_hi``, where H is
     ``h_hi`` (F_hi = ∞ for the factor), down the trial factors of
-    :func:`_nodes`; or None. With ``_SCALAR`` every H is computed again in
-    that arithmetic."""
+    :func:`_nodes`; or None; or :class:`_Overflow` when H stops being
+    finite first. With ``_SCALAR`` every H is computed again in that
+    arithmetic.
+
+    v0.1.526 (D466) -- the products of q and Ẽ in :func:`_polynomial`, one
+    factor per wedge, each growing as tan φ/F, pass 1e308 at a small F with
+    many wedges: on the circle of D452, below F = 0.0149 with 200 wedges and
+    0.0782 with 400, in the array AND in the scalar arithmetic, at the same
+    points. The descent used to read a nan as "not positive": from a
+    negative H at F = ∞ (every q positive, the usual case) it went past the
+    zone and the factor was SARMA_NO_ROOT, "Kc stays below kh down to 0.01",
+    with the zone never looked at; from a positive one (a face more than 90°
+    from its base makes q negative) it was a change of sign, and Brent,
+    given a nan end, raised ValueError. Now the descent stops there and says
+    so. No factor measured reaches the zone (the comb of D452/D457 keeps the
+    circle's largest root near 0.82 for any kh from 0 to 0.59; a root in it
+    with 400 wedges needs a mobilized φ near 82°, and the bench asks for 25
+    wedges at most), so the recurrence is not rescaled: the owner's
+    decision, 2026-11-28, on the bench's ``_auditoria/P9_D466``."""
     h_prev, F_prev = h_hi, F_hi
     for chunk in _nodes(fr, kh):
         chunk = [(F, v) for F, v in chunk if F < F_hi * (1.0 - 1e-15)]
@@ -992,6 +1020,8 @@ def _first_change(fr: _Frame, kh: float, F_hi: float, h_hi: float,
                 for i, v in zip(todo, got):
                     hs[i] = v
         for (F, _v), h in zip(chunk, hs):
+            if not math.isfinite(h):
+                return _Overflow(F_prev)
             if h == 0.0 or (h > 0.0) != (h_prev > 0.0):
                 return F, F_prev
             h_prev, F_prev = h, F
@@ -1001,7 +1031,7 @@ def _first_change(fr: _Frame, kh: float, F_hi: float, h_hi: float,
 def _bracket(fr: _Frame, kh: float, h_inf: float, ops: _Ops):
     """(lo, hi): the first change of sign of H down the trial factors of
     :func:`_nodes`, from F = ∞ (``hi`` is ∞ when it is between ∞ and the
-    top), or None."""
+    top), or None, or :class:`_Overflow` (:func:`_first_change`)."""
     return _first_change(fr, kh, math.inf, h_inf, ops)
 
 
@@ -1029,8 +1059,9 @@ def solve(bases: Sequence[Base], faces: Sequence[Face], *, kh: float = 0.0,
 
     Returns:
         A :class:`SarmaSolution`. Without a factor it carries the code:
-        ``SARMA_FACE_PARALLEL``, ``SARMA_NO_DRIVING``, ``SARMA_NO_ROOT`` or
-        ``NOT_CONVERGED``.
+        ``SARMA_FACE_PARALLEL``, ``SARMA_NO_DRIVING``, ``SARMA_NO_ROOT``,
+        ``SARMA_OVERFLOW`` (v0.1.526, D466: H overflowed before any change
+        of sign, :func:`_first_change`) or ``NOT_CONVERGED``.
 
     Raises:
         ValueError: on a malformed call (a count, a non-finite number, a
@@ -1073,16 +1104,24 @@ def solve(bases: Sequence[Base], faces: Sequence[Face], *, kh: float = 0.0,
         return failed(msg.SARMA_NO_DRIVING, kh=kh, f_top=_F_TOP)
 
     found = _bracket(fr, kh, h_inf, _ARRAY)
+    if isinstance(found, _Overflow):
+        # the scalar arithmetic is the one Brent uses, and the one that says
+        # (D466; on the circle of D452 the two overflow at the same points)
+        found = None
     if found is not None:
         h_lo = _H(fr, 1.0 / found[0], kh)
         h_hi = h_inf if math.isinf(found[1]) else _H(fr, 1.0 / found[1], kh)
-        if h_lo != 0.0 and (h_lo > 0.0) == (h_hi > 0.0):
+        if not math.isfinite(h_lo) or (
+                h_lo != 0.0 and (h_lo > 0.0) == (h_hi > 0.0)):
             found = None
     if found is None:
         # No change of sign, or one that the scalar arithmetic does not
         # confirm (H at rounding level at a grid point): the sweep again,
         # with the arithmetic Brent uses.
         found = _bracket(fr, kh, h_inf, _SCALAR)
+    if isinstance(found, _Overflow):
+        return failed(msg.SARMA_OVERFLOW, kh=kh, f_stop=found.F,
+                      wedges=len(fr.alpha))
     if found is None:
         return failed(msg.SARMA_NO_ROOT, kh=kh, f_min=_F_MIN)
     lo, hi = found

@@ -69,6 +69,10 @@ from .base import (
 _REASONS = {
     msg.SARMA_NO_DRIVING: REASON_ZERO_DRIVING,
     msg.SARMA_NO_ROOT: REASON_NON_PHYSICAL_FOS,
+    # v0.1.526 (D466): the reason NO_ROOT gave the same surface before, so
+    # the census of invalid surfaces does not split; the code is what says
+    # the arithmetic, not the mass, stopped the search
+    msg.SARMA_OVERFLOW: REASON_NON_PHYSICAL_FOS,
     msg.NOT_CONVERGED: REASON_NOT_CONVERGED,
 }
 

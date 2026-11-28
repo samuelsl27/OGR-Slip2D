@@ -56,6 +56,8 @@ NO_FORCE_BRACKET = "lem.no_force_bracket"
 # -- Sarma's non-vertical slices (v0.1.461, D357; ``ogr_slip2d.sarma``) ---
 SARMA_NO_DRIVING = "lem.sarma_no_driving"
 SARMA_NO_ROOT = "lem.sarma_no_root"
+# v0.1.526 (D466): H overflowed before the descent found a change of sign
+SARMA_OVERFLOW = "lem.sarma_overflow"
 SARMA_FACE_PARALLEL = "lem.sarma_face_parallel"
 # -- Sarma's wedges (v0.1.463, ``ogr_slip2d.sarma.wedges``) -----------
 SARMA_EXCESS_PORE_PRESSURE = "lem.sarma_excess_pore_pressure"
@@ -152,6 +154,10 @@ for _spec in (
     MessageSpec(SARMA_NO_ROOT,
                 "Kc stays below kh = {kh:.4g} for every factor of safety "
                 "down to {f_min:g}"),
+    MessageSpec(SARMA_OVERFLOW,
+                "Kc stays below kh = {kh:.4g} down to F = {f_stop:.4g}; "
+                "below it, with {wedges} wedges, the arithmetic overflows "
+                "and the search cannot go on"),
     MessageSpec(SARMA_FACE_PARALLEL,
                 "Face {face} is parallel to the base of wedge {wedge}"),
     MessageSpec(SARMA_EXCESS_PORE_PRESSURE,

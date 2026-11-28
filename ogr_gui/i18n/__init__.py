@@ -4332,6 +4332,13 @@ _DICTS: dict[str, dict[str, str]] = {
         "{f_min:g}":
             "Kc queda por debajo de kh = {kh:.4g} para todo factor de "
             "seguridad hasta {f_min:g}",
+        # v0.1.526 (D466)
+        "Kc stays below kh = {kh:.4g} down to F = {f_stop:.4g}; below it, "
+        "with {wedges} wedges, the arithmetic overflows and the search "
+        "cannot go on":
+            "Kc queda por debajo de kh = {kh:.4g} hasta F = {f_stop:.4g}; por "
+            "debajo, con {wedges} cuñas, la aritmética se desborda y la "
+            "búsqueda no puede seguir",
         "Face {face} is parallel to the base of wedge {wedge}":
             "La cara {face} es paralela a la base de la cuña {wedge}",
         # v0.1.463 (D357) — Sarma's wedges
