@@ -145,6 +145,19 @@ def _circle_critical():
     return p, r
 
 
+def _composite():
+    """A base the walk cannot move: a composite surface, which has a circle
+    and a bedrock but no polyline of its own (v0.1.528, D260)."""
+    from ogr_core.geometry import Polyline, Vertex
+    from ogr_slip2d.surface import CompositeSurface, SlipCircle
+    circle = SlipCircle(centre_x=120.0, centre_y=90.0, radius=80.0)
+    circle.x_left, circle.x_right = 45.0, 158.0
+    return CompositeSurface(
+        circle=circle, bedrock=Polyline(vertices=[Vertex(0.0, 15.0),
+                                                  Vertex(180.0, 15.0)]),
+        x_left=45.0, x_right=158.0)
+
+
 def _path_points(item):
     path = item.path()
     return [(path.elementAt(i).x, path.elementAt(i).y)
@@ -330,13 +343,23 @@ class TestTheApiSummarisesIt:
 class TestOptimisationSaysWhatItIs:
 
     def test_the_refusal_tells_a_weak_layer_from_a_circle(self):
+        # v0.1.528 (D260), changed ON PURPOSE: a weak-layer surface over a
+        # polyline base is no longer refused (its base is walked, and every
+        # step clipped again); over a circle it is refused as the circle it
+        # would have to move; OPTIMISE_A_WEAK_LAYER is left for a base that
+        # is neither. Until 0.1.527 the first line asserted the refusal.
         from ogr_slip2d.optimize import (OPTIMISE_A_CIRCLE,
                                          OPTIMISE_A_WEAK_LAYER,
                                          optimisation_refusal)
+        from ogr_slip2d.surface import WeakLayerSurface
         _p, r = _planar_critical()
         _p, c = _circle_critical()
-        assert optimisation_refusal(r.surface) == OPTIMISE_A_WEAK_LAYER
+        assert isinstance(r.surface, WeakLayerSurface)
+        assert optimisation_refusal(r.surface) is None
+        assert optimisation_refusal(c.surface) == OPTIMISE_A_CIRCLE
         assert optimisation_refusal(c.surface.base) == OPTIMISE_A_CIRCLE
+        assert optimisation_refusal(WeakLayerSurface(
+            base=_composite())) == OPTIMISE_A_WEAK_LAYER
         from ogr_core.geometry import Polyline, Vertex
         from ogr_slip2d.surface import SlipSurface
         assert optimisation_refusal(SlipSurface(polyline=Polyline(

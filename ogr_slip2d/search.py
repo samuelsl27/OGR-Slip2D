@@ -2953,13 +2953,20 @@ class BaseSearch(ABC):
         observable in the answer — only the minimum survives either way -
         so it is done afterwards, where the selection can be made once.
 
-        CIRCLES ARE SKIPPED, and so is anything else without a polyline of
-        its own. A circle has three degrees of freedom and no vertices to
-        move, and the reference offers this option for Surface Type =
-        Non-Circular only. Skipping rather than refusing matters because a
-        non-circular search can still return a circular mass.
+        CIRCLES ARE SKIPPED, and so is anything else the walk has no
+        polyline to move in (``optimize.walk_start``). A circle has three
+        degrees of freedom and no vertices to move, and the reference offers
+        this option for Surface Type = Non-Circular only. Skipping rather
+        than refusing matters because a non-circular search can still return
+        a circular mass.
+
+        v0.1.528 (D260) — a surface clipped onto a weak layer is walked
+        through its base, and every step is clipped again. It used to be
+        skipped with the circles, without a word, so the box did nothing
+        when the critical surface ran along a joint. A clipped surface whose
+        base is not a polyline is still skipped, and now said.
         """
-        from .optimize import optimize_surface
+        from .optimize import optimize_surface, walk_start
 
         opts = self.optimize
         # v0.1.126 — a search that reports SEVERAL minima optimises each
@@ -2970,6 +2977,11 @@ class BaseSearch(ABC):
             self._optimize_each_minimum(project, result)
             return
         targets = self._surfaces_to_optimize(result)
+        unwalked = sum(1 for r in self._optimize_pool(result)
+                       if isinstance(r.surface, WeakLayerSurface)
+                       and walk_start(r.surface) is None)
+        if unwalked:
+            self._note(_snote(SN.OPT_WEAK_LAYER_NOT_WALKED, n=unwalked))
         if not targets:
             return
 
@@ -3001,7 +3013,7 @@ class BaseSearch(ABC):
             # default) the bar stood still for the whole walk, minutes on a
             # large model: the walk reports its own evaluations then
             _surface, res, rep = optimize_surface(
-                project, self, start.surface, walk,
+                project, self, walk_start(start.surface), walk,
                 progress_cb=self.progress_cb if len(targets) == 1 else None)
             if res is None or not res.is_valid:
                 # v0.1.187 — these were ONE silent ``continue``, and the
@@ -3124,7 +3136,14 @@ class BaseSearch(ABC):
         of its own arc between the endpoints it was resolved onto —
         points ON the circle, so the starting surface is the circle to
         within the sampling and not a coarser polygon inscribed in it.
+
+        v0.1.528 (D260) — a surface clipped onto a weak layer is taken by
+        its base, by the same two rules: the walk moves the base and every
+        step is clipped again. It used to come back None, so that minimum
+        was kept unwalked and nothing said so.
         """
+        if isinstance(surface, WeakLayerSurface):
+            surface = surface.base
         if getattr(surface, "polyline", None) is not None:
             return surface
         if not isinstance(surface, SlipCircle):
@@ -3152,9 +3171,19 @@ class BaseSearch(ABC):
 
         Global Minimum, All, or Factor of Safety Less Than — the three
         exclusive choices of the reference's settings dialog. Anything
-        inadmissible or without a polyline is dropped here rather than
-        inside the walk, so the cost of the choice is visible in one place.
+        inadmissible or with nothing the walk can move
+        (``optimize.walk_start``) is dropped here rather than inside the
+        walk, so the cost of the choice is visible in one place.
         """
+        from .optimize import walk_start
+
+        return [r for r in self._optimize_pool(result)
+                if walk_start(r.surface) is not None]
+
+    def _optimize_pool(self, result) -> list:
+        """The admissible results the *Surfaces to Optimize* choice selects,
+        before asking whether the walk can move them (v0.1.528, D260: split
+        out so the search can say which clipped surfaces it left out)."""
         opts = self.optimize
         target = getattr(opts, "target", "global_minimum")
         if target == "all":
@@ -3167,8 +3196,7 @@ class BaseSearch(ABC):
             pool = [crit] if crit is not None else []
         return [r for r in pool
                 if getattr(r, "admissible", True)
-                and getattr(getattr(r, "surface", None), "polyline", None)
-                is not None]
+                and getattr(r, "surface", None) is not None]
 
     @abstractmethod
     def _run(self, project: Project) -> SearchResult: ...

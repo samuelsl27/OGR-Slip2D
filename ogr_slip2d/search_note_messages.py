@@ -102,6 +102,9 @@ O_NO_FACTOR = "search.opt.no_factor"
 O_INADMISSIBLE = "search.opt.inadmissible"
 OPT_UNKNOWN_TECHNIQUE = "search.opt.unknown_technique"
 OPT_THREE_VERTICES = "search.opt.three_vertices"
+#: v0.1.528 (D260) -- a critical surface clipped onto a weak layer whose base
+#: the walk cannot move (it is not a polyline): skipped, and said
+OPT_WEAK_LAYER_NOT_WALKED = "search.opt.weak_layer_not_walked"
 OPT_START_REFUSED = "search.opt.start_refused"
 #: v0.1.493 (D436) -- the start refused for a reason the search knows: the
 #: reason, by the rule of the door of one surface (``given_refusal``)
@@ -426,6 +429,11 @@ SEARCH_NOTES = {s.code: s for s in (
                 "Unknown optimisation technique {technique!r}: it has to be one "
                 "of {choices}.",
                 kinds=(("choices", "technique_list"),)),   # v0.1.433
+    MessageSpec(OPT_WEAK_LAYER_NOT_WALKED,
+                "Optimize Surfaces left out {n} surface(s) clipped onto a weak "
+                "layer: the walk moves the base of such a surface, and this "
+                "base is not a polyline. What is reported for them is what the "
+                "search itself found."),
     MessageSpec(OPT_THREE_VERTICES,
                 "Optimisation needs at least three vertices: there is nothing "
                 "to move on a two-point surface."),

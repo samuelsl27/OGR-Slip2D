@@ -557,22 +557,54 @@ OPTIMISE_A_CIRCLE = "circle"
 OPTIMISE_A_WEAK_LAYER = "weak_layer"
 
 
-def optimisation_refusal(surface) -> Optional[str]:
-    """Why ``surface`` cannot be optimised, as a key, or None when it can.
+def walk_start(surface):
+    """The surface the random walk moves when it optimises ``surface``, or
+    None when there is none.
 
-    ``optimize_surface`` moves the vertices of a plain polyline: it reads
-    ``surface.polyline``. v0.1.252 (D251) — the interface and the API each
-    asked ``hasattr(surface, "polyline")`` on their own and each answered
-    "the critical surface of this method is a circle", which is wrong for a
-    weak-layer surface: it has no polyline because it is clipped from its
-    base again on every evaluation, not because it is a circle. ONE
-    question, asked by both, with an answer that names what the surface is.
+    A plain polyline is its own start. v0.1.528 (D260) — a surface clipped
+    onto a weak layer is walked through its BASE: the clipped shape is not a
+    surface of its own but the base read through the joints, and the search
+    clips it again on every evaluation, picking the worst case of the layer
+    subsets (``criticality_key``, D374). So walking the base is walking the
+    clipped surface, and every step comes back clipped. Until this version
+    the search dropped such a critical surface from *Optimize Surfaces*
+    without a word, so the box changed nothing (rule 7), and the menu and
+    the agent refused it. The base must itself be a polyline: a weak-layer
+    surface over a circle is a circle to the walk.
     """
-    if hasattr(surface, "polyline"):
-        return None
+    if getattr(surface, "polyline", None) is not None:
+        return surface
     from ogr_slip2d.surface import WeakLayerSurface
 
     if isinstance(surface, WeakLayerSurface):
+        base = surface.base
+        if getattr(base, "polyline", None) is not None:
+            return base
+    return None
+
+
+def optimisation_refusal(surface) -> Optional[str]:
+    """Why ``surface`` cannot be optimised, as a key, or None when it can.
+
+    ``optimize_surface`` moves the vertices of a plain polyline: what it
+    walks is :func:`walk_start`. v0.1.252 (D251) — the interface and the API
+    each asked ``hasattr(surface, "polyline")`` on their own and each
+    answered "the critical surface of this method is a circle", which is
+    wrong for a weak-layer surface. ONE question, asked by both, with an
+    answer that names what the surface is.
+
+    v0.1.528 (D260) — a weak-layer surface over a polyline base is no longer
+    refused: its base is walked. Over a circular base it is refused as a
+    circle, because a circle is what would have to move;
+    ``OPTIMISE_A_WEAK_LAYER`` is left for a base that is neither.
+    """
+    if walk_start(surface) is not None:
+        return None
+    from ogr_slip2d.surface import SlipCircle, WeakLayerSurface
+
+    if isinstance(surface, WeakLayerSurface):
+        if isinstance(surface.base, SlipCircle):
+            return OPTIMISE_A_CIRCLE
         return OPTIMISE_A_WEAK_LAYER
     return OPTIMISE_A_CIRCLE
 

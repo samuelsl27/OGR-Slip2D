@@ -289,7 +289,7 @@ def undo_step(description: str, attrs=None):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.527"
+    VERSION = "0.1.528"
 
     def __init__(self) -> None:
         super().__init__()
@@ -3338,15 +3338,17 @@ class MainWindow(QMainWindow):
         surface = crit.surface
         # v0.1.252 (D251) — the engine's one question (``optimisation_
         # refusal``), which tells a weak-layer surface from a circle.
+        # v0.1.528 (D260) — a weak-layer surface over a polyline base is
+        # walked through that base (``run_configured_optimization`` does
+        # it): only one whose base is no polyline is refused.
         from ogr_slip2d.optimize import (OPTIMISE_A_WEAK_LAYER,
                                          optimisation_refusal)
         refusal = optimisation_refusal(surface)
         if refusal == OPTIMISE_A_WEAK_LAYER:
             self._info(tr(
-                "Optimisation moves the vertices of a plain NON-CIRCULAR "
-                "surface. The critical surface of this method runs along a "
-                "weak layer, clipped from its base on every evaluation, so "
-                "it has no vertices of its own to move."))
+                "Optimisation moves the vertices of a polyline. The critical "
+                "surface of this method runs along a weak layer, and the "
+                "base it is clipped from is not a polyline either."))
             return
         if refusal is not None:
             self._info(tr(

@@ -670,6 +670,14 @@ _LATER = [
                 'policy and the face strength of the settings.',
      'args': {'k': 2, 'nv': 4, 'x0': 18.0, 'y0': 25.0, 'x1': 40.123456,
               'y1': 15.0, 'count': 2}},
+    # v0.1.528 (D260) -- a clipped critical surface whose base the walk
+    # cannot move (``tests/test_optimize_weak_layer_v1528.py``)
+    {'code': 'search.opt.weak_layer_not_walked',
+     'english': 'Optimize Surfaces left out 1 surface(s) clipped onto a weak '
+                'layer: the walk moves the base of such a surface, and this '
+                'base is not a polyline. What is reported for them is what '
+                'the search itself found.',
+     'args': {'n': 1}},
 ]
 
 

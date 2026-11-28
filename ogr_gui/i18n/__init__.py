@@ -2684,14 +2684,12 @@ _DICTS: dict[str, dict[str, str]] = {
         "a layer with no material": "una capa sin material",
         "Samples that answered for another mechanism:":
             "Muestras que contestaron por otro mecanismo:",
-        "Optimisation moves the vertices of a plain NON-CIRCULAR "
-        "surface. The critical surface of this method runs along a "
-        "weak layer, clipped from its base on every evaluation, so "
-        "it has no vertices of its own to move.":
-            "La optimización mueve los vértices de una superficie NO "
-            "CIRCULAR simple. La superficie crítica de este método va "
-            "por una capa débil y se recorta desde su base en cada "
-            "evaluación, así que no tiene vértices propios que mover.",
+        "Optimisation moves the vertices of a polyline. The critical "
+        "surface of this method runs along a weak layer, and the base it "
+        "is clipped from is not a polyline either.":
+            "La optimización mueve los vértices de una poligonal. La "
+            "superficie crítica de este método va por una capa débil, y la "
+            "base de la que se recorta tampoco es una poligonal.",
         # Las cuatro frases son del MOTOR (``probabilistic.py``, constantes
         # ``_CPS_*``) y Interpret las busca por su valor: si cambian allí,
         # cambian aquí (lo comprueba test_surface_key_endpoints_v1237).
@@ -6220,6 +6218,14 @@ _DICTS: dict[str, dict[str, str]] = {
         'evaluations, {accepted} accepted':
             '{initial:.4f} → {final:.4f} ({improvement:+.4f}) en '
             '{iterations} evaluaciones, {accepted} aceptadas',
+        'Optimize Surfaces left out {n} surface(s) clipped onto a weak '
+        'layer: the walk moves the base of such a surface, and this base is '
+        'not a polyline. What is reported for them is what the search '
+        'itself found.':
+            'Optimizar superficies dejó fuera {n} superficie(s) recortadas por '
+            'una capa débil: el recorrido mueve la base de esa superficie, y '
+            'esta base no es una poligonal. Lo que se informa de ellas es lo '
+            'que encontró la propia búsqueda.',
         'Optimisation needs at least three vertices: there is nothing to '
         'move on a two-point surface.':
             'La optimización necesita al menos tres vértices: en una '

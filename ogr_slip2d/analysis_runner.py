@@ -3113,8 +3113,14 @@ def run_configured_optimization(project, method_id, surface, *,
 
     from ogr_core.project import prepare_analysis_project
 
-    from .optimize import optimize_surface, settings_from_project
+    from .optimize import optimize_surface, settings_from_project, walk_start
 
+    # v0.1.528 (D260) -- a surface clipped onto a weak layer is walked
+    # through its base, as the search walks it; here, so the window and the
+    # agent, which both come through this door, cannot walk it differently.
+    # Anything the walk cannot move is passed on as it is, and the walk says
+    # why (a caller is meant to ask ``optimisation_refusal`` first).
+    surface = walk_start(surface) or surface
     problems = list(check_analysis_settings(project))
     if problems:
         raise AnalysisNotConfigured(problems)
