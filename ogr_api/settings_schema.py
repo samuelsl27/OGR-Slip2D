@@ -220,6 +220,10 @@ _BOUNDS: dict[str, tuple[Optional[float], Optional[float], str]] = {
     # v0.1.412 (D369) — 0 switches the area filter off; below 0 filtered
     # nothing either, and read as a size
     "search.min_area": (0.0, None, "at least 0"),
+    # v0.1.527 (D261) -- the Optimize Surfaces walk stops when the factor
+    # moves by less than this; 0 or below can never be met. The dialog does
+    # not go under 1e-9.
+    "search.optimize_tolerance": (0.0, None, "positive"),
     **{f"design_standard.{f}": (0.1, 10.0, "between 0.1 and 10")
        for f in _DESIGN_FACTORS},
     # v0.1.243 (D226b) — γQ,fav is 0 in the Eurocode 7 sets: a favourable
@@ -228,7 +232,8 @@ _BOUNDS: dict[str, tuple[Optional[float], Optional[float], str]] = {
     "design_standard.factor_variable_favourable": (0.0, 10.0,
                                                    "between 0 and 10"),
 }
-_STRICT_LOWER = {"methods.tolerance", "sarma.tolerance"}
+_STRICT_LOWER = {"methods.tolerance", "sarma.tolerance",
+                 "search.optimize_tolerance"}
 
 
 def section_names(settings) -> list[str]:
@@ -318,8 +323,11 @@ def _check_bounds(path: str, value) -> None:
     if path not in _BOUNDS or value is None:
         return
     lo, hi, text = _BOUNDS[path]
-    bad = ((lo is not None and (value <= lo if path in _STRICT_LOWER
-                                else value < lo))
+    # v0.1.527 (D261) -- NaN fails every comparison, so it passed every
+    # bound: a NaN tolerance kept the Optimize walk going for ever
+    bad = (value != value
+           or (lo is not None and (value <= lo if path in _STRICT_LOWER
+                                   else value < lo))
            or (hi is not None and value > hi))
     if bad:
         raise InvalidArgument(f"{path} must be {text}, got {value!r}.")

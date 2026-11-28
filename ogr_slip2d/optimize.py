@@ -59,6 +59,27 @@ from . import search_note_messages as SN
 #: so it is a constant of the criterion and not a tuning knob.
 _CONVERGENCE_WINDOW = 5
 
+#: v0.1.527 (D261) — passes in a row, with the step already at its floor,
+#: in which NOT ONE trial was evaluated, after which the walk stops: it is at
+#: a fixed point, because nothing it can still draw gets past the cheap
+#: rejections (x not increasing, the concave ceiling, a free end off the
+#: ground). Only ``_score`` spends an iteration, so such a walk never reaches
+#: *Maximum Iterations*, and with a Tolerance of 0 (or NaN) ``_converged``
+#: never answers yes: the loop did not end at all (the flat start of the demo
+#: slope with the concave box unticked, measured with 0.1.485).
+#:
+#: The same length as the convergence window ON PURPOSE. Those passes leave
+#: the last five entries of the history equal, so with a Tolerance above the
+#: rounding of their mean ``_converged`` has already stopped the walk there
+#: or earlier: the cut can only act where the criterion cannot, and with such
+#: a Tolerance (the dialog's floor, 1e-9, is far above it) every walk is the
+#: walk it was, bit for bit. Below that rounding (1e-20, say, which the API
+#: accepts as positive) a walk that has stalled is now stopped instead of
+#: drawing on in the hope of a trial it can evaluate. Counting a
+#: cheap rejection as an iteration would also end the loop, and would change
+#: what *Maximum Iterations* means and every number of the bank: no.
+_STALL_PASSES = _CONVERGENCE_WINDOW
+
 #: Automatic minimum distance between the slip surface and the ground, as a
 #: fraction of the model's own relief, used when *Snap Shallow Surfaces to
 #: Slope* is on and *Specify Distance* is off. The reference says only that
@@ -842,8 +863,10 @@ def _walk(project, search, surface, opts, rep, rng, pts, progress_cb):
         return res
 
     history: list = []
+    stalled = 0                      # v0.1.527 (D261), see _STALL_PASSES
     while rep.iterations < opts.max_iterations:
         rep.passes += 1
+        evaluated_before = rep.iterations
         order = list(range(first, last))
         rng.shuffle(order)
         improved_this_pass = False
@@ -949,6 +972,11 @@ def _walk(project, search, surface, opts, rep, rng, pts, progress_cb):
         # about, which is rule 7 in miniature.
         if _converged(history, opts.tolerance):
             break
+        # v0.1.527 (D261) -- after the criterion, so it can only stop a walk
+        # the criterion would not: see ``_STALL_PASSES``
+        stalled = stalled + 1 if rep.iterations == evaluated_before else 0
+        if stalled >= _STALL_PASSES:
+            break
         if improved_this_pass:
             continue
         if step > min_step:
@@ -960,5 +988,6 @@ def _walk(project, search, surface, opts, rep, rng, pts, progress_cb):
             # fine one had been tried at all.
             step = max(step * reduction, min_step)
             history.clear()
+            stalled = 0              # a finer step is a fresh chance here too
 
     return _finish(best_pts, best_fos, best_res, best_score)
