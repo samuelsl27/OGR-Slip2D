@@ -240,11 +240,15 @@ def _circle(ru, n):
     p = Project("v1471 circle")
     W63._external(p, ((0, 0), (80, 0), (80, 20), (40, 20), (20, 10),
                       (0, 10)))
-    soil = Material(name="soil", unit_weight=18.0, sat_unit_weight=20.0,
-                    use_sat_unit_weight=True,
+    soil = Material(name="soil", unit_weight=18.0,
                     strength=MohrCoulomb(cohesion=1.0, friction_angle=30.0))
     soil.pore_pressure = PorePressureType.RU_COEFFICIENT
-    soil.ru = ru
+    # The Ru of D452's circle was taken on γsat = 20, switched on with
+    # no water table. Since OGR-Core 0.2.17 (D249) σv is the column,
+    # saturated only under a water table, so the circle carries no
+    # γsat and its Ru is written on γ = 18: u = ru·20·z and
+    # W = 18·z, as before.
+    soil.ru = ru * 20.0 / 18.0
     p.materials = [soil]
     p.settings.sarma.num_slices = n
     p.settings.sarma.tolerance = 1e-6

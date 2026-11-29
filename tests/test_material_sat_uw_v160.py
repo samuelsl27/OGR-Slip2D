@@ -250,19 +250,33 @@ class TestRuUsesTheSameSwitch:
             pore_pressure=PorePressureType.RU_COEFFICIENT, ru=0.4,
         )
 
-    def _u(self, use_sat: bool) -> float:
-        from ogr_core.geometry import Vertex
+    def _u(self, use_sat: bool, water_y=None) -> float:
+        from ogr_core.geometry import (Boundary, BoundaryType, Polyline,
+                                       Vertex)
         from ogr_core.hydraulic.pore_pressure import pore_pressure_at
         from ogr_core.project import Project
-        return pore_pressure_at(Project("ru"), Vertex(10.0, 5.0),
+        p = Project("ru")
+        if water_y is not None:
+            p.add_boundary(Boundary(polyline=Polyline(
+                vertices=[Vertex(0.0, water_y), Vertex(20.0, water_y)],
+                closed=False), btype=BoundaryType.WATER_TABLE))
+        return pore_pressure_at(p, Vertex(10.0, 5.0),
                                 self._material(use_sat),
                                 ground_surface_y=15.0)
 
     def test_opt_out_uses_bulk_weight(self):
         assert math.isclose(self._u(False), 0.4 * 18.0 * 10.0, rel_tol=1e-12)
+        assert math.isclose(self._u(False, water_y=15.0),
+                            0.4 * 18.0 * 10.0, rel_tol=1e-12)
 
     def test_opt_in_uses_saturated_weight(self):
-        assert math.isclose(self._u(True), 0.4 * 22.0 * 10.0, rel_tol=1e-12)
+        """γsat counts where the slice's weight takes it: under the water
+        table. With the table at the ground the whole column is saturated;
+        with none, it is the bulk weight, as the slice weighs (OGR-Core
+        0.2.17, D249: until v0.1.532 γsat counted with no table at all)."""
+        assert math.isclose(self._u(True, water_y=15.0),
+                            0.4 * 22.0 * 10.0, rel_tol=1e-12)
+        assert math.isclose(self._u(True), 0.4 * 18.0 * 10.0, rel_tol=1e-12)
 
 
 # ======================================================================

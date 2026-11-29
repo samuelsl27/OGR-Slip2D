@@ -273,12 +273,16 @@ class TestThePairByAnIndependentJudge:
         p = Project("D452 circle")
         W63._external(p, ((0, 0), (80, 0), (80, 20), (40, 20), (20, 10),
                           (0, 10)))
-        soil = Material(name="soil", unit_weight=18.0, sat_unit_weight=20.0,
-                        use_sat_unit_weight=True,
+        soil = Material(name="soil", unit_weight=18.0,
                         strength=MohrCoulomb(cohesion=1.0,
                                              friction_angle=30.0))
         soil.pore_pressure = PorePressureType.RU_COEFFICIENT
-        soil.ru = 0.7
+        # The Ru of D452's circle was taken on γsat = 20, switched on with
+        # no water table. Since OGR-Core 0.2.17 (D249) σv is the column,
+        # saturated only under a water table, so the circle carries no
+        # γsat and its Ru is written on γ = 18: u = 0.7·20·z = 14·z and
+        # W = 18·z, as before.
+        soil.ru = 0.7 * 20.0 / 18.0
         p.materials = [soil]
         p.settings.sarma.tolerance = 1e-12
         p.settings.sarma.slice_angles = "vertical"

@@ -566,8 +566,11 @@ class TestTheResolutionIsTheModels:
 class TestTheCandidateReadsItsOwnMaterial:
 
     def test_its_ru(self):
-        """u = Ru·γ·z of the lower material (Bishop and Morgenstern 1960):
-        0.5 × 21 × 20 = 210 kPa."""
+        """u = Ru·σv with the Ru of the lower material and σv the weight of
+        the column over the base (Bishop and Morgenstern 1960): the 20 m of
+        the upper layer, 0.5 × 15 × 20 = 150 kPa. Until v0.1.532 σv was the
+        γ of the base's material over the whole depth, 0.5 × 21 × 20 = 210
+        (D249, OGR-Core 0.2.17)."""
         from ogr_core.materials import PorePressureType
         p, _ = _block(UPPER, LOWER, 30.0, 10.0)
         lo = _materials(p)["Lower"]
@@ -576,14 +579,16 @@ class TestTheCandidateReadsItsOwnMaterial:
         assert on
         for s in on:
             assert s.material is lo
-            assert abs(s.pore_pressure - 0.5 * 21.0 * 20.0) <= 1e-9, \
+            assert abs(s.pore_pressure - 0.5 * 15.0 * 20.0) <= 1e-9, \
                 s.pore_pressure
 
     def test_the_water_of_a_generalized_child(self):
         """A Generalized Anisotropic lower material that does not take the
-        parent's water reads its child's Ru, times the PARENT's weight
-        (D230): 0.3 × 21 × 20 = 126 kPa, not 0.3 × 18 × 20; and says whose
-        water it read."""
+        parent's water reads its child's Ru (D230), times the weight of the
+        column over the base, the 20 m of the upper layer (D249):
+        0.3 × 15 × 20 = 90 kPa; not the child's weight, 0.3 × 18 × 20, nor
+        the parent's over the whole depth, 0.3 × 21 × 20 = 126 (the value
+        until v0.1.532); and says whose water it read."""
         from ogr_core.materials import Material, MohrCoulomb, PorePressureType
         from ogr_core.materials.builtin_models import GeneralizedAnisotropic
         p, _ = _block(UPPER, LOWER, 30.0, 10.0)
@@ -602,7 +607,7 @@ class TestTheCandidateReadsItsOwnMaterial:
         assert on
         for s in on:
             assert s.material is lo and s.water_material is child
-            assert abs(s.pore_pressure - 0.3 * 21.0 * 20.0) <= 1e-9, \
+            assert abs(s.pore_pressure - 0.3 * 15.0 * 20.0) <= 1e-9, \
                 s.pore_pressure
 
     def test_its_suction(self):
