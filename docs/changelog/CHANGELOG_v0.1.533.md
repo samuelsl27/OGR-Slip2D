@@ -86,3 +86,27 @@ El cambio está en el núcleo, no aquí. Este programa sube la fijación, corrig
 ## 4. Interfaz (guía de interfaz)
 
 No aplica: no hay acción, diálogo, mensaje ni control nuevos, y ningún texto nuevo visible.
+
+## 5. Cierre de D249, 2026-11-29
+
+- **El banco**, con 0.1.533 instalado (33bad68, ogr-core 0.2.17):
+  - `verificar_cierres.py D249 D457 D466` de la raíz da CUBIERTO POR TEST en las tres.
+  - La raíz entera da 216 comprobaciones y 38 bajadas apartadas: las 38 de D471, las mismas, ni una más.
+  - El 02 entero en seco tampoco tiene ninguna bajada de esta versión. Todas son anteriores: las de la spec 010
+    (código que ya no está en el repositorio) y dos más, D261 y D69, que van en la lista de abajo.
+  - Los pasos siguientes:
+    1. `instantanea.py 0.1.533` en la raíz;
+    2. `retirar_cerrados.py --escribir D249`, que retira 1 sección y escribe 1 renglón en el índice;
+    3. la poda de `PAQUETES`: P4 queda vacío;
+    4. el tachado de D249 en la cadena de P4;
+    5. `generar_prompts.py`: 21 prompts, y las 2 FALTA, D469 y D470, son anteriores.
+  - `auditoria_invariantes.py` da 0 ERROR en la raíz y en el 02. Después, `instantanea.py 0.1.533 --forzar` en la raíz,
+    y en el 02 su instantánea 0.1.533, porque cambió su `elegibilidad_critica_d155.py`.
+- **Dos bajadas del 02 que no son de esta versión, dichas sin tocar nada (regla 6):**
+  - **D261.** `_tools/sonda_d261.py 0` revienta con `AnalysisNotConfigured: The Optimize Surfaces tolerance must be a
+    positive number, got 0.0`. La sonda pide una tolerancia 0, que 0.1.531 empezó a rechazar a propósito: el criterio
+    de cierre lleva roto desde 0.1.531, y no lo vio nadie porque aquella versión no corrió el VC del 02 entero.
+  - **D69.** `02_Slide2_Problema092/resultados_modelo_sin_conexion.json` no declara el borde de
+    `bishop_simplified`. El archivo es del 2026-11-28, anterior a esta tanda.
+- **La fila de Slip2D en `docs/consumidores.md` de OGR-Core** se corrige allí: OGR Slip2D fija v0.2.17 desde su
+  v0.1.533.
