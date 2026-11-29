@@ -304,10 +304,22 @@ def _pair_off(tighten=True, settle=True):
     the restoring is written out (rule 5). A tree without the switches has
     nothing to turn off, and there the CONTROL cases still mean what they say
     while the discriminating ones fail — which is the point of them.
+
+    v0.1.535 (D254) — and the retry of ``LAMBDA_UNCLOSED_REFINE`` goes off
+    with them. This file is about the exit that answers ``lambda_not_closed``,
+    and since 0.1.535 that exit re-solves the surface once with the branches
+    converged a hundred times tighter. On this witness the retry CLOSES, at
+    0.559400 — the side the header above measured every tight tolerance
+    closing on ("the tight ones close near 0.5594"), which is the premature
+    acceptance being undone exactly as the refutation predicts. Left on, the
+    witness would stop producing the state every case here is about; that it
+    closes, and where, is asserted in
+    ``tests/test_lambda_unclosed_refine_v1535.py``.
     """
     import ogr_slip2d.interslice as interslice
     keep_t = getattr(interslice, "BRANCH_PAIR_TIGHTEN", None)
     keep_s = getattr(interslice, "BRANCH_PAIR_SETTLE", None)
+    keep_r = getattr(interslice, "LAMBDA_UNCLOSED_REFINE", None)
     if keep_t is None or keep_s is None:
         yield
         return
@@ -315,11 +327,15 @@ def _pair_off(tighten=True, settle=True):
         interslice.BRANCH_PAIR_TIGHTEN = False
     if settle:
         interslice.BRANCH_PAIR_SETTLE = False
+    if keep_r is not None:
+        interslice.LAMBDA_UNCLOSED_REFINE = False
     try:
         yield
     finally:
         interslice.BRANCH_PAIR_TIGHTEN = keep_t
         interslice.BRANCH_PAIR_SETTLE = keep_s
+        if keep_r is not None:
+            interslice.LAMBDA_UNCLOSED_REFINE = keep_r
 
 
 def _adjacent(lam, k=6):

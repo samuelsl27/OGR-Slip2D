@@ -201,7 +201,9 @@ class GLEMorgensternPrice(LEMMethod):
                  for x in self._boundary_x(slices)]
         system = GLESystem(
             s_list, shape, kh, kv, slide_sign, circle_R, circle_yc, sup, axis,
-            tolerance=self.tolerance, initial_fos=self.initial_fos,
+            # v0.1.535 (D254) -- see the twin line in spencer.py.
+            tolerance=self.tolerance * self._inner_tolerance_factor,
+            initial_fos=self.initial_fos,
             # v0.1.173 (D117) — see the twin line in spencer.py. The floor is
             # ``branch_budget``'s and not this call's, deliberately.
             max_passes=branch_budget(self.max_iterations),
@@ -550,7 +552,7 @@ class GLEMorgensternPrice(LEMMethod):
         # v0.1.106 — see ``Spencer.compute_fos``: the flag is a property of
         # the state returned, not of the pass that found it.
         inadmissible = force is None or not thrust_is_admissible(force)
-        return LEMResult(
+        result = LEMResult(
             fos=0.5 * (ff_final + fm_final),
             converged=converged,
             iterations=iterations,
@@ -647,6 +649,13 @@ class GLEMorgensternPrice(LEMMethod):
                                      force.boundary_x)),
             }),
         )
+        # v0.1.535 (D254) -- see the twin exit of ``Spencer.compute_fos``
+        # and ``interslice.LAMBDA_UNCLOSED_REFINE``.
+        if not converged:
+            return interslice.refine_unclosed_lambda(
+                self, _UNDECORATED_COMPUTE, project, surface, slices,
+                result)
+        return result
 
     # ------------------------------------------------------------------
     @staticmethod
@@ -677,3 +686,7 @@ class GLEMorgensternPrice(LEMMethod):
         search read λ from the second positional argument.
         """
         return system.branches(lam)
+
+
+#: v0.1.535 (D254) -- see the twin line at the end of spencer.py.
+_UNDECORATED_COMPUTE = GLEMorgensternPrice.compute_fos.__wrapped__

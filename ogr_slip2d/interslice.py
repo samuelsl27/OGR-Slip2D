@@ -1676,6 +1676,122 @@ LAMBDA_EDGE_RECOVERY = True
 #: bit. See ``docs/audits/lambda_floor_v1184.md``.
 LAMBDA_BRACKET_FLOOR_CUT = True
 
+#: v0.1.535 (D254) -- the switch that re-solves, once, a surface whose lambda
+#: search did not close (``lambda_not_closed``), with the two branches
+#: converged :data:`UNCLOSED_REFINE_FACTOR` times tighter than the outer
+#: tolerance.
+#:
+#: WHY THE BRACKET DOES NOT CLOSE. :class:`GLESystem` stops each branch at
+#: ``|F_new - F_old| < tolerance``, the SAME tolerance the outer search closes
+#: ``|g| = |F_f - F_m|`` against. A fixed-point iteration contracting at a
+#: rate r stops up to ``tol * r / (1 - r)`` away from its root (Isaacson and
+#: Keller 1966, section 3.1), so with r close to one the branch values carry
+#: an error larger than the band the outer loop is trying to land in, and
+#: which side of it they land on depends on where the branch started. On the
+#: four-vertex candidate of Sarma problem 3 (tolerance 0.005) F_m jumps from
+#: 1.839938 to 1.799984 across two adjacent doubles of lambda 0.507382 while
+#: both values, converged to 1e-9, are 1.80294: g is discontinuous at the
+#: inner tolerance and continuous below it, and the secant halves the bracket
+#: to 1.4e-15 -- thirteen ulps, short of the floor of
+#: :data:`LAMBDA_BRACKET_FLOOR_CUT` -- until ``max_iterations`` runs out,
+#: without ever crossing a root that is not there.
+#:
+#: WHY ONLY THERE, AND WHY THE SAME OUTER TOLERANCE. Tightening the inner
+#: tolerance everywhere would move every surface that closes today; this
+#: fires only on the exit that answers ``lambda_not_closed``, where nothing
+#: is published, whether the bracket reached the floor of the double or ran
+#: out of iterations wide. No width constant: the census closes surfaces of
+#: both kinds and the failure it repairs is the same. The root is
+#: still accepted at ``|g| < tolerance``: the setting keeps meaning what it
+#: says, and the recovered factor carries exactly the uncertainty of a factor
+#: that closed at the first attempt. Measured on the candidate: at the lambda
+#: the retry returns, both branches converged to 1e-10 differ by 8e-4..2.3e-3
+#: for the factors 0.1, 0.01 and 0.001, all inside 0.005 -- the identity of
+#: D146 holds. The factors themselves (1.5735, 1.5913, 1.5939) spread inside
+#: the band the outer tolerance allows where g is flat in lambda; with both
+#: tolerances at 1e-6 the root is 1.563770.
+#:
+#: MEASURED ON THE BANK (0.1.534, every Spencer and GLE evaluation of 182 and
+#: 141 models, ``_auditoria/P2_D143_D254/censo_0.1.534*.md`` of the bank
+#: root): 2730 Spencer and 1480 GLE surfaces fail to close lambda, none of
+#: them a critical. At 0.01 the retry closes 652 and 87 by the bracketed
+#: exit; 6 and 1 more would have "closed" by the reserve exit, which is why
+#: that exit does not count (see below). The one minimum that moves is the Block Search of Sarma problem 3 under
+#: Spencer, 2.224077 -> 1.5913, where the surface it had lost is the critical
+#: of Bishop.
+#:
+#: Read at call time as ``interslice.LAMBDA_UNCLOSED_REFINE`` with the mould
+#: of :data:`BRANCH_RESCUE`; off, the lambda search is v0.1.534 bit for bit.
+LAMBDA_UNCLOSED_REFINE = True
+
+#: v0.1.535 (D254) -- how much tighter than the outer tolerance the branches
+#: of the retry converge. Two orders below the band ``|g| < tolerance`` the
+#: branch error stops deciding which side of the root a lambda lands on; the
+#: bank census closes nearly the same surfaces at 0.1, 0.01 and 0.001 (551,
+#: 545 and 544 of Spencer's 592 narrow ones) and 0.01 is the margin, not the
+#: cheapest.
+UNCLOSED_REFINE_FACTOR = 0.01
+
+
+def refine_unclosed_lambda(method, raw_compute, project, surface, slices,
+                           first):
+    """Re-solve a surface whose lambda search did not close (v0.1.535,
+    D254).
+
+    ``first`` is the ``lambda_not_closed`` result of the bracketed exit of
+    Spencer or GLE; ``raw_compute`` is the method's undecorated
+    ``compute_fos``. The retry runs the whole lambda search again
+    with :class:`GLESystem` converging its branches at ``tolerance *``
+    :data:`UNCLOSED_REFINE_FACTOR` and the outer acceptance untouched. A
+    retry that closes is returned with ``lambda_refined_tolerance`` in its
+    ``details``; one that does not leaves ``first`` exactly as it was. Never
+    recursive: inside the retry the factor sits on the method instance, so a
+    second failure answers ``lambda_not_closed`` straight away, whatever the
+    factor's value.
+
+    The fixed-point stopping error that motivates it is the classical bound
+    ``tol * r / (1 - r)`` (Isaacson and Keller 1966, Analysis of Numerical
+    Methods, section 3.1).
+    """
+    # Inside a retry the factor sits on the instance; that, and not its
+    # VALUE, is what stops a second one -- with a factor of one the value
+    # test recursed without end (caught by its own test). A factor other
+    # than one set from outside keeps the retry out too.
+    if (not LAMBDA_UNCLOSED_REFINE
+            or "_inner_tolerance_factor" in vars(method)
+            or method._inner_tolerance_factor != 1.0):
+        return first
+    method._inner_tolerance_factor = UNCLOSED_REFINE_FACTOR
+    try:
+        again = raw_compute(method, project, surface, slices)
+    except ArithmeticError:
+        # The first attempt carried a factor; an overflow that only the
+        # tighter branches reach must not turn it into ``non_physical``.
+        return first
+    finally:
+        # Back to the class default rather than an instance attribute of 1:
+        # nothing about this one solve may outlive it on the object.
+        vars(method).pop("_inner_tolerance_factor", None)
+    # Only a root closed by the BRACKETED exit counts. The retry re-runs the
+    # whole search, grid included, and tighter branches can remove the sign
+    # change the first attempt bracketed on branch noise; the search then
+    # leaves by the reserve exit, whose ``converged`` is ``residual <
+    # FALLBACK_RESIDUAL_LIMIT`` -- 0.02, four times the 0.005 of the case
+    # that motivates this -- and accepting it would publish a factor the
+    # outer tolerance never admitted. Found by the adversarial review of
+    # 0.1.535; not reproduced on 1350 perturbed Sarma 3 surfaces.
+    if (again is None or again.fos is None or not again.converged
+            or again.details.get("lambda_search_fell_back")):
+        return first
+    again.details["lambda_refined_tolerance"] = (
+        method.tolerance * UNCLOSED_REFINE_FACTOR)
+    # ``iterations`` and the counters of ``details`` are the retry's own, the
+    # solve that produced the factor; what the first attempt spent is kept
+    # here rather than added in, so neither number changes meaning.
+    again.details["lambda_first_attempt_iterations"] = int(first.iterations)
+    return again
+
+
 #: v0.1.185 (D156) -- the switch that makes the RESERVE exit of Spencer and
 #: GLE derive ``admissible`` from the state it RETURNS, the way the bracketed
 #: exit has done since v0.1.106.

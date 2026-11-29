@@ -617,6 +617,13 @@ class LEMMethod(ABC):
     #: included, has it.
     _envelope_stress: Optional[list] = None
 
+    #: v0.1.535 (D254) -- what Spencer and GLE multiply ``tolerance`` by for
+    #: the convergence of their two inner branches. One everywhere except
+    #: inside ``interslice.refine_unclosed_lambda``, which sets it for one
+    #: retry and puts it back; the outer acceptance ``|g| < tolerance`` never
+    #: reads it. A class default for the same reason as the line above.
+    _inner_tolerance_factor: float = 1.0
+
     def _imposed_stress(self, i: int) -> Optional[float]:
         """The stress slice ``i`` is to be linearised at, or None for the
         Fellenius estimate (v0.1.213, D84). Signed: the caller clips it at

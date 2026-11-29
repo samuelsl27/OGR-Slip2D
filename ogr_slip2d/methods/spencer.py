@@ -111,7 +111,10 @@ class Spencer(LEMMethod):
         system = GLESystem(
             s_list, [1.0] * (len(s_list) + 1), kh, kv, slide_sign,
             circle_R, circle_yc, sup, axis,
-            tolerance=self.tolerance, initial_fos=self.initial_fos,
+            # v0.1.535 (D254) -- the factor is one except in the retry of
+            # ``interslice.refine_unclosed_lambda``.
+            tolerance=self.tolerance * self._inner_tolerance_factor,
+            initial_fos=self.initial_fos,
             # v0.1.173 (D117) — until this version ``max_iterations`` bounded
             # the λ secant below and nothing else, while the fixed point this
             # method actually solves ran on a constant the settings could not
@@ -531,7 +534,7 @@ class Spencer(LEMMethod):
         # bracketing samples did not share, so "the strict pass found this"
         # is not the same claim as "this answer is admissible".
         inadmissible = force is None or not thrust_is_admissible(force)
-        return LEMResult(
+        result = LEMResult(
             fos=0.5 * (ff_final + fm_final),
             converged=converged,
             iterations=iterations,
@@ -655,6 +658,15 @@ class Spencer(LEMMethod):
                                      force.boundary_x)),
             }),
         )
+        # v0.1.535 (D254) -- a lambda search that did not close is
+        # re-solved once with the branches converged tighter than the
+        # outer tolerance; see
+        # ``interslice.LAMBDA_UNCLOSED_REFINE``.
+        if not converged:
+            return interslice.refine_unclosed_lambda(
+                self, _UNDECORATED_COMPUTE, project, surface, slices,
+                result)
+        return result
 
     # ==================================================================
     # Inner solver — the two GLE branches at one lambda
@@ -687,6 +699,15 @@ class Spencer(LEMMethod):
 
 
 # ----------------------------------------------------------------------
+#: v0.1.535 (D254) -- the body of ``Spencer.compute_fos`` under its envelope
+#: decorator, taken ONCE at import: the retry of
+#: ``interslice.refine_unclosed_lambda`` re-runs the lambda search and not the
+#: envelope loop, and reading ``Spencer.compute_fos.__wrapped__`` at call time
+#: broke on the first spy that wrapped the class attribute (the bank's A/B
+#: tools all do).
+_UNDECORATED_COMPUTE = Spencer.compute_fos.__wrapped__
+
+
 def _base_forces(system, force):
     """Per-slice base normal, mobilised shear and available strength.
 
