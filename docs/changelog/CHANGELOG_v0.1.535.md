@@ -27,7 +27,7 @@ una ficha nueva, **D473**: un `min_lambda` por debajo de −1,5 no hace nada.
   - Con `min_lambda` = −1,5, las superficies encuentran una **segunda raíz con λ negativo**. Hoy pasa como convergida
     y admisible, y casi siempre está más abajo: bajan de F 39 805 de Spencer (39 799 de ellas con λ < −0,1) y
     18 956 de GLE (18 948);
-  - el mínimo de las evaluaciones baja en 38 modelos de Spencer y en 23 de GLE, y donde hay referencia publicada se
+  - el mínimo de las evaluaciones baja en 37 modelos de Spencer y en 23 de GLE, y donde hay referencia publicada se
     aleja de ella:
 
     | modelo | método | hoy | con −1,5 | publicado |
@@ -165,3 +165,31 @@ que pasan son los de control.
 serie en verde fue hace 90 commits (7aff40b): todavía no toca.
 
 Versión en siete sitios.
+
+## 4. Cierre de D143 y D254, 2026-11-29
+
+- **`d143()` y `d254()` en el `verificar_cierres.py` de la raíz**, junto al censo que leen:
+  - D143 da **CIERRE DOCUMENTAL**. Lee el resumen del censo (`_auditoria/P2_D143_D254/resumen_0.1.534.json`, de
+    `_tools/resumen_censo_d143_d254.py`) y comprueba en vivo que la rejilla empieza en −0,1. Con el árbol de 0.1.534
+    sale igual, que es lo que toca a un cierre documental: el motor no cambia;
+  - D254 da **CUBIERTO POR TEST**: la candidata del modelo del banco cierra en 1,591288, con las ramas a 10⁻¹⁰ en
+    |g| = 2,1·10⁻³ < 0,005; apagado vuelve `lambda_not_closed`; `SARMA3_BLOQUE_0.1.535` está sin
+    `lambda_not_closed` en Spencer. Contra el árbol de 0.1.534 (worktree de 14200a7, con el `ogr_slip2d` importado
+    de él) sale **SIGUE ABIERTO**.
+- **Una corrección a la sección 0:** los mínimos de Spencer que baja −1,5 son **37**, no 38. La primera cuenta
+  incluía Sarma 3, que solo se movía con el afinado de D254 (su mínimo con −1,5 es el de hoy).
+- **El censo crudo va fuera de la instantánea.** Los `.jsonl` y `.json` (520 MB) pasan a
+  `_auditoria/P2_D143_D254_crudo/`, que entra en `FUERA_DE_AUDITORIA` de `_tools/instantanea.py`, por la misma
+  razón que `COMPUTO`. El resumen, los `.md` y los registros se quedan en `_auditoria/P2_D143_D254/` y sí se
+  copian; el censo y el resumen escriben y leen ya de la carpeta nueva.
+- **D473 abierta** (P2, sin versión): un `min_lambda` por debajo de −1,5 no hace nada.
+- **Pasos del banco:**
+  1. `instantanea.py 0.1.535` de la raíz (2284 archivos, 81,1 MB);
+  2. `retirar_cerrados.py --escribir D143 D254`: 2 secciones y 2 renglones en el índice;
+  3. `PAQUETES` de P2 podado a D465 y D473, y la cadena tachada;
+  4. `generar_prompts.py`: 18 prompts. Hay 3 FALTA: D469 y D470, que son anteriores, y D473, que es nueva y no
+     tiene prompt largo;
+  5. `auditoria_invariantes.py`: 0 ERROR en la raíz y en el 02;
+  6. `instantanea.py 0.1.535 --forzar`.
+- **Pendiente de la tanda:** los dos `verificar_cierres.py` enteros en seco se corren al cerrar D465, que es el
+  siguiente cambio de motor. Así una sola corrida cubre las dos versiones.
