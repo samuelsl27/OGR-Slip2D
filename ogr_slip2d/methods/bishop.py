@@ -365,6 +365,21 @@ class BishopSimplified(LEMMethod):
             # tests/test_convergence_tolerance_v198.py) is about ITERATES; it
             # says nothing about the first step, so the first step does not
             # get to end the iteration.
+            #
+            # v0.1.534 (D169) -- the step is ABSOLUTE on purpose: the
+            # reference documents its tolerance as the difference of factor
+            # of safety between two successive iterations, and the bank's
+            # .ogr files carry the tolerance of each problem's statement. What
+            # that lets through is a factor that approaches the tolerance
+            # itself: on 0.0023 a step of 1e-3 is 43 %. The one surface known
+            # to reach that (D168's scarp) did so because of the sense of
+            # sliding, fixed in ``general_slide_sense``; a relative step
+            # would not have given it a factor either (its relative step
+            # stayed at 0.27 for ever). Measured over the bank's non-circular
+            # populations (`_auditoria/D169_parada/` of manual 02): no
+            # surface below 0.1, and of the ones below 1, a relative step
+            # tol*min(1, F) moves a few by up to 0.11 % -- all in one model
+            # at tolerance 0.005, none of them a minimum.
             if it > 1 and abs(new_fos - fos) < self.tolerance:
                 fos = new_fos
                 converged = True
@@ -466,6 +481,10 @@ class BishopSimplified(LEMMethod):
 
         # Detect sliding direction from the un-seismic driving moment
         slide_sign = slide_sense(slices, kv)
+        # v0.1.534 (D168) -- off a circle, the sense the moment balance turns
+        # in; see ``general_slide_sense``.
+        if GENERAL_SENSE_FROM_ROTATION and not isinstance(surface, SlipCircle):
+            slide_sign = general_slide_sense(project, surface, slices, kh, kv)
 
         # v0.1.64 — support terms, resolved with their SIGNS. The sliding
         # sense has to be known first, which is why this moved below the
@@ -725,6 +744,56 @@ def slide_sense(slices, kv: float) -> float:
         for s in slices
     )
     return 1.0 if driving_raw >= 0 else -1.0
+
+
+#: v0.1.534 (D168) -- the general branch takes its sense of sliding from the
+#: rotation of the moment balance (``general_slide_sense``) instead of from
+#: ``slide_sense``. Off, for the A/B: the v0.1.533 behaviour.
+GENERAL_SENSE_FROM_ROTATION = True
+
+
+def general_slide_sense(project, surface, slices, kh: float,
+                        kv: float) -> float:
+    """Bishop's sense of sliding on a surface that is NOT a circle: the
+    sense the moment balance about the axis turns in (v0.1.534, D168).
+
+    Bishop's base shear enters the general branch twice, and it is one
+    force: in each slice's vertical equilibrium, ``N cos a + (S/F) sin a =
+    W`` with ``a = slide_sign * base_angle``, which gives the normal and
+    m_alpha; and in the moment balance about the axis (Fredlund and Krahn
+    1977), where ``moment_balance.moment_geometry`` gives it a direction per
+    slice from the rotation of the block, ``rotation_sense``. The two have
+    to push the same way.
+
+    ``slide_sense`` -- the sign of ``sum W(1 + kv) sin a`` -- is the CIRCLE's
+    reading of that sense. On a circle ``sin a = (x - xc)/R``, so the sum is
+    minus the weight's moment about the centre over R and the two readings
+    are the same thing. On a polyline they are not, and they can disagree:
+    on the phi = 0 scarp of the bank's D168 (36 m at beta, ends fixed at
+    (20, 30) and (100, 10)) the sum changes sign between 76.445 and 76.45
+    deg while the block keeps turning the same way. Up to v0.1.533 the
+    shear of all 30 slices then pushed one way in the vertical equilibrium
+    and the other in the moment balance, the equation had no positive root,
+    and the iteration crawled to the spurious fixed point F = 0 (where the
+    normals go as 1/F): 0.0044 at 76.45 deg after 0.8203 at 76.445, and
+    0.002303 at 78 deg, converged and admitted by the m-alpha check. With
+    this sense: 0.8205 and 0.8962. In the bank's non-circular Bishop
+    searches 1001 of 160 185 evaluated surfaces had the two readings
+    opposite, none of them a minimum, and none would have become one
+    (`_auditoria/D168_normal/` of manual 02).
+
+    The weights are the ones the moment balance itself is built with
+    (``slice_forces(s, kh, kv).w_total``) and the axis the one it turns
+    about (``axis_for``), so the sense returned is exactly ``-rotation`` of
+    that balance. The sign convention: ``rotation_sense`` is +1 for a block
+    whose weight turns it counter-clockwise, which for a base angle measured
+    as ``atan(dy/dx)`` is ``slide_sign = -1`` -- the same pairing as on a
+    circle.
+    """
+    from ..moment_balance import axis_for, rotation_sense
+    s_list = slices.slices if hasattr(slices, "slices") else slices
+    weights = [slice_forces(s, kh, kv).w_total for s in s_list]
+    return -rotation_sense(axis_for(project, surface), s_list, weights)
 
 
 def circle_driving_sum(slices, circle, kh: float, kv: float,

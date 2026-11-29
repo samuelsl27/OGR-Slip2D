@@ -497,6 +497,21 @@ def _positioned_slices(rows, top_y: float = 0.0):
     assumed here — and ``top_y`` is shown to be inert below rather than
     asserted to be, because it is the one quantity in this file that is
     not published.
+
+    v0.1.534 (D168) -- the base angle is the CHORD's, ``atan(dy/dx)``,
+    which is what the program's slicer writes, and not the book's alpha.
+    The book marches from the crest and counts alpha positive where the
+    base drives, so on this surface, which descends left to right from the
+    crest, its alpha is MINUS the chord's angle (``_surface_from_the_table``
+    builds the surface with ``dy = -b tan(alpha)``). Up to v0.1.533 the
+    slices carried the book's sign over the chord's coordinates. Nothing
+    noticed while the only reader of the sign was Bishop's ``sum W sin a``,
+    which reads the angles alone. Once the general branch took its sense
+    from the moment balance, which reads the coordinates, the two frames
+    met in one equation and Bishop gave 1.0148 instead of 1.1279. In the
+    slicer's convention it gives 1.1279 under both rules, Spencer 1.1744
+    instead of 1.1751, and GLE 1.1561 instead of 1.1560.
+    ``test_the_angle_is_the_chord_s`` holds it.
     """
     from ogr_slip2d.slicer import Slice
     xs, ys = _surface_from_the_table()
@@ -506,7 +521,7 @@ def _positioned_slices(rows, top_y: float = 0.0):
             index=i, x_centre=0.5 * (xs[i] + xs[i + 1]), width=b,
             base_x_left=xs[i], base_x_right=xs[i + 1],
             base_y_left=ys[i], base_y_right=ys[i + 1],
-            base_angle=math.radians(ad), base_length=ell,
+            base_angle=-math.radians(ad), base_length=ell,
             top_y_left=top_y, top_y_right=top_y,
             weight=W, pore_pressure=0.0,
             water_weight=0.0, water_force_h=0.0,
@@ -568,3 +583,41 @@ class TestSpencerFindsBothNumbersTheBookPublishes:
         answers = {_spencer(JB_F729, top).fos
                    for top in (-18.0, 0.0, 6.0, 12.0, 100.0)}
         assert len(answers) == 1, answers
+
+
+class TestThePositionedSlicesUseTheSlicersConvention:
+    """v0.1.534 (D168). The slices placed on the reconstructed surface are
+    read by methods that take their angle from ``base_angle`` and their
+    moment arms from the coordinates, so the two have to be one geometry:
+    the slicer's ``atan(dy/dx)`` of the chord. They were not until
+    v0.1.533 (see ``_positioned_slices``)."""
+
+    def test_the_angle_is_the_chord_s(self):
+        for s in _positioned_slices(JB_F729):
+            chord = math.atan2(s.base_y_right - s.base_y_left,
+                               s.base_x_right - s.base_x_left)
+            assert abs(s.base_angle - chord) < 1e-9, (s.index,
+                                                      s.base_angle, chord)
+
+    def test_bishop_does_not_depend_on_which_reading_of_the_sense(self):
+        """With one geometry, the circle's reading of the sense
+        (``sum W sin a``) and the moment balance's agree, so the switch of
+        v0.1.534 cannot move this surface."""
+        from ogr_core.project import Project
+        from ogr_slip2d.methods import bishop
+        from ogr_slip2d.slicer import Slices
+
+        def fos():
+            return bishop.BishopSimplified().compute_fos(
+                Project(), _slip_surface(),
+                Slices(_positioned_slices(JB_F729))).fos
+
+        old = bishop.GENERAL_SENSE_FROM_ROTATION
+        try:
+            bishop.GENERAL_SENSE_FROM_ROTATION = True
+            on = fos()
+            bishop.GENERAL_SENSE_FROM_ROTATION = False
+            off = fos()
+        finally:
+            bishop.GENERAL_SENSE_FROM_ROTATION = old
+        assert on == off, (on, off)

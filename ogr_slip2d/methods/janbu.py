@@ -234,7 +234,8 @@ class JanbuSimplified(LEMMethod):
                        else msg.failure(msg.NON_FINITE_FOS)),
                 )
             # v0.1.100 — not on the first pass; see
-            # ``BishopSimplified._general_moment_fos``.
+            # ``BishopSimplified._general_moment_fos``. v0.1.534 (D169) — and
+            # an ABSOLUTE step on purpose, for the reasons written there.
             if it > 1 and abs(new_fos - fos) < self.tolerance:
                 fos = new_fos
                 converged = True

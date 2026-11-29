@@ -46,8 +46,9 @@ THE ANCHORS ARE IDENTITIES, NOT SNAPSHOTS.
 * and the sweep is asserted by ORDER, not by value.
 
 ONE THING THE SWEEP FOUND that is not part of D114 and is reported
-rather than measured around: past 76 deg the general recursion has no
-usable fixed point. See ``TestPastTheCeilingTheRecursionStopsMeaning``.
+rather than measured around: past 76 deg the general recursion had no
+usable fixed point. It was the sense of sliding, fixed in v0.1.534 (D168).
+See ``TestPastTheCeilingTheRecursionStopsMeaning``.
 """
 from __future__ import annotations
 
@@ -364,35 +365,34 @@ class TestThePublishedCaseIsTheModestEnd:
 
 # ======================================================================
 class TestPastTheCeilingTheRecursionStopsMeaning:
-    """Found by the sweep, reported rather than measured around.
+    """Found by the sweep in v0.1.190, pinned so that no later version
+    could change it without saying so; v0.1.534 changes it and says so.
 
-    At 77 deg and beyond the general recursion still reports
-    ``converged=True`` and a factor, and the factor is not a solution:
-    redoing the pass at it moves it by tens of per cent. It is declared
-    converged because the stopping rule is an ABSOLUTE step against
-    ``tolerance`` (1e-3), and on a factor of 3.7e-3 that is a 27 % step.
-    Tightening the tolerance to 1e-8 walks the same surface down to
-    2.6e-8, the same with 30, 60 and 120 slices.
-
-    Both halves are reported and neither is fixed here: they are defects
-    D168 and D169 of the verification bank. This class pins the symptom
-    so a later version cannot quietly change it without saying so.
+    Until v0.1.533, at 77 deg and beyond the general recursion reported
+    ``converged=True`` and a factor that was not a solution: redoing the
+    pass at it moved it by tens of per cent, and tightening the tolerance
+    walked it down to 2.6e-8. The cause was not the normal's moment as
+    such (D168 of the verification bank, re-measured in v0.1.534): past
+    76.445 deg ``sum W sin a``, the sense of sliding the branch read, had
+    changed sign while the block kept turning the same way, so the shear
+    pushed one way in each slice's vertical equilibrium and the other in
+    the moment balance, and the iteration crawled to the spurious F = 0.
+    The absolute stopping step (D169) is why it was called converged.
+    Since v0.1.534 the general branch takes its sense from the moment
+    balance (``bishop.general_slide_sense``), and the wall is gone:
+    ``tests/test_bishop_general_slide_sense_v1534.py``.
     """
 
-    def test_the_sweep_has_a_wall_and_it_is_past_the_ceiling(self):
-        from ogr_slip2d.checks import M_ALPHA_LIMIT
+    def test_the_sweep_has_no_wall_up_to_the_ceiling(self):
+        """Was ``test_the_sweep_has_a_wall_and_it_is_past_the_ceiling``
+        (77 and 78 deg unusable) up to v0.1.533."""
+        good = [b for b in (70, 72, 74, 75, 76, 77, 78)
+                if _usable(_row(float(b)))]
+        assert good == [70, 72, 74, 75, 76, 77, 78], good
 
-        good = [b for b in (70, 72, 74, 75, 76) if _usable(_row(float(b)))]
-        bad = [b for b in (77, 78) if not _usable(_row(float(b)))]
-        assert good == [70, 72, 74, 75, 76], good
-        assert bad == [77, 78], bad
-        # And the wall is past the m-alpha ceiling, so the check is not
-        # what keeps those surfaces out: it admits them.
-        assert min(bad) > math.degrees(math.acos(M_ALPHA_LIMIT)) - 2.0
-
-    def test_a_collapsed_factor_is_still_reported_as_converged(self):
-        """The symptom of D169, stated as the gap between the absolute
-        rule and the relative error it allows."""
+    def test_the_factor_at_78_reproduces_its_own_pass(self):
+        """Was ``test_a_collapsed_factor_is_still_reported_as_converged``
+        (a relative gap above 0.1) up to v0.1.533."""
         p = _slope(0.0)
         res, _surf = _evaluate(p, _scarp(78.0))
         assert res is not None and res.fos is not None
@@ -400,13 +400,13 @@ class TestPastTheCeilingTheRecursionStopsMeaning:
         row = _row(78.0)
         rel = abs(-row["terms"].shear / row["terms"].driving
                   - row["fos"]) / abs(row["fos"])
-        assert rel > 0.1, rel
+        assert rel < 1e-2, rel
 
     def test_and_the_m_alpha_check_admits_it(self):
-        """D168's edge: the surface clears 0.2 — by eight thousandths —
-        and the factor it returns is meaningless. The limit screens
-        arithmetic that has become untrustworthy; it does not certify
-        what survives."""
+        """D168's edge: the surface clears 0.2 — by eight thousandths. The
+        limit screens arithmetic that has become untrustworthy; it does
+        not certify what survives. (Until v0.1.533 what survived here was
+        a meaningless 0.0023; it is the factor of the method now.)"""
         from ogr_slip2d.checks import M_ALPHA_LIMIT, base_m_alphas, check_surface
 
         p = _slope(0.0)
