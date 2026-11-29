@@ -99,3 +99,26 @@ found» se leía como «la superficie ya era la óptima» sin que se hubiera com
 - Gemela en `ogr_ui`: no aplica.
 - Prueba a mano en `PRUEBAS_A_MANO.md`: la línea de estado y el panel de notas con la casilla del techo desmarcada.
   La ventana no deja fijar los extremos, así que hace falta una superficie de partida que el paseo no pueda mover.
+
+## 5. Cierre de D472, 2026-11-29
+
+- **El banco**, con 0.1.532 instalado (c2b18b6):
+  - `verificar_cierres.py D472` en el 02 sale CUBIERTO POR TEST, con 0 bajadas. Antes, contra el árbol de
+    0.1.531 (`PYTHONPATH`), salió NO SE SOSTIENE.
+  - Los pasos siguientes:
+    1. `instantanea.py 0.1.532` en el 02;
+    2. `retirar_cerrados.py --escribir D472`, que retira 1 sección y escribe 1 renglón en el índice;
+    3. la poda de `PAQUETES`: P5 queda vacío otra vez;
+    4. el tachado de D472 en la cadena de P5;
+    5. `generar_prompts.py`: 22 prompts, y las 2 FALTA, D469 y D470, son anteriores.
+  - `auditoria_invariantes.py` da 0 ERROR en la raíz y en el 02. Después, `instantanea.py 0.1.532 --forzar`.
+- **Un tropiezo.** La primera instantánea la tomé en la raíz, y D472 es del 02. Se borró esa carpeta, recién
+  creada y que nadie leía, y se tomó la del 02.
+- **D249 (P4) se midió y espera al núcleo.**
+  - El A/B en memoria (`_auditoria/P4_D249/` de la raíz) da los 7 modelos Ru del banco iguales bit a bit. Con
+    la σv de la columna, el talud de dos capas coincide a 2,2e-16.
+  - El 022 tiene columnas de dos materiales Ru con el mismo γ, que la ficha no contaba.
+  - Las decisiones de la propietaria: el γ por banda de `_column_weight`, y que todos los lectores sigan la σv
+    nueva.
+  - El encargo para OGR-Core está en `_auditoria/P4_D249/PETICION_OGR_CORE.md`.
+- Los archivos del banco tocados siguen en LF.
