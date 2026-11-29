@@ -274,6 +274,17 @@ def check_analysis_settings(project) -> list[str]:
     if _technique is not None:
         problems.append(_technique.message)
 
+    # v0.1.531 (D261) -- a tolerance the Optimize Surfaces walk can never
+    # meet (0, below 0, NaN) or always meets (+inf). The API refused the
+    # first three with a bound of its own and a file or a script was taken
+    # without a word; this is the core's rule, which the API asks too.
+    # Asked always, as the technique is: the menu's Optimize reads it with
+    # the search's checkbox off.
+    from ogr_core.project.rules import optimize_tolerance_refusal
+    _tolerance = optimize_tolerance_refusal(project.settings.search)
+    if _tolerance is not None:
+        problems.append(_tolerance.message)
+
     # v0.1.261 (D262) — a grid with two overlapping Slope Limit windows,
     # whose radius rule is measured on separate windows only.
     from ogr_core.project.rules import slope_limit_windows_refusal

@@ -310,22 +310,15 @@ _SINCE = [
            'available': 'monte_carlo, latin_hypercube'}}]
 
 
-def _core_has(code):
-    from ogr_core.project.messages import REFUSALS
-    return code in REFUSALS
-
-
 #: OGR-Core 0.2.16 (D261 of this program): the rule of the Optimize Surfaces
-#: tolerance moved to the core. Only when the core in use has the code: the
-#: pinned v0.2.15 does not, and the suite has to stay green against it.
-#: When the pin moves to v0.2.16 the condition goes.
-if _core_has("rule.optimize_tolerance_not_positive"):
-    _SINCE.append(
-        {'cat': 'core',
-         'code': 'rule.optimize_tolerance_not_positive',
-         'english': 'The Optimize Surfaces tolerance must be a positive '
-                    'number, got -1.0.',
-         'args': {'value': -1.0}})
+#: tolerance moved to the core. v0.1.531 pins that core, so the sample is
+#: unconditional, and ``check_analysis_settings`` asks the rule.
+_SINCE.append(
+    {'cat': 'core',
+     'code': 'rule.optimize_tolerance_not_positive',
+     'english': 'The Optimize Surfaces tolerance must be a positive '
+                'number, got -1.0.',
+     'args': {'value': -1.0}})
 
 
 def _cat(name):
@@ -429,7 +422,8 @@ _CODED = {
     "ogr_slip2d/rapid_drawdown.py": ("check_drawdown_settings",
                                      "drawdown_gap", "wrap_for_drawdown"),
     "ogr_core/project/rules.py": (
-        "optimize_technique_refusal", "slope_limit_windows_refusal",
+        "optimize_technique_refusal", "optimize_tolerance_refusal",
+        "slope_limit_windows_refusal",
         "block_objects_refusal", "_block_label",
         "seismic_coefficient_refusal", "design_action_factors_refusal"),
     "ogr_core/loads/loads.py": ("ground_frame",),

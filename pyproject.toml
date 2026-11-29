@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ogr-slip2d"
-version = "0.1.530"
+version = "0.1.531"
 description = "OGR Slip2D — open-source slope stability and groundwater analysis (OpenGeoRock Suite)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -49,7 +49,10 @@ dependencies = [
     # layer and warns when it joins two contacts (D449).
     # v0.1.521 -- v0.2.15: the slice table of the report heads the weight
     # in kN/m, as the face table does (D455).
-    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.15",
+    # v0.1.531 -- v0.2.16: rules.optimize_tolerance_refusal, the rule of the
+    # Optimize Surfaces tolerance (D261), asked by check_analysis_settings
+    # and the API.
+    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.16",
     "numpy>=1.26",
     "scipy>=1.14",
     "shapely>=2.0",
