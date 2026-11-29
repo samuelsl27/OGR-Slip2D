@@ -678,6 +678,50 @@ _LATER = [
                 'base is not a polyline. What is reported for them is what '
                 'the search itself found.',
      'args': {'n': 1}},
+    # v0.1.532 (D472) -- a walk that did not evaluate a single trial, by the
+    # rules that turned its trials away, and the search's note of such walks
+    # (``tests/test_optimize_silent_walk_v1532.py``)
+    {'code': 'search.opt.no_trial_evaluated',
+     'english': 'The walk did not evaluate a single surface: the 60 trial '
+                'surfaces it drew in 6 passes were all turned away before '
+                'being evaluated (1 because x did not keep increasing along '
+                'the surface; 50 because a concave bend exceeded the ceiling '
+                'of 2.5°; 9 because a free end fell off the ground surface). '
+                'The walk ends where it started, and nothing shows that the '
+                'start is optimal.',
+     'args': {'passes': 6, 'drawn': 60, 'parts': [
+         {'$code': 'search.opt.turned_x_order', '$args': {'n': 1}},
+         {'$code': 'search.opt.turned_concave',
+          '$args': {'n': 50, 'ceiling': 2.5}},
+         {'$code': 'search.opt.turned_off_ground', '$args': {'n': 9}}]}},
+    {'code': 'search.opt.walks_not_evaluated',
+     'english': 'Optimize Surfaces did not evaluate a single trial surface: '
+                'what is reported is the surface the search found, not '
+                'refined and not shown to be optimal. The walk did not '
+                'evaluate a single surface: the 100 trial surfaces it drew in '
+                '10 passes were all turned away before being evaluated (100 '
+                'because they bent concave, and with Maximum Concave Angle '
+                'unticked no concave bend is allowed at all (ticking it lets '
+                'the walk try them)). The walk ends where it started, and '
+                'nothing shows that the start is optimal.',
+     'args': {'n': 1, 'walked': 1, 'first': {
+         '$code': 'search.opt.no_trial_evaluated',
+         '$args': {'passes': 10, 'drawn': 100, 'parts': [
+             {'$code': 'search.opt.turned_concave_none',
+              '$args': {'n': 100}}]}}}},
+    {'code': 'search.opt.walks_not_evaluated',
+     'english': 'Optimize Surfaces did not evaluate a single trial surface in '
+                '2 of its 3 walks: what is reported for those is the surface '
+                'the search found, not refined and not shown to be optimal. '
+                'The walk did not evaluate a single surface: the 5 trial '
+                'surfaces it drew in 5 passes were all turned away before '
+                'being evaluated (5 because x did not keep increasing along '
+                'the surface). The walk ends where it started, and nothing '
+                'shows that the start is optimal.',
+     'args': {'n': 2, 'walked': 3, 'first': {
+         '$code': 'search.opt.no_trial_evaluated',
+         '$args': {'passes': 5, 'drawn': 5, 'parts': [
+             {'$code': 'search.opt.turned_x_order', '$args': {'n': 5}}]}}}},
 ]
 
 
@@ -890,8 +934,14 @@ class TestNoSentenceWithoutItsCode:
         fn = _function(ast.parse(src), "_optimize_surfaces")
         body = ast.get_source_segment(src, fn)
         assert 'note_text(rep.notes["error"])' in body
-        assert body.count("note_text(rep.summary())") == 2
-        assert "% rep.summary()" not in body
+        # v0.1.532 (D472) -- the "No improvement found" line moved to
+        # ``no_improvement_text``, which the method calls
+        assert body.count("note_text(rep.summary())") == 1
+        assert "no_improvement_text(rep)" in body
+        helper = ast.get_source_segment(
+            src, _function(ast.parse(src), "no_improvement_text"))
+        assert helper.count("note_text(rep.summary())") == 1
+        assert "% rep.summary()" not in body + helper
 
 
 # ======================================================================

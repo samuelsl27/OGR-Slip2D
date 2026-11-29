@@ -288,8 +288,39 @@ def undo_step(description: str, attrs=None):
     return wrap
 
 
+def optimisation_task_notes(rep, warnings=()) -> list:
+    """The notes panel's lines for one run of *Optimize Surfaces...*: the
+    run's warnings, then the report's notes that are sentences.
+
+    v0.1.363 (D340) gave the panel the warnings and the failed snap; v0.1.532
+    (D472) adds the walk that did not evaluate a single trial, which said
+    nothing anywhere.
+    """
+    from ogr_slip2d.optimize import NO_TRIAL_EVALUATED
+    return list(warnings or []) + [
+        n for n in (rep.notes.get("snap"), rep.notes.get(NO_TRIAL_EVALUATED))
+        if n]
+
+
+def no_improvement_text(rep) -> str:
+    """What the status bar says when the walk did not lower the factor.
+
+    v0.1.532 (D472) -- "No improvement found" alone read as "the surface was
+    already optimal" also when the walk had not evaluated a single trial;
+    that walk now says so, and why, in the same line.
+    """
+    from ogr_slip2d.optimize import NO_TRIAL_EVALUATED
+
+    from .core_messages import note_text
+    text = tr("No improvement found: %s") % note_text(rep.summary())
+    walk = rep.notes.get(NO_TRIAL_EVALUATED)
+    if walk:
+        text += " " + note_text(walk)
+    return text
+
+
 class MainWindow(QMainWindow):
-    VERSION = "0.1.531"
+    VERSION = "0.1.532"
 
     def __init__(self) -> None:
         super().__init__()
@@ -3395,10 +3426,8 @@ class MainWindow(QMainWindow):
             return
         # v0.1.363 (D340) — the run's warnings, and the report's note that
         # the snap to the ground failed, neither of which was shown
-        snap = rep.notes.get("snap")
         n_notes = self._set_task_notes(
-            "optimize", [(None, list(warnings or []) + ([snap] if snap
-                                                       else []))])
+            "optimize", [(None, optimisation_task_notes(rep, warnings))])
         # v0.1.349 (D335) -- the report's sentences, in the reader's language
         from .core_messages import note_text
         if "error" in rep.notes:
@@ -3406,8 +3435,7 @@ class MainWindow(QMainWindow):
             return
         if not rep.improved:
             self.statusBar().showMessage(self._with_notes_hint(
-                tr("No improvement found: %s") % note_text(rep.summary()),
-                n_notes), 12000)
+                no_improvement_text(rep), n_notes), 12000)
             return
         # The optimised surface replaces the critical one in the stored
         # result, so Interpret shows what the optimisation produced

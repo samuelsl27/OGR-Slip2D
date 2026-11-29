@@ -913,16 +913,25 @@ def _walk(project, search, surface, opts, rep, rng, pts, progress_cb):
             return None if y is None else (x, y)
         return (x, base[i][1] + mag * math.sin(angle))
 
+    #: v0.1.532 (D472) -- the cheap rejections, counted by rule, for the
+    #: note a walk that never reached ``_score`` leaves behind
+    turned_away = {"x_order": 0, "concave": 0, "off_ground": 0}
+
     def _admissible(trial, i) -> bool:
         """Cheap rejections, before an evaluation is spent on them."""
         # x must stay strictly increasing: a surface that doubles back is
         # not a valid failure mechanism, and generating one would waste an
         # evaluation on a candidate the filters reject.
         if i > 0 and trial[i][0] <= trial[i - 1][0]:
+            turned_away["x_order"] += 1
             return False
         if i < len(trial) - 1 and trial[i][0] >= trial[i + 1][0]:
+            turned_away["x_order"] += 1
             return False
-        return max_concave_angle_deg(trial) <= concave_ceiling
+        if max_concave_angle_deg(trial) <= concave_ceiling:
+            return True
+        turned_away["concave"] += 1
+        return False
 
     def _score(trial):
         """Evaluate one candidate. None when it is not usable."""
@@ -967,6 +976,7 @@ def _walk(project, search, surface, opts, rep, rng, pts, progress_cb):
                     trial = list(best_pts)
                     moved = _moved(i, best_pts, angle, mag)
                     if moved is None:
+                        turned_away["off_ground"] += 1
                         continue
                     trial[i] = moved
                     if not _admissible(trial, i):
@@ -1007,6 +1017,7 @@ def _walk(project, search, surface, opts, rep, rng, pts, progress_cb):
                 trial = list(best_pts)
                 moved = _moved(i, best_pts, angle, mag)
                 if moved is None:
+                    turned_away["off_ground"] += 1
                     continue
                 trial[i] = moved
                 if not _admissible(trial, i):
@@ -1065,4 +1076,45 @@ def _walk(project, search, surface, opts, rep, rng, pts, progress_cb):
             history.clear()
             stalled = 0              # a finer step is a fresh chance here too
 
+    if rep.iterations == 0:
+        rep.notes[NO_TRIAL_EVALUATED] = _no_trial_note(
+            rep.passes, turned_away, concave_ceiling)
     return _finish(best_pts, best_fos, best_res, best_score)
+
+
+#: v0.1.532 (D472) -- the key of ``OptimizeReport.notes`` under which a walk
+#: that did not evaluate a single trial says so. The search, the menu and the
+#: agent read it there.
+NO_TRIAL_EVALUATED = "no_trial_evaluated"
+
+
+def _no_trial_note(passes, turned_away, ceiling):
+    """Why the walk returned its start without trying anything: every trial
+    it drew was turned away before ``_score``, counted by the rule that
+    turned it away.
+
+    v0.1.532 (D472) -- such a walk came back with the start, 0 iterations and
+    no note, and every door read that as "no improvement found", which a
+    reader takes to mean the start was already optimal. Nothing was compared
+    with it. The note appears only when ``rep.iterations`` is 0, so a walk
+    that evaluated even one trial says what it said before, bit for bit.
+    """
+    parts = []
+    if turned_away["x_order"]:
+        parts.append(SN.nested_search_note(SN.OPT_TURNED_X_ORDER,
+                                           n=turned_away["x_order"]))
+    if turned_away["concave"]:
+        # a ceiling of 0 is the unticked box (``settings_from_project``), and
+        # the rule that confuses most: named as such
+        if ceiling > 0.0:
+            parts.append(SN.nested_search_note(
+                SN.OPT_TURNED_CONCAVE, n=turned_away["concave"],
+                ceiling=float(ceiling)))
+        else:
+            parts.append(SN.nested_search_note(
+                SN.OPT_TURNED_CONCAVE_NONE, n=turned_away["concave"]))
+    if turned_away["off_ground"]:
+        parts.append(SN.nested_search_note(SN.OPT_TURNED_OFF_GROUND,
+                                           n=turned_away["off_ground"]))
+    return SN.search_note(SN.OPT_NO_TRIAL_EVALUATED, passes=passes,
+                          drawn=sum(turned_away.values()), parts=parts)

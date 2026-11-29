@@ -6218,6 +6218,41 @@ _DICTS: dict[str, dict[str, str]] = {
         'evaluations, {accepted} accepted':
             '{initial:.4f} → {final:.4f} ({improvement:+.4f}) en '
             '{iterations} evaluaciones, {accepted} aceptadas',
+        # v0.1.532 (D472) -- a walk that did not evaluate a single trial
+        'The walk did not evaluate a single surface: the {drawn} trial '
+        'surfaces it drew in {passes} passes were all turned away before '
+        'being evaluated ({parts}). The walk ends where it started, and '
+        'nothing shows that the start is optimal.':
+            'El recorrido no evaluó ni una superficie: las {drawn} de tanteo '
+            'que generó en {passes} pasadas se descartaron todas antes de '
+            'evaluarse ({parts}). El recorrido acaba donde empezó, y nada '
+            'indica que la de partida sea la óptima.',
+        '{n} because x did not keep increasing along the surface':
+            '{n} porque la x dejaba de crecer a lo largo de la superficie',
+        '{n} because a concave bend exceeded the ceiling of {ceiling:g}°':
+            '{n} porque un quiebro cóncavo pasaba del límite de {ceiling:g}°',
+        '{n} because they bent concave, and with Maximum Concave Angle '
+        'unticked no concave bend is allowed at all (ticking it lets the walk '
+        'try them)':
+            '{n} porque se quebraban en cóncavo, y con «Ángulo cóncavo '
+            'máximo» desmarcado no se admite ningún quiebro cóncavo (al '
+            'marcarlo, el recorrido puede probarlos)',
+        '{n} because a free end fell off the ground surface':
+            '{n} porque un extremo libre caía fuera de la superficie del '
+            'terreno',
+        'Optimize Surfaces did not evaluate a single trial surface in {n} of '
+        'its {walked} walks: what is reported for those is the surface the '
+        'search found, not refined and not shown to be optimal. {first}':
+            'Optimizar superficies no evaluó ni una superficie de tanteo en '
+            '{n} de sus {walked} recorridos: lo que se informa de ellos es la '
+            'superficie que encontró la búsqueda, sin refinar y sin que nada '
+            'indique que sea la óptima. {first}',
+        'Optimize Surfaces did not evaluate a single trial surface: what is '
+        'reported is the surface the search found, not refined and not shown '
+        'to be optimal. {first}':
+            'Optimizar superficies no evaluó ni una superficie de tanteo: lo '
+            'que se informa es la superficie que encontró la búsqueda, sin '
+            'refinar y sin que nada indique que sea la óptima. {first}',
         'its critical surface is the one the {source} search found: '
         "evaluated with this method it gives {factor:.4f}, below the "
         "{own:.4f} of this method's own search.":

@@ -2942,6 +2942,32 @@ class BaseSearch(ABC):
         self._note(_snote(SN.OPTIMISATION_LOST, walked=walked, lost=perdidas,
                           parts=partes))
 
+    @staticmethod
+    def _count_no_trial(rep, seen):
+        """``(walks, first note)`` with ``rep`` counted if its walk did not
+        evaluate a single trial (v0.1.532, D472)."""
+        from .optimize import NO_TRIAL_EVALUATED
+        note = rep.notes.get(NO_TRIAL_EVALUATED)
+        if note is None:
+            return seen
+        n, first = seen
+        return n + 1, first if first is not None else note
+
+    def _no_trial_note(self, walked: int, seen) -> None:
+        """Say that some walks did not evaluate a single trial surface, and
+        only if one did not.
+
+        v0.1.532 (D472) -- such a walk returns its start, the search finds it
+        no better than its own surface, and nothing was said: the reader
+        took the surface for optimal when nothing had been compared with
+        it. The first walk's note says which rules turned its trials away.
+        """
+        from ogr_core.messages import as_nested
+        n, first = seen
+        if n:
+            self._note(_snote(SN.OPT_WALKS_NOT_EVALUATED, n=n, walked=walked,
+                              first=as_nested(first)))
+
     def _optimize_result(self, project: Project, result) -> None:
         """Run Optimize Surfaces over what the search found.
 
@@ -3009,6 +3035,7 @@ class BaseSearch(ABC):
         best = None
         sin_resultado = sin_factor = inadmisible = 0
         motivo = None
+        sin_intento = (0, None)           # v0.1.532 (D472)
         for i, start in enumerate(targets):
             # Reported BEFORE the guards below, so a walk that comes back
             # unusable still advances the bar. With "All" this loop is the
@@ -3022,6 +3049,7 @@ class BaseSearch(ABC):
             _surface, res, rep = optimize_surface(
                 project, self, walk_start(start.surface), walk,
                 progress_cb=self.progress_cb if len(targets) == 1 else None)
+            sin_intento = self._count_no_trial(rep, sin_intento)
             if res is None or not res.is_valid:
                 # v0.1.187 — these were ONE silent ``continue``, and the
                 # silence is the defect: the menu action of the interface
@@ -3047,6 +3075,7 @@ class BaseSearch(ABC):
 
         self._optimisation_note(len(targets), sin_resultado, sin_factor,
                                 inadmisible, motivo)
+        self._no_trial_note(len(targets), sin_intento)
         if best is None:
             return
         # Only worth reporting when it beat what the search found: an
@@ -3090,6 +3119,7 @@ class BaseSearch(ABC):
         improved = None
         sin_resultado = sin_factor = inadmisible = 0
         motivo = None
+        sin_intento = (0, None)           # v0.1.532 (D472)
         for i, r in enumerate(result.minima):
             if self.progress_cb is not None and len(result.minima) > 1:
                 self.progress_cb(i + 1, len(result.minima))
@@ -3100,6 +3130,7 @@ class BaseSearch(ABC):
                     project, self, start, opts,
                     progress_cb=(self.progress_cb
                                  if len(result.minima) == 1 else None))
+                sin_intento = self._count_no_trial(rep, sin_intento)
                 # v0.1.187 — counted here too. The multimodal path had the
                 # same silence as the ordinary one, and a search that
                 # reports several minima is exactly where losing one
@@ -3127,6 +3158,7 @@ class BaseSearch(ABC):
             kept.append(keep)
         self._optimisation_note(len(result.minima), sin_resultado,
                                 sin_factor, inadmisible, motivo)
+        self._no_trial_note(len(result.minima), sin_intento)
         result.minima = sorted(kept, key=self.score)
         # ``optimized`` means "the answer came from the walk, not the
         # search", so it is only set when the walk actually produced the

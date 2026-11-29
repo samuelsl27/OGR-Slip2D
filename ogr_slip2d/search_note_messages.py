@@ -112,6 +112,15 @@ OPT_START_REFUSED_BECAUSE = "search.opt.start_refused_because"
 OPT_START_INVALID = "search.opt.start_invalid"
 OPT_SNAP_FAILED = "search.opt.snap_failed"
 OPT_SUMMARY = "search.opt.summary"
+#: v0.1.532 (D472) -- a walk that did not evaluate a single trial: every one
+#: was turned away by a cheap rule (``optimize._no_trial_note``), each rule a
+#: fragment with its count; and the search's note of such walks
+OPT_NO_TRIAL_EVALUATED = "search.opt.no_trial_evaluated"
+OPT_TURNED_X_ORDER = "search.opt.turned_x_order"
+OPT_TURNED_CONCAVE = "search.opt.turned_concave"
+OPT_TURNED_CONCAVE_NONE = "search.opt.turned_concave_none"
+OPT_TURNED_OFF_GROUND = "search.opt.turned_off_ground"
+OPT_WALKS_NOT_EVALUATED = "search.opt.walks_not_evaluated"
 
 # --- the process pool -----------------------------------------------------------
 PARALLEL_FALLBACK = "search.parallel_fallback"
@@ -455,6 +464,32 @@ SEARCH_NOTES = {s.code: s for s in (
     MessageSpec(OPT_SUMMARY,
                 "{initial:.4f} → {final:.4f} ({improvement:+.4f}) in "
                 "{iterations} evaluations, {accepted} accepted"),
+    MessageSpec(OPT_NO_TRIAL_EVALUATED,
+                "The walk did not evaluate a single surface: the {drawn} trial "
+                "surfaces it drew in {passes} passes were all turned away "
+                "before being evaluated ({parts}). The walk ends where it "
+                "started, and nothing shows that the start is optimal.",
+                seps=(("parts", "; "),)),
+    MessageSpec(OPT_TURNED_X_ORDER,
+                "{n} because x did not keep increasing along the surface"),
+    MessageSpec(OPT_TURNED_CONCAVE,
+                "{n} because a concave bend exceeded the ceiling of "
+                "{ceiling:g}°"),
+    MessageSpec(OPT_TURNED_CONCAVE_NONE,
+                "{n} because they bent concave, and with Maximum Concave Angle "
+                "unticked no concave bend is allowed at all (ticking it lets "
+                "the walk try them)"),
+    MessageSpec(OPT_TURNED_OFF_GROUND,
+                "{n} because a free end fell off the ground surface"),
+    MessageSpec(OPT_WALKS_NOT_EVALUATED,
+                "Optimize Surfaces did not evaluate a single trial surface in "
+                "{n} of its {walked} walks: what is reported for those is the "
+                "surface the search found, not refined and not shown to be "
+                "optimal. {first}",
+                one="Optimize Surfaces did not evaluate a single trial "
+                    "surface: what is reported is the surface the search "
+                    "found, not refined and not shown to be optimal. {first}",
+                count="walked"),
     MessageSpec(PARALLEL_FALLBACK,
                 "The Grid Search was to be split across {workers} processes "
                 "and ran in one, because the process pool failed "
