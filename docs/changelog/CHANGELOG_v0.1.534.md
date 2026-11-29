@@ -107,3 +107,32 @@ propósito, medido sobre las poblaciones del banco.
   - y desde esta versión, `--ab`: cada búsqueda con el interruptor encendido, apagado y encendido otra vez.
 - `INTERRUPTORES` de `elegibilidad_critica_d155.py` lleva `GENERAL_SENSE_FROM_ROTATION` (0, 1, 534).
 - `d168()` (CUBIERTO POR TEST) y `d169()` (CIERRE DOCUMENTAL) en el `verificar_cierres.py` del 02.
+
+## 4. Interfaz (guía de interfaz)
+
+No aplica: no hay acción, diálogo, mensaje ni control nuevos, y ningún texto nuevo visible. El sentido de
+deslizamiento no se enseña en ninguna ventana.
+
+## 5. Cierre de D168 y D169, 2026-11-29
+
+- **El banco**, con 0.1.534 instalado (702c03e, ogr-core 0.2.17):
+  - `verificar_cierres.py D168 D169` del 02 da CUBIERTO POR TEST (D168) y CIERRE DOCUMENTAL (D169). Contra el árbol
+    de 0.1.533 (un worktree en `PYTHONPATH`), los dos salen NO SE SOSTIENE: discriminan.
+  - El 02 entero en seco: 54 veredictos distintos de lo archivado. Los 53 que no son D168 dan el mismo veredicto
+    contra 0.1.533, así que ninguno es de esta versión. 26 revientan por código que ya no está en el repositorio
+    (spec 010), y entre ellos siguen D261 y D69, ya dichos en 0.1.533.
+  - La raíz entera en seco (216 comprobaciones): 39 veredictos distintos de lo archivado. Son las 38 bajadas de D471
+    y D389, y las 39 dan lo mismo contra 0.1.533.
+    - D389 solo baja dentro de una corrida con las 216 seguidas, que deja 9280 resultados retenidos en el proceso.
+      Sola da CUBIERTO POR TEST con los dos árboles: es estado del proceso, no del motor.
+    - `discriminar_vc.py` ya no sirve: quita de `sys.path` todo lo que contiene «OGR-Slip2D», y el `.venv`, que trae
+      `ogr_core`, vive dentro. Se usó un driver propio que lo conserva, en el scratchpad de la sesión. Queda dicho,
+      sin ficha.
+  - Los pasos siguientes:
+    1. `instantanea.py 0.1.534` del 02;
+    2. `retirar_cerrados.py --escribir D168 D169`, que retira 2 secciones y escribe 2 renglones en el índice. Las dos
+       llevan delante la medida de 0.1.533 y el mecanismo real;
+    3. la poda de `PAQUETES`: P3 queda vacío;
+    4. el tachado de D168 y D169 en la cadena de P3;
+    5. `generar_prompts.py`: 19 prompts, y las 2 FALTA, D469 y D470, son anteriores.
+  - `auditoria_invariantes.py` da 0 ERROR en la raíz y en el 02. Después, `instantanea.py 0.1.534 --forzar` del 02.
