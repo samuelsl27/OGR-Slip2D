@@ -17,10 +17,11 @@ inclination of the inter-slice resultant at every internal boundary k:
 
 where β_k is the inclination of the *ground surface* and α_k that of the
 *slip surface* at the boundary ("at each vertical interslice boundary",
-USACE 2003, EM 1110-2-1902 Sec. C-4a). Since v0.1.223 (D222) each is the
-average of the chords of the two slices that meet there -- the bisector
-where they form a vertex -- which is the average of the two slices'
-½·(β_i + α_i); until then the boundary took the slice on its left. The
+USACE 2003, EM 1110-2-1902 Sec. C-4a). Since v0.1.536 (D465) each is the
+angle whose tangent is the average of the SLOPES of the two slices that
+meet there, which reproduces the inclinations the reference publishes for
+Ej_2 at every contact; from v0.1.223 (D222) it was the average of their
+angles, and until then the boundary took the slice on its left. The
 inter-slice force ratio is therefore prescribed directly,
 
         X_k / E_k = tan θ_k
@@ -60,6 +61,20 @@ class LoweKarafiath(PrescribedInclinationMethod):
         # (v0.1.223, D222), where Lowe and Karafiath place the assumption:
         # "at each vertical interslice boundary" (EM 1110-2-1902, C-4a).
         return [self._interslice_tan_theta_angle(s, 1.0) for s in slices]
+
+    # ------------------------------------------------------------------
+    def _boundary_inclinations(self, slices: Slices, theta) -> list[float]:
+        # v0.1.536 (D465) -- at an interior boundary, ½·(α_k + β_k) with α_k
+        # and β_k the averages of the base and ground SLOPES of the two slices
+        # that meet there; the ends keep their slice's own. See
+        # ``modified_swedish.THETA_FROM_SLOPE_AVERAGE``.
+        from . import modified_swedish as ms
+        if (not (ms.THETA_AT_BOUNDARY and ms.THETA_FROM_SLOPE_AVERAGE)
+                or not theta):
+            return super()._boundary_inclinations(slices, theta)
+        return ([theta[0]]
+                + [0.5 * (a + b) for a, b in ms.slope_average_angles(slices)]
+                + [theta[-1]])
 
     # ------------------------------------------------------------------
     @staticmethod

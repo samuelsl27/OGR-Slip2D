@@ -414,7 +414,14 @@ class TestTheFamilyMarchesWithItsOwnRatios:
         ratios published before this fix said. So the switch moves the
         number against the recursion of v0.1.222 (``THETA_AT_BOUNDARY``
         off), where it was measured, and with D222 on the two publications
-        are one and the same list."""
+        are one and the same list.
+
+        v0.1.536 (D465) -- "one and the same list" holds for the AVERAGE OF
+        THE ANGLES of D222, so it is asserted with
+        ``THETA_FROM_SLOPE_AVERAGE`` off. With it on, Lowe-Karafiath
+        inclines a boundary at the average of the two slopes,
+        which the old publication never computed; that the march then
+        reproduces the method's state is the first half of this case."""
         from ogr_slip2d.methods import modified_swedish as ms
         for mid in ("corps_engineers_2", "lowe_karafiath"):
             ms.THETA_AT_BOUNDARY = False
@@ -426,13 +433,17 @@ class TestTheFamilyMarchesWithItsOwnRatios:
             st = _state(res, as_solved=False)
             assert _gap(st.N, _solved(res)) > 1.0, (
                 mid, _gap(st.N, _solved(res)))
-            res = _solve(mid)
-            new = _resolve(res).details["boundary_ratios"]
-            ms.BOUNDARY_RATIOS_AS_SOLVED = False
+            ms.THETA_FROM_SLOPE_AVERAGE = False
             try:
-                old = _resolve(res).details["boundary_ratios"]
+                res = _solve_fresh(mid)
+                new = _resolve(res).details["boundary_ratios"]
+                ms.BOUNDARY_RATIOS_AS_SOLVED = False
+                try:
+                    old = _resolve(res).details["boundary_ratios"]
+                finally:
+                    ms.BOUNDARY_RATIOS_AS_SOLVED = True
             finally:
-                ms.BOUNDARY_RATIOS_AS_SOLVED = True
+                ms.THETA_FROM_SLOPE_AVERAGE = True
             assert new == old, mid
         res = _solve("corps_engineers_1")
         new = _resolve(res).details["boundary_ratios"]

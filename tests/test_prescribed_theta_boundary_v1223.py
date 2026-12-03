@@ -292,14 +292,33 @@ class TestWhatDoesNotMove:
             assert on.base_normal_force == off.base_normal_force, n
 
     def test_the_published_ratios_are_the_boundary_inclinations(self):
+        """v0.1.536 (D465): Corps #2 keeps the average of the angles;
+        Lowe-Karafiath inclines an interior boundary at ½(α_k + β_k) with
+        α_k and β_k the angles of the AVERAGE SLOPES of the base and of the
+        ground of its two slices, rebuilt here from the slice coordinates
+        and not from the engine's own function."""
         from ogr_slip2d.methods import method_registry
         from ogr_slip2d.methods.modified_swedish import boundary_theta
         for mid in FAMILY_VARYING:
             res = _fos(mid, *_nail_slope(), 50)
             th = method_registry()[mid]()._theta_angles(res.slices)
-            want = [math.tan(t) for t in boundary_theta(th)]
-            assert res.details["boundary_ratios"] == want, mid
-            # Each interior boundary sits between its two slices.
-            for k in range(1, len(th)):
-                assert min(th[k - 1], th[k]) <= math.atan(want[k]) + 1e-15
-                assert math.atan(want[k]) <= max(th[k - 1], th[k]) + 1e-15
+            if mid == "corps_engineers_2":
+                want = [math.tan(t) for t in boundary_theta(th)]
+                assert res.details["boundary_ratios"] == want, mid
+                # Each interior boundary sits between its two slices.
+                for k in range(1, len(th)):
+                    assert min(th[k - 1], th[k]) <= math.atan(want[k]) + 1e-15
+                    assert math.atan(want[k]) <= max(th[k - 1], th[k]) + 1e-15
+                continue
+            s = list(res.slices)
+            got = res.details["boundary_ratios"]
+            assert abs(got[0] - math.tan(th[0])) < 1e-12
+            assert abs(got[-1] - math.tan(th[-1])) < 1e-12
+            for k in range(1, len(s)):
+                a, b = s[k - 1], s[k]
+                tb = 0.5 * ((a.base_y_right - a.base_y_left) / a.width
+                            + (b.base_y_right - b.base_y_left) / b.width)
+                tt = 0.5 * ((a.top_y_right - a.top_y_left) / a.width
+                            + (b.top_y_right - b.top_y_left) / b.width)
+                want = math.tan(0.5 * (math.atan(tb) + math.atan(tt)))
+                assert abs(got[k] - want) < 1e-12, (k, got[k], want)

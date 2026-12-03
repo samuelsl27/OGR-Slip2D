@@ -41,10 +41,11 @@ The θ assumptions, and where each one comes from:
     Corps of Engineers #1 θ   = chord of the slip surface   constant
     Corps of Engineers #2 θ_i = β_i                varies per slice
 
-Each method defines θ per SLICE; the force on a boundary is inclined at the
-average of its two slices since v0.1.223 (D222; see ``THETA_AT_BOUNDARY``),
-which is where the assumption places it ("at each vertical interslice
-boundary", EM 1110-2-1902 Sec. C-4a).
+Each method defines θ per SLICE; the force on a boundary is inclined from
+its two slices since v0.1.223 (D222; see ``THETA_AT_BOUNDARY``), which is
+where the assumption places it ("at each vertical interslice boundary",
+EM 1110-2-1902 Sec. C-4a): for Lowe-Karafiath, from the average of their
+slopes since v0.1.536 (D465; see ``THETA_FROM_SLOPE_AVERAGE``).
 
 References for the assumptions:
 
@@ -170,6 +171,82 @@ THETA_AT_BOUNDARY = True
 # moves.
 CHORD_TO_CRACK_TOP = True
 
+# v0.1.536 (D465) -- on an interior boundary, Lowe-Karafiath reads the ground
+# and the slip surface as the AVERAGE OF THE SLOPES (the tangents) of the two
+# slices that meet there: alpha_k = atan((tan a_a + tan a_b)/2) for the base
+# chords, beta_k likewise for the tops, and theta_k = (alpha_k + beta_k)/2. It
+# is the gradient of the geometry at the boundary read from its two sides --
+# "the inclinations of the slope (ground surface) and shear surface at each
+# vertical interslice boundary" (Lowe and Karafiath 1960, as restated in USACE
+# 2003, EM 1110-2-1902 Sec. C-4a). Neither source says how to read a ground
+# with a vertex inside a slice; this rule is what the reference's published
+# table does, measured:
+#
+# * Ej_2 (the second worked example of the bank's manual 02, D201/D465): with
+#   the average of the two slices' ANGLES (D222) the contacts next to the crest
+#   left the published inclinations by up to -1.749 deg (contact 24) and the
+#   others by up to 0.033 deg. With the average of the slopes, contacts 2 to 25
+#   land within 4e-4 deg of the table, every one. The two averages differ
+#   where the two slopes do: the tangent grows faster than the angle, so a
+#   steep side counts for more than in the average of the angles.
+# * A path that came close and is not it: the chord over the two slices, which
+#   weights each slope by its slice's width. With equal widths it is the same
+#   number; at contact 20, where the slices change from 1.047 to 1.0152 wide,
+#   it misses by 0.012 deg, and the unweighted average does not.
+# * What it does not do: the 3.1 kPa gap of sigma' near the crest (D201) is where
+#   the published table itself does not close the slices' equilibrium, and it
+#   stays; the factor moves from 0.706731 to 0.706737 (published 0.703504).
+#
+# NOT FOR CORPS #2, by decision of the owner (2026-12-03). The adversarial
+# review of 0.1.536 found what that steepness does next to a dry vertical face
+# of the ground inside a slice (the slicer cuts only at faces with water against
+# them, D468; D474 is the cut at dry ones): the slice's top chord reads some
+# 79 deg, the average of the tangents carries both of its boundaries to about
+# 70 deg, and Corps #2, whose inclination IS the ground's, went from 2.310 to
+# 4.796 on one circle of a slope with a dry 3 m step and lost another to the
+# ceiling of its F grid. Lowe-Karafiath, which takes half of it from the base,
+# moved +1.2 % and +0.3 % there. Corps #2 has no published inclinations to
+# settle it, so it keeps the average of the angles of D222.
+#
+# The free ends keep their end slice's own inclination, as since D222.
+# Reflection symmetry holds by construction (both tangents change sign). Only
+# with ``THETA_AT_BOUNDARY`` on; off, the left slice of v0.1.222. A module
+# switch, so an A/B can rebuild the averages of v0.1.535 and a test can demand
+# that the published inclination of contact 24 moves (rule 7).
+THETA_FROM_SLOPE_AVERAGE = True
+
+
+def slope_average_angles(slices):
+    """``(alpha_k, beta_k)`` at each of the n-1 interior boundaries, in the
+    true frame: the angles whose tangents are the averages of the base and
+    of the top slopes of the two slices that meet there (v0.1.536, D465; see
+    ``THETA_FROM_SLOPE_AVERAGE``)."""
+    s = list(slices)
+    out = []
+    for a, b in zip(s, s[1:]):
+        wa, wb = max(a.width, 1e-9), max(b.width, 1e-9)
+        alpha = math.atan(0.5 * ((a.base_y_right - a.base_y_left) / wa
+                                 + (b.base_y_right - b.base_y_left) / wb))
+        beta = math.atan(0.5 * ((a.top_y_right - a.top_y_left) / wa
+                                + (b.top_y_right - b.top_y_left) / wb))
+        out.append((alpha, beta))
+    return out
+
+
+class SliceTheta(list):
+    """The n per-slice inclinations, carrying the n+1 boundary inclinations
+    the method settled on (v0.1.536, D465).
+
+    The recursion takes per-slice angles and has :func:`boundary_theta` form
+    the boundary ones; a rule that reads the geometry of two slices at once
+    cannot be formed from the angles alone, so ``_force_balance`` hands the
+    march this list, oriented like the angles. A plain list -- what the tests
+    of the worked example pass -- keeps the average of D222."""
+
+    def __init__(self, per_slice, boundary):
+        super().__init__(per_slice)
+        self.boundary = list(boundary)
+
 
 def boundary_theta(theta):
     """The inclination of each of the n+1 slice boundaries, from the n
@@ -182,11 +259,19 @@ def boundary_theta(theta):
     normals (``_base_forces``) and the published ratios
     (``_boundary_ratios``) all read it, so what the interpretation shows is
     what was solved (D220). A negated ``theta`` -- the mirrored march --
-    gives the negated inclinations exactly."""
+    gives the negated inclinations exactly.
+
+    v0.1.536 (D465) -- a :class:`SliceTheta` carries the boundaries its
+    method settled on (``_boundary_inclinations``), and those are returned
+    as they are: for Lowe-Karafiath, the average of the slopes."""
     if not theta:
         return []
     if not THETA_AT_BOUNDARY:
         return [theta[0]] + list(theta)
+    # v0.1.536 (D465) -- the boundaries the method settled on, if it did.
+    settled = getattr(theta, "boundary", None)
+    if settled is not None:
+        return list(settled)
     return ([theta[0]]
             + [0.5 * (a + b) for a, b in zip(theta, theta[1:])]
             + [theta[-1]])
@@ -234,6 +319,14 @@ class PrescribedInclinationMethod(LEMMethod):
         The one thing that distinguishes the methods of this family.
         """
         raise NotImplementedError
+
+    # ------------------------------------------------------------------
+    def _boundary_inclinations(self, slices: Slices, theta) -> list[float]:
+        """The n+1 boundary inclinations, in the true frame, from the slices
+        and their per-slice ``theta``: :func:`boundary_theta` here, and the
+        slope-average rule in Lowe-Karafiath (v0.1.536, D465). Read by the recursion, the base forces and
+        the published ratios alike, so all three see one rule (D220)."""
+        return boundary_theta(theta)
 
     # ------------------------------------------------------------------
     @self_consistent_envelope
@@ -415,8 +508,9 @@ class PrescribedInclinationMethod(LEMMethod):
         """tan θ at each of the n+1 slice boundaries, in the raw frame.
 
         The inclination :meth:`_march` gave each boundary
-        (:func:`boundary_theta`): since v0.1.223 (D222) the average of its
-        two slices, which is also what this published until v0.1.221,
+        (:meth:`_boundary_inclinations`; since v0.1.536, D465, the average of
+        the slopes for Lowe-Karafiath): since v0.1.223 (D222) the
+        average of its two slices, which is also what this published until v0.1.221,
         while the recursion took the slice on the left (D220 made the
         publication follow the recursion; D222 moved the recursion). The
         mirror of the march (``orient``) negates α and θ but keeps the
@@ -428,7 +522,9 @@ class PrescribedInclinationMethod(LEMMethod):
         if not th:
             return []
         if BOUNDARY_RATIOS_AS_SOLVED:
-            return [math.tan(t) for t in boundary_theta(th)]
+            # v0.1.536 (D465) -- the method's own boundary rule.
+            return [math.tan(t)
+                    for t in self._boundary_inclinations(slices, th)]
         out = [math.tan(th[0])]
         for i in range(len(th) - 1):
             out.append(math.tan(0.5 * (th[i] + th[i + 1])))
@@ -746,6 +842,8 @@ class PrescribedInclinationMethod(LEMMethod):
             return math.nan, False, 0, None
         ft = face_thrust if face_thrust else [0.0] * (len(slist) + 1)
         theta_true = self._theta_angles(slices)
+        # v0.1.536 (D465) -- settled once, mirrored with the angles below.
+        theta_b_true = self._boundary_inclinations(slices, theta_true)
 
         grid = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0,
                 1.2, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0]
@@ -754,7 +852,8 @@ class PrescribedInclinationMethod(LEMMethod):
 
         for orient in (1.0, -1.0):
             alpha_n = [orient * s.base_angle for s in slist]
-            theta = [orient * t for t in theta_true]
+            theta = SliceTheta([orient * t for t in theta_true],
+                               [orient * t for t in theta_b_true])
             # v0.1.61 — ``orient`` mirrors the geometry in x, so a
             # horizontal force signed in the true +x direction flips with
             # it. The seismic term needs no such factor because it is
@@ -932,7 +1031,10 @@ class CorpsOfEngineers2(PrescribedInclinationMethod):
     of its two slices (v0.1.223, D222), which is Duncan, Wright & Brandon's
     (2014) Fig. 6.14c -- "interslice force here is parallel to average
     slope here" -- and, where the ground has a vertex on the boundary, the
-    bisector of its two sides.
+    bisector of its two sides. Not the average of the slopes Lowe-Karafiath
+    takes since v0.1.536 (D465): next to a dry vertical face inside a slice
+    it carries this method's boundaries towards the vertical (see
+    ``THETA_FROM_SLOPE_AVERAGE``).
     """
 
     METHOD_ID = "corps_engineers_2"
