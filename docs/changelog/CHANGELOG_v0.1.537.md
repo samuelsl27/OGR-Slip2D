@@ -50,6 +50,13 @@ llega a las notas de la corrida.** Ningún factor se mueve.
 - Sonda S9 con 0.1.537: `wide_checks_False` lleva la nota de las 3 bases y `walk0_lost` vacío; los cuatro factores,
   los de la ficha.
 
-## 3. Qué falta
+## 3. Cierre en el banco
 
-- El cierre de D379 en el banco (`d379()` en el `verificar_cierres.py` de la raíz).
+- `d379()` en el `verificar_cierres.py` de la raíz mide en vivo la Path Search del test con las comprobaciones apagadas
+  y encendidas, y pide las tres clases del test. Con 0.1.537 da **CUBIERTO POR TEST** (la copia cuenta 5, la búsqueda
+  5, `bases_above_ground` 5, con nota; encendidas, ninguna copia). Contra el árbol de 0.1.536 da **SIGUE ABIERTO**
+  (la búsqueda 0, sin nota), así que la comprobación discrimina.
+- Instantánea `Evaluaciones/0.1.537` de la raíz, D379 retirada de `ERRORES_Y_DISCREPANCIAS.md` con su renglón en el
+  índice, podada de `PAQUETES` (P1 queda con D182, D183, D205 y D235) y tachada en la cadena de P1. Prompts
+  regenerados: 18, con las 4 FALTA anteriores (D469, D470, D473, D474). `auditoria_invariantes.py` con 0 ERROR en la
+  raíz y en el 02; instantánea `--forzar`.
