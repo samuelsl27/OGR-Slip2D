@@ -701,19 +701,37 @@ def optimize_surface(project, search, surface, settings=None, *,
     # makes takes the weak-band cache as it finds it, and the freeze empties
     # it first. A model where freezing raises walks unfrozen, and its start
     # is refused as it always was.
-    from .search import frozen_evaluation
+    from .search import add_run_counters, frozen_evaluation, run_counters
     with frozen_evaluation(search, project):
-        return _walk(project, search, surface, opts, rep, rng, pts,
-                     progress_cb)
+        evaluator = _evaluator_for(search, opts)
+        if evaluator is search:
+            return _walk(project, search, evaluator, surface, opts, rep, rng,
+                         pts, progress_cb)
+        # v0.1.537 (D379) -- the copy counts its refusals in its own
+        # ``__dict__`` (they are integers), and ``BaseSearch.run`` writes the
+        # notes from the SEARCH's counters after the optimisation: with the
+        # surface checks off, 277 bases above the ground on the demo slope
+        # left no note, where with them on the note is written. Brought back
+        # as the difference over the walk, like the grid's workers (D255),
+        # also when the walk is stopped. The notes need nothing: the copy
+        # shares the search's list.
+        before = run_counters(evaluator)
+        try:
+            return _walk(project, search, evaluator, surface, opts, rep, rng,
+                         pts, progress_cb)
+        finally:
+            after = run_counters(evaluator)
+            add_run_counters(search, {name: after[name] - before[name]
+                                      for name in after})
 
 
-def _walk(project, search, surface, opts, rep, rng, pts, progress_cb):
+def _walk(project, search, evaluator, surface, opts, rep, rng, pts,
+          progress_cb):
     """The walk of :func:`optimize_surface` from its starting points, under
-    its freeze (v0.1.385, V7: moved here unchanged)."""
+    its freeze (v0.1.385, V7: moved here unchanged). ``evaluator`` is what
+    ``_evaluator_for`` chose, inside the freeze (v0.1.537, D379)."""
     from ogr_core.geometry import Polyline, Vertex
     from ogr_slip2d.surface import SlipSurface
-
-    evaluator = _evaluator_for(search, opts)
 
     # v0.1.465 (D357) -- Sarma's data per vertex go with every surface of
     # the walk: a datum applies while its vertex has not moved, and one the

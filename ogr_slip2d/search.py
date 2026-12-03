@@ -106,6 +106,23 @@ _RUN_COUNTERS = ("_unsliceable", "_outside_model", "_orphan_material",
                  # v0.1.495 (D434): circles of a centre with no valid radius
                  "_no_valid_radius")
 
+
+def run_counters(search) -> dict:
+    """The value of every counter of ``_RUN_COUNTERS`` on ``search`` now.
+
+    v0.1.537 (D379) -- with :func:`add_run_counters`, the one way a copy of
+    the search hands back what it counted: the grid's workers (D255) and
+    the walk of Optimize with the surface checks off."""
+    return {name: getattr(search, name, 0) or 0 for name in _RUN_COUNTERS}
+
+
+def add_run_counters(search, increments) -> None:
+    """Add ``increments`` (counter name → count) to ``search``'s own."""
+    for name, value in (increments or {}).items():
+        if value:
+            setattr(search, name, (getattr(search, name, 0) or 0) + value)
+
+
 #: v0.1.445 (D420) — the counters the census reads (``run`` copies them onto
 #: the result at the D263 point): rejections of the SEARCH's population that
 #: leave no evaluation. A step that is not a member of that population — the
@@ -3376,7 +3393,7 @@ def _grid_batch(payload):
     # not on its result: the refusal counters and the pending notes. Sent
     # back as the DIFFERENCE over the batch, so a search that arrived with
     # counts from an earlier run cannot have them added twice.
-    before = {name: getattr(search, name, 0) for name in _RUN_COUNTERS}
+    before = run_counters(search)
     notes_before = list(getattr(search, "_pending_notes", None) or ())
     from . import processes
     with project.regions_frozen():
@@ -3390,9 +3407,9 @@ def _grid_batch(payload):
             with watching(processes.stop_check):
                 part = search._run_centres(project, centres, done_before,
                                            total)
-    part._worker_counters = {
-        name: getattr(search, name, 0) - before[name]
-        for name in _RUN_COUNTERS}
+    after = run_counters(search)
+    part._worker_counters = {name: after[name] - before[name]
+                             for name in after}
     part._worker_notes = [
         line for line in (getattr(search, "_pending_notes", None) or ())
         if line not in notes_before]
@@ -3627,9 +3644,7 @@ def _parallel_grid_run(search, project, centres, workers):
         # 99 notes in series and 0 in parallel. Notes are joined in batch
         # order keeping the first appearance, which is the order of the
         # sequential run.
-        for name, v in (getattr(part, "_worker_counters", None)
-                        or {}).items():
-            setattr(search, name, getattr(search, name, 0) + v)
+        add_run_counters(search, getattr(part, "_worker_counters", None))
         for line in getattr(part, "_worker_notes", None) or ():
             search._note(line)
     return merged
