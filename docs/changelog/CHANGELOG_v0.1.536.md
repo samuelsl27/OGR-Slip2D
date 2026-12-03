@@ -114,3 +114,32 @@ cara vertical seca del terreno dentro de una dovela, la media de las pendientes 
 serie en verde fue hace 92 commits (7aff40b): todavía no toca.
 
 Versión en siete sitios.
+
+## 4. Cierre de D465 y de la tanda P2, 2026-12-03
+
+- **`d465()` en el `verificar_cierres.py` del 02: CUBIERTO POR TEST.**
+  - En vivo: Lowe-Karafiath en el círculo de Ej_2 tiene sus 24 contactos a ≤ 4·10⁻⁴°, el peor el 24. Con el
+    interruptor apagado, el 24 se va −1,749°. Corps #2 sale igual bit a bit.
+  - El A/B archivado no mueve ningún crítico, y el 096 repetido con el código final da Corps #2 igual.
+  - Contra el árbol de 0.1.535 (worktree de ac62e68) sale **NO SE SOSTIENE**.
+- **D474 abierta** (P10, detrás de D469, sin versión): el rebanador no corta en una cara vertical seca.
+- **Los dos `verificar_cierres` enteros**, que cierran la tanda:
+  - **La raíz**: no escribe exactamente las 38 de D471, que ya estaban, y ninguna más.
+  - **El 02, en seco**: bajan 35 comprobaciones, y 31 vienen de antes. Son las que leen `ogr_core` dentro del
+    repositorio (se fue a OGR-Core), las que piden censos medidos en la ruta del PC viejo, D69 y D261 (ya dichas) y
+    D251, que baja igual con el árbol de 0.1.534.
+  - **Cuatro eran de esta tanda, y están arregladas en el banco:**
+    - D146 y D153: sus testigos (059 con D145 apagado) ahora cierran con el reintento de 0.1.535. El `_apagado` de
+      `d146` y `_interruptores` de `suelo_horquilla_d153.py` apagan también `LAMBDA_UNCLOSED_REFINE`, como `_pair_off`
+      en los tests del motor, con `getattr` para los árboles anteriores;
+    - D175, en cascada de esas dos; ahora solo le queda la ruta vieja de su equivalencia;
+    - D222: pedía que `_boundary_ratios` llamase a `boundary_theta`, y desde 0.1.536 la lee por
+      `_boundary_inclinations`. Cuenta igual, porque lo que piden D220 y D222 es que las tres funciones lean una sola
+      regla.
+- **Pasos del banco:**
+  1. instantánea 0.1.536 del 02;
+  2. `retirar_cerrados.py --escribir D465`;
+  3. `PAQUETES` de P2 queda en D473 y el de P10 gana D474, con las cadenas tachadas;
+  4. `generar_prompts.py`: 18 prompts y 4 FALTA (D469 y D470, anteriores; D473 y D474, nuevas);
+  5. `auditoria_invariantes.py`: 0 ERROR en la raíz y en el 02;
+  6. `instantanea.py 0.1.536 --forzar` del 02.
