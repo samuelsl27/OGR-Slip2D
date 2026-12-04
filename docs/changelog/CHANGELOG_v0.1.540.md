@@ -83,3 +83,21 @@ Pruebas a mano apuntadas en `PRUEBAS_A_MANO.md` (sesión 8): el diálogo de D137
 - Mensaje: dice qué pasa (un proceso), con qué búsqueda y por qué.
 - Suite: las cadenas nuevas van en `ogr_gui/i18n/__init__.py`, que tiene gemela en `ogr_ui`, pero son textos de
   Slip2D y no tocan el mecanismo: no hay nada que llevar a OGR-GUI.
+
+## 5. Nace D476 (2026-12-05, sin versión)
+
+Por decisión de la propietaria, al cerrar la tanda, se abre la ficha del hallazgo sin arreglar de D139. Hay 21
+llamadas directas a `evaluate_circle` en el `verificar_cierres.py` del 02 que no miran `is_valid`. Están en 17
+funciones, en cuatro clases:
+
+- A: leen `.fos` y deciden con él (9);
+- B: pasan el resultado como determinista a `run_global_minimum` (5);
+- C: leen a propósito otra cosa que el factor (4);
+- fuera de `COMPROBACIONES` (3).
+
+Medido con 0.1.540, con un espía bajo las quince comprobaciones activas: 277 llamadas, 0 inválidas. El riesgo es
+latente.
+
+La ficha queda en P0, detrás de D475, sin versión, con su prompt largo en `_auditoria/doc/prompts_largos/D476.md`
+de la raíz del banco. Criterio de cierre: `d476()`, con un recuento a 0 y un mutante que fuerza resultados
+inválidos.
