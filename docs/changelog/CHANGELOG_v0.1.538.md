@@ -71,3 +71,21 @@ que trae también D205, D182 y D183. Ningún número del banco se mueve.
   (el control, sin la guarda). No es del núcleo: falla igual con v0.2.17 en la CI de OGR-Core, y en la de Slip2D desde
   `8216709`. La última CI verde instaló PySide6 6.12.0; las rojas, 6.12.1, y aquí hay 6.12.0. Sin arreglar en esta
   versión (regla 6).
+
+## 5. Cierre en el banco
+
+- **Censo de D235 con 0.1.538** (`_tools/censo_tau_no_finito_d235.py` de la raíz, 8 trabajadores, 8141 s): 230
+  modelos, 3,81·10⁹ lecturas de τ, 0 NaN, 0 −∞, 56 799 +∞, todas de «Firm soil» (`infinite_strength`, 060), y 0
+  modelos con error. Ningún crítico cambia frente al censo de 0.1.537. Cinco modelos (040, 041, 044, 045 y 061) dan
+  exactamente el doble de lecturas, y no es un cambio de cálculo: v0.2.18 pasa también la tangente analítica por
+  `math.isfinite` (D235: una tangente NaN o infinita se aparta para la secante), y el espía cuenta toda llamada a
+  `isfinite`. Al control del censo se le enseñó que el NaN de prueba lanza con el núcleo nuevo.
+- `d182()`, `d183()`, `d205()` y `d235()` en el `verificar_cierres.py` del 02 dan **CUBIERTO POR TEST** con 0.1.538.
+  Cada una mide en vivo y pide los tests de Slip2D y los de OGR-Core en la etiqueta fijada. Contra el árbol de 0.1.537
+  y v0.2.17, las cuatro dan **NO SE SOSTIENE**, así que discriminan.
+- Instantánea `Evaluaciones/0.1.538` del 02. Las cuatro fichas salen de `ERRORES_Y_DISCREPANCIAS.md` con su renglón en
+  el índice, se podan de `PAQUETES` (P1 queda vacío) y se tachan en la cadena de P1.
+- Prompts regenerados: 14, con las 4 FALTA anteriores (D469, D470, D473, D474).
+- `auditoria_invariantes.py` con 0 ERROR en la raíz y en el 02; instantánea `--forzar`.
+- Pruebas a mano apuntadas en `PRUEBAS_A_MANO.md`. D205: el PDF del 44 y del 1. D235: un material NaN por
+  `python_exec`, con Calcular e Interpretar.
