@@ -54,7 +54,12 @@ dependencies = [
     # and the API.
     # v0.1.533 -- v0.2.17: the sigma_v of the Ru model is the weight of the
     # soil column over the point, band by band as the slice weighs (D249).
-    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.17",
+    # v0.1.538 -- v0.2.18: the report's slice table prints c and phi as the
+    # slice panel does, «—» for a model without them (D205); a pre-0.1.74
+    # lambda range migrates by presence markers (D182); enum fields
+    # convert on writing (D183); a strength model giving NaN or -inf
+    # raises UnreadableStrengthError (D235).
+    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.18",
     "numpy>=1.26",
     "scipy>=1.14",
     "shapely>=2.0",
