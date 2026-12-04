@@ -159,3 +159,82 @@ de partículas, 2) salían rotulados «circular» con un modelo `non_circular`. 
 
 Ciclo de cierre: D236 retirada, `PAQUETES` podado y la cadena tachada, prompts (11; las 4 FALTA anteriores),
 auditoría 0 ERROR en el 02 y en la raíz, instantánea 0.1.539 `--forzar`.
+
+## 7. D138 y D192 cerradas en el banco, sin versión (2026-12-04)
+
+### D138: la dispersión por semilla de las búsquedas aleatorias
+
+- **La medida.** `_tools/dispersion_semilla.py` del 02 (nueva) rehace entera cada corrida sembrada (camino, bloque,
+  enjambre) que da número a una fila sin superficie publicada: 41 corridas y 102 filas. Usa las mismas funciones que
+  la escribieron (`ejecutar_caso.ejecutar` y `ejecutar_no_circular.optimizar`), con tres semillas: la del modelo
+  primero, 12345 y 777. Son 123 trabajos en procesos aparte, 16 a la vez, unos 35 min; 0 fallos. El control del 85
+  pasivo sale igual que en la ficha: 2,071732, 2,034623 y 2,044482.
+- **Lo que encontró, y no estaba en la ficha:** la semilla del modelo **no reproducía el archivo en 38 de las 41
+  corridas**.
+  - La búsqueda coincidía en 36. Lo que había cambiado desde 0.1.185–0.1.261, cuando se archivaron, es la
+    optimización del banco.
+  - En 72 de 98 filas el número se movía más de un 0,1 % (mediana 0,42 %). El peor era el 109 Bishop, de 2,1635 a
+    1,5180, y el 109 GLE, de 4,79 a 1,72.
+  - 25 filas cambiaban de estado solo por el motor.
+  - Archivar una dispersión de 0.1.539 junto a números de otro motor no habría sido honesto.
+  - **Decisión de la propietaria (2026-12-04): re-correr las 38** con 0.1.539 (`--recorrer` en paralelo, 17 min;
+    `--instalar`). Cada corrida rehecha se instala solo si repite la medida de la semilla del modelo, y las 38 la
+    repiten bit a bit. Se escriben con `escribir_resultado`, que sella y conserva las `notas`; ninguna clave
+    archivada se pierde.
+  - No se re-corren el 7, el 9 y el 78 3b, que ya reproducían. El 78 3b, además, está congelado (D78): ni se
+    re-corre ni se le escribe la dispersión.
+- **El archivo y la tabla.**
+  - Cada resultado lleva `dispersion_semilla` (versión, semillas y, por método, valores, mínimo, máximo y qué número
+    lee la fila). Es el optimizado si el archivo lo tiene para ese método y, si no, el de la búsqueda: el 85 pasivo
+    con Spencer optimiza «sin factor».
+  - `generar_comparativa.py` marca **⇅ mín–máx** junto al número.
+  - Criterio de la propietaria: la fila sale **NO CONCLUYENTE** si su estado cambia entre la mejor y la peor
+    semilla, con la causa en la celda. Una fila sembrada sin dispersión medida sale sin veredicto.
+  - La cabecera lo cuenta: 102 filas, 99 con dispersión; las 3 sin ella son del 78 3b, sin superficie válida y sin
+    veredicto.
+- **Lo que cambia en la tabla, frente a la de antes de D138:**
+  - 99 filas mueven algún número;
+  - 33 cambian de estado: 19 pasan a NO CONCLUYENTE (9 desde DISCREPANCIA, 4 desde REVISAR y 6 desde OK), 12 de
+    REVISAR a OK, 1 de DISCREPANCIA a REVISAR y 1 de REVISAR a DISCREPANCIA (78 1b GLE);
+  - las 19 NO CONCLUYENTE son del 39 arcilla, 71, 74, 77, 78 (1a, 1b, 2a, 2b, 3a), 82, 85 activo y 109;
+  - las dos del 70 de la ficha pasan de REVISAR a **OK**, ahora por su propio número (1,592409 y 1,590503) y no por
+    la mejor semilla. Su dispersión no cruza el 1 %.
+- `razones_d37.py`: 19 C5, 0 sin razón, 0 razón sin fila. D37 sigue en SE SOSTIENE.
+- `d138()`: las filas reconstruidas en memoria; cada fila sembrada sin superficie publicada lleva su dispersión de
+  tres o más semillas o va sin veredicto. Una dispersión medida con otra versión que la del archivo solo vale si la
+  semilla del modelo da el número archivado (el 7 y el 9). Ninguna fila cuyo estado decide la semilla lleva
+  veredicto, y el criterio cae con una dispersión sintética que cruza el 1 %. SE SOSTIENE; sin `estado_sembrado` en
+  el generador, NO SE SOSTIENE.
+
+### D192: las poligonales críticas archivadas a cuatro decimales perdían la pared de grieta
+
+- Re-medido con 0.1.539 igual que en la ficha. `ab_pared_grieta_d189.py` encontró 8 críticas movidas en 19 modelos.
+  Las del 039 arcilla `path` salían sin pared: GLE 1,033411 y Spencer 1,020215, frente a 1,01262 y 0,993957
+  archivados. Las 6 del 052 tienen la grieta seca: mismo factor, solo pierden el dibujo.
+- Decisión de la propietaria: **vértices sin redondear**.
+  - `ejecutar_caso.resumen_superficie` y la superficie optimizada de `ejecutar_no_circular` archivan
+    `vertices_exactos` y `pared_grieta`.
+  - Los `vertices` redondeados se quedan, a propósito: son la partida de `optimizar`, y moverla re-rueda el paseo
+    (D163). Por eso la re-corrida de D138 repite bit a bit la medida hecha antes del cambio.
+  - La puerta para reconstruir es `ejecutar_caso.superficie_de_resumen`, y `aviso_de_pared` dice cuándo la masa
+    reconstruida no lleva la pared archivada. `ab_pared_grieta_d189.py` usa las dos.
+- El 039 arcilla se re-corrió dentro de las 38 de D138. Re-evaluadas desde el archivo, sus críticas recuperan la
+  pared: GLE 1,01262 y Spencer 0,993957, exactamente sus mínimos de búsqueda.
+- `d192()`: en todo el banco solo hay 2 críticas poligonales bajo una grieta con agua. Ninguna pierde la pared por el
+  redondeo, y el archivador, la puerta y el aviso se ejecutan sobre una superficie sintética. CUBIERTO POR CÓDIGO;
+  con el `resultados_no_circular_arcilla.json` de antes, NO SE SOSTIENE (las 2, a 4,4e-5 m de la línea).
+- No se toca `CRACK_WALL_ON_LINE` ni su tolerancia.
+
+### Una bajada falsa que trajo D236, arreglada
+
+`d52()` leía «no circular» en la tabla como «fila de un bloque `no_circular`». Con los rótulos de D236 el 8 (la
+poligonal publicada de su única tabla, en `referencia.superficies`) bajaba en falso. Ahora mide por el bloque de la
+fila (`filas_familia`, campo `bloque`): 188 filas, 8 con superficie, ninguna sin declaración. Son los mismos números
+que tenía archivados.
+
+### El `verificar_cierres.py` del 02 entero, en seco
+
+7,6 min. Bajan los 32 cierres que ya cuenta D475 (sus grupos A, B y C, uno por uno) y ninguno más.
+
+Ciclo de cierre: D138 y D192 retiradas, `PAQUETES` podado y la cadena tachada, prompts (9; las 4 FALTA anteriores),
+auditoría 0 ERROR en el 02 y en la raíz, instantánea 0.1.539 `--forzar`.
