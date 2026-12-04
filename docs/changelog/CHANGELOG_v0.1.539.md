@@ -60,3 +60,34 @@
   en 7856: el control cambia de nombre, pero no se añade ningún caso.
 - La última serie en verde fue hace 99 commits (`7aff40b`). Este commit es el 100, así que la siguiente versión se
   publica con la suite en serie.
+
+## 4. D239 cerrada en el banco, sin versión (2026-12-04)
+
+Tanda P0 (D137, D138, D139, D192, D236, D239). Antes de tocar nada se re-midió cada ficha con 0.1.539: las seis
+se reproducen como dicen sus prompts.
+
+**D239, un `.ogr` con dos productores.** `02_Slide2_Problema020/construir_modelo_bloque.py` guardaba
+`modelo_bloque.ogr` con solo Spencer, y el productor que usa el banco (`_tools/derivar_no_circular.py`, entrada del
+20 en `DERIVAR`) lo escribe con Bishop y Spencer. Re-medido hoy igual que en 0.1.485: `script ['spencer']`,
+`vivo ['bishop_simplified', 'spencer']`, `save` en el script.
+
+- El script se conserva como documentación de la tabla 20.3, y su `__main__` se niega con un mensaje que nombra
+  al productor (código 2). No se regeneró `modelo_bloque.ogr`: el vivo es el bueno.
+- Comprobación 18 nueva en el `auditoria_invariantes.py` del 02, «un solo productor», ERROR: cuenta los destinos
+  de `DERIVAR` y lee por AST los `save` de los `.py` de cada carpeta de problema y de `_tools/lote_*.py`.
+  Resuelve `AQUI / "x.ogr"`, `"modelo_%s.ogr" % c`, un nombre ligado por un `for` sobre un literal (también una
+  tupla con elementos no literales, como `("modelo_seco.ogr", dict(agua=False))`) y una asignación previa.
+  De 124 `save`, lee 113; los 11 que no se dejan leer sin ejecutar (un `destino` que llega por parámetro o por una
+  comprensión) salen en el INFO, sin adivinarse. Un `save` en un lote es ERROR por sí mismo: no se puede atribuir
+  a una carpeta y los lotes cargan el modelo archivado desde el 2026-09-11. Un comentario o una cadena no cuentan
+  (el 14).
+- **Al nacer encontró un segundo caso que la ficha no conocía**: el `modelo_aguas_arriba.ogr` del 5 lo escribían
+  `construir_modelo.py` (`construir_aguas_arriba()`, del 2026-09-12) y `construir_modelo_aguas_arriba.py` (del
+  2026-08-18). Mismos ajustes de búsqueda y de métodos, distinto nombre de proyecto; el vivo es el del primero. El
+  segundo queda igual que el del 20, sin `save`.
+- `d239()` en el `verificar_cierres.py` del 02: el script del 20 sin `save` por AST, la comprobación 18 con 0 dobles
+  en el banco y exactamente el doble del 20 en un caso sintético en `tempfile` (el script viejo, más un archivo que
+  nombra `modelo_path.ogr` del 14 solo en un comentario y en una cadena). SE SOSTIENE; contra las copias de antes
+  (el script con su `save` y la auditoría sin la comprobación), NO SE SOSTIENE por las dos cosas.
+- Ciclo de cierre: instantánea 0.1.539 del 02, D239 retirada, `PAQUETES` de P0 podado y la cadena tachada, prompts
+  regenerados (13; las 4 FALTA anteriores), auditoría 0 ERROR en el 02 y en la raíz, instantánea `--forzar`.
