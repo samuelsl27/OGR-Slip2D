@@ -51,17 +51,20 @@ Ninguna de las 17 clases convierte en el constructor. Por efecto:
 | `LineLoad`, `DistributedLoad` | `orientation` | **silencioso**: `"horizontal"` da (0, −1), vertical, en vez de (1, 0); `"angle_from_horizontal"` a 30° igual; `to_dict` revienta | ejecutado (`LineLoad`) |
 | `DistributedLoad` | `distribution` | **silencioso sólo si hay `magnitude_2`**: `"constant"` no es `CONSTANT`, así que `pressure_at` interpola de `magnitude_1` a `magnitude_2` (`loads.py:64`); sin `magnitude_2` devuelve `magnitude_1` y no se nota | código |
 | `HydraulicProperties` | `model` | **silencioso**: `"van_genuchten"` da kr = 1,0 a 50 kPa de succión en vez de 0,0103 (97× la conductividad); `to_dict` revienta | ejecutado |
-| `HydraulicProperties` | `simple_soil_type` | no medido | — |
+| `HydraulicProperties` | `simple_soil_type` | **silencioso**: con el modelo simple, `"clay"` lee el suelo general: kr a 50 kPa 0,3162 en vez de 0,8577; `to_dict` revienta | ejecutado (OGR-Core, 0.2.17) |
 | `Boundary` | `btype` | **ruidoso**: `AttributeError` en su `__post_init__` (lee `default_color`). Además se serializa por NOMBRE (`BoundaryType[...]`), no por valor | ejecutado |
-| `WaterPressureGrid` | `value_type` | no medido | — |
-| `Units` | `system`, `time`, `permeability`, `failure_direction` | no medido | — |
-| `SeismicRecord` | `source_unit` | no medido | — |
-| `Distribution` | `dist_type` | no medido | — |
-| `RandomVariable` | `kind` | no medido | — |
-| `Annotation` | `kind` | no medido | — |
-| `FocusObject` (`ogr_slip2d`) | `kind` | no medido | — |
-| `DxfLayerInfo` | `kind`, `proposed_kind` | no medido | — |
-| `NodeBC` (`ogr_fem2d`) | `bc_type` | no medido | — |
+| `WaterPressureGrid` | `declared_type` (`value_type` es un `InitVar` que ya convertía desde v0.1.202) | **silencioso**: no es el miembro, y la comprobación de `analysis_runner.py:245` ve una discrepancia con su método que no existe | código (OGR-Core, 0.2.17) |
+| `Units` | `failure_direction` | **silencioso**: `"L2R"` no es `LEFT_TO_RIGHT` y el talud se lee de derecha a izquierda (`failure_direction.py:49`) | ejecutado (OGR-Core, 0.2.17) |
+| `Units` | `system`, `time`, `permeability` | `to_dict` revienta (al guardar) | ejecutado (OGR-Core, 0.2.17) |
+| `SeismicRecord` | `source_unit` | `to_dict` revienta (al guardar); no entra en ningún cálculo: el registro se guarda en g | ejecutado (OGR-Core, 0.2.17) |
+| `Distribution` | `dist_type` | **silencioso**: `"uniform"` muestrea la media, 10, cada vez (con el miembro, 7,806 con la semilla 1); `"none"` cuenta como aleatoria; `"lognormal"` no detecta una media negativa | ejecutado (OGR-Core, 0.2.17) |
+| `RandomVariable` | `kind` | **silencioso** en `get_value`/`set_value` (la variable no se aplica); `key` y `to_dict` revientan | código (OGR-Core, 0.2.17) |
+| `Annotation` | `kind` | **silencioso**: `"rectangle"` no es cerrado y su contorno son los dos puntos dados, no los cinco del rectángulo | ejecutado (OGR-Core, 0.2.17) |
+| `FocusObject` (`ogr_core`) | `kind` | **ruidoso**: `KeyError` en `valid` y en `accepts_circle` | ejecutado (OGR-Core, 0.2.17) |
+| `DxfLayerInfo` | `kind`, `proposed_kind` | **silencioso**: `"ignore"` da una capa reconocida | ejecutado (OGR-Core, 0.2.17) |
+| `NodeBC` (hoy `ogr_core.fem.seepage_data`) | `bc_type` | **silencioso**: `"total_head"` no es `TOTAL_HEAD`, `of_type` no lo encuentra y el nodo queda libre en el solver de filtración (`seepage.py:404`) | ejecutado (OGR-Core, 0.2.17) |
+| `LineLoad`, `DistributedLoad` (fuera del censo de 0.1.192) | `action` | el tercer campo enumerado de las dos, que el barrido de 0.1.192 no listó | OGR-Core, 0.2.17 |
+| `BlockObjectSpec` (fuera del censo de 0.1.192) | `kind`, `left_point`, `right_point` | **silencioso**: una `"polyline"` cae al muestreo de una Line en la búsqueda por bloques (`search.py:6235-6252`); `to_dict` revienta | código (OGR-Core, 0.2.17) |
 
 **`ProjectSettings` sigue el convenio contrario** y no entra en la tabla: sus
 campos «enumerados» (`GroundwaterSettings.method`,
@@ -103,3 +106,32 @@ repositorio y en el banco; (3) el banco carga sus modelos por `from_dict`, que
 ya convertía. Lo único que cambia de comportamiento es lo que antes estaba
 mal: una cadena válida ahora da el talud mojado, y una inválida revienta donde
 se escribe en vez de al guardar.
+
+## 6. Cierre en OGR Core 0.2.18 (D183, Slip2D 0.1.538)
+
+La columna que faltaba la midió la sesión de OGR-Core con v0.2.17 el
+2026-12-03 (su `docs/changelog/CHANGELOG_v0.2.18.md`, sección 0), y es la
+de la tabla de arriba, con la fuente en la última columna. Su barrido en
+tiempo de ejecución de los `dataclass` del núcleo encontró dos clases que este
+censo no tenía (`NodeBC` en su sitio de hoy y `BlockObjectSpec`) y el campo
+`action` de las cargas.
+
+El arreglo es el de `Material` (§4), en el núcleo: `ogr_core/enum_fields.py`,
+un decorador de clase que pone un `__setattr__` con la conversión del
+cargador (`read_enum`): un miembro vuelve igual, un valor válido da su
+miembro, y lo demás lanza `ValueError` en la línea que lo escribe, al
+construir y al asignar; `or_none` respeta `None` donde significa «lo del
+tipo». Lo llevan todas las silenciosas y las que revientan al guardar:
+`LineLoad`, `DistributedLoad`, `TensionCrackProperties`,
+`HydraulicProperties`, `SupportInstance`, `SupportPattern`,
+`WaterPressureGrid`, `Units`, `Distribution`, `RandomVariable`,
+`Annotation`, `DxfLayerInfo`, `NodeBC` y `BlockObjectSpec` (las dos últimas,
+con el OK de la propietaria). Sin cambio: `Boundary`, `FocusObject` y
+`SeismicRecord` (ruidosas), y el convenio `str` de `ProjectSettings`.
+
+Los soportes se midieron antes de tocarlos, como pedía D183: ningún camino
+vive de la cadena. `_default_orientation` y `_default_application` devuelven
+miembros, y el lector tolerante (`support.py:337` en 0.2.17) es el de
+`SupportType._force_application`, un atributo del TIPO de soporte, que queda
+fuera por decisión de la propietaria. No mueve ningún número, por la misma
+identidad de §5.

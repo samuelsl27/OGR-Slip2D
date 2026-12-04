@@ -62,6 +62,7 @@ from .base import (
     REASON_ZERO_DRIVING,
     LEMMethod,
     LEMResult,
+    readable_strength,
     register_method,
 )
 
@@ -264,6 +265,8 @@ class SarmaNonVertical(LEMMethod):
             shear_sense=self.shear_sense, head_thrust=head,
             tolerance=self.tolerance, max_iterations=self.max_iterations))
 
+    # v0.1.538 (D235) -- an unreadable strength is an invalid surface
+    @readable_strength
     def compute_fos(self, project: Project, surface: SurfaceProtocol,
                     slices: Slices) -> LEMResult:
         strengthless = self._no_shear_strength_result(surface, slices)

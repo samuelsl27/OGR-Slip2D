@@ -185,6 +185,15 @@ def _samples() -> dict:
             {"face": 2, "material": "Rock"},
             "Face 2 crosses material 'Rock', whose strength is not "
             "Mohr-Coulomb: give the face its c and φ"),
+        # v0.1.538 (D235) -- new, so the sentence is the one it was born
+        # with; the model is a registered one, which the Spanish shows by
+        # its name
+        m.UNREADABLE_STRENGTH: (
+            {"material": "Lens", "model": "power_curve", "slices": "7–13",
+             "sigma_n": 25.4321, "tau": "nan"},
+            "The strength of material 'Lens' (power_curve) cannot be read "
+            "on the base of slices 7–13: at an effective normal stress of "
+            "25.4321 kPa its model gives a shear strength of nan"),
         m.SCREEN_TENSILE_STRESS: (
             {"count": 3}, f"tensile stress on {3} slice base(s) "
                           f"(error -120)"),

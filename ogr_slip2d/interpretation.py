@@ -93,9 +93,13 @@ def error_code(res) -> Optional[int]:
     that branch goes BEFORE the note test: the exception's own text can say
     ``m_alpha`` (a missing ``m_alpha_sign`` key, say), and -112 is a verdict
     of the m-alpha screen, which is exactly what did not happen.
+
+    v0.1.538 (D235) -- a surface whose strength could not be read is -101
+    too, and not -111: nothing failed to converge, there was nothing to
+    iterate on.
     """
-    from .methods.base import (SCREEN_ERROR, SCREEN_M_ALPHA,
-                               SCREEN_TENSILE_STRESS)
+    from .methods.base import (REASON_UNREADABLE_STRENGTH, SCREEN_ERROR,
+                               SCREEN_M_ALPHA, SCREEN_TENSILE_STRESS)
 
     if res.is_valid and getattr(res, "admissible", True):
         return None
@@ -108,6 +112,8 @@ def error_code(res) -> Optional[int]:
         return ERROR_OTHER
     if why == SCREEN_M_ALPHA or "m_alpha" in note:
         return ERROR_M_ALPHA
+    if getattr(res, "reason", "") == REASON_UNREADABLE_STRENGTH:
+        return ERROR_OTHER
     if not res.converged:
         return ERROR_NOT_CONVERGED
     return ERROR_OTHER

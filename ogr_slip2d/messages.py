@@ -33,6 +33,9 @@ NOT_CONVERGED = "lem.not_converged"
 ENVELOPE_NOT_CONVERGED = "lem.envelope_not_converged"
 NO_SLICES = "lem.no_slices"
 ARITHMETIC_FAILURE = "lem.arithmetic_failure"
+# v0.1.538 (D235): a model gave tau = NaN or -inf (``methods.base.
+# readable_strength``)
+UNREADABLE_STRENGTH = "lem.unreadable_strength"
 # -- Bishop, Janbu and the Ordinary Method -----------------------------
 M_ALPHA_COLLAPSED = "lem.m_alpha_collapsed"
 N_ALPHA_COLLAPSED = "lem.n_alpha_collapsed"
@@ -108,6 +111,12 @@ for _spec in (
                 "method resolved within the maximum number of passes"),
     MessageSpec(NO_SLICES, "No slices"),
     MessageSpec(ARITHMETIC_FAILURE, "Arithmetic failure: {error}"),
+    MessageSpec(UNREADABLE_STRENGTH,
+                "The strength of material '{material}' ({model}) cannot be "
+                "read on the base of slices {slices}: at an effective normal "
+                "stress of {sigma_n:.6g} kPa its model gives a shear strength "
+                "of {tau}", group_by=("material", "model", "tau"),
+                kinds=(("model", "strength_model"),)),
     MessageSpec(M_ALPHA_COLLAPSED,
                 "mα collapsed to {value:.4g} at slice {slice}"),
     MessageSpec(N_ALPHA_COLLAPSED, "nα collapsed at slice {slice}"),

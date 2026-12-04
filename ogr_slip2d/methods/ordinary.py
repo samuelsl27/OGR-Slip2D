@@ -46,6 +46,7 @@ from .base import (
     REASON_ZERO_DRIVING,
     LEMMethod,
     LEMResult,
+    readable_strength,
     register_method,
 )
 
@@ -309,6 +310,8 @@ class OrdinaryFellenius(LEMMethod):
             }),
         )
 
+    # v0.1.538 (D235) -- an unreadable strength is an invalid surface
+    @readable_strength
     def compute_fos(
         self,
         project: Project,

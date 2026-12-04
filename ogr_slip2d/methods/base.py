@@ -17,6 +17,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import ClassVar, Optional
 
+from ogr_core.materials.strength_model import UnreadableStrengthError
 from ogr_core.project import Project
 
 from .. import messages as msg
@@ -116,6 +117,14 @@ REASON_ENVELOPE_NOT_CONVERGED = "envelope_not_converged"
 #: or the surface carries a support, which the method does not take. The
 #: code of the result says which.
 REASON_SARMA_REFUSED = "sarma_refused"
+#: v0.1.538 (D235) -- the strength model of a material under a slice base
+#: gave a shear strength of NaN or -inf where the envelope was read, so the
+#: surface has no strength anyone can state. Raised by the core
+#: (``ogr_core.materials.strength_model.UnreadableStrengthError``, OGR Core
+#: 0.2.18) and turned here into an invalid surface; until then the envelope
+#: read it as rigid rock, (1e12, 0), and Bishop published 2.787e10 as valid.
+#: +inf is still Infinite Strength and never comes here.
+REASON_UNREADABLE_STRENGTH = "unreadable_strength"
 
 #: Every reason a method may give. A membership test against this set is
 #: what keeps the next reason from being born as a loose string.
@@ -137,6 +146,7 @@ ALL_REASONS = frozenset({
     REASON_DRAWDOWN_NOT_APPLICABLE,
     REASON_UNSLICEABLE_AT_DRAWDOWN,
     REASON_ENVELOPE_NOT_CONVERGED,
+    REASON_UNREADABLE_STRENGTH,
 })
 
 # v0.1.192 (D177) — the machine-readable half of ``admissibility_note``,
@@ -542,59 +552,117 @@ def self_consistent_envelope(compute):
 
     @functools.wraps(compute)
     def wrapper(self, project, surface, slices):
-        res = compute(self, project, surface, slices)
-        if (not ENVELOPE_AT_OWN_STRESS or res is None or res.fos is None
-                or not res.converged or slices is None):
-            return res
-        s_list = list(slices.slices if hasattr(slices, "slices") else slices)
-        cache: dict = {}
-        depends = [_envelope_depends_on_stress(s, cache) for s in s_list]
-        if not any(depends):
-            return res
-        from ..checks import base_effective_stresses
-
-        imposed = None
-        passes, settled = 1, False
+        # v0.1.538 (D235) -- a strength nobody can read is an invalid
+        # surface (:func:`readable_strength`). Caught INSIDE this wrapper
+        # and not by a second decorator over it: ``Spencer.compute_fos.
+        # __wrapped__`` has to stay the bare body (D254), and the passes of
+        # the fixed point read the envelope too.
         try:
-            while True:
-                # v0.1.220 (D211) -- at the factor the method's equilibrium
-                # was solved at (``checks.equilibrium_fos``): F0, not f0*F0,
-                # for Janbu Corrected.
-                own = base_effective_stresses(res)
-                if len(own) != len(s_list) or not all(
-                        math.isfinite(v) for v, d in zip(own, depends) if d):
-                    break
-                target = [v if d else None for v, d in zip(own, depends)]
-                if imposed is not None and max(
-                        abs(t - p) / max(1.0, abs(t))
-                        for t, p in zip(target, imposed)
-                        if t is not None) < ENVELOPE_STRESS_TOL:
-                    settled = True
-                    break
-                if passes >= ENVELOPE_MAX_PASSES:
-                    break
-                self._envelope_stress = target
-                nxt = compute(self, project, surface, slices)
-                passes += 1
-                if nxt is None or nxt.fos is None:
-                    return nxt
-                nxt.details["envelope_stress"] = list(target)
-                res, imposed = nxt, target
-                if not res.converged:
-                    # The method's own iteration failed at this point; its
-                    # reason says why, and there is no fixed point to chase.
-                    break
-        finally:
-            self._envelope_stress = None
-        res.details["envelope_passes"] = passes
-        res.details["envelope_converged"] = settled
-        if not settled and res.converged:
-            res.converged = False
-            res.set_error(msg.ENVELOPE_NOT_CONVERGED,
-                          REASON_ENVELOPE_NOT_CONVERGED)
-        return res
+            return _solve_at_own_stress(compute, self, project, surface,
+                                        slices)
+        except UnreadableStrengthError as exc:
+            return self._unreadable_strength_result(surface, slices, exc)
 
     return wrapper
+
+
+def _solve_at_own_stress(compute, self, project, surface, slices):
+    """The body of :func:`self_consistent_envelope`'s wrapper: solve, and
+    iterate to the fixed point of the envelope where it depends on the
+    stress."""
+    res = compute(self, project, surface, slices)
+    if (not ENVELOPE_AT_OWN_STRESS or res is None or res.fos is None
+            or not res.converged or slices is None):
+        return res
+    s_list = list(slices.slices if hasattr(slices, "slices") else slices)
+    cache: dict = {}
+    depends = [_envelope_depends_on_stress(s, cache) for s in s_list]
+    if not any(depends):
+        return res
+    from ..checks import base_effective_stresses
+
+    imposed = None
+    passes, settled = 1, False
+    try:
+        while True:
+            # v0.1.220 (D211) -- at the factor the method's equilibrium
+            # was solved at (``checks.equilibrium_fos``): F0, not f0*F0,
+            # for Janbu Corrected.
+            own = base_effective_stresses(res)
+            if len(own) != len(s_list) or not all(
+                    math.isfinite(v) for v, d in zip(own, depends) if d):
+                break
+            target = [v if d else None for v, d in zip(own, depends)]
+            if imposed is not None and max(
+                    abs(t - p) / max(1.0, abs(t))
+                    for t, p in zip(target, imposed)
+                    if t is not None) < ENVELOPE_STRESS_TOL:
+                settled = True
+                break
+            if passes >= ENVELOPE_MAX_PASSES:
+                break
+            self._envelope_stress = target
+            nxt = compute(self, project, surface, slices)
+            passes += 1
+            if nxt is None or nxt.fos is None:
+                return nxt
+            nxt.details["envelope_stress"] = list(target)
+            res, imposed = nxt, target
+            if not res.converged:
+                # The method's own iteration failed at this point; its
+                # reason says why, and there is no fixed point to chase.
+                break
+    finally:
+        self._envelope_stress = None
+    res.details["envelope_passes"] = passes
+    res.details["envelope_converged"] = settled
+    if not settled and res.converged:
+        res.converged = False
+        res.set_error(msg.ENVELOPE_NOT_CONVERGED,
+                      REASON_ENVELOPE_NOT_CONVERGED)
+    return res
+
+
+def readable_strength(compute):
+    """Wrap a method's ``compute_fos`` so a strength nobody can read makes
+    the surface invalid, with :data:`REASON_UNREADABLE_STRENGTH`, instead of
+    raising (v0.1.538, D235).
+
+    ``local_c_phi`` raises ``UnreadableStrengthError`` when a model gives a
+    shear strength of NaN or -inf (OGR Core 0.2.18); until then it read any
+    non-finite one as rigid rock, (1e12, 0), and the surface came out of the
+    minimum at 2.8e10 with nothing said. It is a fact about the surface and
+    not about the run -- other surfaces of the same search may not reach the
+    material, or reach it at a stress the model can read -- so it is an
+    invalid result, as the strengthless surface is, and not an error that
+    ends the search.
+
+    For the methods :func:`self_consistent_envelope` does not wrap: the
+    Ordinary Method and Sarma's. That wrapper catches it itself (see why
+    there), so every registered method answers the same.
+    """
+    import functools
+
+    @functools.wraps(compute)
+    def wrapper(self, project, surface, slices):
+        try:
+            return compute(self, project, surface, slices)
+        except UnreadableStrengthError as exc:
+            return self._unreadable_strength_result(surface, slices, exc)
+
+    return wrapper
+
+
+def _slice_numbers(numbers) -> str:
+    """``[3, 4, 5, 9]`` as ``"3–5, 9"``."""
+    runs: list = []
+    for n in sorted(set(numbers)):
+        if runs and n == runs[-1][1] + 1:
+            runs[-1][1] = n
+        else:
+            runs.append([n, n])
+    return ", ".join(str(a) if a == b else "%d–%d" % (a, b)
+                     for a, b in runs)
 
 
 # ======================================================================
@@ -894,6 +962,44 @@ class LEMMethod(ABC):
             slices=slices,
             **msg.failure(msg.NO_SHEAR_STRENGTH),
             reason=REASON_NO_SHEAR_STRENGTH,
+        )
+
+    def _unreadable_strength_result(self, surface: SurfaceProtocol,
+                                    slices: Slices,
+                                    exc: UnreadableStrengthError) -> LEMResult:
+        """The invalid result of a surface whose strength could not be read
+        (v0.1.538, D235; see :func:`readable_strength`).
+
+        The message names the material, its model, the stress and what the
+        model gave, from the error, and the slices whose base lies in that
+        material, numbered from 1 as the interpretation shows them. The error
+        does not say WHICH base was being read; every base in the material is
+        what the user can act on. A wedge of Sarma's is named by the vertical
+        slices it was built on.
+        """
+        vertical = getattr(slices, "vertical", None) or slices
+        rows = list(vertical.slices if hasattr(vertical, "slices")
+                    else vertical or ())
+        mat = exc.material
+        hit = [getattr(s, "index", k) + 1 for k, s in enumerate(rows)
+               if getattr(s, "material", None) is mat]
+        if not hit and exc.material_name is not None:
+            hit = [getattr(s, "index", k) + 1 for k, s in enumerate(rows)
+                   if getattr(getattr(s, "material", None), "name", None)
+                   == exc.material_name]
+        return LEMResult(
+            fos=None,
+            converged=False,
+            iterations=0,
+            method_id=self.METHOD_ID,
+            surface=surface,
+            slices=slices,
+            **msg.failure(msg.UNREADABLE_STRENGTH,
+                          material=exc.material_name or "",
+                          model=exc.model_id or "",
+                          slices=_slice_numbers(hit) if hit else "—",
+                          sigma_n=exc.sigma_n, tau=exc.tau_class),
+            reason=REASON_UNREADABLE_STRENGTH,
         )
 
     # ------------------------------------------------------------------

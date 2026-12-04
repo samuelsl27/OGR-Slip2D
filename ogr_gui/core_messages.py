@@ -38,7 +38,8 @@ def _catalogue() -> dict:
     calculator's (v0.1.352), the statistical runs', the design standard's
     and the strength models' factoring (v0.1.353), the DXF export's
     (v0.1.354), and the geometry editions', the strong-motion reader's and
-    the undo step names (v0.1.434), in one table: the codes do not collide,
+    the undo step names (v0.1.434), and a strength the core cannot read
+    (v0.1.538, D235), in one table: the codes do not collide,
     each family having its own prefix."""
     if not _CATALOGUE:
         from ogr_core.dxf.messages import EXPORT_MESSAGES
@@ -67,6 +68,8 @@ def _catalogue() -> dict:
         # v0.1.437 (D414) -- the readers of a .ogr and Import Properties
         from ogr_core.file_messages import FILE_MESSAGES
         from ogr_core.project.messages import IMPORT_NOTES
+        # v0.1.538 (D235) -- ``UnreadableStrengthError`` (OGR Core 0.2.18)
+        from ogr_core.materials.messages import STRENGTH_MESSAGES
         for table in (CORE_MESSAGES, NOTE_FRAMES, LEM, DXF, NOTES,
                       RULES, METHOD_NOTES, SEARCH_NOTES, REFUSALS,
                       SETTING_NOTES, STRENGTH_REFUSALS, SEEPAGE_NOTES,
@@ -74,7 +77,7 @@ def _catalogue() -> dict:
                       STAT_NOTES, DESIGN_NOTES, FACTORING_NOTES,
                       EXPORT_MESSAGES, REPORTED_NOTES, GEOMETRY_MESSAGES,
                       SEISMIC_NOTES, STEP_NAMES, FILE_MESSAGES,
-                      IMPORT_NOTES):
+                      IMPORT_NOTES, STRENGTH_MESSAGES):
             _CATALOGUE.update(table)
     return _CATALOGUE
 
@@ -118,8 +121,15 @@ def _show(kind: str, value, project=None):
             pass
         return force_orientation_label(value)
     if kind == "strength_model":
+        # v0.1.538 (D235) -- a model nobody registered (a plugin's, a
+        # test's) has no entry, ``get`` raises KeyError, and the message of
+        # an unreadable strength is exactly where one turns up: it is shown
+        # by its id rather than letting the translation of a message raise.
         from ogr_core.materials import REGISTRY
-        return tr(REGISTRY.get(value).DISPLAY_NAME)
+        try:
+            return tr(REGISTRY.get(value).DISPLAY_NAME)
+        except KeyError:
+            return value
     # v0.1.433 (D411) -- identifiers the Spanish printed as they are stored
     # («'non_circular'», «'grid'», «'circle'», «b_bar, corps_2»)
     from . import labels as L

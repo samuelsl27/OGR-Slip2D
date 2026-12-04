@@ -4272,6 +4272,21 @@ _DICTS: dict[str, dict[str, str]] = {
             "Sin dovelas",
         "Arithmetic failure: {error}":
             "Fallo aritmético: {error}",
+        # v0.1.538 (D235) -- a strength model gave tau = NaN or -inf: the
+        # engine's message and the core's (``UnreadableStrengthError``)
+        "The strength of material '{material}' ({model}) cannot be read on "
+        "the base of slices {slices}: at an effective normal stress of "
+        "{sigma_n:.6g} kPa its model gives a shear strength of {tau}":
+            "No se puede leer la resistencia del material «{material}» "
+            "({model}) en la base de las dovelas {slices}: a una tensión "
+            "normal efectiva de {sigma_n:.6g} kPa su modelo da una "
+            "resistencia al corte de {tau}",
+        "The strength of material '{material}' ({model}) cannot be read at "
+        "an effective normal stress of {sigma_n:.6g} kPa: its model gives a "
+        "shear strength of {tau}.":
+            "No se puede leer la resistencia del material «{material}» "
+            "({model}) a una tensión normal efectiva de {sigma_n:.6g} kPa: "
+            "su modelo da una resistencia al corte de {tau}.",
         "mα collapsed to {value:.4g} at slice {slice}":
             "mα cayó a {value:.4g} en la dovela {slice}",
         "nα collapsed at slice {slice}":
