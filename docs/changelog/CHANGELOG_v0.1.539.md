@@ -123,3 +123,39 @@ que leerlas una a una. Queda para una ficha si la propietaria la quiere.
 
 Ciclo de cierre: D139 retirada, `PAQUETES` podado y la cadena tachada, prompts (12; las 4 FALTA anteriores),
 auditoría 0 ERROR en el 02 y en la raíz, instantánea 0.1.539 `--forzar`.
+
+## 6. D236 cerrada en el banco, sin versión (2026-12-04)
+
+**D236, la comparativa mezclaba familias.** Re-medido igual que en 0.1.485, y el censo sobre los 111 (que la ficha
+no hizo) encontró dos problemas más: además del 7 y el 9, el **8** (Block Search, 3 filas) y el **104** (enjambre
+de partículas, 2) salían rotulados «circular» con un modelo `non_circular`. Eran 12 filas, no 7.
+
+- `generar_comparativa.py` del 02: la familia de una fila sale de lo que produjo su corrida
+  (`familia_del_modelo`: `familia_superficie` del resultado, o el `surface_type` y la búsqueda del `.ogr` que
+  nombra), y el bloque del que se leen los datos va aparte (`bloque`, que usan `filas_md` y
+  `auditoria_cobertura.py`). El renglón «Medido con» cuenta por la misma regla.
+- `fos_publicado(..., forma=)`: una fila no toma una superficie que **declara un bloque de la otra familia**
+  (`reclamadas_por_la_otra_familia`). Se probó primero con la forma (círculo frente a poligonal), como proponía el
+  prompt, y era falso: el 25, 26, 29, 40, 43, 48, 49, 50 y 53 publican una poligonal para su única tabla, con
+  búsqueda circular, y 14 filas perdían su superficie publicada. Lo que distingue al 75 es que su poligonal de la
+  fig. 7.29 la declara el bloque no circular `caso2`.
+- `mecanismo` y `mecanismo_reproducido` por escenario (`mecanismo_de`), mandando sobre los del problema.
+  **El 52 no era lo que decía la ficha**: el texto del manual (52.3) dice que las superficies 3 y 4 también son
+  restringidas («analyzed with 2 sets of limits forcing the failure surface to intersect the top and bottom bench
+  through the middle of the bench»), y `modelo_seco_path.ogr` y `modelo_humedo_path.ogr` no declaran límites ni
+  focos. Las ocho filas `superficie4_*` siguen en «MECANISMO NO REPRODUCIDO», y es lo correcto; lo que estaba mal
+  era la procedencia, una evidencia de problema que habla de las superficies 1 y 2. El `referencia.json` del 52
+  declara ahora el mecanismo de sus seis escenarios con su cita del manual. Reproducir los límites de la superficie
+  4 sería cambiar el modelo: queda fuera.
+- Recuento, comparado con la tabla en memoria de antes: cambian **13 filas** y ninguna más. Las 12 del 7, 8, 9 y
+  104 cambian solo de rótulo (estados intactos), y la GLE circular del 75 pierde el 1,1456 y pasa de DISCREPANCIA
+  (−21,86 %) a REVISAR (−2,26 %, su búsqueda). La comparativa regenerada difiere de la del disco en esas filas y
+  en el renglón «Medido con» (versión instalada 0.1.515 → 0.1.539, y 194 → 187 archivos circulares). Orden y
+  número de columnas intactos.
+- `d236()`: las tres exigencias con el 8 y el 104 añadidos, y la del 52 reescrita (cada escenario declara su
+  mecanismo, y uno con `mecanismo_reproducido: true` da estado a sus filas aunque el problema diga lo contrario).
+  SE SOSTIENE; contra el generador y la referencia de antes, NO SE SOSTIENE por todo. D79, D82 y D83 siguen en SE
+  SOSTIENE (D79 cae mientras la comparativa del disco no se regenera, que es para lo que está).
+
+Ciclo de cierre: D236 retirada, `PAQUETES` podado y la cadena tachada, prompts (11; las 4 FALTA anteriores),
+auditoría 0 ERROR en el 02 y en la raíz, instantánea 0.1.539 `--forzar`.
