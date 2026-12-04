@@ -91,3 +91,35 @@ se reproducen como dicen sus prompts.
   (el script con su `save` y la auditoría sin la comprobación), NO SE SOSTIENE por las dos cosas.
 - Ciclo de cierre: instantánea 0.1.539 del 02, D239 retirada, `PAQUETES` de P0 podado y la cadena tachada, prompts
   regenerados (13; las 4 FALTA anteriores), auditoría 0 ERROR en el 02 y en la raíz, instantánea `--forzar`.
+
+## 5. D139 cerrada en el banco, sin versión (2026-12-04)
+
+**D139, `_circ` no miraba `is_valid`.** Re-medido con 0.1.539 igual que en 0.1.485: de 31 llamadas de las seis
+comprobaciones que pasan por `_circ` (`d05`, `d18`, `d45`, `d39`, `d42`, `d44`), 2 con resultado inválido, las dos
+en `d18`: Spencer sobre los círculos publicados del 85 activo y pasivo, «no λ-bracket», 1,648419 y 1,382917. `d18`
+daba SE SOSTIENE comparándolos.
+
+- `_circ()` del `verificar_cierres.py` del 02 devuelve `None` si el motor declara el resultado inválido, como
+  `ejecutar_caso.evaluar_circulos_publicados` desde D56; `aceptar_invalido=True` lo pide explícito. Con la guarda,
+  de las seis solo cambia `d18` (a SIN CRITERIO).
+- `d18()`, opción A del prompt: Spencer re-evaluado sobre el círculo **crítico de la búsqueda** de cada escenario
+  (`resultados_modelo_activo.json` y `_pasivo.json`), válido, igual al archivo y distinto del otro: 2,205786 y
+  2,040037. SE SOSTIENE, como estaba, ahora con factores que existen. El detalle lleva el cruce, que es lo que
+  separa el ajuste de la geometría: el crítico activo da 2,205786 en los dos modelos (el soporte no lo cruza) y el
+  crítico pasivo solo tiene raíz con el ajuste pasivo. Ninguna bajada.
+- `d139()`: `_circ` sobre el círculo que la `d18` de antes leía para el activo (el publicado de GLE, porque el 85 no
+  publica uno del activo) da `None` (sin la guarda, 1,648419), y un espía bajo `_circ` comprueba que ningún
+  resultado inválido sale de él como número en las seis. SE SOSTIENE; contra el `verificar_cierres.py` de antes, NO
+  SE SOSTIENE por las tres cosas (sin el parámetro, 1,648419, y los dos inválidos de `d18` colándose).
+- Los mutantes de `d187()` siguen cayendo los 16. `d187` está en NO SE SOSTIENE, pero en cascada de la bajada vieja
+  de `D69` (`092/resultados_modelo_sin_conexion.json`), que ya cuenta D475: no es de esta tanda.
+
+**Hallazgo, sin arreglar (regla 6).** El prompt pedía recorrer las otras llamadas directas a `evaluate_circle` del
+mismo archivo. Mirando las doce líneas siguientes a cada una, 21 llamadas en 17 funciones no tocan `is_valid`:
+`d06`, `d13`, `_orientaciones` (dos), `d16` (la de agosto, fuera de `COMPROBACIONES`), `d36` (dos), `d38`, `d208`,
+`_codigos_ej1_p4`, `d222`, `d223` (dos), `d92`, `d89` (dos), `d88`, `d85`, `d251`, `d253` y `d248`. Varias leen a
+propósito el detalle de un resultado inválido (códigos de error, `details`), así que la ventana no decide nada: hay
+que leerlas una a una. Queda para una ficha si la propietaria la quiere.
+
+Ciclo de cierre: D139 retirada, `PAQUETES` podado y la cadena tachada, prompts (12; las 4 FALTA anteriores),
+auditoría 0 ERROR en el 02 y en la raíz, instantánea 0.1.539 `--forzar`.
