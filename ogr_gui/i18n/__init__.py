@@ -2267,10 +2267,13 @@ _DICTS: dict[str, dict[str, str]] = {
         "Processors to use:": "Procesadores a usar:",
         "On this computer:": "En este equipo:",
         "of": "de",
-        "Splits the surfaces of a search across several processes. The circles are independent, so the result is identical to the last bit; only the clock changes.":
-            'Reparte las superficies de una búsqueda entre varios procesos. Los círculos son independientes, así que el resultado es idéntico hasta el último bit; solo cambia el reloj.',
-        "Share of the processors the search may occupy. Measured on the reference grid, the speed-up is flat from two processes upwards, so taking the whole machine buys nothing and freezes everything else you have open.":
-            "Porcentaje de procesadores que la búsqueda puede ocupar. Medido sobre la rejilla de referencia, la aceleración es plana a partir de dos procesos, así que tomar el equipo entero no aporta nada y bloquea todo lo demás que tengas abierto.",
+        # v0.1.540 (D137): solo la búsqueda por rejilla reparte procesos.
+        "Splits the circles of a Grid Search across several processes. The circles are independent, so the result is identical to the last bit; only the clock changes. The other searches run in one process: they draw their surfaces in sequence, each depending on the ones before.":
+            "Reparte los círculos de una búsqueda por rejilla entre varios procesos. Los círculos son independientes, así que el resultado es idéntico hasta el último bit; solo cambia el reloj. Las demás búsquedas corren en un solo proceso: generan sus superficies en secuencia, cada una dependiente de las anteriores.",
+        "Share of the processors a Grid Search may occupy. Measured on the reference grid, the speed-up is flat from two processes upwards, so taking the whole machine buys nothing and freezes everything else you have open. The other searches use one process whatever this says.":
+            "Porcentaje de procesadores que puede ocupar una búsqueda por rejilla. Medido sobre la rejilla de referencia, la aceleración es plana a partir de dos procesos, así que tomar el equipo entero no aporta nada y bloquea todo lo demás que tengas abierto. Las demás búsquedas usan un solo proceso, diga lo que diga este valor.",
+        "{search} runs in one process; only the Grid Search splits its surfaces":
+            "{search} corre en un solo proceso; solo la búsqueda por rejilla reparte sus superficies",
         "Current Water Surface": "Superficie de agua actual",
         "Select All": "Seleccionar todo",
         "Clear All": "Desmarcar todo",

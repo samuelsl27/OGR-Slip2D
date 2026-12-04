@@ -1511,6 +1511,11 @@ class _AdvancedPage(QWidget):
     def __init__(self, settings) -> None:
         super().__init__()
         self.s = settings.advanced
+        # v0.1.540 (D137) -- the search the project runs, for the processes
+        # label: only the Grid Search shares its surfaces out, and the label
+        # promised N processes whatever the search was.
+        self._search_method = getattr(getattr(settings, "search", None),
+                                      "search_method", "grid")
         form = QFormLayout(self)
 
         self.chk_tensile = QCheckBox(tr("Tensile stress check"))
@@ -1595,10 +1600,15 @@ class _AdvancedPage(QWidget):
             tr("Search surfaces in parallel"))
         self.chk_parallel.setChecked(bool(
             getattr(self.s, "parallel_search", True)))
+        # v0.1.540 (D137) -- both tooltips said «a search» and «the
+        # search», and seven of the eight searches never read either
+        # setting: they run in one process.
         self.chk_parallel.setToolTip(tr(
-            "Splits the surfaces of a search across several processes. "
+            "Splits the circles of a Grid Search across several processes. "
             "The circles are independent, so the result is identical to "
-            "the last bit; only the clock changes."))
+            "the last bit; only the clock changes. The other searches run "
+            "in one process: they draw their surfaces in sequence, each "
+            "depending on the ones before."))
         form.addRow("", self.chk_parallel)
 
         self.sp_cpu_pct = QSpinBox()
@@ -1608,12 +1618,16 @@ class _AdvancedPage(QWidget):
         self.sp_cpu_pct.setValue(int(
             getattr(self.s, "parallel_cpu_percent", 50)))
         self.sp_cpu_pct.setToolTip(tr(
-            "Share of the processors the search may occupy. Measured on "
+            "Share of the processors a Grid Search may occupy. Measured on "
             "the reference grid, the speed-up is flat from two processes "
             "upwards, so taking the whole machine buys nothing and "
-            "freezes everything else you have open."))
+            "freezes everything else you have open. The other searches use "
+            "one process whatever this says."))
         form.addRow(tr("Processors to use:"), self.sp_cpu_pct)
         self.lbl_cpu = QLabel("")
+        # v0.1.540 (D137): with a search that is not a Grid Search the label
+        # carries a sentence, and in Spanish it would widen the page.
+        self.lbl_cpu.setWordWrap(True)
         form.addRow("", self.lbl_cpu)
         self.chk_parallel.toggled.connect(self._refresh)
         self.sp_cpu_pct.valueChanged.connect(self._refresh)
@@ -1719,12 +1733,24 @@ class _AdvancedPage(QWidget):
         # Say how many processes the percentage actually buys on THIS
         # machine: a share is not a number the user can act on, and the
         # rounding is downward, so 30 % of four processors is one.
+        #
+        # v0.1.540 (D137) -- by the engine's own rule (`workers_for_share`),
+        # not a copy of it, and for the search the project runs: with any
+        # other than the Grid Search the answer is one, and the label says
+        # why rather than promising processes nobody starts.
         import os as _os
+        from ogr_slip2d.search import PARALLEL_SEARCH_METHODS, workers_for_share
         total = _os.cpu_count() or 1
-        n = max(1, min(8, int(total * self.sp_cpu_pct.value() / 100))) if on else 1
-        self.lbl_cpu.setText(
-            "%s %d %s %d" % (tr("On this computer:"), n,
-                             tr("of"), total))
+        method = getattr(self._search_method, "value", self._search_method)
+        n = (workers_for_share(self.sp_cpu_pct.value(), method, total)
+             if on else 1)
+        text = "%s %d %s %d" % (tr("On this computer:"), n, tr("of"), total)
+        if on and method not in PARALLEL_SEARCH_METHODS:
+            from ogr_gui.labels import search_method_label
+            text += " — " + tr(
+                "{search} runs in one process; only the Grid Search splits "
+                "its surfaces").format(search=search_method_label(method))
+        self.lbl_cpu.setText(text)
         # And what the base-angle value in the box actually does. Only
         # the open interval applies a ceiling at all; both ends remove it.
         #

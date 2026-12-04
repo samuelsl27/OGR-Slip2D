@@ -3318,19 +3318,65 @@ _COUNT_MAX_PROFILE_WORK = 20000    # centres x vertices of the External
 _MAX_WORKERS = 8
 
 
+#: v0.1.540 (D137) — the searches that share their surfaces out across
+#: processes: only the Grid Search, the one caller of :func:`_worker_count`.
+#: Its circles are independent, so a pool returns the serial answer to the
+#: last bit. The other seven run in one process. Path, Block, Simulated
+#: Annealing, Particle Swarm and Slope draw their surfaces in sequence from
+#: one seeded generator, and which surface is accepted depends on the ones
+#: before; Auto Refine refines from its previous pass. Sharing either out
+#: without moving a number has not been shown, so the setting says it is
+#: the Grid Search's (the owner's decision, 2026-12-04) instead of promising
+#: what they do not do. A search added here has to call
+#: :func:`_worker_count`, and ``tests/test_parallel_share_v1540.py`` reads
+#: the source to hold the two together.
+PARALLEL_SEARCH_METHODS = frozenset({"grid"})
+
+
+def workers_for_share(percent, search_method: str = "grid",
+                      cpu_count: int | None = None) -> int:
+    """How many processes ``parallel_cpu_percent`` buys for ``search_method``
+    on a machine with ``cpu_count`` logical processors (this one if None).
+
+    The one place the rule lives: :func:`_worker_count` applies it, and the
+    Project Settings dialog asks it for its «On this computer» label rather
+    than keeping a copy (it carried the formula and the 8 until v0.1.540).
+    The share rounds DOWN to a whole process, never below one and never above
+    :data:`_MAX_WORKERS`; a share that is not a number reads as the 50 %
+    default. A search that does not share its surfaces out gets 1, whatever
+    the share.
+    """
+    import os
+
+    if getattr(search_method, "value", search_method) not in PARALLEL_SEARCH_METHODS:
+        return 1
+    try:
+        pct = int(percent)
+    except (TypeError, ValueError):
+        pct = 50
+    pct = max(1, min(100, pct))
+    total = cpu_count if cpu_count is not None else (os.cpu_count() or 1)
+    return max(1, min(_MAX_WORKERS, int(total * pct / 100)))
+
+
 def _worker_count(project, n_circles: int) -> int:
-    """How many processes this run should use. 1 means "stay sequential".
+    """How many processes this Grid Search should use. 1 means "stay
+    sequential".
 
     Two controls, both on the Project Settings page:
 
     * ``parallel_search`` — off means off, on every model and every size.
       A user who wants the machine left alone must be able to say so once
       and have it stick.
-    * ``parallel_cpu_percent`` — the share of the logical processors the
-      search may occupy. It rounds DOWN to a whole process and never below
-      one, so 1 % is "as little as possible", not "none": switching the
-      feature off is the checkbox's job, and a percentage that silently
-      meant off would be a second way to say the same thing.
+    * ``parallel_cpu_percent`` — the share of the logical processors a
+      Grid Search may occupy. It rounds DOWN to a whole process and never
+      below one, so 1 % is "as little as possible", not "none": switching
+      the feature off is the checkbox's job, and a percentage that silently
+      meant off would be a second way to say the same thing. The rule is
+      :func:`workers_for_share`'s.
+
+    v0.1.540 (D137) — only the Grid Search calls this, and the other seven
+    searches run in one process (:data:`PARALLEL_SEARCH_METHODS`).
 
     Independently of both, a small search stays in-process: below
     ``_PARALLEL_MIN_CIRCLES`` the pool costs more than it saves, and that
@@ -3340,20 +3386,12 @@ def _worker_count(project, n_circles: int) -> int:
     also asks how many circles pass it (``GridSearch._run``), and may stay
     in-process when this says more than one.
     """
-    import os
-
     adv = getattr(getattr(project, "settings", None), "advanced", None)
     if not getattr(adv, "parallel_search", True):
         return 1
     if n_circles < _PARALLEL_MIN_CIRCLES:
         return 1
-    try:
-        pct = int(getattr(adv, "parallel_cpu_percent", 50))
-    except (TypeError, ValueError):
-        pct = 50
-    pct = max(1, min(100, pct))
-    total = os.cpu_count() or 1
-    return max(1, min(_MAX_WORKERS, int(total * pct / 100)))
+    return workers_for_share(getattr(adv, "parallel_cpu_percent", 50), "grid")
 
 
 def _focus_is_cheap(focus_objects) -> bool:
