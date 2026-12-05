@@ -6836,6 +6836,14 @@ _DICTS: dict[str, dict[str, str]] = {
         '{value}.':
             'La tolerancia de Optimizar superficies tiene que ser un número '
             'positivo; vale {value}.',
+        # OGR-Core 0.2.21 (D473)
+        'The minimum λ must be a finite number of at least {floor:g}, the '
+        'lowest λ the interslice-force search of Spencer and GLE can reach '
+        '(a lower value would change nothing); got {value}.':
+            'El λ mínimo tiene que ser un número finito no menor que '
+            '{floor:g}, el λ más bajo que alcanza la búsqueda de la fuerza '
+            'entre dovelas de Spencer y GLE (un valor menor no cambiaría '
+            'nada); vale {value}.',
         'kh must not be negative, got {value}. It is the magnitude of the '
         'horizontal seismic force, which always acts in the sliding '
         'direction of each surface, out of the slope; its sign does not '
