@@ -260,6 +260,7 @@ class RandomVariablesDialog(QDialog):
                 self.cbo_corr_with.addItem(
                     random_variable_label(rv, self.project), key)
         i = self.cbo_corr_with.findData(current)
+        # D470: C -- the combo's own selection, kept across the refill.
         self.cbo_corr_with.setCurrentIndex(max(0, i))
         self.cbo_corr_with.blockSignals(was)
 
@@ -314,6 +315,7 @@ class RandomVariablesDialog(QDialog):
             w.blockSignals(True)
         try:
             i = self.cbo_dist.findData(d.dist_type)
+            # D470: N -- DistributionType (@enum_fields) refuses others.
             self.cbo_dist.setCurrentIndex(max(0, i))
             self.sp_mean.setValue(d.mean)
             self.sp_std.setValue(d.std_dev)
@@ -325,6 +327,7 @@ class RandomVariablesDialog(QDialog):
             # blocked too: it stored the previous variable's partner when
             # this one's was not in the list
             j = self.cbo_corr_with.findData(rv.correlated_with)
+            # D470: B -- showing stores nothing (D413); a gone key is kept.
             self.cbo_corr_with.setCurrentIndex(max(0, j))
         finally:
             for w in controls:

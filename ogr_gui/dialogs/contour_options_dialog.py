@@ -124,6 +124,7 @@ class ContourOptionsDialog(QDialog):
         for key in (fields or ["fos"]):
             self.cbo_field.addItem(tr(SCALAR_FIELDS.get(key, key)), key)
         i = self.cbo_field.findData(self.settings.field)
+        # D470: C -- window state: a field this run lacks takes its first.
         self.cbo_field.setCurrentIndex(max(0, i))
         ff.addRow(tr("Show:"), self.cbo_field)
         v.addWidget(gb_f)
@@ -184,6 +185,7 @@ class ContourOptionsDialog(QDialog):
         for mode, label in _MODE_LABELS:
             self.cbo_mode.addItem(tr(label), mode)
         j = self.cbo_mode.findData(self.settings.mode)
+        # D470: C/N -- window state, and ContourMode(...) refuses others.
         self.cbo_mode.setCurrentIndex(max(0, j))
         fs.addRow(tr("Mode:"), self.cbo_mode)
         self.cbo_palette = QComboBox()
@@ -193,6 +195,7 @@ class ContourOptionsDialog(QDialog):
             # two lines above already does.
             self.cbo_palette.addItem(tr(name), name)
         k = self.cbo_palette.findData(self.settings.palette)
+        # D470: C -- window state, not the project's.
         self.cbo_palette.setCurrentIndex(max(0, k))
         fs.addRow(tr("Palette:"), self.cbo_palette)
         self.chk_rev = QCheckBox(tr("Reverse colours"))

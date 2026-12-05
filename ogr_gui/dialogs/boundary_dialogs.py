@@ -445,6 +445,7 @@ class ConvertBoundaryDialog(QDialog):
         for bt in BoundaryType:
             self.cbo.addItem(boundary_type_label(bt), bt)
         idx = self.cbo.findData(current_type)
+        # D470: N -- a BoundaryType, and every member is listed above.
         self.cbo.setCurrentIndex(max(0, idx))
         form.addRow(tr("New type:"), self.cbo)
         root.addLayout(form)
@@ -523,6 +524,7 @@ class BlockObjectDialog(QDialog):
                            spec.left_point if spec else None),
                           (self.cbo_right,
                            spec.right_point if spec else None)):
+            # D470: N -- PolylinePointMode (@enum_fields) refuses others.
             cbo.setCurrentIndex(max(0, cbo.findData(mode)))
             cbo.setEnabled(is_polyline)
             if one_segment:

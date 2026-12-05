@@ -145,6 +145,7 @@ class _BaseLoadDialog(QDialog):
                 else existing.magnitude)
             if self.cb_distribution is not None:
                 idx = self.cb_distribution.findData(existing.distribution)
+                # D470: N -- an enum the reader checks (read, not measured).
                 self.cb_distribution.setCurrentIndex(max(0, idx))
             if self.sb_mag2 is not None and existing.magnitude_2 is not None:
                 self.sb_mag2.setValue(existing.magnitude_2)
@@ -162,6 +163,7 @@ class _BaseLoadDialog(QDialog):
                 getattr(existing, "creates_excess_pore_pressure", False))
             idx = self.cb_action.findData(
                 getattr(existing, "action", LoadAction.VARIABLE))
+            # D470: N -- LoadAction, an enum (read, not measured).
             self.cb_action.setCurrentIndex(max(0, idx))
 
         # Reactive visibility

@@ -42,6 +42,7 @@ from ogr_core.materials import (
     PorePressureType,
     StrengthModel,
 )
+from ogr_gui.combo_values import select_stored_value
 from ogr_gui.dialog_size import VerticalScrollArea
 from ogr_gui.i18n import tr
 from ogr_gui.labels import (pore_pressure_label)  # noqa: E402
@@ -508,11 +509,22 @@ class _StrengthParamPanel(QWidget):
         cbo_type = QComboBox()
         for value, label in self._DISCRETE_TYPES:
             cbo_type.addItem(tr(label), value)
+        # The columns and the default points need a known type, so the
+        # type was normalised above and -1 cannot reach max(): is_unchanged()
+        # keeps an untouched strength as it was, and the problem label
+        # already names the stored type.
+        # D470: normalised above; an untouched strength is kept as it was.
         cbo_type.setCurrentIndex(max(0, cbo_type.findData(ftype)))
         cbo_method = QComboBox()
         for value, label in self._DISCRETE_METHODS:
             cbo_method.addItem(tr(label), value)
-        cbo_method.setCurrentIndex(max(0, cbo_method.findData(method)))
+        # v0.1.544 (D470) -- an interpolation method this version does not
+        # know is shown and kept, so ``given`` below still matches and an
+        # untouched strength is kept as it was (the analysis refuses it
+        # with its note). It used to fall to Inverse Distance, which OK
+        # then accepted as a change: a strength the engine refused became
+        # one that computed.
+        select_stored_value(cbo_method, method)
         cbo_method.setToolTip(tr(
             "Where the method cannot answer (outside the triangles of a "
             "TIN, a spline that cannot be solved), a local thin plate "
@@ -554,6 +566,9 @@ class _StrengthParamPanel(QWidget):
         cbo_input = QComboBox()
         for value, label in self._GA_INPUTS:
             cbo_input.addItem(tr(label), value)
+        # The editor below needs a known input type, so it was normalised
+        # above and -1 cannot reach max().
+        # D470: normalised above; an untouched strength is kept as it was.
         cbo_input.setCurrentIndex(max(0, cbo_input.findData(input_type)))
         self._form.addRow(tr("Input type:"), cbo_input)
         joints = input_type == "angle_or_surface"
@@ -600,7 +615,14 @@ class _StrengthParamPanel(QWidget):
             c = QComboBox()
             for v, text in options:
                 c.addItem(tr(text), v)
-            c.setCurrentIndex(max(0, c.findData(value)))
+            # v0.1.544 (D470) -- a value this version does not know is
+            # shown and kept. It used to fall to the first option, which
+            # ``given`` (taken after these combos are filled) did not see
+            # as a change; but touching any other control of the panel
+            # wrote that first option ('ab', 'angle', 'worst_case') and OK
+            # accepted it. Now the unknown value is what ``get_params()``
+            # hands back, and OK refuses it with its reason.
+            select_stored_value(c, value)
             self._form.addRow(tr(label), c)
             return c
         cbo_def = combo(self._GA_DEFINITIONS,
@@ -763,6 +785,7 @@ class _StrengthParamPanel(QWidget):
         if sid and sid not in ids:
             combo.addItem(tr("(a surface no longer in the model)"), sid)
         if sid:
+            # D470: a missing id got its own entry above; never -1 here.
             combo.setCurrentIndex(max(0, combo.findData(sid)))
         return combo
 
@@ -2100,6 +2123,7 @@ class MaterialPropertiesDialog(QDialog):
         # the engine does with it too.
         ai = self.cbo_aniso.findData(
             getattr(m, "anisotropic_surface_id", None))
+        # D470: on purpose (above): a missing id goes back as None, as read.
         self.cbo_aniso.setCurrentIndex(max(0, ai))
 
         idx = self.cbo_pp.findData(m.pore_pressure)
@@ -2117,6 +2141,11 @@ class MaterialPropertiesDialog(QDialog):
         for w in _blocked:
             w.blockSignals(True)
         idx = self.cbo_water_surface.findData(m.water_surface_id)
+        # A water surface id that is no longer in the model falls to
+        # "(first of this type)" and is written back as None. The number
+        # does not move: resolve_water_surface takes the first of its type
+        # for a missing id too (measured with 0.1.541).
+        # D470: a missing id is written back as None, which computes the same.
         self.cbo_water_surface.setCurrentIndex(max(0, idx))
         self.chk_auto_hu.setChecked(bool(m.auto_hu))
         self.chk_hu.setChecked(m.hu is not None)

@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 
 from ogr_core.hydraulic import GridValueType, WaterPressureGrid
 from ogr_core.hydraulic.water_pressure_grid import value_type_for_method
+from ogr_gui.combo_values import select_stored_value  # noqa: E402
 from ogr_gui.i18n import tr  # noqa: E402
 
 
@@ -67,9 +68,13 @@ class WaterPressureGridDialog(QDialog):
         self.cbo_interp = QComboBox()
         self.cbo_interp.addItem(tr("Thin Plate Spline"), "tps")
         self.cbo_interp.addItem(tr("Inverse Distance (IDW)"), "idw")
-        i = self.cbo_interp.findData(grid.interpolation)
-        if i >= 0:
-            self.cbo_interp.setCurrentIndex(i)
+        # v0.1.544 (D470) -- an interpolation this version does not know is
+        # shown and kept. The combo used to be set only when the value was
+        # found, so it stayed on its first option, Thin Plate Spline, and
+        # accepting wrote it back. A file
+        # cannot bring one (the reader refuses it, D429); a grid assigned
+        # in code can.
+        select_stored_value(self.cbo_interp, grid.interpolation)
         row.addWidget(self.cbo_interp)
         v.addLayout(row)
 

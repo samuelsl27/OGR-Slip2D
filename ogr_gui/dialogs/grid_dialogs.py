@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 from ogr_gui.i18n import tr  # noqa: E402
+from ogr_gui.combo_values import select_stored_value
 from ogr_gui.dialog_size import hold_wrapped_height
 from ogr_gui.themes import theme_color
 
@@ -423,9 +424,10 @@ class SurfaceOptionsDialog(QDialog):
                              WeakLayerHandling.HIGHEST.value)
         self.cb_weak.addItem(tr("Automatic case generation"),
                              WeakLayerHandling.AUTO_CASES.value)
-        _wl = getattr(s, "weak_layer_handling", WeakLayerHandling.HIGHEST.value)
-        _i = self.cb_weak.findData(_wl)
-        self.cb_weak.setCurrentIndex(_i if _i >= 0 else 0)
+        # v0.1.544 (D470) -- a value this version does not know is shown and
+        # kept; it used to fall to "highest", which apply() wrote back.
+        select_stored_value(self.cb_weak, getattr(
+            s, "weak_layer_handling", WeakLayerHandling.HIGHEST.value))
         self.cb_weak.setToolTip(tr(
             "Snapping to the highest layer costs one analysis per surface. "
             "Automatic case generation tries every combination of the layers "
@@ -512,7 +514,13 @@ class SurfaceOptionsDialog(QDialog):
             try:
                 prev_id = SearchMethod(s.search_method)
             except (KeyError, ValueError):
-                prev_id = allowed[0]
+                # v0.1.544 (D470) -- a method this version does not know is
+                # kept as the plain value it was stored as, and shown below
+                # as unknown. It used to become ``allowed[0]``, Grid Search,
+                # which apply() wrote back: the analysis refuses the stored
+                # value (check_analysis_settings, D429), and accepting the
+                # dialog hid that.
+                prev_id = s.search_method
 
         self.cb_method.blockSignals(True)
         self.cb_method.clear()
@@ -520,11 +528,19 @@ class SurfaceOptionsDialog(QDialog):
             self.cb_method.addItem(self._method_labels[m], m)
         self.cb_method.blockSignals(False)
 
-        # Restore selection if still available, else default to first
-        idx = self.cb_method.findData(prev_id) if prev_id else -1
-        if idx < 0:
-            idx = 0
-        self.cb_method.setCurrentIndex(idx)
+        if prev_id is not None and not isinstance(prev_id, SearchMethod):
+            # The unknown value of the first fill, or the one the combo
+            # held before the surface type changed: it keeps its own entry
+            # in both families, until the user picks a method.
+            select_stored_value(self.cb_method, prev_id)
+        else:
+            # Restore selection if still available, else default to first
+            idx = self.cb_method.findData(prev_id) if prev_id else -1
+            if idx < 0:
+                idx = 0
+            # D470: a known method of the other family is a choice of family,
+            # not an unknown value: the first of this family is offered.
+            self.cb_method.setCurrentIndex(idx)
         self._on_method_changed()
 
     def _on_surface_type_changed(self, _checked: bool = False) -> None:
@@ -1286,7 +1302,8 @@ class SurfaceOptionsDialog(QDialog):
             s.surface_type = self._SurfaceType.CIRCULAR.value
         m = self.cb_method.currentData()
         if m is not None:
-            s.search_method = m.value
+            # A SearchMethod, or the plain value of an unknown one (D470).
+            s.search_method = getattr(m, "value", m)
 
         # ----- Grid Search -----
         s.radius_increment = int(self._g_radius.value())

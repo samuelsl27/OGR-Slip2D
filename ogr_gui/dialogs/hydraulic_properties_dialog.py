@@ -555,8 +555,12 @@ class HydraulicPropertiesDialog(QDialog):
         self.sp_k2k1.setValue(p.k2_k1)
         self.sp_angle.setValue(p.k1_angle_deg)
         i = self.cbo_model.findData(p.model)
+        # PermeabilityModel and SimpleSoilType (@enum_fields, read_enum)
+        # refuse any other value, by file and by assignment.
+        # D470: N -- the reader refuses an unknown model.
         self.cbo_model.setCurrentIndex(max(0, i))
         j = self.cbo_soil.findData(p.simple_soil_type)
+        # D470: N -- the reader refuses an unknown soil type.
         self.cbo_soil.setCurrentIndex(max(0, j))
         self.sp_bc_lambda.setValue(p.bc_lambda)
         self.sp_bc_psib.setValue(p.bc_psi_b)

@@ -65,6 +65,7 @@ from ogr_core.support import (
     support_registry,
 )
 from ogr_gui.i18n import tr  # noqa: E402
+from ogr_gui.combo_values import select_stored_value  # noqa: E402
 from ogr_gui.dialog_size import hold_wrapped_height, list_width
 from ogr_gui.labels import (force_application_label,
                             force_orientation_label,
@@ -250,8 +251,12 @@ class _SupportParamPanel(QWidget):
             if choices:
                 for label, data in choices:
                     editor.addItem(tr(label), data)
-                idx = editor.findData(value)
-                editor.setCurrentIndex(max(0, idx))
+                # v0.1.544 (D470) -- a value this version does not know is
+                # shown and kept. It used to fall to the first option
+                # ("none", "shear", ...), which OK wrote back untouched;
+                # measured on a file and on an assigned value, with a
+                # Geosynthetic's anchorage and a pile's failure mode.
+                select_stored_value(editor, value)
             else:
                 editor.addItem(str(value), value)
             editor.setToolTip(tr(desc))

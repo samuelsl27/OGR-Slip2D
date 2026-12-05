@@ -47,6 +47,7 @@ class PreferencesDialog(QDialog):
             label = {"en": "English", "es": "Español"}.get(code, code)
             self.cbo_language.addItem(label, code)
         idx = self.cbo_language.findData(current_language())
+        # D470: C -- the program's preference, not the project's.
         self.cbo_language.setCurrentIndex(idx if idx >= 0 else 0)
         form.addRow(tr("Language") + ":", self.cbo_language)
 
@@ -54,6 +55,7 @@ class PreferencesDialog(QDialog):
         for key in THEMES:
             self.cbo_theme.addItem(tr(key.capitalize()), key)
         idx = self.cbo_theme.findData(active_theme)
+        # D470: C -- the program's preference, not the project's.
         self.cbo_theme.setCurrentIndex(idx if idx >= 0 else 0)
         form.addRow(tr("Theme") + ":", self.cbo_theme)
 

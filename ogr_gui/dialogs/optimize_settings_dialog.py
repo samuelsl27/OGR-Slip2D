@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ogr_gui.combo_values import select_stored_value
 from ogr_gui.i18n import tr
 
 
@@ -101,9 +102,12 @@ class OptimizeSettingsDialog(QDialog):
             "Monte Carlo moves one vertex at a time at random. Surface "
             "Altering moves the ends along the ground and reshapes the whole "
             "surface, keeping it convex."))
-        i = self.cb_technique.findData(
-            getattr(s, "optimize_technique", "monte_carlo"))
-        self.cb_technique.setCurrentIndex(max(i, 0))
+        # v0.1.544 (D470) -- a technique this version does not know is
+        # shown and kept. It used to fall to Monte Carlo, which apply()
+        # wrote back: the analysis refuses the stored value
+        # (optimize_technique_refusal), and accepting the dialog hid that.
+        select_stored_value(self.cb_technique,
+                            getattr(s, "optimize_technique", "monte_carlo"))
         f.addRow(tr("Optimization Technique:"), self.cb_technique)
 
         self.sb_tolerance = QDoubleSpinBox()
@@ -226,8 +230,9 @@ class OptimizeSettingsDialog(QDialog):
         from ogr_core.project.settings import SearchSettings
         d = SearchSettings()
         self.rb_global.setChecked(True)
-        self.cb_technique.setCurrentIndex(
-            max(self.cb_technique.findData(d.optimize_technique), 0))
+        i = self.cb_technique.findData(d.optimize_technique)
+        # D470: the default is a technique the combo always lists.
+        self.cb_technique.setCurrentIndex(max(i, 0))
         self.sb_threshold.setValue(d.optimize_fos_threshold)
         self.sb_tolerance.setValue(d.optimize_tolerance)
         self.sb_iterations.setValue(int(d.optimize_max_iterations))

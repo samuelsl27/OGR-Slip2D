@@ -132,6 +132,7 @@ class SnapDialog(QDialog):
         for mode, label in _TIP_LABELS:
             self.cbo_tips.addItem(tr(label), mode)
         i = self.cbo_tips.findData(data_tip_mode)
+        # D470: C -- window state (a DataTipMode only the code sets).
         self.cbo_tips.setCurrentIndex(max(0, i))
         self.cbo_tips.setToolTip(tr(
             "Hovering over a material, support or load shows its "

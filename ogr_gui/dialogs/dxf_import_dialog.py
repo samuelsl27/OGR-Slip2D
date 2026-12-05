@@ -226,6 +226,7 @@ class DxfImportDialog(QDialog):
             for kind, label in _KIND_LABELS:
                 cbo.addItem(tr(label), kind)
             j = cbo.findData(lay.proposed_kind)
+            # D470: N/C -- the reader's proposal, a DxfEntityKind, all listed.
             cbo.setCurrentIndex(max(0, j))
             self.table.setCellWidget(r, 3, cbo)
             # Highlight the rows the user must decide on

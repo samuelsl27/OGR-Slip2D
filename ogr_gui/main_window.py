@@ -320,7 +320,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.543"
+    VERSION = "0.1.544"
 
     def __init__(self) -> None:
         super().__init__()
@@ -2119,12 +2119,51 @@ class MainWindow(QMainWindow):
         Independent of the main analysis, as the reference specifies: it
         neither uses nor alters the stability results.
         """
+        from ogr_slip2d.analysis_runner import (
+            AnalysisNotConfigured, run_configured_back_analysis,
+        )
+        dlg = self._back_analysis_dialog()
+        if not dlg.exec():
+            return
+
+        values = {"target_fos": dlg.sp_fos.value(),
+                  "elevation": dlg.sp_el.value(),
+                  "method_id": dlg.cbo_method.currentData()}
+        self._back_analysis_last = values
+
+        # v0.1.201 — the analysis door: design factors, the settings
+        # checks, the configured search. This searched the raw project.
+        # v0.1.365 (D348) — off the window's thread: it is a full search
+        from .background import TaskCancelled, run_task
+        try:
+            res, _report, warnings = run_task(
+                self, lambda cb: run_configured_back_analysis(
+                    self.project, progress_cb=cb, **values),
+                tr("Back Analysis of Support Force"))
+        except TaskCancelled:
+            # v0.1.366 (D362) — nothing of the run is kept
+            self._said_cancelled(tr("Back Analysis of Support Force"))
+            return
+        except AnalysisNotConfigured as exc:
+            # v0.1.363 (D340) -- a refused run has no notes, and the last
+            # run's would read as this one's
+            self._set_task_notes("back_analysis", [])
+            # v0.1.350 (D335) -- through the codes: tr() of a sentence
+            # with its values in it found nothing
+            from .core_messages import note_text
+            self._info("\n".join(note_text(p, project=self.project)
+                                 for p in exc.problems))
+            return
+        self._back_analysis_finished(res, warnings, values)
+
+    def _back_analysis_dialog(self):
+        """*Back Analysis of Support Force* as the menu opens it, not yet
+        shown: a test reaches the real dialog without ``exec`` (v0.1.544,
+        D470, as ``_materials_dialog`` in D287). Its three fields are
+        ``sp_fos``, ``sp_el`` and ``cbo_method``."""
         from PySide6.QtWidgets import (
             QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
             QComboBox, QVBoxLayout,
-        )
-        from ogr_slip2d.analysis_runner import (
-            AnalysisNotConfigured, run_configured_back_analysis,
         )
         from ogr_slip2d.back_analysis import SUPPORTED_METHODS
         cfg = self.project.settings.back_analysis
@@ -2164,44 +2203,25 @@ class MainWindow(QMainWindow):
         from ogr_gui.labels import method_name
         for mid in SUPPORTED_METHODS:
             cbo.addItem(method_name(mid), mid)
-        i = cbo.findData(last["method_id"])
-        cbo.setCurrentIndex(max(0, i))
+        # v0.1.544 (D470) -- a method this version does not know is shown
+        # and kept, so OK takes it to the run, which refuses it with its
+        # note. It used to fall to Bishop Simplified: the run then computed
+        # with a method nobody chose, and the refusal never showed.
+        from ogr_gui.combo_values import select_stored_value
+        select_stored_value(cbo, last["method_id"])
         form.addRow(tr("Analysis method:"), cbo)
         v.addLayout(form)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         bb.accepted.connect(dlg.accept)
         bb.rejected.connect(dlg.reject)
         v.addWidget(bb)
-        if not dlg.exec():
-            return
+        dlg.sp_fos, dlg.sp_el, dlg.cbo_method = sp_fos, sp_el, cbo
+        return dlg
 
-        values = {"target_fos": sp_fos.value(), "elevation": sp_el.value(),
-                  "method_id": cbo.currentData()}
-        self._back_analysis_last = values
-
-        # v0.1.201 — the analysis door: design factors, the settings
-        # checks, the configured search. This searched the raw project.
-        # v0.1.365 (D348) — off the window's thread: it is a full search
-        from .background import TaskCancelled, run_task
-        try:
-            res, _report, warnings = run_task(
-                self, lambda cb: run_configured_back_analysis(
-                    self.project, progress_cb=cb, **values),
-                tr("Back Analysis of Support Force"))
-        except TaskCancelled:
-            # v0.1.366 (D362) — nothing of the run is kept
-            self._said_cancelled(tr("Back Analysis of Support Force"))
-            return
-        except AnalysisNotConfigured as exc:
-            # v0.1.363 (D340) -- a refused run has no notes, and the last
-            # run's would read as this one's
-            self._set_task_notes("back_analysis", [])
-            # v0.1.350 (D335) -- through the codes: tr() of a sentence
-            # with its values in it found nothing
-            from .core_messages import note_text
-            self._info("\n".join(note_text(p, project=self.project)
-                                 for p in exc.problems))
-            return
+    def _back_analysis_finished(self, res, warnings, values) -> None:
+        """What *Back Analysis of Support Force* does with a run that
+        finished: keep it, publish its notes and show it."""
+        from ogr_gui.labels import method_name
         self._back_analysis_result = res
         # v0.1.363 (D340) — the run's warnings, and the two notes of its own
         # (surfaces left out as composite, envelopes that did not settle):
