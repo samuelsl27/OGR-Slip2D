@@ -116,6 +116,41 @@ bit. **Mueve el 059**, por decisión de la propietaria.
   verificador del 02. Con 0.1.544, sola, no avisó de ninguno, así que no reescribo la lista.
 - La última serie en verde fue hace 17 commits (`6316ce1`).
 
-## 6. El banco
+## 6. El banco (2026-12-05)
 
-(se completa con el cierre)
+- **Las medidas de la ficha, re-tomadas con 0.1.545** en `_auditoria/P10_D469/`:
+  - `medir_d469_0.1.545.log`: 0 de agua con 30, 31 y 97 dovelas, 0 de 101 en el barrido, el factor igual con y sin
+    `_apply_ponded_water`, y Sarma en 0;
+  - `medir_d469_059_0.1.545.log`: el modelo del test da 0,5592039886184872, y el `modelo.ogr`, 0,7563044760198258.
+    E1 y E0 coinciden con ellos a 1e-14;
+  - `censo_d469_0.1.545.log`: el mismo censo de caras.
+
+  Los dos scripts que anulaban `_apply_ponded_water` con una función de dos argumentos aceptan ahora la firma
+  nueva.
+- **El A/B en disco** (`ab_d469.py`, con `PYTHONPATH` a cada árbol; `__file__` impreso):
+  - el 092, `modelo.ogr` y `modelo_sin_conexion.ogr`: idénticos;
+  - el `modelo.ogr` del 059: solo se mueve la crítica del Ordinario, de 0,812209 a 0,812141 en la misma
+    superficie.
+- **El sondeo de críticas, nuevo** (`sondeo_criticas_d469.py`). Recorre los `resultados*.json` de 02, 03, 06 y 07
+  y rebana cada crítica archivada con el interruptor encendido y apagado:
+  - 70 modelos con agua posible y 190 críticas; 66 con alguna dovela distinta, todas del 02 (13 problemas);
+  - el factor se mueve como mucho +6,0e-4 (el 010), con mediana 5e-7; 26 suben, 8 bajan y 32 no se mueven;
+  - ninguna cambia de válida a inválida;
+  - con el interruptor apagado, el factor es el archivado en todas.
+- **Los verificadores.**
+  - El de la raíz, entero: 225 comprobaciones, ninguna baja. `d469()` da **CUBIERTO POR TEST**. Con el interruptor
+    apagado da SIGUE ABIERTO con los números de la ficha: 196,2 y 10,1483, 36 de 101 y el 059 viejo. `d468()` y
+    `d450()` siguen igual.
+  - El del 02, entero y en seco: bajaban D213 y D72, las dos por D469 (con el interruptor apagado se sostienen).
+    - **D213:** `d213()` pasa al criterio del círculo, como el test (decisión de la propietaria), y sigue en
+      CUBIERTO POR TEST.
+    - **D72:** cierre documental del 028. Su `medir_d72` da ahora +1,124 % y −3,724 % frente a los +1,13 % y
+      −3,69 % archivados, que también cita el resumen del `referencia.json` del 028. **No se reescribe**, por
+      decisión de la propietaria: la fusión conserva el cierre archivado, y se arregla en la **re-corrida de los 13
+      problemas del 02** que mueve D469, que queda pendiente.
+- **El cierre de la ficha:**
+  - D469 queda retirada de `ERRORES_Y_DISCREPANCIAS.md`, con la historia en `Evaluaciones/0.1.545/` de la raíz y
+    la instantánea rehecha con `--forzar`;
+  - podada de `PAQUETES` y tachada en la cadena: en P10 queda D474;
+  - `PROMPTS_RESOLUCION.md`: 1 prompt largo (D474), 0 FALTA;
+  - las auditorías de la raíz y del 02 dan 0 ERROR.
