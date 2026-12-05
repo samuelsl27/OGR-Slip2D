@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ogr-slip2d"
-version = "0.1.540"
+version = "0.1.541"
 description = "OGR Slip2D — open-source slope stability and groundwater analysis (OpenGeoRock Suite)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -59,7 +59,10 @@ dependencies = [
     # lambda range migrates by presence markers (D182); enum fields
     # convert on writing (D183); a strength model giving NaN or -inf
     # raises UnreadableStrengthError (D235).
-    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.18",
+    # v0.1.541 -- v0.2.19: the comment of AdvancedSettings.parallel_search
+    # and parallel_cpu_percent says the share is the Grid Search's (D137);
+    # a comment only, no value or default moves.
+    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.19",
     "numpy>=1.26",
     "scipy>=1.14",
     "shapely>=2.0",
