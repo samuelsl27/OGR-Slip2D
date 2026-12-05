@@ -91,3 +91,52 @@ el programa cambió después.
   - la discriminación archivada (`_auditoria/P0_D471/discriminacion.json`): 11 muestras en 9 árboles (0.1.281,
     0.1.285, 0.1.346, 0.1.357, 0.1.398, 0.1.421, 0.1.450, 0.1.484 y 0.1.504). Todas dan SIGUE ABIERTO con el árbol
     de antes de su cierre y cierran con el de hoy.
+
+## 5. D475 cerrada en el banco, sin versión (2026-12-05)
+
+**D475, el verificador del 02 no podía medir 32 cierres.** Grupo A (15): leían el núcleo dentro del repositorio.
+Grupo B (13): rechazaban censos buenos medidos en la ruta anterior del repositorio. Grupo C (4): medían algo que el
+programa cambió después.
+
+- **Grupo A**, con el ayudante de D471 (sin escribir otro):
+  - 10 lecturas en una línea y 5 partidas en dos pasan por `FM.fuente`.
+  - Los cuatro recorridos de paquetes (`d126` y `d101`–`d103`) recorren el núcleo importado
+    (`_carpeta_paquete`). Con `REPO_MOTOR / "ogr_core"`, `d101`–`d103` no veían ningún archivo y pasaban sin mirar
+    nada. `ogr_fem2d` es `ogr_core/fem` y entra con el núcleo.
+  - **D126** afirma lo mismo que siempre: el código que usa el programa no nombra al producto. Ahora lo mide en el
+    núcleo importado.
+- **Grupo B**: `_mismo_arbol` acepta la ruta anterior del repositorio.
+  - La ruta está escrita en `ruta_motor.UBICACIONES_ANTERIORES`, con su fecha y su porqué. Va ahí y no en el
+    verificador porque D187 exige que solo `ruta_motor.py` escriba la ruta del motor, y `d187` lo vio.
+  - Solo cuenta frente al repositorio vivo, el que deduce `ruta_motor` (no `REPO_MOTOR`, que una discriminación
+    redirige).
+  - Comprobado con un worktree real (`worktree_d475.json`): rechazado.
+- **Grupo C:**
+  - **D251**: al día con D260 (0.1.528). La base poligonal de una capa débil se recorre (`walk_start`), y la pregunta
+    responde None. Las dos eras nombran lo que es la superficie.
+  - **D261**: la sonda llamaba a `run_configured_optimization`, que rechaza la tolerancia 0 desde 0.1.531. Ahora
+    llama al paseo como lo llama esa puerta, sin su comprobación: con 0.1.541 termina con 0 iteraciones, y con
+    0.1.526 lo mata el plazo.
+  - **D69**: investigado y resuelto aquí, por decisión de la propietaria. Lo cuenta el apartado siguiente.
+  - **D187** caía en cascada.
+- **D69, el Bishop del 092 sin conexión en el borde**:
+  - Desde la re-corrida de 0.1.515 (D450, el agua libre contra la cara del muro empuja a la masa), Bishop pasó de
+    0,647391 (centro en y = 20,47) a 0,964846. El centro quedó en el suelo de la rejilla (y = 15, la coronación por
+    decisión de D74), como el de `modelo.ogr` (0,967107), que ya estaba declarado.
+  - Medido con 0.1.541 (`_auditoria/P0_D475/d69_092_borde.json`): bajando el suelo tres filas el mínimo sigue
+    bajando en los dos modelos (0,955752 en y = 13,18, −0,94 %). Es un mínimo de BORDE, el caso de D74.
+  - Sobre el círculo publicado Bishop da 1,006893 (sin conexión) y 1,041729 (modelo), frente a 1,037. El salto de
+    D450 acerca Bishop al publicado: antes estaba un 32 % por debajo.
+  - `minimo_en_el_borde` se re-deriva con la regla de su productor (`medir_d74._bordes`) y se escribe solo esa
+    clave y una nota (`d69_092_declarar_borde.py`). No se llama a `medir_d74.declarar`, que reescribiría la
+    decisión de D74 con la versión instalada.
+- **Hallazgos que el prompt no traía:**
+  - `_version_nucleo`, que nadie llamaba y leía `__version__`, tumbaba `d175`. Se quita.
+  - La guarda de D187 sobre la ruta escrita, ya dicha arriba.
+- **`d475()`**, CUBIERTO POR CODIGO. Exige:
+  - las 32 cierran en vivo;
+  - 0 lecturas del núcleo en el repositorio fuera de un respaldo;
+  - `_mismo_arbol` acepta la ruta anterior, y rechaza otra carpeta y la ruta anterior frente a otra carpeta; el
+    worktree archivado salió rechazado;
+  - la discriminación archivada: 13 muestras de los tres grupos (árboles 0.1.159, 0.1.209, 0.1.251 y 0.1.526, más
+    el `referencia.json` del 092 de antes para D69).
