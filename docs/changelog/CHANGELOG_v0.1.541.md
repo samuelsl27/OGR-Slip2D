@@ -269,3 +269,39 @@ propietaria, la opción A: se impone en el banco y el programa no cambia.
 - **Para la propietaria** (regla 6, sin tocar):
   - `run_global_minimum` copia como `deterministic_fos` un determinista inválido sin mirarlo (§6);
   - el clasificador de D37 empareja el 79 caso 2 con el círculo del caso 1 (§7).
+
+## 10. Nacen D477 y D478, y los seis abiertos tienen prompt largo (2026-12-05)
+
+Por decisión de la propietaria, los dos hallazgos que la tanda P0b dejó sin tocar (regla 6) abren ficha en el
+banco, sin versión, medidos con 0.1.541 y con su prompt largo:
+
+- **D477** (P1, motor). `run_global_minimum`, `run_sensitivity` y `run_overall_slope` copian `det.fos` como
+  determinista sin mirar `is_valid` (`ogr_slip2d/probabilistic.py:1676` y `:2068`, `ogr_slip2d/sensitivity.py:395`).
+  - Medido: el talud de ejemplo, Bishop, con el determinista marcado `converged = False`, se publica igual
+    (2,717554, 20 muestras), sin ninguna nota.
+  - La puerta del programa pasa `SearchResult.critical`, que ya filtra los inválidos. El riesgo es de quien llama
+    directamente: el banco, un script o `python_exec`.
+- **D478** (P0, banco). El clasificador de D37 compara el mínimo del caso 2 del 79 con el círculo publicado del
+  caso 1 (dos filas en C3, −3,30 % y −3,19 %), porque la superficie `spencer` del 79 no declara su modelo.
+
+`PROMPTS_RESOLUCION.md` del banco tiene ahora sus seis prompts largos, con 0 FALTA. Los de D469, D470, D473 y D474
+los redactaron agentes que volvieron a medir cada ficha con 0.1.541 (scripts y salidas en
+`_auditoria/P10_D469/`, `P8_D470/`, `P2_D473/` y `P10_D474/`). Lo nuevo que encontraron:
+
+- **D469.** El agua libre falsa se reproduce: 196,2 kN/m, y Spencer sale un +12,7 % del lado inseguro.
+  - Apareció una esquina del 059 con agua que no existe.
+  - Arreglarlo midiendo el agua sobre el terreno real mueve el 059 en −1e-4, por encima de la tolerancia de 1e-12 de
+    `test_lambda_closure_v1180`. Es una decisión para la propietaria.
+- **D470.** El censo amplio da 28 combos y no 16, más otra forma con el mismo efecto.
+  - Ocho cambian en silencio un valor guardado. Entre ellos la técnica de optimización, el método de búsqueda y el
+    tratamiento de capas débiles, que están fuera de la lista de la ficha.
+- **D473.** Ningún `.ogr` del banco baja de −1,5.
+  - Simulando la salida (a), sí hay raíces de λ por debajo de −1,5 en búsquedas reales del banco, y son de la
+    familia espuria de D143.
+- **D474.** Se reproduce todo.
+  - En el segundo círculo la cara cae en una dovela con un tope de 72,18°.
+  - El prompt deja escritas las dos salidas, medidas sin tocar el motor.
+
+Las citas de los seis pasan `comprobar_citas_prompts.py`, y las auditorías de la raíz y del 02 dan 0 ERROR. El
+programa no cambia.
+
