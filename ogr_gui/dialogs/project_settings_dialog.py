@@ -41,6 +41,7 @@ from PySide6.QtWidgets import (
 from ogr_core.project import ProjectSettings
 from ogr_core.project.rules import PERMANENT_ACTION_FACTOR_BOUND
 from ogr_core.project.settings import (
+    MIN_LAMBDA_FLOOR,
     GroundwaterMethod,
     LEMMethod as LEM,
 )
@@ -1643,8 +1644,19 @@ class _AdvancedPage(QWidget):
 
         self.sp_lmin = QDoubleSpinBox()
         self.sp_lmin.setDecimals(3)
-        self.sp_lmin.setRange(-10.0, 10.0)
+        # v0.1.543 (D473) -- the λ search never goes below the floor of its
+        # calibrated grid, so a lower minimum changed nothing; the core's
+        # rule refuses it (``lambda_range_refusal``). A file that already
+        # carries a lower value shows it as it is, never clamped: the
+        # analysis refuses it with the reason, and the user decides (a
+        # clamp would rewrite a stored value in silence, D182 and D470).
+        self.sp_lmin.setRange(min(MIN_LAMBDA_FLOOR, self.s.min_lambda), 10.0)
         self.sp_lmin.setValue(self.s.min_lambda)
+        self.sp_lmin.setToolTip(tr(
+            "Lower end of the lambda range of Spencer and GLE / "
+            "Morgenstern-Price. Their search starts at {0:g}, the low end "
+            "of its calibrated grid, so a lower value would change "
+            "nothing and the analysis refuses it.").format(MIN_LAMBDA_FLOOR))
         form.addRow(tr("Minimum lambda:"), self.sp_lmin)
 
         self.sp_lmax = QDoubleSpinBox()

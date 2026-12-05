@@ -285,6 +285,17 @@ def check_analysis_settings(project) -> list[str]:
     if _tolerance is not None:
         problems.append(_tolerance.message)
 
+    # v0.1.543 (D473) -- a minimum λ below the floor of the calibrated grid
+    # (``MIN_LAMBDA_FLOOR``, -1.5) gave exactly what the floor gives: the λ
+    # search of Spencer and GLE never went lower. The core's rule, which the
+    # API and the dialog ask too. Asked always, as the tolerance is: a
+    # setting that does nothing is refused where it is read, and a .ogr
+    # keeps its value (no migration, D182).
+    from ogr_core.project.rules import lambda_range_refusal
+    _lambda = lambda_range_refusal(project.settings.advanced)
+    if _lambda is not None:
+        problems.append(_lambda.message)
+
     # v0.1.261 (D262) — a grid with two overlapping Slope Limit windows,
     # whose radius rule is measured on separate windows only.
     from ogr_core.project.rules import slope_limit_windows_refusal

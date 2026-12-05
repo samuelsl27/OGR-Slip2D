@@ -321,24 +321,19 @@ _SINCE.append(
      'args': {'value': -1.0}})
 
 
-def _core_has(code):
-    from ogr_core.project.messages import REFUSALS
-    return code in REFUSALS
-
-
 #: OGR-Core 0.2.21 (D473 of this program): a minimum λ below the floor of
-#: the calibrated grid changes nothing, so the core's rule refuses it. The
-#: sample counts only where the imported core has the code: the pinned core
-#: (0.2.19) does not yet, and ``--dev-core`` runs against the one that does.
-if _core_has('rule.min_lambda_below_floor'):
-    _SINCE.append(
-        {'cat': 'core',
-         'code': 'rule.min_lambda_below_floor',
-         'english': 'The minimum λ must be a finite number of at least -1.5, '
-                    'the lowest λ the interslice-force search of Spencer and '
-                    'GLE can reach (a lower value would change nothing); got '
-                    '-3.0.',
-         'args': {'value': -3.0, 'floor': -1.5}})
+#: the calibrated grid changes nothing, so the core's rule refuses it.
+#: v0.1.543 pins that core, so the sample is unconditional (it counted only
+#: where the imported core had the code until then), and
+#: ``check_analysis_settings``, the API and the dialog ask the rule.
+_SINCE.append(
+    {'cat': 'core',
+     'code': 'rule.min_lambda_below_floor',
+     'english': 'The minimum λ must be a finite number of at least -1.5, '
+                'the lowest λ the interslice-force search of Spencer and '
+                'GLE can reach (a lower value would change nothing); got '
+                '-3.0.',
+     'args': {'value': -3.0, 'floor': -1.5}})
 
 
 def _cat(name):

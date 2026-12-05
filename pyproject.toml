@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ogr-slip2d"
-version = "0.1.542"
+version = "0.1.543"
 description = "OGR Slip2D — open-source slope stability and groundwater analysis (OpenGeoRock Suite)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -62,7 +62,10 @@ dependencies = [
     # v0.1.541 -- v0.2.19: the comment of AdvancedSettings.parallel_search
     # and parallel_cpu_percent says the share is the Grid Search's (D137);
     # a comment only, no value or default moves.
-    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.19",
+    # v0.1.543 -- v0.2.21: lambda_range_refusal and MIN_LAMBDA_FLOOR, a
+    # min_lambda below the floor of the calibrated lambda grid is refused
+    # (D473); 0.2.20 adds ogr_core.processes, for OGR FEM2D.
+    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.21",
     "numpy>=1.26",
     "scipy>=1.14",
     "shapely>=2.0",

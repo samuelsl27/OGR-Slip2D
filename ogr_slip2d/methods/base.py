@@ -792,6 +792,16 @@ class LEMMethod(ABC):
     # for is the steep-interslice one. The reference's own lower bound is
     # −0.1, well inside what the shape above already covers.
     #
+    # v0.1.543 (D473) -- and so a ``min_lambda`` below the low end of the
+    # shape changed nothing. A negative extension was measured and refused
+    # (the bank's ``_auditoria/P2_D473/``): the only roots below −1.5 it
+    # finds are GLE's spurious family of D143, they take the minimum away
+    # from the published values, and sampled before the gap refinement it
+    # knocks down a candidate that converges today. The setting is refused
+    # instead: ``MIN_LAMBDA_FLOOR`` of the core is the low end of this
+    # shape (a test holds the two together) and ``lambda_range_refusal``
+    # is asked by the analysis, the API and the dialog.
+    #
     # This has bitten once before, which is why it is sampled lazily
     # rather than by widening the shape: the range used to be ±1.25 and
     # was raised to ±1.5 in v0.1.74 because the reference-validated Ej_1

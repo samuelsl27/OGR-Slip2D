@@ -2400,6 +2400,15 @@ _DICTS: dict[str, dict[str, str]] = {
         "point, not a floor.":
             "Primer valor de tanteo del factor de seguridad. Un punto de "
             "partida, no un mínimo.",
+        # v0.1.543 (D473)
+        "Lower end of the lambda range of Spencer and GLE / "
+        "Morgenstern-Price. Their search starts at {0:g}, the low end of its "
+        "calibrated grid, so a lower value would change nothing and the "
+        "analysis refuses it.":
+            "Extremo inferior del rango de lambda de Spencer y GLE / "
+            "Morgenstern-Price. Su búsqueda empieza en {0:g}, el extremo "
+            "inferior de su rejilla calibrada, así que un valor menor no "
+            "cambiaría nada y el análisis lo rechaza.",
         "Search range for the interslice force scaling factor used by "
         "Spencer and GLE / Morgenstern-Price. It clips a calibrated "
         "grid rather than replacing it; narrowing it below 1.5 can "

@@ -201,6 +201,7 @@ VIRTUAL = {
 # there (cu and the other models' shear strength, that version) reaches the
 # API, its bounds and its preset handling without being typed again.
 from ogr_core.project.settings import DesignStandardSettings as _DSS  # noqa: E402
+from ogr_core.project.settings import MIN_LAMBDA_FLOOR as _MIN_LAMBDA_FLOOR  # noqa: E402
 _DESIGN_FACTORS = _DSS.FACTOR_FIELDS
 
 #: Numeric bounds that follow from what the quantity IS, not from taste.
@@ -239,14 +240,24 @@ def _optimize_tolerance_rule(value):
     return optimize_tolerance_refusal(SimpleNamespace(optimize_tolerance=value))
 
 
+def _min_lambda_rule(value):
+    from types import SimpleNamespace
+    from ogr_core.project.rules import lambda_range_refusal
+    return lambda_range_refusal(SimpleNamespace(min_lambda=value))
+
+
 #: v0.1.531 (D261) -- a setting whose rule lives in the core
 #: (``ogr_core.project.rules``), asked here on the value alone, so the API
 #: and ``check_analysis_settings`` cannot say two things: 0.1.527 gave the
 #: Optimize Surfaces tolerance a bound of its own here. A NaN or +inf is
 #: refused before, by ``coerce_value``; the rule refuses 0 and below.
 #: Each entry is the rule and the range ``settings_get`` shows for it.
+#: v0.1.543 (D473) -- and ``advanced.min_lambda``: below the floor of the
+#: calibrated λ grid (``MIN_LAMBDA_FLOOR``) it changed nothing.
 _RULES = {"search.optimize_tolerance": (_optimize_tolerance_rule,
-                                        "positive and finite")}
+                                        "positive and finite"),
+          "advanced.min_lambda": (_min_lambda_rule,
+                                  "finite, at least %g" % _MIN_LAMBDA_FLOOR)}
 
 
 def section_names(settings) -> list[str]:
