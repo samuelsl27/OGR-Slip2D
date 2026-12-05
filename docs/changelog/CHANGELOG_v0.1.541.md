@@ -305,3 +305,39 @@ los redactaron agentes que volvieron a medir cada ficha con 0.1.541 (scripts y s
 Las citas de los seis pasan `comprobar_citas_prompts.py`, y las auditorías de la raíz y del 02 dan 0 ERROR. El
 programa no cambia.
 
+
+## 11. D478 cerrada en el banco, sin versión (2026-12-05)
+
+La ficha pedía declarar `modelo_1.ogr` en la superficie `spencer` del 79 y del 81, porque el clasificador de D37
+comparaba el mínimo del caso 2 con el círculo del caso 1. **Antes de tocarlo, la premisa no se sostuvo entera**
+(regla 6), y la propietaria cambió la salida.
+
+- **Lo medido.** Una superficie SIN `modelo` se evalúa sobre el `.ogr` de la corrida (`ejecutar_caso`). Su F y el
+  mínimo de la búsqueda salen del mismo modelo, así que la desigualdad de D37 vale: el círculo de otro caso es una
+  **sonda válida** de la búsqueda. Lo que no significa nada es `otro-modelo`, y el clasificador ya lo aparta.
+  - Las dos C3 del 79 estaban bien clasificadas: la ventana del caso 2 aparta a propósito el círculo profundo (D242).
+  - La C5 del 52 húmedo es un hallazgo real. El círculo seco de la fig. 52.4 da 1,192153 sobre el modelo húmedo y
+    la búsqueda húmeda 1,195094 (−0,25 %, con el centro entre nodos a 0,76).
+  - Declarar `modelo` haría que esas superficies se evaluaran sobre SU modelo en todos los archivos. Las sondas
+    cruzadas se perderían, y la C5 del 52 saldría de D37 sin arreglarse.
+- **El censo.** 27 carpetas con dos o más `.ogr` base y 45 superficies evaluables sin `modelo`. La ficha decía 18
+  carpetas, pero su propio guion da 14, y faltaban las 13 con una sola superficie.
+  - 22 superficies son de un caso, y 23 valen para todos los modelos de su carpeta.
+  - Hay además 10 carpetas con un solo caso y sus variantes no circulares.
+  - La regla: dos `.ogr` son el mismo caso si solo difieren en algo que el manual no publica.
+- **Lo que cambia.** Solo herramientas del banco. Ningún `referencia.json` ni ningún resultado se toca.
+  - `_tools/caso_de_superficie.py` (nuevo) lleva el censo con la figura o la tabla de cada decisión, y escribe
+    `_auditoria/D478_censo.md`.
+  - `clasificar_d37.py` lo importa. Marca cada fila de otro caso con `sonda_de_otro_caso` («círculo de
+    modelo_1.ogr (fig. 79.2)») y no cambia su causa.
+  - Sobre las 27 carpetas salen 22 filas, con las mismas causas y los mismos Δ % que antes en las 14 de la ficha.
+    3 van etiquetadas: las dos C3 del 79 y la C5 del 52.
+- **`d478()`** del 02, SE SOSTIENE, con el criterio reescrito.
+  - En vivo sobre el 52, el 79 y el 81, una fila lleva la etiqueta si y solo si la regla del censo lo dice; las
+    del 79 siguen C3 y la del 52 sigue C5.
+  - El censo no deja fuera ninguna superficie ni le sobra ninguna.
+  - Con el clasificador sin etiqueta da NO SE SOSTIENE.
+
+Además, en `_auditoria/P1_D477/` de la raíz queda medido lo que D477 dejaba sin medir: `run_overall_slope` con un
+determinista inválido también lo publica como «FS determinista» (2,717554) sin nota. Y para D473, el pedido a
+OGR-Core está en `referencias/_traspaso_ogr_core_0.2.21/`. El programa no cambia.
