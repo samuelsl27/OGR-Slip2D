@@ -243,6 +243,7 @@ def run_sensitivity(
         _CaseSwitches,
         _MassSwitches,
         _SampleRules,
+        _invalid_deterministic,
         _analysis_copy,
         _cannot_reevaluate,
         _does_not_reevaluate_to_itself,
@@ -347,6 +348,13 @@ def run_sensitivity(
             # that never reached the sweep used to disappear in silence.
             res.notes[mid] = (_NO_METHOD if method is None
                               else _NO_DETERMINISTIC)
+            lost.append(mid)
+            continue
+        # v0.1.542 (D477) -- the sweep evaluates ON this surface: the same
+        # rule and the same answer as ``run_global_minimum``
+        invalid = _invalid_deterministic(det)
+        if invalid is not None:
+            res.notes[mid] = invalid
             lost.append(mid)
             continue
         sd = (det.surface.to_dict() if hasattr(det.surface, "to_dict")

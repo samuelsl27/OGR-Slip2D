@@ -7580,6 +7580,23 @@ _DICTS: dict[str, dict[str, str]] = {
         'there is nothing to re-evaluate.':
             'el análisis determinista no dejó superficie crítica para este '
             'método, así que no hay nada que volver a evaluar.',
+        # v0.1.542 (D477) -- a deterministic result the engine declares invalid
+        'the deterministic result handed to this run is not a valid factor '
+        'of safety ({reason}), so its surface was not sampled; this method '
+        'was skipped.':
+            'el resultado determinista que recibe este cálculo no es un '
+            'factor de seguridad válido ({reason}), así que su superficie no '
+            'se muestreó; este método se ha omitido.',
+        'the deterministic result handed to this run is not a valid factor '
+        'of safety ({reason}), so no deterministic factor of safety is given '
+        'for this method; its samples searched anew and do not depend on it.':
+            'el resultado determinista que recibe este cálculo no es un '
+            'factor de seguridad válido ({reason}), así que no se da factor '
+            'de seguridad determinista para este método; sus muestras '
+            'buscaron de nuevo y no dependen de él.',
+        'the method did not converge': 'el método no convergió',
+        'its factor of safety, {value:g}, is not positive':
+            'su factor de seguridad, {value:g}, no es positivo',
         'No deterministic result: run the regular analysis first so the '
         'global minimum surface is known.':
             'No hay resultado determinista: ejecuta antes el análisis normal '

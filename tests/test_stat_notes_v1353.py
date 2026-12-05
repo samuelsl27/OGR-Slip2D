@@ -718,6 +718,31 @@ _LATER = [
                 'sample: no random variable reaches it, so the spread of the '
                 'result does not include its own.',
      'args': {}},
+    # v0.1.542 (D477) — a deterministic result the engine declares invalid:
+    # skipped where the samples are taken on its surface, published without
+    # its factor in Overall Slope; the reason nested (the engine's own
+    # message is a raw stand-in here: its catalogue is not this file's)
+    {'cat': 'stat',
+     'code': 'stat.invalid_deterministic',
+     'english': 'the deterministic result handed to this run is not a valid '
+                'factor of safety (the method did not converge), so its '
+                'surface was not sampled; this method was skipped.',
+     'args': {'reason': {'$code': 'stat.did_not_converge', '$cat': 'stat',
+                         '$args': {}}}},
+    {'cat': 'stat',
+     'code': 'stat.invalid_deterministic_shown',
+     'english': 'the deterministic result handed to this run is not a valid '
+                'factor of safety (The factor of safety iteration did not '
+                'converge within the maximum number of iterations), so no '
+                'deterministic factor of safety is given for this method; its '
+                'samples searched anew and do not depend on it.',
+     'args': {'reason': {'$raw': 'The factor of safety iteration did not '
+                                 'converge within the maximum number of '
+                                 'iterations'}}},
+    {'cat': 'stat',
+     'code': 'stat.not_positive',
+     'english': 'its factor of safety, -0.5, is not positive',
+     'args': {'value': -0.5}},
 ]
 
 
@@ -868,7 +893,9 @@ _CODED = {
         "_search_failure", "_counted_reasons", "_no_sample_note",
         "_method_lines", "_publish_method_losses",
         "_publish_method_warnings", "run_global_minimum",
-        "run_overall_slope"),
+        "run_overall_slope",
+        # v0.1.542 (D477)
+        "_invalid_deterministic"),
     "ogr_slip2d/sensitivity.py": ("run_sensitivity",),
     "ogr_slip2d/analysis_runner.py": ("run_configured_statistics",),
     "ogr_core/project/design_factors.py": ("FactorReport.summary",

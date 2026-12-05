@@ -37,7 +37,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
-from ogr_core.messages import as_nested, method_note
+from ogr_core.messages import Coded, as_nested, method_note
 from ogr_core.statistics.distributions import SampleStatistics, SamplingMethod
 from ogr_core.statistics.random_variables import (
     VariableKind,
@@ -756,6 +756,44 @@ class _SampleRules:
 #: convention to lean on.
 _NO_METHOD = SM.stat_note(SM.NO_METHOD)
 _NO_DETERMINISTIC = SM.stat_note(SM.NO_DETERMINISTIC)
+
+
+def _invalid_deterministic(det, *, sampled: bool = True):
+    """Why ``det`` cannot be published as a deterministic factor of safety,
+    or None when it can.
+
+    v0.1.542 (D477) -- the ONE rule the three statistical runs ask. They
+    copied ``det.fos`` without asking ``LEMResult.is_valid`` (converged, a
+    positive factor, no ``error_message``), so a factor the engine itself
+    declares not to exist came out as the "deterministic FoS" beside a
+    probability of failure, without a word. Measured on 0.1.541 on the
+    example slope, Bishop: the result with ``converged = False`` or with an
+    ``error_message`` was published as 2.717554, with no note, by the three.
+    The program's door never hands them one (``SearchResult.critical`` is
+    valid by construction); a script, the bank and ``python_exec`` did.
+
+    ``sampled`` says whether the run samples ON the deterministic surface
+    (Global Minimum, the sensitivity): then the method is skipped. Overall
+    Slope searches anew in every sample, so its samples do not depend on
+    this result: it is published without the factor (``sampled=False``).
+    The owner's decision of 2026-12-05.
+
+    The reason is nested: the engine's own message when it wrote one (with
+    its code, so the window says it in the reader's language), else that the
+    method did not converge, else that the factor is not positive.
+    """
+    if det is None or getattr(det, "is_valid", True):
+        return None
+    if getattr(det, "error_message", ""):
+        reason = Coded(det.error_message, getattr(det, "message_code", ""),
+                       getattr(det, "message_args", None))
+    elif not getattr(det, "converged", True) or det.fos is None:
+        reason = SM.stat_note(SM.DID_NOT_CONVERGE)
+    else:
+        reason = SM.stat_note(SM.NOT_POSITIVE, value=float(det.fos))
+    code = (SM.INVALID_DETERMINISTIC if sampled
+            else SM.INVALID_DETERMINISTIC_SHOWN)
+    return SM.stat_note(code, reason=as_nested(reason))
 
 #: v0.1.353 (D335) -- the sentence of each analysis type, by its code: the
 #: stem was a fragment of English pasted into one shared sentence.
@@ -1617,6 +1655,13 @@ def run_global_minimum(
                                  else _NO_DETERMINISTIC)
             lost.append(mid)
             continue
+        # v0.1.542 (D477) -- the samples are taken ON this surface, and the
+        # engine says its factor does not exist: the method is not published
+        invalid = _invalid_deterministic(det)
+        if invalid is not None:
+            result.notes[mid] = invalid
+            lost.append(mid)
+            continue
         # ONE serialisation per method: the one the refusal reads, the one
         # the seed is built from and the one that travels in the result.
         # Reading the same surface three times could disagree.
@@ -2063,9 +2108,16 @@ def run_overall_slope(
 
     for mid in method_ids:
         det = (deterministic or {}).get(mid)
+        # v0.1.542 (D477) -- every sample searches anew, so the samples do
+        # not depend on ``det``: an invalid one only loses its factor, and
+        # says so
+        invalid = _invalid_deterministic(det, sampled=False)
+        if invalid is not None:
+            _publish_note(result, "warning", method_note(mid, invalid))
         ores = OverallSlopeResult(
             method_id=mid,
-            deterministic_fos=getattr(det, "fos", math.nan))
+            deterministic_fos=(math.nan if invalid is not None
+                               else getattr(det, "fos", math.nan)))
         per_surface: dict = {}
         minima_keys: set = set()
         values: list[float] = []

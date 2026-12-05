@@ -77,6 +77,16 @@ RULE_COUNTED = S + "rule_counted"
 # --- why one method was not sampled -------------------------------------------
 NO_METHOD = S + "no_method"
 NO_DETERMINISTIC = S + "no_deterministic"
+#: v0.1.542 (D477) -- the deterministic result handed to the run is one the
+#: engine declares invalid (``LEMResult.is_valid``): the method is skipped
+#: where the samples are taken ON its surface (Global Minimum, sensitivity),
+#: and published without a deterministic factor where every sample searches
+#: anew (Overall Slope). The reason is nested: the engine's own message, or
+#: one of the two below.
+INVALID_DETERMINISTIC = S + "invalid_deterministic"
+INVALID_DETERMINISTIC_SHOWN = S + "invalid_deterministic_shown"
+DID_NOT_CONVERGE = S + "did_not_converge"
+NOT_POSITIVE = S + "not_positive"
 NO_SURFACE = S + "no_surface"
 WEAK_COMPOSITE_OFF = S + "weak_composite_off"
 COMPOSITE_OFF = S + "composite_off"
@@ -244,6 +254,18 @@ STAT_NOTES = {s.code: s for s in (
     MessageSpec(NO_DETERMINISTIC,
                 "the deterministic run left no critical surface for this "
                 "method, so there is nothing to re-evaluate."),
+    MessageSpec(INVALID_DETERMINISTIC,
+                "the deterministic result handed to this run is not a valid "
+                "factor of safety ({reason}), so its surface was not "
+                "sampled; this method was skipped."),
+    MessageSpec(INVALID_DETERMINISTIC_SHOWN,
+                "the deterministic result handed to this run is not a valid "
+                "factor of safety ({reason}), so no deterministic factor of "
+                "safety is given for this method; its samples searched anew "
+                "and do not depend on it."),
+    MessageSpec(DID_NOT_CONVERGE, "the method did not converge"),
+    MessageSpec(NOT_POSITIVE, "its factor of safety, {value:g}, is not "
+                              "positive"),
     MessageSpec(NO_SURFACE,
                 "The deterministic result carries no serialised surface, so "
                 "there is nothing to re-evaluate."),
