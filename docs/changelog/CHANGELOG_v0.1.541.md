@@ -170,3 +170,42 @@ fuera de `COMPROBACIONES`, pero `_orientaciones` la llama `d17` (D17), que decid
 
 La sonda de la ficha, antes y después: las mismas 277 llamadas (284 con D17), 0 inválidas y los mismos veredictos
 archivados.
+
+## 7. D242 cerrada en el banco, sin versión (2026-12-05)
+
+**D242, el foco del caso 2 del 79 y del 81 rechazaba la superficie publicada de su propio caso.** Re-medido con
+0.1.541: `accepts False`, el arco dentro 0/1001 en los dos.
+
+- **La ventana nueva.** Las figuras 79.3 y 81.3 no dibujan ventana, así que se elige una: la banda de la cara, de
+  1 ft bajo el pie a 1 ft sobre la cara. Va en sus únicos productores (`_foco` del 79, `construir` de
+  `lote_duncan_wright.py` para el 81). `accepts` la acepta, con 4 de los 72 puntos de muestra dentro.
+- **Regeneración.** `modelo_2.ogr`, y también `modelo_2_path.ogr`, que hereda la ventana y el prompt no lo decía.
+  Hallazgo:
+  - el productor escribe también el `modelo_1.ogr`, y su forma cambiaba por claves nuevas por defecto
+    (`design_standard`), así que los resultados del caso 1 caducaban;
+  - el caso 1 no se mueve, así que se devolvieron sus dos `.ogr` de la instantánea 0.1.540, con su huella.
+- **Los números**: los dos casos 2, re-corridos con 0.1.541:
+
+  | | 79 | 81 |
+  |---|---|---|
+  | Spencer | 1,445560 | 1,157014 |
+  | frente a lo archivado | −0,09 % (1,446878) | −0,09 % (1,158011) |
+  | frente al talud infinito | +0,15 % (1,4434) | +0,20 % (1,1547) |
+  | centro crítico | el mismo | el mismo |
+
+  - Los no circulares salen idénticos al bit, porque la ventana no toca la búsqueda de camino.
+  - El clasificador de D37: las dos filas de la ficha salen de C3.
+  - Siguen en C3 las dos filas del 79 caso 2 frente al círculo del caso 1, que es un emparejamiento anterior del
+    clasificador y no de D242.
+- **Lo que la ventana nueva movió** (medido, sin tocar el motor):
+  - **Janbu del 81 caso 2** pasa a (54,2; 34,0), el suelo de la rejilla, y D69 bajaba.
+    - `medir_d69.py` lo da cosmético: con el suelo en −166 y en −366 sigue en 1,155387.
+    - Se amplía como el caso 1, con la misma regla: y desde −6 y 22 intervalos, en el `REJILLA` del
+      `construir_modelo.py` del 81 y en `rejilla_del_modelo`/`ampliacion` de su referencia.
+    - Re-corrido: los mismos números y sin aviso.
+  - **Las dos filas no circulares del caso 2 perdían su dispersión de D138**, porque la re-corrida reescribe el
+    archivo entero. Se re-midió solo esa con `dispersion_semilla.py` (tres semillas) y se archivó.
+- **`d242()`** en el VC del 02, SE SOSTIENE. `accepts` da True en los dos `modelo_2.ogr`, y cada
+  `modelo_2_path.ogr` lleva la misma ventana. Contra los `.ogr` de antes daba False en los dos.
+- **De paso** (no lo causó D242): `d37` exigía que D138 siguiera abierta para reenviarle filas, y D138 se cerró el
+  2026-12-04. Ahora vale abierta o en el índice, como `d366` y `d433`.
