@@ -81,3 +81,15 @@ existe. Los cuatro controles pasan con los dos motores.
   cerrando: ninguna recibe un inválido.
 - **No se re-corrió** `correr_probabilistico_04.py` (manual 04). Con un determinista válido la regla devuelve None y
   el camino es el de 0.1.541 línea a línea; el control de `d477()` y los tests de estadística lo confirman al bit.
+
+## 5. El cierre en el banco (2026-12-05)
+
+D477 retirada de `ERRORES_Y_DISCREPANCIAS.md`. Su historia está en `Evaluaciones/0.1.542/` de la raíz (instantánea
+nueva, rehecha con `--forzar` tras retirar).
+
+- Podada de `PAQUETES` y tachada en la cadena: P1 queda vacío.
+- `PROMPTS_RESOLUCION.md`: 4 prompts largos, 0 FALTA.
+- Las auditorías de la raíz y del 02 dan 0 ERROR.
+
+Quedan abiertas D469, D470, D473 y D474. D473 espera la v0.2.21 de OGR-Core: el pedido está en
+`referencias/_traspaso_ogr_core_0.2.21/`.
