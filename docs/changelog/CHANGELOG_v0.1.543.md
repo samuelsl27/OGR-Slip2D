@@ -64,3 +64,17 @@ verde fue hace 13 commits (`6316ce1`).
 - **Prueba a mano** del diálogo (`PRUEBAS_A_MANO.md`):
   - el control no baja de −1,5 y el *tooltip* se lee;
   - un `.ogr` con −3 lo enseña tal cual, y Calcular da el motivo.
+
+## 4. El cierre en el banco (2026-12-05)
+
+`d473()` del `verificar_cierres.py` de la raíz da **CUBIERTO POR TEST**, y `d143()` sigue en CIERRE DOCUMENTAL.
+- El recorte de serie sigue en −0,1.
+- La poligonal del 70 da 1,5983406805 (Spencer, λ 0,307) y 1,5981810945 (GLE, λ 0,380), al bit como antes.
+- Con −3, el análisis da su motivo y el API lo rechaza; con −1,5 las dos puertas pasan.
+
+D473 queda retirada de `ERRORES_Y_DISCREPANCIAS.md`. Su historia está en `Evaluaciones/0.1.543/` de la raíz,
+instantánea rehecha con `--forzar` tras retirar.
+- Podada de `PAQUETES` y tachada en la cadena: P2 queda vacío.
+- `PROMPTS_RESOLUCION.md`: 3 prompts largos (D469, D470, D474), 0 FALTA.
+- Las auditorías de la raíz y del 02 dan 0 ERROR.
+- Las dos pruebas a mano (D477 y D473) están apuntadas en `PRUEBAS_A_MANO.md`.
