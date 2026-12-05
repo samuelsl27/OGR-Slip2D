@@ -26,6 +26,7 @@ Author: Samuel Sáez López (UPCT)
 from __future__ import annotations
 
 import math
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass, field, replace
 from typing import Iterator, Optional, Sequence
 
@@ -48,6 +49,7 @@ from ogr_core.hydraulic.water_surfaces import (
 from ogr_core.materials import Material
 from ogr_core.project import Project
 
+from .ponded_top import segment_ponded_water, water_lines
 from .surface import (CompositeSurface, SlipCircle, SlipSurface,
                       SurfaceProtocol, WeakLayerSurface)
 
@@ -367,8 +369,31 @@ def _ground_surface_from_external(external: Boundary) -> Polyline:
     return ground_surface(external)
 
 
-def _apply_ponded_water(project: Project, s: "Slice") -> None:
+#: v0.1.545 (D469) -- the ponded water on a slice whose top holds a vertex
+#: of the ground (a step, a corner) is integrated along that ground, stretch
+#: by stretch, and not read off the chord of the top. The chord of such a
+#: top passes below the ground on one side, and the slice read water over
+#: it that stands over nothing: on the block of D469 (a step from 10 to 20,
+#: the water at 5 in front and 17 behind, no free water anywhere), 196.2
+#: kN/m and 10.15 of water weight with 97 slices, 0 with 30; Spencer +12.7 %
+#: and Janbu simplified +16.4 %, unsafe. On the published circle of bank
+#: problem 059 its slice 28 holds the corner (−10, 0) where the water table
+#: lies on the ground, and carried 0.888 lbf/ft and 5.70 of water that is
+#: not there. A slice with no vertex of the ground inside its top is loaded
+#: as before, bit for bit. A module switch, read at call time, for the A/B.
+PONDED_WATER_ON_REAL_GROUND = True
+
+
+def _apply_ponded_water(project: Project, s: "Slice", ground_pts=None,
+                        ground_xs=None, tol: float = 0.0) -> None:
     """Apply the ponded-water load to one slice, in place.
+
+    v0.1.545 (D469) -- ``ground_pts`` are the vertices of the ground as
+    (x, y), left to right, and ``ground_xs`` their abscissas; with them, and
+    ``PONDED_WATER_ON_REAL_GROUND``, a slice whose top holds one of them
+    farther than ``tol`` from its sides takes its water from
+    :func:`_ponded_water_on_ground`. Without them, or with no such vertex,
+    the chord, as below.
 
     Still water resting on the ground exerts a pressure NORMAL to the
     ground surface of magnitude ``p = γ_w · d``, with ``d`` the depth below
@@ -391,6 +416,12 @@ def _apply_ponded_water(project: Project, s: "Slice") -> None:
     its x with the slice centre; the vertical component therefore has the
     same moment arm as the slice weight.
     """
+    if PONDED_WATER_ON_REAL_GROUND and ground_xs:
+        lo = bisect_right(ground_xs, s.base_x_left + tol)
+        hi = bisect_left(ground_xs, s.base_x_right - tol)
+        if lo < hi:
+            _ponded_water_on_ground(project, s, ground_pts[lo:hi], tol)
+            return
     top = s.top_y_mid
     depth = ponded_depth_at(project, s.x_centre, top)
     if depth <= 0.0:
@@ -404,6 +435,46 @@ def _apply_ponded_water(project: Project, s: "Slice") -> None:
     s.add_water_force(f_h=column * slope, y=top, f_v=column)
     # v0.1.217 (D199) -- and remembered as the pond's, see ``pond_force_h``.
     s.pond_force_h += column * slope
+
+
+def _ponded_water_on_ground(project: Project, s: "Slice", inner,
+                            tol: float) -> None:
+    """The ponded water on a slice whose top holds the ground vertices
+    ``inner`` (v0.1.545, D469): the same normal pressure ``γw·d`` as
+    :func:`_apply_ponded_water`, but integrated along the real ground from
+    the slice's left side to its right one, stretch by stretch, by the
+    integration Sarma's wedges use (``ogr_slip2d.ponded_top``; Duncan,
+    Wright and Brandon 2014, §3.4.4–3.4.5). Each stretch adds its own
+    horizontal component at the elevation of its own centroid of pressure.
+
+    A VERTICAL stretch (a face of the ground) adds nothing here, on purpose:
+    the water against a face is ``INTERIOR_FACE_PONDED_WATER``'s (D468),
+    which cuts the slices at a face with water in front of it and puts the
+    closed-form thrust on the slice of its high side. So a face inside a
+    slice has no water in front of it, or that switch is off; either way
+    this function does not stand in for it.
+
+    The vertical component keeps acting at the slice centre, as with the
+    chord: a slice has no arm of its own for ``water_weight``. Over a top
+    that bends the centroid of the water column moves off the centre; that
+    is a second-order approximation, declared and not corrected.
+    """
+    xl, xr = s.base_x_left, s.base_x_right
+    path = [(xl, s.top_y_left)] + list(inner) + [(xr, s.top_y_right)]
+    lines, xs = water_lines(project)
+    if not lines and all(ponded_water_level_at(project, x) is None
+                         for x in (xl, s.x_centre, xr)):
+        return          # no water to stand on this top: no work to do
+    gamma_w = project.settings.groundwater.pore_fluid_unit_weight
+    for p, q in zip(path[:-1], path[1:]):
+        if abs(q[0] - p[0]) <= tol:
+            continue                      # a face: D468's (see above)
+        act = segment_ponded_water(project, p, q, gamma_w, lines, xs)
+        if act is None:
+            continue
+        f_h, f_v, y_c = act
+        s.add_water_force(f_h=f_h, y=y_c, f_v=f_v)
+        s.pond_force_h += f_h
 
 
 def _anisotropic_surfaces(project: Project) -> dict:
@@ -2245,6 +2316,11 @@ def slice_surface(
     _base = getattr(surface, "base", None)
     ends_on_crossings = ends_are_ground_crossings or isinstance(
         _base, (SlipCircle, CompositeSurface))
+    # v0.1.545 (D469) -- the ground's vertices, once per surface, for the
+    # ponded water of a slice whose top holds one (``_apply_ponded_water``):
+    # a bisection per slice finds them.
+    _ground_pts = [(v.x, v.y) for v in ground.vertices]
+    _ground_xs = [x for x, _y in _ground_pts]
 
     for i, (xl, xr) in enumerate(zip(bounds[:-1], bounds[1:])):
         dx = xr - xl
@@ -2616,7 +2692,7 @@ def slice_surface(
         # after the slice exists because it needs the finished top
         # geometry, and kept out of ``weight`` so the seismic
         # coefficients cannot reach it.
-        _apply_ponded_water(project, sl)
+        _apply_ponded_water(project, sl, _ground_pts, _ground_xs, grid_tol)
         # v0.1.75 — the horizontal component of any line load on this
         # slice, applied at the elevation of its point of application.
         # It shares the accumulator the water forces use because what
@@ -2823,8 +2899,9 @@ def _wet_faces(project: Project, ground: Polyline, x_l: float, x_r: float,
     0.00046 m above that foot a tolerance behind it, made the wall a new cut
     and moved its validated slicing (20 tests of D145/D146 on its published
     circle). A water surface above the foot only BEHIND a face, inside a
-    slice, is still read off the chord of that slice's top; that is a defect
-    of its own, reported and not fixed here.
+    slice, was read off the chord of that slice's top until 0.1.544 (D469);
+    since 0.1.545 the water on such a top is integrated along the real
+    ground (``_ponded_water_on_ground``), which has none there.
     """
     verts = ground.vertices
     out = []
@@ -2858,7 +2935,9 @@ def _apply_interior_face_water(project: Project, slices: Slices, ground,
 
     Only a face on a slice boundary: the slicer cuts there. A face inside a
     slice (Sarma's own columns, whose cuts are given and whose water is the
-    wedges') is left to the top of that slice, as before.
+    wedges') is left to the top of that slice, as before; since 0.1.545
+    (D469) that top is integrated along the ground and its vertical stretch
+    adds nothing (``_ponded_water_on_ground``).
     """
     if not slices.slices:
         return

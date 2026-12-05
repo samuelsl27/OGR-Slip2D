@@ -165,8 +165,19 @@ LAMBDA_SALTO = 0.54247266903303981
 
 #: The two values the ficha calls "two fixed points". The first is the
 #: attractor; the second is what the pre-D145 acceptance returned on pass 11.
-F_M_ATRACTOR = 0.557124544
-F_M_PREMATURO = 0.552329138
+#:
+#: v0.1.545 (D469) -- 0.557124544 and 0.552329138 until 0.1.544, the values
+#: the text above quotes. Slice 28 of this circle holds the corner (-10, 0)
+#: of the ground, where the water table lies on the ground, and it read
+#: 0.888 lbf/ft and 5.70 of ponded water off the chord of its top that stand
+#: over nothing. Without it every number here moves by about 1e-4 and no
+#: mechanism does, measured as an A/B in one process with
+#: ``slicer.PONDED_WATER_ON_REAL_GROUND``: the shipped acceptance admits the
+#: attractor on pass 27, with D145 off the premature value comes on pass 11,
+#: the solved root closes (λ 0.5508699 -> 0.5508393) and the D145-off exit
+#: stays invalid. The owner's decision of 2026-12-05: problem 059 moves.
+F_M_ATRACTOR = 0.557074964
+F_M_PREMATURO = 0.552273782
 
 #: The slices the bank runs this problem with.
 N_DOVELAS = 50
@@ -663,7 +674,8 @@ class TestItVetoesExactlyAsBefore:
     def test_the_factor_does_not_move(self):
         with _pair_off():
             r = _evaluate(TOL_FICHA)
-        assert math.isclose(r.fos, 0.5559372612135651, rel_tol=NO_MOVE,
+        # 0.5559372612135651 until 0.1.544 (D469, see F_M_ATRACTOR)
+        assert math.isclose(r.fos, 0.555828374949494, rel_tol=NO_MOVE,
                             abs_tol=0.0), (
             "the factor this exit hands back moved to %r. This version was "
             "supposed to change the reason and nothing else." % (r.fos,))
@@ -695,7 +707,8 @@ class TestASolvedRootStillSaysNothing:
 
     def test_the_factor_of_the_solved_root_does_not_move_either(self):
         r = _evaluate(TOL_FICHA)
-        assert math.isclose(r.fos, 0.5592600533686025, rel_tol=NO_MOVE,
+        # 0.5592600533686025 until 0.1.544 (D469, see F_M_ATRACTOR)
+        assert math.isclose(r.fos, 0.5592039886184872, rel_tol=NO_MOVE,
                             abs_tol=0.0), (
             "the factor on the closing path moved to %r" % (r.fos,))
 

@@ -33,10 +33,12 @@ Checked here, against the closed form (rule 1):
 * with no free water in front of the face (the water table at 5 in front
   of it, below its foot, and at 17 behind), the rule does nothing: no cut
   and no thrust, the slices of the switch off bit for bit. (The slice that
-  holds the face there still reads water off the chord of its top, 196.2
-  kN/m with 97 slices: a defect of its own, reported and not fixed here;
-  making such a face a cut moved the validated slicing of bank problem 059,
-  whose water table rises from the foot of its wall);
+  holds the face there read water off the chord of its top, 196.2 kN/m with
+  97 slices, until 0.1.544: D469, fixed in 0.1.545 by integrating the
+  ponded water along the real ground, not by a cut -- making such a face a
+  cut moved the validated slicing of bank problem 059, whose water table
+  rises from the foot of its wall. Both states of this switch now carry no
+  water there, ``test_ponded_real_ground_d469_v1545.py``);
 * the control: with the water below the foot of the face, the slices are
   the ones of the switch off, bit for bit;
 * ``INTERIOR_FACE_PONDED_WATER`` moves the factor of safety (rule 7).

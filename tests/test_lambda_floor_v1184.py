@@ -75,7 +75,9 @@ WHAT THIS FILE DOES NOT CLAIM:
   or a count of calls the engine actually made. The absolute anchor for this
   witness already exists and is better than a fresh snapshot would be:
   ``test_lambda_closure_v1180.test_the_factor_does_not_move`` pins
-  0.5559372612135651 and was written BEFORE the cut existed, so if the cut
+  0.5559372612135651 (0.555828374949494 since 0.1.545, D469: the corner of
+  the ground in slice 28 no longer carries ponded water that is not there)
+  and was written BEFORE the cut existed, so if the cut
   moves the factor that case goes red;
 * counts are taken on calls to ``_inner_solve`` and never on
   ``LEMResult.iterations``, which means two different things in this method —

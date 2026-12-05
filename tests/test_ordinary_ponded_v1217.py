@@ -50,6 +50,19 @@ TOLERANCES: the buoyant model and the ponded one slice the same mass but
 place the water's resultants differently within a slice, so they agree to
 discretisation: 5.8e-5 at 50 slices and 3e-6 at 200 on the circle, 7e-7 on
 the polyline. The depth invariance is exact up to rounding.
+
+v0.1.545 (D469), measured, and the owner's decision of 2026-12-05: the slice
+that holds the crest corner (105, 45) read its ponded water off the chord of
+its top, 4.35 lbf/ft more than stands over the real ground. Integrated along
+the ground, the vertical balance of EVERY slice, W + water - u*b, is now the
+buoyant W' exactly; and what is left of the gap is plain discretisation of
+the horizontal resultants, of second order and of one sign. Ordinary, on the
+polyline: 1.38e-4, 3.4e-5, 8.6e-6 and 2.2e-6 at 50, 100, 200 and 400
+slices; on the circle 1.85e-4 and 1.15e-5 at 50 and 200. With the chord it
+was erratic, +7e-7, -2.2e-5, -7e-6 and -7.7e-7 on the polyline: its 7e-7 at
+50 slices, which this file had pinned at 1e-5, was the phantom water making
+up for that discretisation. So the polyline takes the circle's criterion:
+under 2e-4 at 50 slices, and shrinking to under a quarter at 200.
 """
 from __future__ import annotations
 
@@ -233,12 +246,20 @@ class TestTheSubmergedPolyline:
         assert _rel(a, b) < 1e-9, (a, b)
 
     def test_it_is_the_buoyant_factor(self):
+        """v0.1.545 (D469) -- the criterion of the circle above: the gap is
+        discretisation, and it shrinks as the square of the slice width
+        (see TOLERANCES in the module)."""
         V = _v70()
-        buoy = _fos("buoyant", V.buoyant, _polyline(), ORD, 50)
+        gaps = {}
+        for n in (50, 200):
+            buoy = _fos("buoyant", V.buoyant, _polyline(), ORD, n)
+            for d in DEPTHS:
+                got = _fos(("pond", d), lambda d=d: V.ponded(d), _polyline(),
+                           ORD, n)
+                gaps[(n, d)] = _rel(got, buoy)
         for d in DEPTHS:
-            got = _fos(("pond", d), lambda d=d: V.ponded(d), _polyline(),
-                       ORD, 50)
-            assert _rel(got, buoy) < 1e-5, (d, got, buoy)
+            assert gaps[(50, d)] < 2e-4, gaps
+            assert gaps[(200, d)] < gaps[(50, d)] / 4.0, gaps
 
     def test_without_the_moment_normal_it_still_grew(self):
         """Guard: D199 alone does not hold on a polyline, which is why D213

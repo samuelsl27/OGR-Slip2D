@@ -104,7 +104,6 @@ from ogr_core.geometry.ground import (distance_to_profile, envelope_y_at,
                                       ray_ground_exit)
 from ogr_core.hydraulic.excess_pore_pressure import (
     is_enabled as excess_is_enabled)
-from ogr_core.hydraulic.ponded_water import ponded_depth_at
 from ogr_core.loads.overburden import (_line_load_components,
                                        _surface_pressures_at)
 from ogr_core.materials.builtin_models import MohrCoulomb, Undrained
@@ -113,6 +112,9 @@ from ogr_core.materials.strength_model import local_c_phi
 
 from ogr_slip2d import messages as msg
 from ogr_slip2d import slicer as _slicer
+from ogr_slip2d.ponded_top import (_gauss_points, _segment_hits,
+                                   _stretches, segment_ponded_water,
+                                   water_lines)
 from ogr_slip2d.external_forces import seismic_soil_part, slice_forces
 from ogr_slip2d.methods.janbu import slide_sense
 from ogr_slip2d.sarma import angles as _angles
@@ -144,13 +146,6 @@ MATERIALS = "materials"
 NO_STRENGTH = "none"
 FACE_STRENGTHS = (MATERIALS, NO_STRENGTH)
 
-#: Gauss–Legendre with two points on [0, 1]: exact for a linear integrand
-#: (Abramowitz and Stegun 1964, 25.4.29), which is what u is between two
-#: of the points where it can bend.
-_GL = (0.5 - 0.5 / math.sqrt(3.0), 0.5 + 0.5 / math.sqrt(3.0))
-#: Sub-stretches of each stretch where u is a field (a grid, a seepage
-#: analysis) and not piecewise linear: an approximation, declared.
-_FIELD_PIECES = 16
 #: A part of a wedge in no region with a material, over its area, past
 #: which the wedge is refused: the regions and the external boundary are
 #: the same polygon to rounding, and a real hole is far above this.
@@ -243,72 +238,6 @@ class SolverInput(NamedTuple):
 
 
 # ------------------------------------------------------------- geometry
-def _segment_hits(p, q, pts, tol):
-    """The parameters t in (0, 1) of segment p→q where it meets the
-    polyline ``pts`` (a list of (x, y)), ends of collinear runs included."""
-    out = []
-    dx, dy = q[0] - p[0], q[1] - p[1]
-    for a, b in zip(pts[:-1], pts[1:]):
-        sx, sy = b[0] - a[0], b[1] - a[1]
-        den = dx * sy - dy * sx
-        wx, wy = a[0] - p[0], a[1] - p[1]
-        if abs(den) <= 1e-14 * (abs(dx * sy) + abs(dy * sx) + 1e-300):
-            if abs(wx * dy - wy * dx) <= tol * math.hypot(dx, dy):
-                n2 = dx * dx + dy * dy
-                for e in (a, b):
-                    out.append(((e[0] - p[0]) * dx + (e[1] - p[1]) * dy)
-                               / n2)
-            continue
-        t = (wx * sy - wy * sx) / den
-        u = (wx * dy - wy * dx) / den
-        if -1e-12 <= u <= 1.0 + 1e-12:
-            out.append(t)
-    return [t for t in out if 0.0 < t < 1.0]
-
-
-def _stretches(p, q, lines, xs, field_water):
-    """The parameters splitting p→q into stretches where u is linear: its
-    crossings with ``lines`` and the abscissas ``xs`` (see the module)."""
-    ts = {0.0, 1.0}
-    length = math.hypot(q[0] - p[0], q[1] - p[1])
-    if length <= 0.0:
-        return [0.0, 1.0]
-    tol = 1e-12 * length
-    for pts in lines:
-        ts.update(_segment_hits(p, q, pts, tol))
-    dx = q[0] - p[0]
-    if abs(dx) > 1e-12 * length:
-        for x in xs:
-            t = (x - p[0]) / dx
-            if 0.0 < t < 1.0:
-                ts.add(t)
-    out = sorted(ts)
-    out = [out[0]] + [b for a, b in zip(out[:-1], out[1:])
-                      if b - a > 1e-12]
-    if out[-1] != 1.0:
-        out[-1] = 1.0
-    if field_water:
-        fine = [0.0]
-        for a, b in zip(out[:-1], out[1:]):
-            fine.extend(a + (b - a) * k / _FIELD_PIECES
-                        for k in range(1, _FIELD_PIECES + 1))
-        out = fine
-    return out
-
-
-def _gauss_points(p, q, ts):
-    """``[(x, y, weight)]`` of two-point Gauss–Legendre on each stretch."""
-    length = math.hypot(q[0] - p[0], q[1] - p[1])
-    out = []
-    for a, b in zip(ts[:-1], ts[1:]):
-        w = 0.5 * (b - a) * length
-        for g in _GL:
-            t = a + (b - a) * g
-            out.append((p[0] + t * (q[0] - p[0]),
-                        p[1] + t * (q[1] - p[1]), w))
-    return out
-
-
 def _path_position(gpts, x, y):
     """Where (x, y), on the ground polyline ``gpts``, lies along it:
     segment index + parameter, so a vertex has one position whichever of
@@ -1243,28 +1172,15 @@ def _top_actions(project, w, gpts, pa, a, pb, b, *, first, last, base_left,
             w.add_water_force(f_h=total * dxu, y=moment / total)
 
     # The ponded water: γw·d normal to the ground, on each stretch where
-    # its depth is linear.
+    # its depth is linear (v0.1.545, D469: the integration moved to
+    # ``ogr_slip2d.ponded_top``, bit for bit, and the slicer asks it too).
     gamma_w = project.settings.groundwater.pore_fluid_unit_weight
-    lines = [[(v.x, v.y) for v in wb.polyline.vertices]
-             for wb in project.boundaries
-             if wb.btype in (BoundaryType.WATER_TABLE,
-                             BoundaryType.PIEZOMETRIC)]
-    xs = sorted({x for pts in lines for x, _y in pts})
+    lines, xs = water_lines(project)
     for p, q in zip(path[:-1], path[1:]):
-        L = math.hypot(q[0] - p[0], q[1] - p[1])
-        if L <= 0.0:
-            continue
-        force = moment = 0.0
-        for x, y, wt in _gauss_points(p, q, _stretches(p, q, lines, xs,
-                                                       False)):
-            d = ponded_depth_at(project, x, y)
-            if d > 0.0:
-                force += gamma_w * d * wt
-                moment += gamma_w * d * wt * y
-        if force:
-            fx = force * (q[1] - p[1]) / L
-            fy_down = force * (q[0] - p[0]) / L
-            w.add_water_force(f_h=fx, y=moment / force, f_v=fy_down)
+        act = segment_ponded_water(project, p, q, gamma_w, lines, xs)
+        if act is not None:
+            fx, fy_down, y_c = act
+            w.add_water_force(f_h=fx, y=y_c, f_v=fy_down)
             w.pond_force_h += fx
 
 
