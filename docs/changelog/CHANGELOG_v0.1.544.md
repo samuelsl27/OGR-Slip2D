@@ -142,3 +142,17 @@ primero por `w._back_analysis()`, que existe en las dos versiones, para no caer 
 - La sonda de la ficha, con 0.1.544: las seis filas de clase A del arreglo dejan el valor intacto, y el
   retroanálisis lleva el valor guardado. `:2103` y `:2120` siguen escribiendo `None` (a propósito), y las filas B,
   C y N no cambian.
+
+## 6. El cierre en el banco (2026-12-05)
+
+- `d470()` del `verificar_cierres.py` de la raíz da **CUBIERTO POR TEST** con la versión instalada, 0.1.544.
+  `d462()` sigue igual.
+- La sonda de la ficha con 0.1.544 está en `_auditoria/P8_D470/` (`salida_0.1.544.txt` y `medida_0.1.544.json`),
+  junto a la de 0.1.543, la línea base.
+- D470 queda retirada de `ERRORES_Y_DISCREPANCIAS.md`. Su historia está en `Evaluaciones/0.1.544/` de la raíz,
+  con la instantánea rehecha con `--forzar` tras retirar.
+- Podada de `PAQUETES` y tachada en la cadena: **P8 queda vacío**.
+- `PROMPTS_RESOLUCION.md`: 2 prompts largos (D469 y D474), 0 FALTA.
+- Las auditorías de la raíz y del 02 dan 0 ERROR.
+- La prueba a mano de D470 está apuntada en `PRUEBAS_A_MANO.md`: un `.ogr` con siete valores desconocidos, que se
+  abre, se acepta sin tocar nada y se guarda.
