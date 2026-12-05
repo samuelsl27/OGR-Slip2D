@@ -140,3 +140,33 @@ programa cambió después.
     worktree archivado salió rechazado;
   - la discriminación archivada: 13 muestras de los tres grupos (árboles 0.1.159, 0.1.209, 0.1.251 y 0.1.526, más
     el `referencia.json` del 092 de antes para D69).
+
+## 6. D476 cerrada en el banco, sin versión (2026-12-05)
+
+**D476, llamadas a `evaluate_circle` del 02 que no miraban `is_valid`.** Leídas a mano las 21. El prompt contaba 3
+fuera de `COMPROBACIONES`, pero `_orientaciones` la llama `d17` (D17), que decide con sus factores. Quedan:
+
+- **11 de la clase A** (d06, d13, d36 ×2, d38, d208, d222, d223 ×2 y las dos de `_orientaciones`). Pasan por
+  `_evaluado_valido`, junto a `_circ`:
+  - `None` sigue siendo `None`;
+  - un resultado inválido levanta `_SinFactorValido` (una `BaseException`, para que no la trague un
+    `except Exception`), y `_sin_criterio_si_invalido` la dice SIN CRITERIO con el motivo del motor;
+  - `_circ_valido` de d119 no servía: es local y no guarda nada.
+- **5 de la clase B** (d92, d89, d88, d85, d248). La medida va en su docstring y su marca.
+  - Medido (`_auditoria/P0_D476/clase_b_run_global_minimum.json`): con Spencer sin horquilla sobre el círculo
+    publicado del 85 activo, `run_global_minimum` no publica el método, porque sus muestras fallan en la misma
+    superficie y la corrida lo dice.
+  - **Para la propietaria (regla 6):** `run_global_minimum` copia `det.fos` a `deterministic_fos` sin mirar
+    `is_valid` (`ogr_slip2d/probabilistic.py`). Si las muestras sí dieran factor, publicaría el número inválido
+    como determinista. Es del motor; no se toca aquí.
+- **4 de la clase C** (`_codigos_ej1_p4`, la segunda de d89, d251 y d253), con su `# D476:`.
+- **1 fuera** (la `d16` de agosto), sin tocar.
+
+`d476()`, SE SOSTIENE, exige tres cosas:
+- el recuento: 0 sueltas en 400 funciones alcanzables desde `COMPROBACIONES`, frente a 20 antes (las 18 de la ficha
+  y las 2 de `_orientaciones`);
+- el mutante (`converged=False`): las 8 de la clase A, con D17, salen SIN CRITERIO;
+- la clase B escrita.
+
+La sonda de la ficha, antes y después: las mismas 277 llamadas (284 con D17), 0 inválidas y los mismos veredictos
+archivados.
