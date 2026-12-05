@@ -209,3 +209,63 @@ archivados.
   `modelo_2_path.ogr` lleva la misma ventana. Contra los `.ogr` de antes daba False en los dos.
 - **De paso** (no lo causó D242): `d37` exigía que D138 siguiera abierta para reenviarle filas, y D138 se cerró el
   2026-12-04. Ahora vale abierta o en el índice, como `d366` y `d433`.
+
+## 8. D375 cerrada en el banco, sin versión (2026-12-05)
+
+**D375, un interruptor cambiado en el padre no llega a los trabajadores de un pool.** Por decisión de la
+propietaria, la opción A: se impone en el banco y el programa no cambia.
+
+- `_Contexto` de `elegibilidad_critica_d155.py` es el único sitio que conmuta interruptores por tabla. Con alguno
+  cambiado, parchea `ogr_slip2d.search._worker_count` para que devuelva 1, hasta que sale.
+  - Es la única puerta del reparto (0.1.540, D137).
+  - Con 1 no se abre pool ni se toma prestado el de un `pool_scope`, así que tampoco hace falta negarse si hay uno
+    abierto.
+- **El riesgo era más ancho que el prompt**: `pool_scope` (0.1.396) reutiliza un pool abierto antes del cambio,
+  también con `fork`, y Python 3.14 en Linux ya no usa `fork`.
+- **Medido** (`_auditoria/P0_D375/sonda_d375.json`: talud de ejemplo, Lowe-Karafiath, 726 círculos,
+  `THETA_AT_BOUNDARY` apagado):
+
+  | caso | factor | pools |
+  |---|---|---|
+  | en serie | 1,097673 | 0 |
+  | repartida con el interruptor a mano | 1,097155 (el valor por defecto) | 1 |
+  | repartida con `_Contexto` | 1,097673, la huella de la serie | 0 |
+
+  Una sonda desde la entrada estándar no lo ve: el pool se rompe (BrokenProcessPool) y cae a la serie. Por eso va
+  en un archivo con guarda.
+- **El censo** (`_auditoria/P0_D375/censo_d375.md`):
+  - 552 tests, 28 herramientas de la raíz y 169 del 02. Conmutan 82, 3 y 18; conmutan y buscan 18, 2 y 5;
+    funciones candidatas 3, 1 y 2.
+  - En vivo, con un espía de `stoppable_pool`, ninguna conmuta y reparte a la vez:
+    - de los 13 tests medidos, solo uno abre pool, y en un test que no conmuta;
+    - `d467` y `d258` abren 0;
+    - `estancamiento_d158` pone la serie en otra función.
+- **`d375()`** en el VC de la raíz, CUBIERTO POR TEST. Corre la sonda en vivo: el defecto se reproduce a mano, y con
+  `_Contexto` no hay pool y sale la serie. Exige además el censo escrito.
+
+## 9. El cierre de la tanda P0
+
+- **El VC de la raíz entero** (`_auditoria/P0_D471/vc_raiz_0541.log`):
+  - 221 comprobaciones;
+  - la única bajada fue D310, latente desde 0.1.539: el control de `test_gc_guard_v1302` se renombró a propósito en
+    30ae481 (PySide6 6.12.1). `d310` acepta los dos nombres y se escribió aparte;
+  - ninguno de los 38 de D471 sale como «NO SE ESCRIBE».
+- **El del 02 entero.** En seco salieron cuatro bajadas:
+  - D69, por el Janbu del 81 caso 2 en el borde (§7);
+  - D37, por D138 cerrada (§7);
+  - D79, por la comparativa sin regenerar;
+  - D187, en cascada.
+
+  Arregladas las tres y regenerada la comparativa, el seco salió **sin bajadas** y se escribió: 266 claves, 0
+  bajadas. Es la nueva línea base del 02.
+- **El ciclo de cierre:**
+  - instantáneas 0.1.541 de la raíz y del 02;
+  - `retirar_cerrados.py --escribir` de las cinco (5 secciones y 5 renglones del índice);
+  - `PAQUETES` de P0 vacío y su cadena tachada;
+  - prompts regenerados: 4, las 4 FALTA anteriores (D469, D470, D473 y D474), ninguna de la tanda;
+  - `auditoria_invariantes.py` a **0 ERROR** en la raíz (en seco) y en el 02;
+  - instantáneas `--forzar`.
+- **P0 queda vacío.** El programa no cambia: ni una línea de `OGR-Slip2D` fuera de este changelog.
+- **Para la propietaria** (regla 6, sin tocar):
+  - `run_global_minimum` copia como `deterministic_fos` un determinista inválido sin mirarlo (§6);
+  - el clasificador de D37 empareja el 79 caso 2 con el círculo del caso 1 (§7).
