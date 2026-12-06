@@ -126,3 +126,51 @@ corte por cara, sin dovelas de más: el número de dovelas lo sigue fijando el u
 - **Segunda corrida entera con `--jobs 4`**, contra la etiqueta instalada (`shared: ogr_core 0.2.21 … (installed,
   no git tree)`): 7910 casos, 7908 pasan, **0 fallos**, 2 saltados, sin fugas ni tramos muertos. README: 7901 → 7908.
 - La última serie en verde fue hace 19 commits (`6316ce1`).
+
+## 6. El banco (2026-12-06)
+
+- **Las medidas de la ficha, re-tomadas** en `_auditoria/P10_D474/`.
+  - `medir_d474_0.1.546.log`: los números de la ficha con `DRY_FACE_CUTS` apagado, y la variante A con él
+    encendido. Coinciden al dígito con la variante que la ficha inyectaba sustituyendo `_wet_faces`. El script lee
+    ahora el interruptor si existe.
+  - `censo_caras_d474_0.1.546.log`: hay 25 modelos con cara interior y 50 críticos archivados que la cruzan, y se
+    mueven los 50. En los 230 modelos, las caras del motor (`_ground_faces`) coinciden con las del censo, así que
+    los otros 205 se rebanan como antes, al bit.
+- **El A/B de búsquedas en disco**, nuevo, `ab_d474.py`. Para cada modelo corre la búsqueda dos veces: el lado A con
+  el árbol de 0.1.545 (un *worktree* de f35bc88) y el lado B con una copia del árbol nuevo, cada uno por
+  `PYTHONPATH` y con `__file__` impreso. La copia del lado B se hizo antes de subir la versión y su log dice
+  0.1.545: es el árbol de `DRY_FACE_CUTS`.
+  - **Los 24 modelos del 02 con cara**: el 005 del manual 05 es solo de filtración y no entra.
+  - **83 críticos:** 32 no se mueven, 41 mueven F en su propia superficie (de −0,58 % a +0,33 %) y **10 cambian de
+    superficie**.
+  - **Por qué cambian, círculo a círculo** (`sonda_cambios_d474_0.1.546.log`, evaluando cada círculo en el mismo
+    proceso con el interruptor apagado y encendido):
+    - siete por la admisibilidad de la línea de empuje, que con la cara dentro de una dovela se juzgaba contra la
+      cuerda de su tope. Son, con Spencer, el 087 (−1,20 %), el 090 (+0,11 %), el 090 sin conexión (+0,35 %), el
+      093 (+0,43 %), el 093 sin conexión (+0,12 %) y el 094 (−1,53 %); y, con GLE, el 090 sin conexión (−0,23 %);
+    - dos empates de radio de Bishop: el 087 y el 091 sin conexión, R 11,501 → 11,521, +0,10 %;
+    - uno de GLE en el 092 sin conexión, cuyo círculo no convergía con la cara dentro de la dovela (−0,25 %).
+
+    La búsqueda en serie del 087 (`sonda_087_spencer.py`) confirma el primer mecanismo desde dentro: el círculo se
+    evaluaba con F = 1,060617, válido e inadmisible. Los 087–094 son NO REPRODUCIBLE (geometría a ojo), así que
+    ninguna referencia publicada decide entre los dos lados.
+  - **La propietaria aceptó el A/B el 2026-12-06.**
+- **El paso 3 de la ficha**, en `corps2_reglas_d474_0.1.546.log` (§4).
+- **Los verificadores.**
+  - El de la raíz, entero: 226 comprobaciones, ninguna baja. `d474()`, nueva, da **CUBIERTO POR TEST**, con los
+    10 cambios aceptados exigidos uno a uno. `d469()` y `d468()` siguen en CUBIERTO POR TEST: el 059 de `d469()`
+    se mide con el `_evaluate` del test, que fija el rebanado testigo.
+  - El del 02, entero y en seco, bajaba seis:
+    - **D145, D146 y D153:** su testigo de λ, el 059 y la rama 0,365133 del 091, deja de producir su estado con
+      el corte, igual que en los tests. Se miden con el rebanado de 0.1.545 (`_en_rebanado_testigo`, que envuelve
+      el evaluador de cada medidor), por la misma decisión de la propietaria. Vuelven a CUBIERTO POR TEST;
+    - **D175 y D475:** bajaban en cascada de las tres anteriores. Vuelven a cerrar, y D152, que comparte medidor
+      con D145, da lo mismo en cualquier orden;
+    - **D72:** sigue bajando, pero es la de D469, pendiente de la re-corrida de los 13 problemas del 02. No es de
+      esta versión.
+- **El cierre de la ficha:**
+  - D474 queda retirada de `ERRORES_Y_DISCREPANCIAS.md`, con su historia en `Evaluaciones/0.1.546/` de la raíz y la
+    instantánea rehecha con `--forzar`;
+  - podada de `PAQUETES` y tachada en la cadena: **P10 queda vacío**;
+  - `PROMPTS_RESOLUCION.md`: 0 prompts, 0 FALTA. **No queda ninguna ficha abierta en el banco**;
+  - las auditorías de la raíz y del 02 dan 0 ERROR.
