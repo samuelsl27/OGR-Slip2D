@@ -1019,10 +1019,16 @@ def _slice_boundaries(
     # part of a straight top, and the water against it came out of the chord
     # (196.2 for 240.3 kN/m with 97 slices, 0 with 30). Only the WET faces,
     # so that a model without one is sliced as before, bit for bit.
-    if INTERIOR_FACE_PONDED_WATER:
-        cuts.update(f[0] for f in _wet_faces(
-            project, _ground_surface_from_external(
-                project.external_boundary()), x_l, x_r, grid_tol))
+    #
+    # v0.1.546 (D474) -- and a DRY vertical face too (``DRY_FACE_CUTS``): the
+    # complement of the wet ones, so that each switch keeps its own faces.
+    if INTERIOR_FACE_PONDED_WATER or DRY_FACE_CUTS:
+        _ground = _ground_surface_from_external(project.external_boundary())
+        for face in _ground_faces(_ground, x_l, x_r, grid_tol):
+            if (INTERIOR_FACE_PONDED_WATER if _face_is_wet(project, face,
+                                                            grid_tol)
+                    else DRY_FACE_CUTS):
+                cuts.add(face[0])
 
     if not cuts:
         # v0.1.458 (D407) -- the last boundary IS x_r, as in the branch with
@@ -2882,26 +2888,42 @@ def end_face_water(project: Project, ground: Polyline, x: float,
 INTERIOR_FACE_PONDED_WATER = True
 
 
-def _wet_faces(project: Project, ground: Polyline, x_l: float, x_r: float,
-               tol: float) -> list:
+#: v0.1.546 (D474) -- a DRY vertical face of the ground inside the mass is a
+#: mandatory slice boundary too, as the wet ones of D468 are (the owner's
+#: decision of 2026-12-05). Duncan, Wright and Brandon (2014, §14.5.2 and
+#: Fig. 14.18) place slice boundaries "wherever there is a break in the slope
+#: profile", and the two ends of a vertical face are two breaks at one
+#: abscissa.
+#:
+#: Left inside a slice, the face was read off the chord of that slice's top:
+#: on a slope with a dry 3 m step at x = 26 the top of the slice holding it
+#: read 79.38 deg (circle (28; 16) R 13, 37 slices) and 72.18 deg ((34; 22)
+#: R 19, 25 slices) where no stretch of the ground is steeper than 31.0 deg,
+#: and Corps #2 with the average of the slopes went from 2.310 to 4.796 on
+#: the first and lost the second to the ceiling of its F grid. Everything
+#: that reads the top chord reads it there: the ground inclination of the
+#: prescribed-inclination methods, the ground elevation of Ru and of the
+#: excess pore pressure, the seismic arm. On a cut, the face is the side of
+#: the slice on its high side, and no top reads it.
+#:
+#: A dry face carries no thrust: the water against the faces stays
+#: ``INTERIOR_FACE_PONDED_WATER``'s, on the wet ones only. A model without a
+#: vertical face inside the mass is sliced as before, bit for bit. A module
+#: switch, read at call time, for the A/B.
+DRY_FACE_CUTS = True
+
+
+def _ground_faces(ground: Polyline, x_l: float, x_r: float,
+                  tol: float) -> list:
     """``(x, foot, top, low_side)`` of each vertical face of ``ground``
-    strictly inside ``(x_l, x_r)`` with free water in FRONT of it, above its
-    foot; ``low_side`` is −1 when the ground is lower to the left of the
-    face, +1 to the right. Consecutive vertical segments are one face.
+    strictly inside ``(x_l, x_r)``, wet or dry; ``low_side`` is −1 when the
+    ground is lower to the left of the face, +1 to the right. Consecutive
+    vertical segments are one face (v0.1.546, D474: the loop of
+    ``_wet_faces`` without its water).
 
     The ground envelope runs left to right, so a face's two ends say its
     sides: the elevation the run arrives at is the ground on its left, the
-    one it leaves at the ground on its right. The water is read in front of
-    the face, a tolerance into the low side, as ``end_face_water`` reads it.
-
-    In front only, on purpose. Read on either side, the water table of bank
-    problem 059, which rises from the foot of its wall at (0, 0) and stands
-    0.00046 m above that foot a tolerance behind it, made the wall a new cut
-    and moved its validated slicing (20 tests of D145/D146 on its published
-    circle). A water surface above the foot only BEHIND a face, inside a
-    slice, was read off the chord of that slice's top until 0.1.544 (D469);
-    since 0.1.545 the water on such a top is integrated along the real
-    ground (``_ponded_water_on_ground``), which has none there.
+    one it leaves at the ground on its right.
     """
     verts = ground.vertices
     out = []
@@ -2915,14 +2937,40 @@ def _wet_faces(project: Project, ground: Polyline, x_l: float, x_r: float,
             if x_l + tol < x < x_r - tol:
                 left, right = verts[i].y, verts[j].y
                 low_side = -1.0 if left < right else 1.0
-                foot, top = min(left, right), max(left, right)
-                level = ponded_water_level_at(project, x + low_side * tol)
-                if level is not None and level > foot + tol:
-                    out.append((x, foot, top, low_side))
+                out.append((x, min(left, right), max(left, right), low_side))
             i = j
         else:
             i += 1
     return out
+
+
+def _face_is_wet(project: Project, face, tol: float) -> bool:
+    """Whether ``face`` (one of :func:`_ground_faces`) has free water in
+    FRONT of it, above its foot, read a tolerance into its low side, as
+    ``end_face_water`` reads it."""
+    x, foot, _top, low_side = face
+    level = ponded_water_level_at(project, x + low_side * tol)
+    return level is not None and level > foot + tol
+
+
+def _wet_faces(project: Project, ground: Polyline, x_l: float, x_r: float,
+               tol: float) -> list:
+    """``(x, foot, top, low_side)`` of each vertical face of ``ground``
+    strictly inside ``(x_l, x_r)`` with free water in FRONT of it, above its
+    foot (:func:`_ground_faces` and :func:`_face_is_wet`).
+
+    In front only, on purpose. Read on either side, the water table of bank
+    problem 059, which rises from the foot of its wall at (0, 0) and stands
+    0.00046 m above that foot a tolerance behind it, made the wall a wet
+    face and put a thrust on it. A water surface above the foot only BEHIND
+    a face was read off the chord of the top of the slice holding it until
+    0.1.544 (D469); since 0.1.545 the water on such a top is integrated
+    along the real ground (``_ponded_water_on_ground``), which has none
+    there, and since 0.1.546 (D474) such a face is a cut anyway, as a dry
+    one (``DRY_FACE_CUTS``).
+    """
+    return [f for f in _ground_faces(ground, x_l, x_r, tol)
+            if _face_is_wet(project, f, tol)]
 
 
 def _apply_interior_face_water(project: Project, slices: Slices, ground,

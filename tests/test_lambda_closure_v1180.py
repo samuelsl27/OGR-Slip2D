@@ -245,6 +245,35 @@ def _slope(tolerance=TOL_FICHA, n=N_DOVELAS, max_it=None):
     return p
 
 
+@contextlib.contextmanager
+def _wall_inside_a_slice():
+    """The slicing every case here was measured on, in this process.
+
+    v0.1.546 (D474) -- since then a dry vertical face of the ground inside
+    the mass is a slice boundary (``slicer.DRY_FACE_CUTS``), and the wall of
+    this slope (x = 0, from 0 to 20) is one. On that slicing Spencer closes
+    λ on this circle even with the acceptance of 0.1.178 put back
+    (``_pair_off``): 0.5589158434021988 at 5e-5, valid and converged, for
+    the 0.5592039886184872 of the wall inside slice 38. The state D145, D146
+    and D153 are about stops happening there, and the cases of this file and
+    of ``test_lambda_floor_v1184.py`` would measure nothing. What they guard
+    is the λ machinery, and this slicing is their witness, not problem 059
+    itself: the owner's decision of 2026-12-05 was to keep the witness and
+    not re-anchor a number. The new slicing of 059 is
+    ``test_dry_face_slicing_v1546.py``'s and ``d474()``'s. A tree without
+    the switch has nothing to turn off. Restored by hand (rule 5)."""
+    from ogr_slip2d import slicer
+    keep = getattr(slicer, "DRY_FACE_CUTS", None)
+    if keep is None:
+        yield
+        return
+    slicer.DRY_FACE_CUTS = False
+    try:
+        yield
+    finally:
+        slicer.DRY_FACE_CUTS = keep
+
+
 def _evaluate(tolerance=TOL_FICHA, method_id="spencer", n=N_DOVELAS,
               max_it=None):
     """The circle through the SAME door the search uses.
@@ -259,7 +288,9 @@ def _evaluate(tolerance=TOL_FICHA, method_id="spencer", n=N_DOVELAS,
     from ogr_slip2d.surface import SlipCircle
 
     p = _slope(tolerance, n, max_it)
-    return build_search(p, method_id).evaluate_surface(p, SlipCircle(*CIRCULO))
+    with _wall_inside_a_slice():
+        return build_search(p, method_id).evaluate_surface(
+            p, SlipCircle(*CIRCULO))
 
 
 def _system(tolerance=TOL_FICHA):
@@ -289,7 +320,9 @@ def _system(tolerance=TOL_FICHA):
     Spencer._inner_solve = spy
     try:
         p = _slope(tolerance)
-        build_search(p, "spencer").evaluate_surface(p, SlipCircle(*CIRCULO))
+        with _wall_inside_a_slice():
+            build_search(p, "spencer").evaluate_surface(
+                p, SlipCircle(*CIRCULO))
     finally:
         Spencer._inner_solve = orig
     assert grab, "no inner solve happened: the fixture stopped exercising λ"
@@ -387,7 +420,9 @@ def _trace(tolerance=TOL_FICHA, max_it=None):
     Spencer._inner_solve = spy
     try:
         p = _slope(tolerance, N_DOVELAS, max_it)
-        r = build_search(p, "spencer").evaluate_surface(p, SlipCircle(*CIRCULO))
+        with _wall_inside_a_slice():
+            r = build_search(p, "spencer").evaluate_surface(
+                p, SlipCircle(*CIRCULO))
     finally:
         Spencer._inner_solve = orig
     return r, traza

@@ -208,6 +208,13 @@ CHORD_TO_CRACK_TOP = True
 # moved +1.2 % and +0.3 % there. Corps #2 has no published inclinations to
 # settle it, so it keeps the average of the angles of D222.
 #
+# v0.1.546 (D474) -- that steepness is gone at its root: a dry vertical face is
+# a slice boundary (``slicer.DRY_FACE_CUTS``) and no top reads it. On the same
+# two circles the steepest top is 23.20 deg, and Corps #2 gives 2.179571 and
+# 2.934252 with the average of the angles against 2.180037 and 2.934918 with
+# that of the slopes (+0.02 % both). Corps #2 still keeps D222's: that is the
+# owner's decision to take, not a consequence of the cut.
+#
 # The free ends keep their end slice's own inclination, as since D222.
 # Reflection symmetry holds by construction (both tangents change sign). Only
 # with ``THETA_AT_BOUNDARY`` on; off, the left slice of v0.1.222. A module
@@ -1033,8 +1040,9 @@ class CorpsOfEngineers2(PrescribedInclinationMethod):
     slope here" -- and, where the ground has a vertex on the boundary, the
     bisector of its two sides. Not the average of the slopes Lowe-Karafiath
     takes since v0.1.536 (D465): next to a dry vertical face inside a slice
-    it carries this method's boundaries towards the vertical (see
-    ``THETA_FROM_SLOPE_AVERAGE``).
+    it carried this method's boundaries towards the vertical (see
+    ``THETA_FROM_SLOPE_AVERAGE``). Since v0.1.546 (D474) such a face is a
+    slice boundary and no slice top holds it (``slicer.DRY_FACE_CUTS``).
     """
 
     METHOD_ID = "corps_engineers_2"

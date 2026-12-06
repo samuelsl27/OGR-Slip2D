@@ -395,8 +395,16 @@ class TestNothingMoved:
     #: SNAPSHOT and not an external reference, and it is kept as a bit-for-
     #: bit regression guard on the bank's own model; that it is a snapshot
     #: is reported in the changelog of this version and not hidden here.
-    ESPERADO = {"bishop_simplified": 0.9829608966855081,
-                "spencer": 0.9636226555792213}
+    #:
+    #: v0.1.546 (D474) -- BOTH move, by the slicer and not by the supports:
+    #: the three dry faces of this stepped wall (x = 6.0, 7.2 and 8.4) are
+    #: slice boundaries now, and all three fell inside slices of this
+    #: circle. Bishop 0.9829608966855081 -> 0.9816872489432314 (-0.130 %)
+    #: and Spencer 0.9636226555792213 -> 0.9624869176529467 (-0.118 %); with
+    #: ``slicer.DRY_FACE_CUTS`` off, the old digits bit for bit. The owner
+    #: accepted that the bank's stepped walls move (A/B of 2026-12-06).
+    ESPERADO = {"bishop_simplified": 0.9816872489432314,
+                "spencer": 0.9624869176529467}
 
     def _skip_if_absent(self):
         # The bank lives outside this repository (and outside git), so the

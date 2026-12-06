@@ -31,8 +31,9 @@ Checked here, against the closed form (rule 1):
 * Sarma's wedges carry the same 240.345 (the step lies inside a wedge's
   top, which already integrated it);
 * with no free water in front of the face (the water table at 5 in front
-  of it, below its foot, and at 17 behind), the rule does nothing: no cut
-  and no thrust, the slices of the switch off bit for bit. (The slice that
+  of it, below its foot, and at 17 behind), the rule does nothing: no
+  thrust, the slices of the switch off bit for bit (since 0.1.546, D474,
+  the dry face is a cut in both states, ``slicer.DRY_FACE_CUTS``). (The slice that
   holds the face there read water off the chord of its top, 196.2 kN/m with
   97 slices, until 0.1.544: D469, fixed in 0.1.545 by integrating the
   ponded water along the real ground, not by a cut -- making such a face a
@@ -149,7 +150,9 @@ class TestInteriorFacePondedWater:
 
     def test_no_water_in_front_the_rule_does_nothing(self):
         """With the water table above the foot BEHIND the face only, no
-        cut and no thrust: the slices of the switch off, bit for bit."""
+        thrust: the slices of the switch off, bit for bit. (Since 0.1.546,
+        D474, such a face is a cut in both states of this switch, as a dry
+        one: ``slicer.DRY_FACE_CUTS``; until then it was a cut in neither.)"""
         p = _model(from_face=True)
         on = _cut(p, _surface(), 97)
         off = _switch(False, lambda: _cut(p, _surface(), 97))

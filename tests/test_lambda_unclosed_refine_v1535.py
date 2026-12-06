@@ -55,7 +55,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from test_lambda_closure_v1180 import (  # noqa: E402
-    CIRCULO, N_DOVELAS, TOL_FICHA, _pair_off, _slope,
+    CIRCULO, N_DOVELAS, TOL_FICHA, _pair_off, _slope, _wall_inside_a_slice,
 )
 from test_lambda_floor_v1184 import CIRCULO_GLE  # noqa: E402
 
@@ -189,7 +189,9 @@ def _witness(method_id):
     with _pair_off():
         # ``_pair_off`` turns the retry off since 0.1.535, so that the files
         # it serves keep their exit; here the retry is the point.
-        with _switch(True):
+        # v0.1.546 (D474) -- on the slicing of the witness, see
+        # ``test_lambda_closure_v1180._wall_inside_a_slice``
+        with _switch(True), _wall_inside_a_slice():
             p = _slope(TOL_FICHA, N_DOVELAS)
             return build_search(p, method_id).evaluate_surface(
                 p, SlipCircle(*circle))

@@ -134,7 +134,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from test_lambda_closure_v1180 import (  # noqa: E402
-    CIRCULO, N_DOVELAS, TOL_FICHA, _pair_off, _slope,
+    CIRCULO, N_DOVELAS, TOL_FICHA, _pair_off, _slope, _wall_inside_a_slice,
 )
 
 #: The GLE witness, and it has to be a different circle: on the circle of
@@ -210,7 +210,9 @@ def _run(method_id="spencer", cut=True, max_it=None):
 
     cls._inner_solve = spy
     try:
-        with _pair_off(), _floor_cut(cut):
+        # v0.1.546 (D474) -- on the slicing of the witness, see
+        # ``test_lambda_closure_v1180._wall_inside_a_slice``
+        with _pair_off(), _floor_cut(cut), _wall_inside_a_slice():
             p = _slope(TOL_FICHA, N_DOVELAS, max_it)
             r = build_search(p, method_id).evaluate_surface(
                 p, SlipCircle(*circulo))

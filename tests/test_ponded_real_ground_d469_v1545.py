@@ -119,10 +119,24 @@ class TestNoFreeWaterNoWater:
     def test_the_switch_moves_the_factor(self):
         """Rule 7: with the chord, the phantom 196.2 kN/m pushes the mass
         back into the slope and raises Spencer by 12.7 % with 97 slices,
-        2.6128 for 2.3175: on the unsafe side."""
+        2.6128 for 2.3175: on the unsafe side.
+
+        v0.1.546 (D474) -- measured on the slicing of 0.1.545, with
+        ``slicer.DRY_FACE_CUTS`` off: since then the dry face of this block
+        is a slice boundary, no top holds its step, and this switch has
+        nothing left to move here (2.3277 either way with 97 slices; the
+        witness on the slicing of today is the corner of problem 059,
+        below). The switch still governs every slice whose top holds a
+        vertex of the ground that is not a vertical face."""
+        from ogr_slip2d import slicer
         p, s = _block(), _surface()
-        on = _spencer(p, s, 97)
-        off = _switch(False, lambda: _spencer(p, s, 97))
+        saved = slicer.DRY_FACE_CUTS
+        slicer.DRY_FACE_CUTS = False
+        try:
+            on = _spencer(p, s, 97)
+            off = _switch(False, lambda: _spencer(p, s, 97))
+        finally:
+            slicer.DRY_FACE_CUTS = saved
         assert off > on * 1.1, (on, off)
 
     def test_problem_059_published_circle(self):
