@@ -203,6 +203,10 @@ EXCEPTIONS: dict = {
         "the extension of the file a message names",
     ("main_window.py", ".png"):
         "the extension of the file a message names",
+    # v0.1.547 -- the program icon: the name of a file inside the package,
+    # never shown
+    ("resources/app_icon.py", "ogr-slip2d-{}.png"):
+        "the file name of one size of the program icon, never shown",
 }
 
 #: How many may be left. Lowering it is the point; raising it needs a

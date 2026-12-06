@@ -320,7 +320,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.546"
+    VERSION = "0.1.547"
 
     def __init__(self) -> None:
         super().__init__()
@@ -329,6 +329,10 @@ class MainWindow(QMainWindow):
         from .wheel_guard import install as _install_wheel_guard
         _install_wheel_guard()
         self.setWindowTitle(f"OGR Slip2D v{self.VERSION} — OpenGeoRock Suite")
+        # v0.1.547 — its own icon too, not only the application's: a window
+        # built without ``main()`` (a test, a script, the agent) still has it
+        from .resources.app_icon import app_icon
+        self.setWindowIcon(app_icon())
         self.register_session()
         self.resize(1400, 900)
 

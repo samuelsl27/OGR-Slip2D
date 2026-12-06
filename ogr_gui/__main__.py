@@ -85,9 +85,16 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="ogr-slip2d", add_help=False)
     parser.add_argument("--no-agent-bridge", action="store_true")
     opts, rest = parser.parse_known_args(argv[1:])
+    # v0.1.547 -- the taskbar identity goes before the first window exists:
+    # Windows reads it when it makes the button, and without it the button
+    # is python.exe's, with Python's icon
+    from .resources.app_icon import app_icon, set_windows_app_id
+    set_windows_app_id()
     app = QApplication([argv[0] if argv else "ogr-slip2d", *rest])
     app.setApplicationName("OGR Slip2D")
     app.setOrganizationName("OpenGeoRock Suite")
+    # every window and dialog without an icon of its own inherits this one
+    app.setWindowIcon(app_icon())
     # v0.1.421 (D363) -- no display name: Qt appends it to every window
     # title, and the main window's already starts with it («OGR Slip2D
     # v… — talud.ogr - OGR Slip2D»); a dialog is named by its own title

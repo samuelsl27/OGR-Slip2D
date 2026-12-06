@@ -11,6 +11,7 @@
 
 # Binary: never touched, never diffed as text.
 *.png binary
+*.ico binary
 *.jpg binary
 *.h5  binary
 *.dxf binary

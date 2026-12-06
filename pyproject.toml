@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ogr-slip2d"
-version = "0.1.546"
+version = "0.1.547"
 description = "OGR Slip2D — open-source slope stability and groundwater analysis (OpenGeoRock Suite)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -109,6 +109,11 @@ Repository = "https://github.com/samuelsl27/OGR-Slip2D"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["ogr_*"]
+
+# v0.1.547 — the program icon, which a wheel or an installer must carry:
+# every drawn size, the Windows .ico and the SVG master.
+[tool.setuptools.package-data]
+ogr_gui = ["resources/app/*.png", "resources/app/*.ico", "resources/app/*.svg"]
 
 [tool.black]
 line-length = 100
