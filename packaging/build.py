@@ -393,8 +393,12 @@ def linux_tree(program: Path, version_: str) -> Path:
             folder = share / "icons" / "hicolor" / f"{size}x{size}" / kind
             folder.mkdir(parents=True, exist_ok=True)
             shutil.copy(png, folder / f"{name}.png")
-    doc = share / "doc" / LINUX_NAME
-    _documents(doc, version_)
+    # next to the program, as on Windows, where every install keeps them: rpm flags everything
+    # under /usr/share/doc as documentation, which an install with tsflags=nodocs (minimal images,
+    # containers) leaves out, and the licence must travel with the program (RF-17). The copy in
+    # /usr/share/doc is the distributions' convention
+    _documents(opt, version_)
+    _documents(share / "doc" / LINUX_NAME, version_)
     for path in tree.rglob("*"):
         if path.is_symlink():
             continue

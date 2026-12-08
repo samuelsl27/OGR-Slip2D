@@ -44,6 +44,6 @@ cp -a "@TREE@/." %{buildroot}/
 /usr/share/mime/packages/ogr-slip2d.xml
 /usr/share/icons/hicolor/*/apps/ogr-slip2d.png
 /usr/share/icons/hicolor/*/mimetypes/application-x-ogr-slip2d.png
-# plain files, not %doc: an install with tsflags=nodocs (minimal images, containers) drops %doc,
-# and the licence and the notices must travel with the program (spec 011 RF-17)
-/usr/share/doc/ogr-slip2d
+# rpm treats this as documentation, which tsflags=nodocs drops: the licence, the notices and the
+# README also go in /opt/ogr-slip2d, with the program (spec 011 RF-17)
+%doc /usr/share/doc/ogr-slip2d

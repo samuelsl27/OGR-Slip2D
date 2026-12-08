@@ -216,8 +216,11 @@ Code, Claude Desktop y LM Studio.
   Launch Services acepte el tipo.
 - Tercera ejecución: macOS, Windows y Ubuntu en verde. El `.rpm`, en el
   contenedor Fedora, no dejó la licencia: la imagen instala con
-  `tsflags=nodocs`, que se salta lo marcado `%doc`. La licencia y los avisos
-  van ahora como archivos normales, que se instalan siempre.
+  `tsflags=nodocs`, que se salta la documentación, y rpm trata como tal todo
+  lo que hay bajo `/usr/share/doc` aunque no lleve `%doc` (la cuarta
+  ejecución lo demostró). La licencia, los avisos y el README van ahora
+  también junto al programa, en `/opt/ogr-slip2d/`, como en Windows; la
+  copia de `/usr/share/doc` se queda por convención.
 
 ## 5. Qué falta por probar
 

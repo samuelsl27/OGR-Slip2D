@@ -478,9 +478,10 @@ LINUX_FILES = (
     "/usr/share/applications/org.opengeorock.slip2d.desktop", "/usr/share/mime/packages/ogr-slip2d.xml",
     "/usr/share/icons/hicolor/256x256/apps/ogr-slip2d.png",
     "/usr/share/icons/hicolor/48x48/mimetypes/application-x-ogr-slip2d.png",
-    "/usr/share/doc/ogr-slip2d/LICENSE.txt", "/usr/share/doc/ogr-slip2d/THIRD-PARTY-NOTICES.md",
-    "/usr/share/doc/ogr-slip2d/README.txt",
+    "/opt/ogr-slip2d/LICENSE.txt", "/opt/ogr-slip2d/THIRD-PARTY-NOTICES.md", "/opt/ogr-slip2d/README.txt",
 )
+#: the distributions' place for them, which an rpm install with tsflags=nodocs leaves out
+LINUX_DOCS = tuple(f"/usr/share/doc/ogr-slip2d/{n}" for n in ("LICENSE.txt", "THIRD-PARTY-NOTICES.md", "README.txt"))
 
 
 def check_linux(package: Path, version: str, work: Path) -> None:
@@ -496,7 +497,7 @@ def check_linux(package: Path, version: str, work: Path) -> None:
         run(_root(env_install), "apt-get install")
         installed = _out(["dpkg-query", "-W", "-f", "${Version}", "ogr-slip2d"])
     check(installed == version, f"the package manager has ogr-slip2d {version} ({installed})")
-    for path in LINUX_FILES:
+    for path in LINUX_FILES + (() if rpm else LINUX_DOCS):
         check(Path(path).exists(), f"{path} (RF-7, RF-17)")
     check(Path("/usr/bin/ogr-slip2d").resolve() == Path("/opt/ogr-slip2d/ogr-slip2d"),
           "/usr/bin/ogr-slip2d runs the program in /opt")
@@ -516,7 +517,7 @@ def check_linux(package: Path, version: str, work: Path) -> None:
     else:
         run(_root(["env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "remove", "-y", "ogr-slip2d"]),
             "apt-get remove")
-    left = [p for p in LINUX_FILES if Path(p).exists() or Path(p).is_symlink()]
+    left = [p for p in LINUX_FILES + LINUX_DOCS if Path(p).exists() or Path(p).is_symlink()]
     check(not left, f"nothing of it left ({left[:3]}) (RF-13)")
     check(not Path("/opt/ogr-slip2d").exists(), "/opt/ogr-slip2d removed (RF-13)")
     check(f"{build.MIME_TYPE}:" not in _read("/usr/share/mime/globs2"),
