@@ -403,8 +403,19 @@ class TestNothingMoved:
     #: and Spencer 0.9636226555792213 -> 0.9624869176529467 (-0.118 %); with
     #: ``slicer.DRY_FACE_CUTS`` off, the old digits bit for bit. The owner
     #: accepted that the bank's stepped walls move (A/B of 2026-12-06).
-    ESPERADO = {"bishop_simplified": 0.9816872489432314,
-                "spencer": 0.9624869176529467}
+    #:
+    #: v0.1.548 -- BOTH move, and neither by the engine: the MODEL moved.
+    #: Since 2026-12-07 (batch 5 of the 2026-12 re-evaluation) the bank's
+    #: models are built from the reference's own model files instead of
+    #: from the manual's figure, and in this one the three faces sit at
+    #: x = 6.3, 7.5 and 8.7 rather than the figure's 6.2, 7.4 and 8.6.
+    #: Bishop 0.9816872489432314 -> 0.9809370228521684 (-0.076 %) and
+    #: Spencer 0.9624869176529467 -> 0.9616896699529109 (-0.083 %). The
+    #: engine of this version, run on the archived model of v0.1.546
+    #: (``Evaluaciones/0.1.546/problemas/091/modelo.ogr``), gives the old
+    #: digits bit for bit; that is what says the cause is the model.
+    ESPERADO = {"bishop_simplified": 0.9809370228521684,
+                "spencer": 0.9616896699529109}
 
     def _skip_if_absent(self):
         # The bank lives outside this repository (and outside git), so the

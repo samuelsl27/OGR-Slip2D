@@ -3849,12 +3849,39 @@ class GridSearch(BaseSearch):
                 best = d
         return best
 
-    # The sampled range is inset by this fraction of its own width at each
-    # end. MEASURED, not chosen — see _radius_bracket. It is a constant of
-    # the rule: the A1/A2 pair (same grid, Radius Increment 1 and 10) gives
-    # byte-identical bracket ends, so the inset does not depend on how many
-    # circles are asked for.
+    # The sampled range is inset at each end by a fraction of its own width.
+    # MEASURED, not chosen — see _radius_bracket and _radius_inset. Up to
+    # v0.1.547 this comment said the fraction did not depend on how many
+    # circles are asked for, because the A1/A2 pair (Radius Increment 1 and
+    # 10, same grid) gave byte-identical bracket ends. Both of those
+    # increments sit on the flat part of the rule: from 11 intervals up the
+    # inset shrinks as 0.51 / rinc (D499). RADIUS_INSET is the ceiling,
+    # RADIUS_INSET_STEPS the numerator past it.
     RADIUS_INSET = 0.05
+    RADIUS_INSET_STEPS = 0.51
+
+    def _radius_inset(self) -> float:
+        """The fraction of ``d_max - d_min`` removed at each end of the
+        one-window bracket: ``min(0.05, 0.51 / rinc)``.
+
+        v0.1.548 (D499) — MEASURED in the reference, on copies of the two
+        geometries of ``00_2026_08_17_Test_Regla_radios`` re-run with
+        Radius Increment 11, 25 and 60 (``_auditoria/prueba_d499``): with
+        this inset the first and last radius of every one of the 102
+        centres agree to 6e-14, where the constant 0.05 missed by up to
+        1.9 m at 60 intervals. Before that, thirteen values of Radius
+        Increment between 1 and 50 at one centre of verification problem 85
+        put the break between 10 (0.05) and 11 (0.51/11), the same at both
+        ends to 1e-10. The two expressions cross at 10.2, so 1 and 10 —
+        the increments the v0.1.88 rule was measured with — both fall on
+        the constant.
+
+        The two-window bracket does not use this: re-run at 25 intervals,
+        the D77 wall still matches :meth:`_radius_bracket_two_windows` at
+        9e-14 over 440 centres, so its margins do not depend on rinc.
+        """
+        return min(self.RADIUS_INSET,
+                   self.RADIUS_INSET_STEPS / self.radius_increment)
 
     def _radius_bracket(self, xc, yc, slope_pts):
         """The (r_min, r_max) sampled at one grid centre.
@@ -3874,13 +3901,16 @@ class GridSearch(BaseSearch):
 
             d_min = distance from the centre to the nearest point of S
             d_max = min(|C - P_L|, |C - P_R|)      # the limit reached FIRST
-            delta = RADIUS_INSET * (d_max - d_min)
+            inset = min(0.05, 0.51 / rinc)         # v0.1.548, D499
+            delta = inset * (d_max - d_min)
 
             r_min = d_min + delta
             r_max = d_max - delta
 
         and Radius Increment intervals give ``rinc + 1`` equally spaced
-        radii across ``[r_min, r_max]``.
+        radii across ``[r_min, r_max]``. The inset was a constant 0.05
+        until v0.1.548; see :meth:`_radius_inset` for why the experiment
+        below could not tell the difference.
 
         Two consequences worth stating, because both were bugs before:
 
@@ -3979,7 +4009,7 @@ class GridSearch(BaseSearch):
         # max() only matters when min_radius has been raised above d_min,
         # which is the one way the caller can break the theorem above.
         d_max = max(d_max, d_min)
-        delta = self.RADIUS_INSET * (d_max - d_min)
+        delta = self._radius_inset() * (d_max - d_min)
         bracket = (d_min + delta, d_max - delta)
         # v0.1.495 (D434) -- the nearest point of the slope surface is a
         # limit point: the circles reach the surface only there. Relative,
