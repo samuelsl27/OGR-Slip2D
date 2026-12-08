@@ -222,10 +222,17 @@ Code, Claude Desktop y LM Studio.
   también junto al programa, en `/opt/ogr-slip2d/`, como en Windows; la
   copia de `/usr/share/doc` se queda por convención.
 
+- Quinta ejecución ([48112322247](https://github.com/samuelsl27/OGR-Slip2D/actions/runs/48112322247)):
+  **los cinco instaladores, construidos, instalados, comprobados y
+  desinstalados en su sistema**: Windows en los dos modos (todos los
+  usuarios y el actual), macOS 15 en Apple Silicon, el `.deb` en Ubuntu
+  22.04 y el `.rpm` en Fedora. La integración continua de la 0.1.549, en
+  verde.
+
 ## 5. Qué falta por probar
 
-- macOS y Linux no se han construido ni instalado todavía: lo hará el flujo
-  `release`, primero a mano y sin publicar.
-- El modo «para todos los usuarios» de Windows (pide administrador): lo
-  prueba el flujo `release`.
-- La asociación de `.ogr` del `.msi` en una máquina limpia.
+- Los instaladores no están firmados: el aviso de SmartScreen y de
+  Gatekeeper la primera vez, que no se puede comprobar sin una persona
+  delante.
+- La asociación de `.ogr` del `.msi` en un PC con historial previo de `.ogr`
+  (este): ver la sección 0.
