@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena -->
+<!-- Textos en español del .msi de OGR Slip2D (spec 011); las mismas claves que en-US.wxl. -->
+<WixLocalization Culture="es-ES" Codepage="1252" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="ProjectFileType" Value="Proyecto de OGR Slip2D" />
+  <String Id="NewerInstalled" Value="Ya está instalada una versión más nueva de OGR Slip2D. Desinstálela antes para instalar esta versión anterior." />
+  <String Id="MainFeatureDescription" Value="El programa OGR Slip2D, su acceso en el menú Inicio y el tipo de archivo .ogr." />
+  <String Id="DesktopShortcutTitle" Value="Acceso directo en el escritorio" />
+  <String Id="DesktopShortcutDescription" Value="Un acceso directo a OGR Slip2D en el escritorio." />
+</WixLocalization>

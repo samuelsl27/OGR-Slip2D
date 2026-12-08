@@ -44,6 +44,10 @@ _WORKFLOWS = _ROOT / ".github" / "workflows"
 MIN_MAJOR = {
     "actions/checkout": 7,
     "actions/setup-python": 7,
+    # v0.1.549 (spec 011) -- the release workflow's artifacts: the majors
+    # OGR Data's release workflow already runs with, both on node24
+    "actions/upload-artifact": 7,
+    "actions/download-artifact": 8,
 }
 
 #: ``uses:`` may appear as a step (``- uses: x``) or on its own line.

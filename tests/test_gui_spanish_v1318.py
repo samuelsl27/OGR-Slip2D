@@ -111,6 +111,12 @@ EXCEPTIONS: dict = {
     # v0.1.433 (D411): "— Untitled" and "— Demo slope" left, by the owner's
     # decision: a default project name is shown translated
     # (ogr_gui.labels.project_label), so the two titles are the third.
+    # v0.1.549 (spec 011) -- the self-test's JSON report, read by the build
+    # tools that check an installer; nothing of it reaches the window
+    ("selftest.py", "Bishop FoS = {} ({} % from {})"):
+        "the self-test's report for the build tools, never on screen",
+    ("selftest.py", "{} files and the toolbar's icon font"):
+        "the self-test's report for the build tools, never on screen",
     ("main_window.py", "OGR Slip2D v{} — OpenGeoRock Suite"):
         "the product's name and version",
     ("main_window.py", "OGR Slip2D v{} — {}"):

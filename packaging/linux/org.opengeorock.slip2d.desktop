@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The menu entry of OGR Slip2D on Linux (spec 011 RF-7): its name, icon and the .ogr type it opens.
+[Desktop Entry]
+Type=Application
+Name=OGR Slip2D
+GenericName=Slope stability
+GenericName[es]=Estabilidad de taludes
+Comment=Slope stability by limit equilibrium, groundwater and probabilistic analysis
+Comment[es]=Estabilidad de taludes por equilibrio límite, flujo subterráneo y análisis probabilístico
+Exec=ogr-slip2d %f
+Icon=ogr-slip2d
+Terminal=false
+Categories=Science;Engineering;Education;
+Keywords=slope;stability;geotechnical;limit equilibrium;Bishop;Spencer;talud;geotecnia;
+MimeType=application/x-ogr-slip2d;

@@ -1,0 +1,148 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Spec 011: the release of OGR Slip2D. On a tag vX.Y.Z: the tag must be the
+# package's version (RF-2); each system freezes the program, checks the frozen
+# executable (--self-test, outside the source tree, RF-15) and builds its
+# installers: Windows the setup .exe and the .msi, macOS the .pkg, Linux the
+# .deb and the .rpm (RF-1). Each installer is then installed, checked and
+# uninstalled on its own system (RF-16): Windows in both scopes, macOS on the
+# runner, the .deb on Ubuntu and the .rpm in a Fedora container. The release
+# is created with the five and the notes of docs/changelog/CHANGELOG_vX.Y.Z.md.
+# Run by hand (workflow_dispatch) it does everything but publish: the
+# installers stay as artifacts of the run.
+#
+# The test suite is not repeated here: tests.yml runs it on every push, and
+# before the tag the owner sees the full local run with --jobs 4 in green.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: tag is the package version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Check the tag
+        if: github.ref_type == 'tag'
+        run: python packaging/build.py --check-tag "${{ github.ref_name }}"
+
+  build:
+    name: installers (${{ matrix.os }})
+    needs: check
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # ubuntu-22.04: an older glibc, so the program runs on older distributions too
+        os: [windows-latest, macos-15, ubuntu-22.04]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - name: Install system libraries for Qt and the package tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libxkbcommon-x11-0 libdbus-1-3 libfontconfig1 \
+            libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-cursor0 \
+            rpm xdg-utils shared-mime-info desktop-file-utils
+      - name: Install OGR Slip2D and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[build]"
+      # build tools, not dependencies of the program
+      - name: Install Inno Setup and WiX Toolset
+        if: runner.os == 'Windows'
+        run: |
+          if ! command -v ISCC > /dev/null && [ ! -f "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" ]; then
+            choco install innosetup -y --no-progress
+          fi
+          dotnet tool install --global wix --version 7.0.1
+      - name: Freeze, self-test and build the installers
+        id: build
+        run: python packaging/build.py
+      - name: Check the installers (all users)
+        if: runner.os == 'Windows'
+        run: python packaging/check_installers.py --scope machine
+      - name: Check the installers (current user)
+        if: runner.os == 'Windows'
+        run: python packaging/check_installers.py --scope user
+      - name: Check the installer
+        if: runner.os == 'macOS'
+        run: python packaging/check_installers.py
+      - name: Check the .deb
+        if: runner.os == 'Linux'
+        run: python packaging/check_installers.py --package build/release/ogr-slip2d_*_amd64.deb
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ogr-slip2d-${{ matrix.os }}
+          path: ${{ steps.build.outputs.installers }}
+          if-no-files-found: error
+          compression-level: 0
+
+  check-rpm:
+    name: check the .rpm (Fedora)
+    needs: build
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: ogr-slip2d-ubuntu-22.04
+          path: build/release
+      - name: Install Python and the checker's tools
+        run: dnf install -y python3 xdg-utils
+      # the checker and build.py need only Python's standard library: what it checks is the package
+      - name: Install, check and remove the .rpm
+        run: python3 packaging/check_installers.py --package build/release/ogr-slip2d-*-1.x86_64.rpm
+
+  release:
+    name: publish the release
+    needs: [build, check-rpm]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: release
+          merge-multiple: true
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l release
+          test "$(ls release | wc -l)" -eq 5 || { echo "expected five installers"; exit 1; }
+          notes="docs/changelog/CHANGELOG_${TAG}.md"
+          test -f "$notes" || { echo "missing $notes"; exit 1; }
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            # a tag pushed again: same release, new files
+            gh release edit "$TAG" --notes-file "$notes"
+            gh release upload "$TAG" release/* --clobber
+          else
+            gh release create "$TAG" release/* --title "OGR Slip2D ${TAG#v}" --notes-file "$notes"
+          fi

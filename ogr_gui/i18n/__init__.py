@@ -8228,6 +8228,9 @@ _DICTS: dict[str, dict[str, str]] = {
             "Talud de ejemplo cargado.",
         "Current project has unsaved changes. Save first?":
             "El proyecto tiene cambios sin guardar. ¿Guardar primero?",
+        # v0.1.549 (spec 011) -- a double click on a .ogr that is gone
+        "{0} not found: a new project is open instead.":
+            "No se encuentra {0}: queda abierto un proyecto nuevo.",
         "Loaded {0}":
             "Cargado {0}",
         "Saved {0}":

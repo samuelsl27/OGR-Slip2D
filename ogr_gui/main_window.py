@@ -320,7 +320,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.548"
+    VERSION = "0.1.549"
 
     def __init__(self) -> None:
         super().__init__()
@@ -1361,6 +1361,29 @@ class MainWindow(QMainWindow):
             from .core_messages import error_text
             QMessageBox.critical(self, tr("Error"), tr(
                 'Could not open project:\n{0}').format(error_text(e)))
+
+    def open_from_command_line(self, path) -> bool:
+        """Open the project the program was started with, or that macOS
+        sent to it (v0.1.549, spec 011 RF-7, RF-8): a double click on a
+        ``.ogr``. A path that does not exist leaves the new project and
+        says so in the status bar; one that cannot be read is said as
+        Open says it. Unsaved changes are asked about first, as Open asks
+        (the Finder can send a file to a program already working)."""
+        if not Path(path).is_file():
+            self.statusBar().showMessage(tr(
+                "{0} not found: a new project is open instead.").format(
+                    Path(path).name), 15000)
+            return False
+        if not self._may_replace_project(tr("Open Project...")):
+            return False
+        try:
+            self._open_path(path)
+        except Exception as e:  # noqa: BLE001
+            from .core_messages import error_text
+            QMessageBox.critical(self, tr("Error"), tr(
+                'Could not open project:\n{0}').format(error_text(e)))
+            return False
+        return True
 
     def _open_path(self, path) -> None:
         """Open the ``.ogr`` at ``path`` into this window and say what its

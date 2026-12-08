@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena -->
+<!--
+  Windows Installer package of OGR Slip2D (spec 011, calqued on OGR Slip2D's spec 011), for WiX Toolset v7.
+  Build it through packaging/build.py, once per language (en-US.wxl,
+  es-ES.wxl) with the same ProductCode; build.py embeds the Spanish one in
+  the English package as a language transform (msi_tools.py, spec 011 RF-4).
+  Variables: AppVersion, ProductCode, UpgradeCode, Language, SourceDir
+  (the staged program folder), IconFile, LicenseRtf, BannerBmp and
+  DialogBmp (packaging/windows/branding.py).
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!-- spec 011: one package for both modes; WixUI_Advanced asks "all users / just for you" -->
+  <Package Name="OGR Slip2D"
+           Manufacturer="Samuel Sáez López (UPCT)"
+           Version="$(var.AppVersion)"
+           ProductCode="$(var.ProductCode)"
+           UpgradeCode="$(var.UpgradeCode)"
+           Language="$(var.Language)"
+           Scope="perUserOrMachine"
+           Compressed="yes">
+
+    <SummaryInformation Description="OGR Slip2D $(var.AppVersion)" />
+
+    <!-- spec 011: a new version replaces the old one; never over a newer one.
+         IgnoreLanguage: the installed copy is English or Spanish (the language transform), and an
+         upgrade must find it whatever language Windows had when it was installed -->
+    <MajorUpgrade DowngradeErrorMessage="!(loc.NewerInstalled)" IgnoreLanguage="yes" />
+
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="OGRSlip2D.ico" SourceFile="$(var.IconFile)" />
+    <Property Id="ARPPRODUCTICON" Value="OGRSlip2D.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://opengeorock.org" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/samuelsl27/OGR-Slip2D/issues" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/samuelsl27/OGR-Slip2D/releases" />
+
+    <!-- spec 011: WixUI_Advanced's scope dialog; without a UI, all users -->
+    <Property Id="ApplicationFolderName" Value="OGR Slip2D" />
+    <Property Id="WixAppFolder" Value="WixPerMachineFolder" />
+    <!-- the per-user folder Windows uses for programs (WixUI_Advanced's own is LocalAppData\Apps) -->
+    <SetProperty Id="WixPerUserFolder" Value="[LocalAppDataFolder]Programs\[ApplicationFolderName]"
+                 After="WixSetDefaultPerUserFolder" Sequence="both" />
+    <ui:WixUI Id="WixUI_Advanced" />
+    <!-- spec 011: the AGPL in the wizard -->
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <!-- spec 011: the OGR Slip2D icon instead of WiX's default pictures -->
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.BannerBmp)" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.DialogBmp)" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="APPLICATIONFOLDER" Name="OGR Slip2D" />
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="OGR Slip2D" Description="!(loc.MainFeatureDescription)"
+             Level="1" AllowAbsent="no" ConfigurableDirectory="APPLICATIONFOLDER">
+      <ComponentGroupRef Id="ProgramFiles" />
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <!-- spec 011: off unless chosen (Custom) or asked for (ADDLOCAL=DesktopShortcut) -->
+    <Feature Id="DesktopShortcut" Title="!(loc.DesktopShortcutTitle)"
+             Description="!(loc.DesktopShortcutDescription)" Level="2">
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <!-- every file of the staged folder but the executable, which carries the association -->
+    <ComponentGroup Id="ProgramFiles" Directory="APPLICATIONFOLDER">
+      <Files Include="$(var.SourceDir)\**">
+        <Exclude Files="$(var.SourceDir)\OGR Slip2D.exe" />
+      </Files>
+    </ComponentGroup>
+
+    <!-- spec 011: .ogr opens with the program ("OGR Slip2D.exe" "%1");
+         HKCR goes to HKLM for all users and to HKCU for one; uninstalling removes it -->
+    <Component Id="MainExecutable" Directory="APPLICATIONFOLDER">
+      <File Id="MainExe" Source="$(var.SourceDir)\OGR Slip2D.exe" KeyPath="yes" />
+      <ProgId Id="OGRSlip2D.Project" Description="!(loc.ProjectFileType)" Icon="MainExe" IconIndex="0"
+              Advertise="no">
+        <Extension Id="ogr">
+          <Verb Id="open" TargetFile="MainExe" Argument="&quot;%1&quot;" />
+        </Extension>
+      </ProgId>
+      <RegistryValue Root="HKCR" Key=".ogr\OpenWithProgids" Name="OGRSlip2D.Project" Value="" Type="string" />
+      <RegistryValue Root="HKCR" Key="Applications\OGR Slip2D.exe\SupportedTypes" Name=".ogr" Value=""
+                     Type="string" />
+    </Component>
+
+    <!-- spec 011. The key path is not the settings' key (HKCU\Software\OpenGeoRock Suite\OGR Slip2D,
+         RF-13): uninstalling removes only this one -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut">
+        <Shortcut Id="StartMenu" Name="OGR Slip2D" Target="[#MainExe]" WorkingDirectory="APPLICATIONFOLDER" />
+        <RegistryValue Root="HKMU" Key="Software\OpenGeoRock\OGR Slip2D Installer" Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcut">
+        <Shortcut Id="Desktop" Name="OGR Slip2D" Target="[#MainExe]" WorkingDirectory="APPLICATIONFOLDER" />
+        <RegistryValue Root="HKMU" Key="Software\OpenGeoRock\OGR Slip2D Installer" Name="DesktopShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+  </Package>
+</Wix>

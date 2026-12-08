@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# RPM package of OGR Slip2D (spec 011 RF-7). packaging/build.py fills the @...@
+# fields and runs rpmbuild -bb: the files are the tree it already staged, the
+# same as the .deb's.
+Name:           ogr-slip2d
+Version:        @VERSION@
+Release:        1
+Summary:        @SUMMARY@
+License:        AGPL-3.0-or-later
+URL:            @URL@
+BuildArch:      x86_64
+# the program folder carries its own Python and Qt: no automatic requirements
+# or provides from its libraries, no stripping, no debug package
+AutoReqProv:    no
+@REQUIRES@
+%global debug_package %{nil}
+%global __strip /bin/true
+%global __brp_strip %{nil}
+%global __brp_strip_static_archive %{nil}
+%global __brp_check_rpaths %{nil}
+%global __brp_mangle_shebangs %{nil}
+%global __brp_python_bytecompile %{nil}
+%global _build_id_links none
+
+%description
+OGR Slip2D, of the OpenGeoRock suite: 2-D slope stability by limit
+equilibrium (ten methods, seven searches), finite-element groundwater and
+probabilistic analysis. Free software under the AGPL-3.0-or-later.
+
+%install
+mkdir -p %{buildroot}
+cp -a "@TREE@/." %{buildroot}/
+
+%post
+@POST@
+
+%postun
+@POSTUN@
+
+%files
+/opt/ogr-slip2d
+/usr/bin/ogr-slip2d
+/usr/share/applications/org.opengeorock.slip2d.desktop
+/usr/share/mime/packages/ogr-slip2d.xml
+/usr/share/icons/hicolor/*/apps/ogr-slip2d.png
+/usr/share/icons/hicolor/*/mimetypes/application-x-ogr-slip2d.png
+%doc /usr/share/doc/ogr-slip2d

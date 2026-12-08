@@ -71,3 +71,7 @@ docs/reference/*
 # la carpeta llega vacía. Un test lo comprueba, y sin versionarlo ese test
 # solo podía pasar en la máquina del autor.
 !docs/reference/README.md
+
+# v0.1.549 (spec 011) — the build environment and what the installers produce
+packaging/.venv-build/
+packaging/out/

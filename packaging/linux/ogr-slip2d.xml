@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- The .ogr file type of OGR Slip2D (spec 011 RF-8), for shared-mime-info. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-ogr-slip2d">
+    <comment>OGR Slip2D project</comment>
+    <comment xml:lang="es">Proyecto de OGR Slip2D</comment>
+    <sub-class-of type="application/json"/>
+    <icon name="application-x-ogr-slip2d"/>
+    <glob pattern="*.ogr" weight="60"/>
+  </mime-type>
+</mime-info>
