@@ -426,6 +426,14 @@ def _root(command: list[str]) -> list[str]:
     return command if os.geteuid() == 0 else ["sudo", *command]
 
 
+def _read(path: str) -> str:
+    """A text file, or empty when it does not exist."""
+    try:
+        return Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
 def _out(command: list[str]) -> str:
     return subprocess.run(command, capture_output=True, text=True).stdout.strip()
 
@@ -488,16 +496,15 @@ def check_linux(package: Path, version: str, work: Path) -> None:
         check(Path(path).exists(), f"{path} (RF-7, RF-17)")
     check(Path("/usr/bin/ogr-slip2d").resolve() == Path("/opt/ogr-slip2d/ogr-slip2d"),
           "/usr/bin/ogr-slip2d runs the program in /opt")
-    if shutil.which("xdg-mime"):
-        # by its name: the type is the *.ogr glob (a JSON file), so no model is needed here, and the
-        # Fedora container that checks the .rpm needs nothing of the program but the package
-        project = work / "Proyectos de prueba ñ" / "Talud.ogr"
-        project.parent.mkdir()
-        project.write_text('{"name": "Talud"}', encoding="utf-8")
-        kind = _out(["xdg-mime", "query", "filetype", str(project)])
-        check(kind == build.MIME_TYPE, f"a .ogr is {build.MIME_TYPE} ({kind}) (RF-8)")
-        default = _out(["xdg-mime", "query", "default", build.MIME_TYPE])
-        check(default == f"{build.BUNDLE_ID}.desktop", f"and opens with the program ({default}) (RF-8)")
+    # RF-8, read where every desktop reads it: the databases postinst rebuilds. xdg-mime is not
+    # used here: with no desktop environment (a CI runner, a container) it asks `file`, which
+    # names the content (JSON), not the *.ogr glob a file manager goes by
+    globs = _read("/usr/share/mime/globs2")
+    check(f"{build.MIME_TYPE}:*.ogr" in globs,
+          f"shared-mime-info knows *.ogr as {build.MIME_TYPE} (update-mime-database ran) (RF-8)")
+    cache = _read("/usr/share/applications/mimeinfo.cache")
+    check(f"{build.MIME_TYPE}={build.BUNDLE_ID}.desktop" in cache,
+          f"and the menu entry opens it (update-desktop-database ran) (RF-8)")
     build.self_test(Path("/usr/bin/ogr-slip2d"))
     check(True, "installed program passes --self-test (RF-15)")
     if rpm:
@@ -508,6 +515,8 @@ def check_linux(package: Path, version: str, work: Path) -> None:
     left = [p for p in LINUX_FILES if Path(p).exists() or Path(p).is_symlink()]
     check(not left, f"nothing of it left ({left[:3]}) (RF-13)")
     check(not Path("/opt/ogr-slip2d").exists(), "/opt/ogr-slip2d removed (RF-13)")
+    check(f"{build.MIME_TYPE}:" not in _read("/usr/share/mime/globs2"),
+          "the .ogr type is gone from shared-mime-info (postrm ran) (RF-13)")
 
 
 # ------------------------------------------------------------------ main

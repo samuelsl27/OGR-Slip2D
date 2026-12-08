@@ -200,6 +200,15 @@ Code, Claude Desktop y LM Studio.
   la asociación (arriba).
 - Suite entera `--jobs 4`: 7934 casos, 7932 pasan, 2 omitidos, 0 fallos, sin fugas, en 9 min 46 s. La primera corrida dio 4 fallos y 2 fugas de los archivos nuevos (la autocomprobación cambiaba el backend de matplotlib; dos censos de textos y el de acciones de CI no conocían el informe JSON ni las acciones de artefactos): corregidos, con su motivo en cada excepción.
 
+- Primera ejecución a mano del flujo `release` (sin publicar): Windows pasa
+  entero en los dos modos, **con la asociación de `.ogr` del `.msi`** en una
+  máquina limpia (lo que en este PC no se pudo comprobar). El `.deb` se
+  instala con todos sus archivos, pero la comprobación preguntaba el tipo a
+  `xdg-mime`, que sin entorno de escritorio mira el contenido (JSON) y no el
+  nombre: ahora se lee de las bases que reconstruye `postinst` (`globs2` y
+  `mimeinfo.cache`), y el `.rpm` pide `desktop-file-utils` como el `.deb`.
+  macOS no llegó a tener máquina (falta de capacidad de GitHub).
+
 ## 5. Qué falta por probar
 
 - macOS y Linux no se han construido ni instalado todavía: lo hará el flujo

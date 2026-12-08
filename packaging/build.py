@@ -67,7 +67,8 @@ DEB_DEPENDS = ("libegl1, libgl1, libxkbcommon-x11-0, libxcb-cursor0, libxcb-iccc
 RPM_REQUIRES = ("libEGL.so.1()(64bit)", "libGL.so.1()(64bit)", "libxkbcommon-x11.so.0()(64bit)",
                 "libxcb-cursor.so.0()(64bit)", "libxcb-icccm.so.4()(64bit)", "libxcb-image.so.0()(64bit)",
                 "libxcb-keysyms.so.1()(64bit)", "libxcb-render-util.so.0()(64bit)",
-                "libfontconfig.so.1()(64bit)", "libdbus-1.so.3()(64bit)", "shared-mime-info")
+                "libfontconfig.so.1()(64bit)", "libdbus-1.so.3()(64bit)", "shared-mime-info",
+                "desktop-file-utils")
 
 
 def _pyproject() -> dict:
