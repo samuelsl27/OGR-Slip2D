@@ -458,6 +458,10 @@ def check_pkg(pkg: Path, version: str, work: Path) -> None:
           "the type is the .ogr extension (RF-8)")
     lsregister = ("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework"
                   "/Support/lsregister")
+    # the Finder registers an app the first time it sees it; a CI runner has no user session, so
+    # nothing has looked at /Applications yet: register it as the Finder would, and then Launch
+    # Services must accept the type the app declares (a bad declaration is dropped here)
+    run([lsregister, "-f", str(app)], "lsregister -f")
     check(build.UTI in _out([lsregister, "-dump"]), "Launch Services knows the .ogr type (RF-8)")
     for document in ("LICENSE.txt", "THIRD-PARTY-NOTICES.md", "README.txt", "uninstall.sh"):
         check((app / "Contents" / "Resources" / document).is_file(), f"{document} in the app (RF-13, RF-17)")

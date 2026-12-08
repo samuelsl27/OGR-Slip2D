@@ -208,6 +208,12 @@ Code, Claude Desktop y LM Studio.
   nombre: ahora se lee de las bases que reconstruye `postinst` (`globs2` y
   `mimeinfo.cache`), y el `.rpm` pide `desktop-file-utils` como el `.deb`.
   macOS no llegó a tener máquina (falta de capacidad de GitHub).
+- Segunda ejecución: Ubuntu y Windows en verde. macOS construye el `.pkg`, lo
+  instala con su versión, su identificador, su icono y el tipo `.ogr`
+  declarado, pero Launch Services aún no lo listaba: en una máquina sin sesión
+  de usuario nadie ha mirado `/Applications`. La comprobación registra la
+  aplicación como lo hace el Finder (`lsregister -f`) y entonces exige que
+  Launch Services acepte el tipo.
 
 ## 5. Qué falta por probar
 
