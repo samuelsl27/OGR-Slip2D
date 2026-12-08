@@ -214,6 +214,10 @@ Code, Claude Desktop y LM Studio.
   de usuario nadie ha mirado `/Applications`. La comprobación registra la
   aplicación como lo hace el Finder (`lsregister -f`) y entonces exige que
   Launch Services acepte el tipo.
+- Tercera ejecución: macOS, Windows y Ubuntu en verde. El `.rpm`, en el
+  contenedor Fedora, no dejó la licencia: la imagen instala con
+  `tsflags=nodocs`, que se salta lo marcado `%doc`. La licencia y los avisos
+  van ahora como archivos normales, que se instalan siempre.
 
 ## 5. Qué falta por probar
 
