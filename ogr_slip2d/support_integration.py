@@ -1098,8 +1098,15 @@ def reversed_support_notes(project, result) -> list[str]:
     if len(slip_xy) < 2:
         return []
 
+    # v0.1.557 (D480) -- a sheet whose sense the sliding decides cannot be
+    # drawn the wrong way round: it has no head to reverse.
+    from ogr_core.support import support_type_pairs
+    headless = {id(sup) for sup, st in support_type_pairs(project)
+                if sense_from_sliding(st)}
     notes: list[str] = []
     for support in supports:
+        if id(support) in headless:
+            continue
         hits = support.intersections_with_polyline(slip_xy)
         if len(hits) != 1:
             continue      # never crosses, or crosses in and out again
@@ -1182,10 +1189,42 @@ def _resisting_perpendicular(
     return perp
 
 
+#: v0.1.557 (D480) -- a geosynthetic with no anchored end pulls the sliding
+#: mass towards the stable ground whichever of its two ends was drawn first.
+#: Its capacity is already blind to the order: with ``anchorage == "none"`` the
+#: sheet can pull out of either side, and ``Geosynthetic.force_at`` takes the
+#: smaller of the bond in front of the slip surface and behind it, so swapping
+#: head and tail swaps the two and keeps the minimum. What the order DID decide
+#: was the sense of ``parallel_to_support`` (and so of ``bisector``), head to
+#: tail, which for a sheet with no plate and no anchor names nothing physical.
+#: On bank problem 030 (a terrace with one geosynthetic, the reference's two
+#: circles) the sheet drawn tail first LOWERED the factor below the
+#: unreinforced slope: circle B, R 5.24, 0.8782 against 1.2689 without it and
+#: 1.6587 drawn the other way (reference 1.65875); circle A, R 5.74, 1.0487 /
+#: 1.3704 / 1.6917. For such a sheet the sense is the one whose projection on
+#: the resisting tangent of the slip surface is positive: the sliding sense
+#: picks it, as it picks the perpendicular of a pile. Bolts, nails, tiebacks
+#: and anchored sheets keep head to tail, where the plate and the anchor give
+#: the order a meaning (``reversed_support_notes``). A module switch, read at
+#: call time, for the A/B.
+GEOSYNTHETIC_SENSE_FROM_SLIDING = True
+
+
+def sense_from_sliding(stype) -> bool:
+    """Whether the axial sense of a support of type ``stype`` is decided by
+    the sliding direction rather than by its head and tail: a geosynthetic
+    with no anchored end (v0.1.557, D480; see
+    ``GEOSYNTHETIC_SENSE_FROM_SLIDING``)."""
+    return (GEOSYNTHETIC_SENSE_FROM_SLIDING
+            and getattr(stype, "TYPE_ID", None) == "geosynthetic"
+            and getattr(stype, "anchorage", None) == "none")
+
+
 def _support_force_angle(
     support: "SupportInstance",
     slip_tangent: float,
     is_left_to_right_failure: bool = True,
+    stype=None,
 ) -> float:
     """Compute the angle at which the support force is applied.
 
@@ -1223,6 +1262,11 @@ def _support_force_angle(
     axis_angle = support.axis_angle_rad()  # head (face) → tail (anchor)
     tangent_angle = _resisting_tangent_angle(
         slip_tangent, is_left_to_right_failure)
+    # v0.1.557 (D480) -- a sheet with no anchored end has no head: its axis
+    # points the way that resists. See ``GEOSYNTHETIC_SENSE_FROM_SLIDING``.
+    if (stype is not None and sense_from_sliding(stype)
+            and math.cos(axis_angle - tangent_angle) < 0.0):
+        axis_angle += math.pi
 
     if o == ForceOrientation.TANGENT_TO_SLIP:
         return tangent_angle
@@ -1728,7 +1772,7 @@ def compute_support_effects(
             # Force orientation angle. v0.1.214 (D151) -- the slope of the
             # slice just found, not a second search that could miss it.
             slip_slope = _chord_slope(s_list[slice_idx])
-            ang = _support_force_angle(support, slip_slope, is_l2r)
+            ang = _support_force_angle(support, slip_slope, is_l2r, stype)
             Fh = F * math.cos(ang)
             Fv = F * math.sin(ang)
             # v0.1.214 (D151) -- the part directed along the slip surface,
