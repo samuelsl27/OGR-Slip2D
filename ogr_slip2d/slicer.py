@@ -1062,7 +1062,27 @@ def _slice_boundaries(
     segments = _merged_segments(cuts, x_l, x_r)
     if len(segments) > num_slices:
         return None
-    return _share_out(segments, num_slices, x_l, x_r)
+    if not SHARE_OUT_TIES:
+        return _share_out(segments, num_slices, x_l, x_r)
+
+    # v0.1.556 (D497) -- what a tie in the apportionment is broken by: the
+    # height of the mass over the middle of each tied segment, ground minus
+    # slip surface. Read only when there IS a tie, so it costs nothing on the
+    # surfaces that have none. See ``SHARE_OUT_TIES``.
+    ground = []
+
+    def _mass_height(seg) -> float:
+        if not ground:
+            ground.append(_ground_surface_from_external(
+                project.external_boundary()))
+        xm = 0.5 * (seg[0] + seg[1])
+        top = envelope_y_at(ground[0], xm)
+        base = surface.base_y_at(xm)
+        if top is None or base is None:
+            return 0.0
+        return top - base
+
+    return _share_out(segments, num_slices, x_l, x_r, tie_key=_mass_height)
 
 
 def _crossing_cuts(project: Project, surface: SurfaceProtocol, x_l: float,
@@ -1124,28 +1144,92 @@ def _merged_segments(cuts, x_l: float, x_r: float) -> list:
     return list(zip([x_l] + merged, merged + [x_r]))
 
 
-def _share_out(segments, num_slices: int, x_l: float, x_r: float) -> list:
+#: v0.1.556 (D497) -- two remainders of the slice apportionment closer than
+#: this, in slices, are a tie, and a tie is broken by the geometry rather than
+#: by the last bits of the arithmetic. Two segments with the same width by
+#: construction are common: a circle meets two horizontal lines (a level
+#: ground and a level contact, or two level contacts) at points symmetric
+#: about its centre, so the two end segments between them have the same width
+#: whatever the circle. On the critical circle of bank problem 023, (17.8333;
+#: 8.0667) R 8.0483 with 25 slices, both end segments are 1.1027 wide and the
+#: spare slice went to whichever remainder rounding made larger: to the right
+#: at x = 17.833333333333332 alone, to the left at that x plus 4e-15 and at
+#: every x within 1e-3 of it. The factor of the one x was 1.243467 (Ordinary)
+#: against 1.291115 all around it, and the grid search published it as the
+#: minimum. A tie is broken by the height of the mass over the middle of each
+#: segment (``_slice_boundaries``): the slice goes where there is more soil to
+#: resolve, a property of the problem and not of the order the segments are
+#: listed in. 200 slices put that circle at 1.2678, between
+#: the two 25-slice values; neither of them is the wrong one, the jump between
+#: them was. A module switch, read at call time, for the A/B.
+SHARE_OUT_TIES = True
+
+#: How close two remainders have to be to tie, in slices (see
+#: ``SHARE_OUT_TIES``). Rounding noise is about 1e-14 of a slice; a real
+#: difference below 1e-9 of a slice is worth less than the bits it rests on.
+SHARE_OUT_TIE = 1e-9
+
+
+def _apportion_pick(score, segments, tie_key=None, second=None) -> int:
+    """The index with the largest ``score``, ties within ``SHARE_OUT_TIE``
+    broken by the larger ``second`` (exact integers), then by the larger
+    ``tie_key(segment)`` (to a relative 1e-9), then by the first index
+    (v0.1.556, D497)."""
+    best = max(score)
+    cands = [k for k, s in enumerate(score) if s >= best - SHARE_OUT_TIE]
+    if second is not None and len(cands) > 1:
+        top = max(second[k] for k in cands)
+        cands = [k for k in cands if second[k] == top]
+    if tie_key is None or len(cands) == 1:
+        return cands[0]
+    keys = {k: tie_key(segments[k]) for k in cands}
+    top = max(keys.values())
+    tol = 1e-9 * max(abs(v) for v in keys.values())
+    return next(k for k in cands if keys[k] >= top - tol)
+
+
+def _share_out(segments, num_slices: int, x_l: float, x_r: float,
+               tie_key=None) -> list:
     """The cuts from ``x_l`` to ``x_r`` that spend exactly ``num_slices``
     on ``segments``, at least one each; the caller has checked there are
     no more segments than slices.
 
     v0.1.463 -- out of :func:`_slice_boundaries`, unchanged, for Sarma's
     wedges.
+
+    v0.1.556 (D497) -- ``tie_key(segment)`` breaks a tie between remainders
+    that are equal to within ``SHARE_OUT_TIE``: the larger value takes the
+    slice. Without it, or between equal keys, the first segment does, as the
+    ``max`` below always did when the remainders were exactly equal.
     """
     width = x_r - x_l
     # Largest-remainder apportionment, so the slice count is exactly the
     # one asked for and the widths stay as even as the cuts allow.
     raw = [num_slices * (b - a) / width for a, b in segments]
     counts = [max(1, int(r)) for r in raw]
-    while sum(counts) > num_slices:
-        i = max(range(len(counts)),
-                key=lambda k: (counts[k] - raw[k], counts[k]))
-        if counts[i] <= 1:
-            break
-        counts[i] -= 1
-    while sum(counts) < num_slices:
-        i = max(range(len(counts)), key=lambda k: raw[k] - counts[k])
-        counts[i] += 1
+    if not SHARE_OUT_TIES:
+        while sum(counts) > num_slices:
+            i = max(range(len(counts)),
+                    key=lambda k: (counts[k] - raw[k], counts[k]))
+            if counts[i] <= 1:
+                break
+            counts[i] -= 1
+        while sum(counts) < num_slices:
+            i = max(range(len(counts)), key=lambda k: raw[k] - counts[k])
+            counts[i] += 1
+    else:
+        while sum(counts) > num_slices:
+            i = _apportion_pick(
+                [counts[k] - raw[k] for k in range(len(counts))],
+                segments, tie_key, second=counts)
+            if counts[i] <= 1:
+                break
+            counts[i] -= 1
+        while sum(counts) < num_slices:
+            i = _apportion_pick(
+                [raw[k] - counts[k] for k in range(len(counts))],
+                segments, tie_key)
+            counts[i] += 1
 
     bounds = [x_l]
     for (a, b), n in zip(segments, counts):
