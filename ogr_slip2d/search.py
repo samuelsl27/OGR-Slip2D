@@ -6173,7 +6173,15 @@ class BlockSearch(BaseSearch):
                 for v in verts[1:]:
                     if abs(v.x - deduped[-1].x) > 1e-3:
                         deduped.append(v)
-            if len(deduped) < 3:
+            # v0.1.552 (D490) -- TWO vertices are a surface: a single plane.
+            # A Block Search object ON the ground (the toe of the wall of bank
+            # problem 110) is its own exit on one side, so the projection on
+            # that side adds no vertex and the trial is the plane from the
+            # object to the other exit -- the very surface the reference
+            # finds there. Until now "fewer than three" refused all of them:
+            # 188 of 300 candidates, the rest leaving through the side of the
+            # model, and the row had no datum.
+            if len(deduped) < 2:
                 result.invalid_count += 1
                 continue
 
