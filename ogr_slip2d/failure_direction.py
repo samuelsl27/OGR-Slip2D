@@ -125,7 +125,7 @@ def model_crest_is_on_the_right(project) -> bool:
                                      verts[-1].x)
 
 
-def steepest_face_index(top, project) -> int:
+def steepest_face_index(top, project, limits=None) -> int:
     """Index of the segment of ``top`` that is the slope face.
 
     ``top`` is a ground profile sorted by x, as ``ground_surface`` builds
@@ -170,6 +170,23 @@ def steepest_face_index(top, project) -> int:
         if abs(dx) < 1e-9:
             continue
         slopes.append((i, abs(dy / dx)))
+    # v0.1.554 (D491) -- with Slope Limits declared, the face is a segment of
+    # the ground being SEARCHED: one that overlaps the span of the windows by
+    # a positive length. The ground profile can carry the sides of the model
+    # as ground: on bank problem 105 they drift 0.1 m over 354 m, so they are
+    # not vertical, and they are the steepest segments of the profile
+    # (89.98 deg). The face was the left side, every frame built on it was
+    # 0.25 m wide, and the particle swarm found nothing. The reference's
+    # limits (0.09995 to 699.625, the two corners of the crest) leave both
+    # sides out. With no segment overlapping, the whole profile as before.
+    if limits:
+        lo = min(a for a, _ in limits)
+        hi = max(b for _, b in limits)
+        tol = 1e-9 * max(top[-1].x - top[0].x, 1e-12)
+        inside = [(i, s) for i, s in slopes
+                  if min(top[i + 1].x, hi) - max(top[i].x, lo) > tol]
+        if inside:
+            slopes = inside
     if not slopes:
         return 0
     steepest = max(s for _, s in slopes)
@@ -218,7 +235,7 @@ def _same_line(p, q, r) -> bool:
     return abs(ux * vy - uy * vx) <= COLLINEAR_SINE * lu * lv
 
 
-def slope_face(top, project) -> tuple:
+def slope_face(top, project, limits=None) -> tuple:
     """The slope face as a run of ``top``: ``(lo, hi)``, the indices of its
     two ends, ``lo < hi``.
 
@@ -245,8 +262,13 @@ def slope_face(top, project) -> tuple:
     The five readers — Path Search, Block Search without objects, Simulated
     Annealing, and through :func:`ogr_slip2d.search.slope_frame` the Slope
     Search and the Particle Swarm — all take the face from here.
+
+    ``limits`` are the search's Slope Limit windows, ``((lo, hi), ...)`` or
+    None. With them the face is chosen among the segments the windows span
+    (v0.1.554, D491; see :func:`steepest_face_index`), and all five readers
+    pass them, so they still agree on one face.
     """
-    i = steepest_face_index(top, project)
+    i = steepest_face_index(top, project, limits)
     lo, hi = i, i + 1
     if not FACE_IS_THE_COLLINEAR_RUN or len(top) < 3:
         return lo, hi

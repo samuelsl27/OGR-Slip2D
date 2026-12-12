@@ -4577,13 +4577,17 @@ class SlopeFrame:
 
 def slope_frame(project: Project,
                 initial_angle_lower_deg: float = -45.0,
-                initial_angle_upper_deg: Optional[float] = None
+                initial_angle_upper_deg: Optional[float] = None,
+                limits=None,
                 ) -> Optional[SlopeFrame]:
     """Build the :class:`SlopeFrame` of ``project``, or None.
 
     None means the model cannot be framed at all — no external boundary,
     or a ground profile with fewer than two points — and the caller
     returns an empty result rather than guessing.
+
+    ``limits`` are the search's Slope Limit windows: the face is chosen
+    among the segments they span (v0.1.554, D491, ``slope_face``).
     """
     from ogr_core.geometry import BoundaryType
 
@@ -4611,7 +4615,7 @@ def slope_frame(project: Project,
     # Locate slope face (steepest segment) → toe/crest + β. v0.1.234 (D241)
     # — the face is the run of segments collinear with the steepest one, so
     # a contact that meets the face does not cut the frame to one piece.
-    face_lo, face_hi = slope_face(top, project)
+    face_lo, face_hi = slope_face(top, project, limits)
     face_a = top[face_lo]
     face_b = top[face_hi]
     beta_deg = math.degrees(math.atan2(
@@ -4747,7 +4751,8 @@ class SlopeSearch(BaseSearch):
         # suite is the proof, since every Slope Search result in it is
         # pinned.
         frame = slope_frame(project, self.initial_angle_lower_deg,
-                            self.initial_angle_upper_deg)
+                            self.initial_angle_upper_deg,
+                            self.slope_limit_sets)
         if frame is None:
             return result
         top = frame.top
@@ -6008,7 +6013,7 @@ class BlockSearch(BaseSearch):
         # front of the toe.
         # v0.1.234 (D241) — the whole face, not the piece of it a contact
         # left between two vertices.
-        face_lo, face_hi = slope_face(top, project)
+        face_lo, face_hi = slope_face(top, project, self.slope_limit_sets)
         face_lo_x = min(top[face_lo].x, top[face_hi].x)
         face_hi_x = max(top[face_lo].x, top[face_hi].x)
         face_w = max(face_hi_x - face_lo_x, 1e-6)
@@ -6832,7 +6837,7 @@ class PathSearch(BaseSearch):
         # material contacts cut into three, it aimed every trial path at a
         # point 6 m from the toe — Spencer 2.2515 where the manual publishes
         # 1.796, and 1.7901 with the face read whole.
-        face_lo, face_hi = slope_face(top, project)
+        face_lo, face_hi = slope_face(top, project, self.slope_limit_sets)
         face_a = top[face_lo]
         face_b = top[face_hi]
         # Slope angle β (magnitude) of the face
@@ -7401,7 +7406,7 @@ class SimulatedAnnealingSearch(BaseSearch):
         # Locate the slope face (steepest ground segment) → toe / crest.
         # v0.1.234 (D241) — the whole collinear run, so the fixed endpoints
         # below span the slope and not one piece of it.
-        face_lo, face_hi = slope_face(top, project)
+        face_lo, face_hi = slope_face(top, project, self.slope_limit_sets)
         face_a = top[face_lo]
         face_b = top[face_hi]
         toe_pt = face_a if face_a.y <= face_b.y else face_b

@@ -390,7 +390,8 @@ class ParticleSwarmSearch(BaseSearch):
         result = SearchResult(method_id=self.method.METHOD_ID,
                               objective=self.objective)
         frame = slope_frame(project, self.initial_angle_lower_deg,
-                            self.initial_angle_upper_deg)
+                            self.initial_angle_upper_deg,
+                            self.slope_limit_sets)
         if frame is None:
             return result
 
