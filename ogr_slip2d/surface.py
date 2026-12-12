@@ -88,6 +88,19 @@ def leaves_soil_region(circle: "SlipCircle", external_vertices: list,
         if disc < 0:
             continue
         sq = math.sqrt(disc)
+        # v0.1.550 (D479) -- a DOUBLE root is the arc touching this edge, not
+        # crossing it: the arc stays on the soil side and the mass contains
+        # nothing outside the model. ``sq / sqrt(a)`` is the length of the
+        # chord the circle cuts on the edge's line, so a chord no longer
+        # than ``tol`` is a tangency (a dip of chord^2 / 8R below the edge,
+        # 7e-11 ft on the published circle of bank problem 77, whose lowest
+        # point is exactly the floor y = 127). Until now the coincident root
+        # was read as an exit through the floor and the circle was refused
+        # as -103 -- or accepted -- depending on the rounding of ``disc``, so
+        # the same circle answered or not according to how the boundary was
+        # drawn.
+        if sq / math.sqrt(a) <= tol:
+            continue
         for t in ((-b - sq) / (2 * a), (-b + sq) / (2 * a)):
             if not (-1e-9 <= t <= 1 + 1e-9):
                 continue
