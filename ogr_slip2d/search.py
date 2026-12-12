@@ -4574,6 +4574,28 @@ class SlopeFrame:
                 self.crest_x0 + _c(u_crest) * (self.crest_x1 - self.crest_x0),
                 self.ang_lo + _c(u_ang) * (self.ang_hi - self.ang_lo))
 
+    def spanning(self, x0: float, x1: float) -> "SlopeFrame":
+        """The same frame with its two sampling ranges covering ``[x0, x1]``.
+
+        v0.1.555 (D483). The reference generates the Slope Search's two
+        points within the Slope Limits, which are the whole ground when
+        none are declared. The two ranges keep the split this frame
+        already has between the toe side and the crest side (the toe plus
+        0.6 of the face) and stretch outwards to the limits. Used only with
+        a Focus Tangent: there a circle tangent to a deep line needs its
+        ends far apart (bank problem 78, case 1b: the reference's critical
+        daylights at x = 36.8 and 211, the face frame samples 58..190), and
+        widening the frame of every Slope Search would move searches this
+        change is not about.
+        """
+        from dataclasses import replace as _replace
+        split = self.toe_x1 if self.to_right else self.toe_x0
+        if self.to_right:
+            return _replace(self, toe_x0=min(x0, split), toe_x1=split,
+                            crest_x0=split, crest_x1=max(x1, split))
+        return _replace(self, toe_x0=split, toe_x1=max(x1, split),
+                        crest_x0=min(x0, split), crest_x1=split)
+
 
 def slope_frame(project: Project,
                 initial_angle_lower_deg: float = -45.0,
@@ -4670,6 +4692,12 @@ def slope_frame(project: Project,
                       beta_deg=beta_deg, height=H)
 
 
+#: v0.1.555 (D483) -- with one Focus Tangent the Slope Search builds its
+#: circles tangent to it instead of drawing an Initial Angle at Toe and
+#: filtering. Off, for the A/B: the v0.1.554 behaviour.
+SLOPE_TANGENT_GENERATES = True
+
+
 class SlopeSearch(BaseSearch):
     """Slope Search (circular) — the documented random two-point method.
 
@@ -4755,6 +4783,15 @@ class SlopeSearch(BaseSearch):
                             self.slope_limit_sets)
         if frame is None:
             return result
+        # v0.1.555 (D483) -- the line of the one Focus Tangent, or None.
+        # With it, the two points are drawn over the Slope Limits (the
+        # whole ground without them), as the reference documents.
+        tangent = self._focus_tangent_line()
+        if tangent is not None:
+            sets = self.slope_limit_sets
+            g0, g1 = frame.top[0].x, frame.top[-1].x
+            x0, x1 = _slope_limits_hull(sets) if sets else (g0, g1)
+            frame = frame.spanning(max(x0, g0), min(x1, g1))
         top = frame.top
         to_right = frame.to_right
         toe_x0, toe_x1 = frame.toe_x0, frame.toe_x1
@@ -4787,10 +4824,17 @@ class SlopeSearch(BaseSearch):
                 result.invalid_count += 1
                 continue
 
-            theta = self.rng.uniform(ang_lo, ang_hi)
-            circle = self._circle_from_point_tangent_point(
-                xt, yt, theta, xc, yc, to_right,
-            )
+            if tangent is not None:
+                # v0.1.555 (D483) -- with a Focus Tangent the reference does
+                # not use the Initial Angle at Toe: the third condition is
+                # the tangency itself, so the circle is BUILT tangent.
+                circle = self._circle_two_points_tangent_line(
+                    xt, yt, xc, yc, tangent)
+            else:
+                theta = self.rng.uniform(ang_lo, ang_hi)
+                circle = self._circle_from_point_tangent_point(
+                    xt, yt, theta, xc, yc, to_right,
+                )
             if circle is None:
                 result.invalid_count += 1
                 continue
@@ -4844,6 +4888,13 @@ class SlopeSearch(BaseSearch):
                         tcx = cur[0] + self.rng.uniform(-step, step)
                         tcy = cur[1] + self.rng.uniform(-step, step)
                         tr = cur[2] + self.rng.uniform(-step, step)
+                        if tangent is not None:
+                            # v0.1.555 (D483) -- the step stays on the
+                            # constraint: the radius is the distance from
+                            # the moved centre to the tangent line. A free
+                            # step lands within the focus tolerance almost
+                            # never, so the walk went nowhere.
+                            tr = self._distance_to_line(tcx, tcy, tangent)
                         if tr <= 0:
                             continue
                         if self._focus_rejects_circle(tcx, tcy, tr):
@@ -4921,6 +4972,107 @@ class SlopeSearch(BaseSearch):
         if cy < max(y1, y2):
             return None
         return (cx, cy, radius)
+
+    # ------------------------------------------------------------------
+    def _focus_tangent_line(self):
+        """The line of the Focus Tangent, as two points, or None.
+
+        v0.1.555 (D483). Only when exactly ONE enabled, well-formed Focus
+        Tangent is defined: the reference allows one focus object per
+        circular search, and with two tangents no circle through two
+        random points satisfies both, so that case keeps the filter.
+        """
+        from .focus import FocusKind
+        if not SLOPE_TANGENT_GENERATES:
+            return None
+        lines = [fo for fo in (self.focus_objects or ())
+                 if fo.enabled and fo.valid and fo.kind == FocusKind.TANGENT]
+        if len(lines) != 1:
+            return None
+        (ax, ay), (bx, by) = lines[0].points[0], lines[0].points[1]
+        if math.hypot(bx - ax, by - ay) <= 0.0:
+            return None
+        return ((float(ax), float(ay)), (float(bx), float(by)))
+
+    @staticmethod
+    def _distance_to_line(x, y, line) -> float:
+        """Distance from ``(x, y)`` to the INFINITE line through ``line``'s
+        two points: the reference extends the drawn tangent segment."""
+        (ax, ay), (bx, by) = line
+        dx, dy = bx - ax, by - ay
+        return abs((x - ax) * dy - (y - ay) * dx) / math.hypot(dx, dy)
+
+    @staticmethod
+    def _circle_two_points_tangent_line(x1, y1, x2, y2, line):
+        """The slip circle through (x1, y1) and (x2, y2) TANGENT to the
+        infinite line through ``line`` (Apollonius' PPL problem), or None.
+
+        v0.1.555 (D483). The reference: with a Focus Object the Slope
+        Search does not use the Initial Angle at Toe to generate surfaces,
+        and a Focus Tangent generates circles "tangent to the infinite line
+        which contains the line segment you have drawn". So the two random
+        ground points and the tangency define the circle.
+
+        The centre lies on the perpendicular bisector of the chord,
+        ``C(t) = M + t u``, at distance ``r(t) = sqrt(h^2 + t^2)`` from
+        both points (``h`` the half chord). Tangency is ``s(C) = r``, with
+        ``s`` the signed distance to the line, positive on the side of the
+        points, which is linear in t: ``s(C) = a + b t``. Squaring gives
+
+            (b^2 - 1) t^2 + 2 a b t + (a^2 - h^2) = 0,
+
+        with up to two roots. Kept: the centre on the points' side, above
+        both points (a concave-up slip circle, as the two-point rule
+        above), and the touching point on the arc between the two ground
+        points, that is, on the slip surface itself. If both roots
+        qualify, the smaller circle.
+        """
+        (ax, ay), (bx, by) = line
+        ldx, ldy = bx - ax, by - ay
+        ll = math.hypot(ldx, ldy)
+        nx, ny = -ldy / ll, ldx / ll
+        c0 = nx * ax + ny * ay
+        s1 = nx * x1 + ny * y1 - c0
+        s2 = nx * x2 + ny * y2 - c0
+        if s1 * s2 <= 0.0:
+            return None          # the line passes between the points
+        if s1 < 0.0:
+            nx, ny, c0, s1, s2 = -nx, -ny, -c0, -s1, -s2
+        cdx, cdy = x2 - x1, y2 - y1
+        chord = math.hypot(cdx, cdy)
+        if chord <= 0.0:
+            return None
+        ux, uy = -cdy / chord, cdx / chord
+        mx, my = 0.5 * (x1 + x2), 0.5 * (y1 + y2)
+        h2 = 0.25 * chord * chord
+        a = nx * mx + ny * my - c0
+        b = nx * ux + ny * uy
+        qa, qb, qc = b * b - 1.0, 2.0 * a * b, a * a - h2
+        roots = []
+        if abs(qa) <= 1e-12:
+            if abs(qb) > 1e-300:
+                roots.append(-qc / qb)
+        else:
+            disc = qb * qb - 4.0 * qa * qc
+            if disc < 0.0:
+                return None
+            sq = math.sqrt(disc)
+            roots.extend(((-qb - sq) / (2.0 * qa), (-qb + sq) / (2.0 * qa)))
+        best = None
+        lo_x, hi_x = min(x1, x2), max(x1, x2)
+        for t in roots:
+            r = math.sqrt(h2 + t * t)
+            if a + b * t <= 0.0:
+                continue
+            cx, cy = mx + t * ux, my + t * uy
+            if cy < max(y1, y2):
+                continue
+            tx, ty = cx - r * nx, cy - r * ny
+            if not (ty < cy and lo_x <= tx <= hi_x):
+                continue
+            if best is None or r < best[2]:
+                best = (cx, cy, r)
+        return best
 
 
 # ======================================================================
