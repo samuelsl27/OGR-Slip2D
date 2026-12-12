@@ -6761,9 +6761,18 @@ class PathSearch(BaseSearch):
         # searched, not about admissibility.
         sl_sets = self.slope_limit_sets
         if sl_sets is not None:
-            sl_sets = tuple((max(lo, x_left), min(hi, x_right))
-                            for lo, hi in sl_sets
-                            if min(hi, x_right) - max(lo, x_left) > 1e-9)
+            # v0.1.551 (D484) -- a window of ZERO width is a point the surface
+            # may daylight at, which is how the reference reads it (bank
+            # problem 62: [0, 0] at the toe and [75, 150]). Only a window
+            # that misses the ground altogether is dropped. Until now the
+            # test was "wider than 1e-9", so the point vanished, the start
+            # range became the other window and not one of 39 983 paths was
+            # valid. The tolerance is relative to the ground's extent.
+            w_tol = 1e-9 * max(x_right - x_left, 1e-12)
+            sl_sets = tuple(
+                (max(lo, x_left), max(max(lo, x_left), min(hi, x_right)))
+                for lo, hi in sl_sets
+                if min(hi, x_right) - max(lo, x_left) >= -w_tol)
             if not sl_sets:
                 return result
             sl_x0, sl_x1 = _slope_limits_hull(sl_sets)
