@@ -363,6 +363,44 @@ _EMPTY_TERMS = SupportTerms([], [], [], [], [], [], [], [], [],
                             False, 0.0)
 
 
+#: v0.1.553 (D498) -- a surface with no sense of sliding of its own gets no
+#: support terms (``_no_sense_of_its_own``). Off, for the A/B: v0.1.552.
+NO_SENSE_NO_SUPPORT = True
+
+#: Relative to the sum of the magnitudes: well above the rounding of a sum of
+#: a few dozen terms (1e-17 of it on bank problem 85) and far below any
+#: surface that slides.
+_NO_SENSE_REL = 1e-12
+
+
+def _no_sense_of_its_own(project, s_list) -> bool:
+    """True when the surface has no sense of sliding without its supports.
+
+    The sense every method resolves the supports with is the sign of
+    ``sum W(1 + kv) sin a`` (``bishop.slide_sense``, Spencer, GLE, the
+    Ordinary). Here that sum vanishes to rounding: the weight drives the
+    mass neither way. Only without a horizontal seismic coefficient: ``kh``
+    drives a symmetric mass by itself, and the senses the methods read with
+    it differ (``janbu.slide_sense`` counts it, ``bishop.slide_sense`` does
+    not), so that case is left as it was.
+    """
+    from .external_forces import seismic_vertical_load
+
+    seismic = getattr(project, "seismic", None)
+    if seismic is not None and seismic.enabled:
+        if seismic.kh:
+            return False
+        kv = seismic.kv
+    else:
+        kv = 0.0
+    total = scale = 0.0
+    for s in s_list:
+        term = seismic_vertical_load(s, kv) * math.sin(s.base_angle)
+        total += term
+        scale += abs(term)
+    return abs(total) <= _NO_SENSE_REL * scale
+
+
 def _failed_terms(reason: str) -> SupportTerms:
     """The same empty answer, but saying why it is empty (defect D94).
 
@@ -466,6 +504,20 @@ def resolve_support_terms(
     s_list = slices.slices if hasattr(slices, "slices") else slices
     n = len(s_list)
     if n == 0:
+        return _EMPTY_TERMS
+    # v0.1.553 (D498) -- a reinforcement resists a sense of sliding; it does
+    # not supply one. ``slide_sign`` comes from the sign of the surface's own
+    # driving sum, and on a surface that has none -- an arc symmetric about
+    # its centre on a level crest -- that sign is rounding noise. Bank
+    # problem 85 (active tieback): sum W sin(a) = 1.8e-13 on the arc
+    # (42.556, 31.0) R 11.101, the noise said -1, the tieback was resolved
+    # as ADDING to the driving moment, and an arc that "does not slide"
+    # without it won the Bishop search at 1.288 against the reference's
+    # 1.558. Ordinary, both Janbus, Spencer and GLE did the same. Such a
+    # surface is priced as what it is without the reinforcement, so it gets
+    # the method's own verdict on a surface with no driving: the same, with
+    # supports or without.
+    if NO_SENSE_NO_SUPPORT and _no_sense_of_its_own(project, s_list):
         return _EMPTY_TERMS
     # v0.1.161 -- defect D94. This was ``except Exception: return
     # _EMPTY_TERMS``, and ``_EMPTY_TERMS`` is the answer to "this model
