@@ -105,7 +105,16 @@ def _search(focus=(), **kw):
         num_slices=12, min_area=1.0, focus_objects=list(focus),
     )
     args.update(kw)
-    return GridSearch(**args)
+    search = GridSearch(**args)
+    # v0.1.558 (D479) -- since then ONE Focus Tangent builds one tangent
+    # circle per centre instead of filtering the radius sweep, so it would
+    # leave 49 circles of these 539 whatever its tolerance. This file is about
+    # the FILTERED population and the pool it opens, and the tangent is its
+    # tunable filter (380 at 30, 434 at 40), so its searches keep the sweep:
+    # the path a tangent still takes beside a second focus object. The
+    # attribute travels with the search into a pool's workers.
+    search.tangent_generates = False
+    return search
 
 
 def _tangent(tolerance, **kw):
