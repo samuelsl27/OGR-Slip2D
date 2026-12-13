@@ -159,6 +159,13 @@ class Slice:
     # ``methods.ordinary.POND_THRUST_OUT_OF_NORMAL``). Included in
     # ``water_force_h``, never added to it.
     pond_force_h: float = 0.0
+    # v0.1.564 (D537) -- the part of ``water_force_h`` that is the water in
+    # a tension crack pushing on the wall of this slice (only the wall
+    # slice has one), kept apart for the same reason: the Ordinary Method
+    # keeps a force on a SIDE of its slice out of the base normal (see
+    # ``methods.ordinary.CRACK_THRUST_OUT_OF_NORMAL``). Included in
+    # ``water_force_h``, never added to it.
+    crack_force_h: float = 0.0
     # v0.1.242 (D226a) -- the permanent-action factor this slice's SOIL
     # weight was multiplied by (``design_actions.apply_action_factors``):
     # γG where its base drives the sliding, γG,fav where it resists, γG
@@ -3218,4 +3225,7 @@ def _apply_tension_crack(project: Project, slices: Slices, wall):
         wall_slice = slices.slices[-1]
         push_sign = -1.0
     wall_slice.add_water_force(f_h=push_sign * F, y=arm)
+    # v0.1.564 (D537) -- and remembered as the crack's, see
+    # ``Slice.crack_force_h``.
+    wall_slice.crack_force_h += push_sign * F
     return slices

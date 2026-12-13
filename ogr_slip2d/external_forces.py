@@ -155,6 +155,9 @@ class SliceForces:
         h_pond: the part of ``h_water`` that is the ponded water's pressure
             on the slice top, signed in +x [kN/m] (v0.1.217, D199). Already
             inside ``h_water``.
+        h_crack: the part of ``h_water`` that is the water of a tension
+            crack on the slice's wall, signed in +x [kN/m] (v0.1.564, D537).
+            Already inside ``h_water``.
     """
 
     w_soil: float
@@ -163,6 +166,7 @@ class SliceForces:
     h_water: float
     m_water_ref0: float
     h_pond: float = 0.0
+    h_crack: float = 0.0
 
     def water_moment_about(self, y_c: float) -> float:
         """Moment of the horizontal water forces about elevation ``y_c``."""
@@ -196,6 +200,7 @@ def slice_forces(s, kh: float = 0.0, kv: float = 0.0) -> SliceForces:
         h_water=getattr(s, "water_force_h", 0.0),
         m_water_ref0=getattr(s, "water_force_h_moment", 0.0),
         h_pond=getattr(s, "pond_force_h", 0.0),
+        h_crack=getattr(s, "crack_force_h", 0.0),
     )
 
 

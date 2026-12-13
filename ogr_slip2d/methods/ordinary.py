@@ -80,6 +80,19 @@ SUPPORT_IN_EFFECTIVE_NORMAL = True
 # (Duncan, Wright & Brandon 2014, Section 14.6, and their Bishop, Eq. 6.77,
 # which takes P*cos(beta) only). The moment side keeps every water force.
 POND_THRUST_OUT_OF_NORMAL = True
+# v0.1.564 (D537): and so does the water in a tension crack. It pushes on
+# the crack's wall, the free side of the end slice, and this method
+# neglects the forces on the sides of its slices (USACE EM 1110-2-1902,
+# 2003, C-3 b: "the principal limitation of the OMS comes from neglecting
+# the forces on the sides of the slice"); its N is the resolution of the
+# forces on the slice's body and top (Eq. C-12, C-14). The thrust stays a
+# force on the MASS, whole in the driving moment, as the pond's does. Until
+# v0.1.563 it was resolved on the end slice's base, ``+Hw*sin(a)``: on the
+# steep base behind a crest it pulled the slice off its base, put it in
+# tension and took its friction (problem 2 of the 02 bank: sigma' = -5.09
+# kPa on slice 24, where the reference's results file gives N = W cos a,
+# and a factor -0.63 % off it that is 0.000 % with the thrust out).
+CRACK_THRUST_OUT_OF_NORMAL = True
 # v0.1.217 (D213): on a surface that is not a circle the base normals
 # have a moment about the axis, and the one that moment is taken of is
 # the soil's total normal of THIS method, N' + u*l: the effective normal
@@ -209,6 +222,10 @@ class OrdinaryFellenius(LEMMethod):
             # force below needs.
             N_str = (N + f.h_pond * nx if POND_THRUST_OUT_OF_NORMAL
                      else N)
+            # v0.1.564 (D537) -- and the crack's; see
+            # ``CRACK_THRUST_OUT_OF_NORMAL``.
+            if CRACK_THRUST_OUT_OF_NORMAL:
+                N_str += f.h_crack * nx
             # The DOWNSLOPE tangent, for the reported driving force: the base
             # moves with the rotation, and the shear opposes that motion, so
             # downslope is the direction of the motion itself. Same rule as
@@ -444,6 +461,11 @@ class OrdinaryFellenius(LEMMethod):
             # driving side below keeps the whole water moment.
             if POND_THRUST_OUT_OF_NORMAL:
                 Hw = f.h_water - f.h_pond
+            # v0.1.564 (D537) -- nor the crack's; see
+            # ``CRACK_THRUST_OUT_OF_NORMAL``. A load's horizontal part
+            # stays: it acts on the slice's top, as C-14's water does.
+            if CRACK_THRUST_OUT_OF_NORMAL:
+                Hw -= f.h_crack
             # Base-normal effective stress
             N = (W * math.cos(s.base_angle)
                  - H * math.sin(s.base_angle)
