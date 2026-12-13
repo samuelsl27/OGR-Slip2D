@@ -20,9 +20,9 @@ lo que hizo D483 (0.1.555) para la Slope Search.
   - Focus Search: con un objeto de foco, «the Slope Limits are NOT used to generate the circle radii, but are
     still used as a filter». Ese filtro ya lo aplica `_best_of_masses`.
 - **El 77 no cierra con esto, y la razón es del banco.** El original del 77 no usa una rejilla: usa una **Slope
-  Search** con el foco tangente (`slide2/ogr_077_…_wt.ogr`). La rejilla de 21 × 21 de `modelo.ogr` la eligió el
+  Search** con el foco tangente (el modelo convertido del original). La rejilla de 21 × 21 de `modelo.ogr` la eligió el
   banco.
-  - Con la búsqueda del original, que es la de D483 (0.1.555): Bishop 1,57698 (Slide2 1,58425, −0,46 %), Spencer
+  - Con la búsqueda del original, que es la de D483 (0.1.555): Bishop 1,57698 (referencia 1,58425, −0,46 %), Spencer
     1,63947 (1,65868, −1,16 %), GLE 1,65201 (1,6645, −0,75 %).
   - Con la rejilla del banco, el mínimo pasa de 1,0877 a 1,1861. Es el círculo (1257,1; 300) R 173, tangente al
     suelo en x = 1257, que queda fuera de la masa que desliza (la masa va de 1161,9 a 1237,4). La Slope Search no
@@ -103,7 +103,7 @@ Los 452 tests de foco, rejilla, tangente, radios, búsquedas, pool y paralelo si
 - **El 77 circular**, a decidir por la propietaria. O la búsqueda de `modelo.ogr` pasa a ser la del original
   (Slope Search), que queda en −0,46 / −1,16 / −0,75 %, o la fila se queda con la rejilla del banco y su
   explicación. Spencer, con la búsqueda del original, encuentra un círculo más bajo (1,6395) que el factor que la
-  propia superficie de Slide2 da en OGR (1,6514, 0.1.550). Es una búsqueda que encuentra más, no un cálculo
+  propia superficie de la referencia da en OGR (1,6514, 0.1.550). Es una búsqueda que encuentra más, no un cálculo
   distinto.
 - **Focus Point y Focus Line con la rejilla.** Siguen filtrando. Según la ayuda de Focus Search, con un objeto de
   foco los radios no salen de los Slope Limits, así que con un punto la referencia probablemente genera el

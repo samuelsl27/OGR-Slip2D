@@ -14,7 +14,7 @@ verticales. Fellenius no la necesita (0.1.561, §0), y Sarma, que resuelve cuña
 - **No es bit a bit fuera de la tracción, y no puede serlo.** La rama itera F y X a la vez, y una pasada
   temprana puede dejar en tracción una base que la solución no deja. En el talud seco del test, el factor
   se mueve un 8e-9 relativo con una tolerancia de 1e-6. Los otros siete métodos sí son bit a bit.
-- **A/B sobre todas las superficies de la referencia del manual 02** (`validar_slide2_ogr.py`, ocho
+- **A/B sobre todas las superficies de la referencia del manual 02** (validación del banco, ocho
   métodos, con la regla y sin ella):
   - de las 89 filas que se mueven y quedan a menos del 5 %, 26 se acercan a la referencia, 14 se alejan
     (todas menos de un 0,1 %, salvo el 38-3, de +2,22 % a +2,33 %) y 49 se mueven menos de 0,005 puntos;

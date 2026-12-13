@@ -35,11 +35,11 @@ se dibujó primero. El sentido de su fuerza lo decide el deslizamiento, no la ca
 
 ## 2. Medido
 
-- **`rep_D480.py`** (30, Bishop): círculo B, 1,6587 derecho y al revés (Slide2 1,65875), 1,2689 sin refuerzo;
+- **`rep_D480.py`** (30, Bishop): círculo B, 1,6587 derecho y al revés (referencia 1,65875), 1,2689 sin refuerzo;
   círculo A, 1,6917 y 1,6917.
-- **`validar_slide2_ogr.py 30 31 87 88 89 90 91 92 93 94`**, frente al JSON de 0.1.547:
+- **La validación del banco sobre las superficies de la referencia (30 31 87 88 89 90 91 92 93 94)**, frente al JSON de 0.1.547:
   - D480 no mueve ninguno. Todos los geotextiles del banco están dibujados con la cabeza en la cara.
-  - El 088 circular sí se mueve, por D497 (0.1.556): Bishop 1,05076 → 1,04112 (Slide2 1,04534), Spencer 1,04979 →
+  - El 088 circular sí se mueve, por D497 (0.1.556): Bishop 1,05076 → 1,04112 (referencia 1,04534), Spencer 1,04979 →
     1,03885 (1,04602), GLE 1,04898 → 1,03889 (1,04251). Pasa de +0,4/+0,6 % a −0,4/−0,7 %, dentro de ±1 % en los
     dos casos.
   - 087, 093 y 094 siguen como estaban. Son D486.

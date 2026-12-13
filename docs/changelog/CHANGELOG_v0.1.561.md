@@ -13,7 +13,7 @@ y GLE van en la siguiente versión.
   de esa dovela ya se ocupa la comprobación de m_α.
 - **Fellenius no necesita nada, y se deja como está.** Desde D198 (0.1.216) lee la resistencia con la
   normal efectiva recortada en cero, c·l + max(0, N′)·tanφ, que nunca es negativa. Se probó a pasarlo a la
-  regla de la referencia, max(0, c·l + N′·tanφ) con N′ con su signo, porque el .s01 del problema 12 guarda
+  regla de la referencia, max(0, c·l + N′·tanφ) con N′ con su signo, porque el archivo de resultados de la referencia del problema 12 guarda
   fricción negativa en las bases de Fellenius en tracción. Eso rompía las cinco comprobaciones que D198
   escribió a propósito para el recorte («un soporte que levanta la base no la baja de c·l»), así que es
   una decisión distinta de esta ficha y no se toma aquí. Queda anotada: con una base en tracción, el
@@ -53,7 +53,7 @@ y GLE van en la siguiente versión.
 
 ## 2. Medido
 
-Sobre las superficies de la referencia (`validar_slide2_ogr.py`, con el rebanado de OGR):
+Sobre las superficies de la referencia (validación del banco, con el rebanado de OGR):
 
 | problema | método | antes | ahora |
 |---|---|---|---|

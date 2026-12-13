@@ -8,7 +8,7 @@ y Sarma vienen en las siguientes.
 ## 0. Lo que se encontró
 
 - **D485 decía «Corps #2 del 51 a −1,7 % sobre su propia superficie», y no era la regla de inclinación.**
-  El .s01 de la referencia guarda, para cada frontera y cada método, la normal y el cortante entre dovelas.
+  El archivo de resultados de la referencia guarda, para cada frontera y cada método, la normal y el cortante entre dovelas.
   En Corps #2, X/E coincide en cada frontera con la media de las PENDIENTES de las dos dovelas, que es la
   regla que Lowe-Karafiath usa desde D465: 10,137° y 23,210° en el pie, y 22,216° y 9,001° en la coronación.
   Pero pasar Corps #2 a esa regla solo mueve el 51 de −1,719 % a −1,696 %, y en las tres variantes del 27 con
@@ -16,7 +16,7 @@ y Sarma vienen en las siguientes.
 - **La diferencia estaba en tres dovelas.** Se tomó el rebanado y la F de la referencia (1,42211) y se marchó
   con las fuerzas de OGR. Coinciden con las de la referencia a ±0,1 kN en 97 dovelas y se separan 22, 253 y
   118 kN en las tres de la coronación (73–75). Allí la normal de la referencia deja la base en tracción, con
-  c + σ′·tanφ < 0. Las columnas «Frictional Strength» y «Cohesive Strength» del .s01 valen 0 en esas tres.
+  c + σ′·tanφ < 0. Las columnas «Frictional Strength» y «Cohesive Strength» del archivo de resultados de la referencia valen 0 en esas tres.
   Con la resistencia a cero, el equilibrio de esas dovelas cierra con la N de la referencia (residuo de 0,00
   en horizontal y de 2 kN en vertical, frente a 226 y 123).
 - **Es una opción de la referencia, activada por defecto.** Su ayuda dice que, si la resistencia de una base
@@ -27,7 +27,7 @@ y Sarma vienen en las siguientes.
     NO se pierde solo por estar en tracción;
   - en las 30 con c + σ′·tanφ < 0 (problemas 12, 51, 87, 88, 90–94 y 111), las dos son 0.
 
-  Así que τ = max(0, c + σ′·tanφ). Ojo, la columna «Base Friction Angle» del .s01 va en radianes.
+  Así que τ = max(0, c + σ′·tanφ). Ojo, la columna «Base Friction Angle» del archivo de resultados de la referencia va en radianes.
 - **OGR resolvía con la resistencia negativa.** Solo el informe la recortaba a cero (`base_shear_strength`
   desde 0.1.96). El factor contaba esas bases como si empujaran la masa talud abajo.
 - **Problema 12 (auditoría de 2026-09):** «prohibir la tracción (N′ ≥ 0)» se midió y se refutó como regla.
@@ -54,7 +54,7 @@ y Sarma vienen en las siguientes.
 
 ## 2. Medido
 
-`validar_slide2_ogr.py`, sobre las superficies de la referencia:
+Sobre las superficies de la referencia (validación del banco):
 
 | problema | método | antes | ahora | referencia |
 |---|---|---|---|---|
