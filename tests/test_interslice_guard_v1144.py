@@ -73,7 +73,7 @@ from ogr_slip2d.surface import SlipCircle
 def _no_tension_floor(test):
     """v0.1.560 (D536) -- The spurious root of Lowe-Karafiath at F = 0.22 on the
     ponded slope exists only while its crest bases resist with a negative
-    strength: with the floor of ``methods.base.ZERO_STRENGTH_IN_TENSION``
+    strength: with the floor of ``settings.advanced.zero_strength_in_tension``
     slices 43-49 resist nothing and the method finds no root at all
     (``no_force_bracket``, see ``test_tension_zero_strength_v1560``). The
     diagnostic these tests are about is measured on that root, so they
@@ -82,13 +82,9 @@ def _no_tension_floor(test):
 
     @functools.wraps(test)
     def run(*args, **kwargs):
-        from ogr_slip2d.methods import base
-        saved = base.ZERO_STRENGTH_IN_TENSION
-        base.ZERO_STRENGTH_IN_TENSION = False
-        try:
+        import _tension_floor
+        with _tension_floor.floor_off():
             return test(*args, **kwargs)
-        finally:
-            base.ZERO_STRENGTH_IN_TENSION = saved
     return run
 
 

@@ -465,6 +465,27 @@ class _MethodsPage(QWidget):
             "Corps of Engineers #1 and #2."))
         form.addRow(tr("Interslice forces:"), self.cbo_zf)
         root.addWidget(conv)
+        # v0.1.566 (D536) -- the floor of a base in tension. The setting
+        # lives in ``settings.advanced`` (OGR-Core 0.2.27: the core reads
+        # ``methods`` with ``MethodsSettings(**data)``, and an unknown key
+        # there would stop a file opening in an older program), but it is
+        # a rule of the methods, so it is shown with them.
+        base_grp = QGroupBox(tr("Slice base strength"))
+        base_box = QVBoxLayout(base_grp)
+        self.chk_tension_floor = QCheckBox(
+            tr("Zero shear strength for a base in tension"))
+        self.chk_tension_floor.setChecked(bool(getattr(
+            s.advanced, "zero_strength_in_tension", True)))
+        self.chk_tension_floor.setToolTip(tr(
+            "A slice base in tension whose strength c + σ′·tan φ′ would be "
+            "negative resists nothing: τ = max(0, c + σ′·tan φ′). The "
+            "cohesion is kept while that sum stays positive. Off, the base "
+            "resists with the negative strength the straight envelope gives "
+            "below σ′ = 0, which pulls the mass down the slope. Read by "
+            "every method except Sarma's; the reference program applies the "
+            "same rule by default."))
+        base_box.addWidget(self.chk_tension_floor)
+        root.addWidget(base_grp)
         # v0.1.464 (D357) -- Sarma's own settings (``settings.sarma``),
         # greyed out while the method is not ticked; the given c and phi,
         # also while the face strength is not «given».
@@ -478,6 +499,10 @@ class _MethodsPage(QWidget):
             if cb is not None:
                 cb.toggled.connect(self._refresh_interslice)
         self._refresh_interslice()
+        for mid, cb in self.checkboxes.items():
+            if mid != LEM.SARMA.value:
+                cb.toggled.connect(self._refresh_tension_floor)
+        self._refresh_tension_floor()
 
     def _sarma_group(self, s: ProjectSettings) -> QWidget:
         sa = s.sarma
@@ -566,6 +591,14 @@ class _MethodsPage(QWidget):
         self.dsp_sarma_c.setEnabled(given)
         self.dsp_sarma_phi.setEnabled(given)
 
+    def _refresh_tension_floor(self, *_args) -> None:
+        """The floor of a base in tension is read by every method but
+        Sarma's: with none of them ticked it would move nothing (rule 7)."""
+        self.chk_tension_floor.setEnabled(any(
+            cb.isChecked() and cb.isEnabled()
+            for mid, cb in self.checkboxes.items()
+            if mid != LEM.SARMA.value))
+
     def _refresh_interslice(self) -> None:
         gle = self.checkboxes.get(LEM.GLE_MORGENSTERN_PRICE.value)
         self.cbo_f.setEnabled(bool(gle is not None and gle.isChecked()))
@@ -583,6 +616,9 @@ class _MethodsPage(QWidget):
         self.s.methods.max_iterations = self.spn_iter.value()
         self.s.methods.interslice_function = self.cbo_f.currentData()
         self.s.methods.interslice_forces = self.cbo_zf.currentData()
+        # v0.1.566 (D536) -- in ``advanced``; see where the box is built.
+        self.s.advanced.zero_strength_in_tension = (
+            self.chk_tension_floor.isChecked())
         # v0.1.464 (D357)
         sa = self.s.sarma
         sa.num_slices = self.spn_sarma_n.value()

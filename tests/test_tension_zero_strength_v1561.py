@@ -72,21 +72,17 @@ def _slope(ru):
 
 def _run(method_id, ru=1.3, on=True, tolerance=1e-10):
     from ogr_slip2d.analysis_runner import build_method
-    from ogr_slip2d.methods import base
     from ogr_slip2d.search import GridSearch
     from ogr_slip2d.surface import SlipCircle
     p = _slope(ru)
     p.settings.methods.tolerance = tolerance
-    saved = base.ZERO_STRENGTH_IN_TENSION
-    base.ZERO_STRENGTH_IN_TENSION = on
-    try:
-        m = build_method(p, method_id, 30)
-        cx, cy, r = _CIRCLE
-        return GridSearch(method=m, num_slices=30, min_area=0.0
-                          ).evaluate_circle(p, SlipCircle(
-                              centre_x=cx, centre_y=cy, radius=r))
-    finally:
-        base.ZERO_STRENGTH_IN_TENSION = saved
+    # v0.1.566 -- the project's setting; a module switch until 0.1.565.
+    p.settings.advanced.zero_strength_in_tension = on
+    m = build_method(p, method_id, 30)
+    cx, cy, r = _CIRCLE
+    return GridSearch(method=m, num_slices=30, min_area=0.0
+                      ).evaluate_circle(p, SlipCircle(
+                          centre_x=cx, centre_y=cy, radius=r))
 
 
 _CACHE: dict = {}

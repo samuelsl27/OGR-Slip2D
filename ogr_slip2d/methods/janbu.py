@@ -47,7 +47,6 @@ from .. import messages as msg
 from ..external_forces import slice_forces
 from ..slicer import Slice, Slices
 from ..surface import SurfaceProtocol
-from . import base as _base
 from .base import (
     REASON_ACTIVE_SUPPORT_EXCEEDS_DRIVING,
     REASON_N_ALPHA_COLLAPSED,
@@ -196,7 +195,8 @@ class JanbuSimplified(LEMMethod):
             # ``tests/test_janbu_wedge_v1142.py`` and the header of
             # ``tests/test_support_projection_v1113.py``.
             pas = x0_resisting_pass(s_list, kh, kv, slide_sign, sup, fos,
-                                    imposed, janbu=True, memo=memo)
+                                    imposed, janbu=True, memo=memo,
+                                    floor=self.zero_strength_in_tension)
             sigma_load, zero = pas.sigma_load, pas.zero
             support_force = pas.support_force
             floored = pas.floored
@@ -341,8 +341,8 @@ class JanbuSimplified(LEMMethod):
                 # v0.1.213 (D84) -- read by
                 # ``analysis_runner.zero_strength_note``.
                 "zero_strength_slices": zero,
-                # v0.1.561 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
-                "tension_floor": _base.ZERO_STRENGTH_IN_TENSION,
+                # v0.1.561 (D536) -- see ``base.strength_is_negative``.
+                "tension_floor": self.zero_strength_in_tension,
                 "tension_zero_strength": sorted(floored),
                 **(correction or {}),
                 # v0.1.220 (D211) -- read by ``checks.equilibrium_fos``.

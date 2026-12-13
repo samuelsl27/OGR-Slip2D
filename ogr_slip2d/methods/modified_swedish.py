@@ -478,8 +478,8 @@ class PrescribedInclinationMethod(LEMMethod):
                 # v0.1.213 (D84) -- see ``_zero_strength_slices``.
                 "zero_strength_slices": self._zero_strength_slices(
                     list(slices), ctx),
-                # v0.1.560 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
-                "tension_floor": base.ZERO_STRENGTH_IN_TENSION,
+                # v0.1.560 (D536) -- see ``base.strength_is_negative``.
+                "tension_floor": self.zero_strength_in_tension,
                 "tension_zero_strength": sorted(floored),
             }),
         )
@@ -599,7 +599,7 @@ class PrescribedInclinationMethod(LEMMethod):
 
         v0.1.560 (D536) -- a slice whose base strength at the state of the
         march would be negative is marched with no soil shear on its base
-        (``base.ZERO_STRENGTH_IN_TENSION``); its index goes into
+        (the method's ``zero_strength_in_tension``); its index goes into
         ``floored`` when the caller passes a list.
         """
         Z = 0.0
@@ -673,12 +673,14 @@ class PrescribedInclinationMethod(LEMMethod):
             # soil shear on its base (the reinforcement's tangential force,
             # which is not soil strength, stays). The base normal is the one
             # ``_base_forces`` reads, from the vertical equilibrium with the
-            # full strength. See ``base.ZERO_STRENGTH_IN_TENSION``.
-            if base.ZERO_STRENGTH_IN_TENSION:
+            # full strength. See ``base.strength_is_negative``.
+            if self.zero_strength_in_tension:
                 den = ca - a * sa
                 N = (W_eff + Z_new * math.sin(th) - Z * math.sin(theta_prev)
                      + k0 * sa) / (den if abs(den) > 1e-9 else 1e-9)
-                if base.strength_is_negative(c_loc, tan_phi, N, u, l):
+                if base.strength_is_negative(
+                        c_loc, tan_phi, N, u, l,
+                        self.zero_strength_in_tension):
                     k0 = ts or 0.0
                     c0, s0 = math.cos(alpha - th), math.cos(alpha - theta_prev)
                     if c0 <= 1e-6 or s0 <= 1e-6:

@@ -57,19 +57,15 @@ def _no_tension_floor(test):
     """v0.1.561 (D536) -- the anchored wedge is Coulomb's RIGID wedge, where a
     base in tension is paid for by the rest of the plane; Janbu's march has
     one slice with a negative strength there, which the floor of
-    ``methods.base.ZERO_STRENGTH_IN_TENSION`` sets to zero (1.3 % at 35
+    ``settings.advanced.zero_strength_in_tension`` sets to zero (1.3 % at 35
     degrees). The closed form is the method's without it."""
     import functools
 
     @functools.wraps(test)
     def run(*args, **kwargs):
-        from ogr_slip2d.methods import base
-        saved = base.ZERO_STRENGTH_IN_TENSION
-        base.ZERO_STRENGTH_IN_TENSION = False
-        try:
+        import _tension_floor
+        with _tension_floor.floor_off():
             return test(*args, **kwargs)
-        finally:
-            base.ZERO_STRENGTH_IN_TENSION = saved
     return run
 
 _SOIL = {"model": "mohr_coulomb",

@@ -350,7 +350,7 @@ class TestBBarMovesTheNumber:
         # v0.1.561 (D536) -- and B̄ = 0.25 too. The negative factor above was
         # the excess pore pressure leaving bases with a NEGATIVE strength
         # (c l + (N - u l) tan phi < 0) that Bishop summed as such; with the
-        # floor of ``methods.base.ZERO_STRENGTH_IN_TENSION`` those bases
+        # floor of ``settings.advanced.zero_strength_in_tension`` those bases
         # resist nothing and the three come out in order, 1.5710, 0.7482
         # and 0.4068, all below the full reservoir's 2.5809.
         assert solved == [1.0, 0.5, 0.25], (

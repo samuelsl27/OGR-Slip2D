@@ -492,22 +492,35 @@ class LEMResult:
 # ["tension_zero_strength"]`` (slice order), and ``details
 # ["tension_floor"]`` says whether the rule was on when it solved, which is
 # what the interpretation's inter-slice march reads to rebuild the state the
-# method solved. A module switch, so an A/B can rebuild the old factors and
-# a test can demand that they move (rule 7).
-ZERO_STRENGTH_IN_TENSION = True
+# method solved.
+#
+# v0.1.566 -- the rule is a PROJECT SETTING,
+# ``settings.advanced.zero_strength_in_tension`` (OGR-Core 0.2.27, True by
+# default and for every file saved without it), shown in Project Settings >
+# Methods. It was a module switch here from 0.1.560 to 0.1.565, which an A/B
+# could flip in this process and no spawned worker of a parallel search
+# ever saw. ``analysis_runner.build_method`` hands it to every method as
+# ``zero_strength_in_tension`` (:class:`LEMMethod`), and each method passes
+# its own value down to the functions that apply it (``floor`` below,
+# ``interslice.solve_branch``, ``bishop.x0_resisting_pass``), so the value
+# travels with the method object, into a worker as well. It sits in
+# ``advanced`` and not in ``methods`` because the core reads ``methods`` with
+# ``MethodsSettings(**data)``: a file carrying an unknown key there would not
+# open in a program pinned to an older core (OGR-Core CHANGELOG 0.2.27, §0).
 
 
 def strength_is_negative(c: float, tan_phi: float, normal: float,
-                         u: float, length: float) -> bool:
+                         u: float, length: float, floor: bool) -> bool:
     """True when the base of a slice would resist with a NEGATIVE shear
-    strength, ``c l + (N - u l) tan phi < 0``, and the floor of
-    ``ZERO_STRENGTH_IN_TENSION`` applies to it (v0.1.560, D536).
+    strength, ``c l + (N - u l) tan phi < 0``, and the floor at zero
+    applies to it (v0.1.560, D536; ``floor`` is the method's
+    ``zero_strength_in_tension``).
 
     ``c`` and ``tan_phi`` are the envelope's linearisation the method used
     on that base, ``normal`` the total base normal force N of the method's
     own equilibrium, ``u`` the pore pressure and ``length`` the base length.
-    Always False with the switch off."""
-    if not ZERO_STRENGTH_IN_TENSION:
+    Always False with the floor off."""
+    if not floor:
         return False
     return c * length + (normal - u * length) * tan_phi < 0.0
 
@@ -781,10 +794,18 @@ class LEMMethod(ABC):
         # the room the lazy extension is allowed to use.
         max_lambda: float = 6.0,
         iterate_steffensen: bool = False,
+        *,
+        zero_strength_in_tension: bool = True,
     ) -> None:
         self.tolerance = tolerance
         self.max_iterations = max_iterations
         self.initial_fos = initial_fos
+        #: v0.1.566 (D536) -- whether a base whose shear strength would be
+        #: negative resists nothing (``tau = max(0, c + sigma' tan phi)``),
+        #: the project's ``settings.advanced.zero_strength_in_tension``. See
+        #: the note above :func:`strength_is_negative`. Keyword-only, so no
+        #: positional call of a subclass can land a value in it.
+        self.zero_strength_in_tension = bool(zero_strength_in_tension)
         # v0.1.74 — the λ search range, for the two methods that have
         # one. Kept on the base class so a caller can hand the same
         # configuration to every method without knowing which of them

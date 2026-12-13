@@ -19,7 +19,7 @@ The invariants
    driving moment, C-12 itself with the straight envelope.
 3. ``methods.ordinary.SIGNED_EFFECTIVE_NORMAL`` off rebuilds the clip
    (rule 7: the factor drops by more than 1 % with it on); with
-   ``base.ZERO_STRENGTH_IN_TENSION`` off the strength may be negative, as
+   ``zero_strength_in_tension`` off the strength may be negative, as
    the reference program allows when its option is off.
 4. A slope with no base in tension does not move by a bit.
 
@@ -57,7 +57,7 @@ def _run(ru=1.3, signed=True, floor=True, polyline=False):
     key = (ru, signed, floor, polyline)
     if key in _CACHE:
         return _CACHE[key]
-    from ogr_slip2d.methods import base, method_registry, ordinary
+    from ogr_slip2d.methods import method_registry, ordinary
     from ogr_slip2d.slicer import slice_surface
     from ogr_slip2d.surface import SlipCircle
     p = _slope(ru)
@@ -65,14 +65,15 @@ def _run(ru=1.3, signed=True, floor=True, polyline=False):
     surf = SlipCircle(centre_x=cx, centre_y=cy, radius=r)
     if polyline:
         surf = _polyline_of(surf)
-    saved = (ordinary.SIGNED_EFFECTIVE_NORMAL, base.ZERO_STRENGTH_IN_TENSION)
+    saved = ordinary.SIGNED_EFFECTIVE_NORMAL
     ordinary.SIGNED_EFFECTIVE_NORMAL = signed
-    base.ZERO_STRENGTH_IN_TENSION = floor
     try:
         sl = slice_surface(p, surf, num_slices=30)
-        res = method_registry()[ORD]().compute_fos(p, surf, sl)
+        # v0.1.566 -- the floor is the method's (the project's setting).
+        res = method_registry()[ORD](
+            zero_strength_in_tension=floor).compute_fos(p, surf, sl)
     finally:
-        ordinary.SIGNED_EFFECTIVE_NORMAL, base.ZERO_STRENGTH_IN_TENSION = saved
+        ordinary.SIGNED_EFFECTIVE_NORMAL = saved
     _CACHE[key] = res
     return res
 

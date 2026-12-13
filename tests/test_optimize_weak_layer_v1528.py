@@ -51,7 +51,7 @@ from ogr_core.project import Project
 #: the search's own critical factor on this model, ticked or not, before the
 #: fix (D260, measured with 0.1.485 and again with 0.1.527)
 #: v0.1.562 (D536) -- 1.393515 until Spencer floored the strength of a base
-#: in tension at zero (``methods.base.ZERO_STRENGTH_IN_TENSION``): -1.4e-6.
+#: in tension at zero (``settings.advanced.zero_strength_in_tension``): -1.4e-6.
 _SEARCH_FOS = 1.393513
 
 

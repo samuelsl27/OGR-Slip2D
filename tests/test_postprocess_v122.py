@@ -41,7 +41,7 @@ _REF_CIRCLE = dict(centre_x=88.0, centre_y=70.5, radius=47.212)
 def _no_tension_floor(test):
     """v0.1.562 (D536) -- the degenerate surface of this file
     has no lambda bracket and publishes the reserve sample; with the floor of
-    ``methods.base.ZERO_STRENGTH_IN_TENSION`` that sample moves (lambda 0.10
+    ``settings.advanced.zero_strength_in_tension`` that sample moves (lambda 0.10
     to 0.15, F 0.738 to 0.800) and the force branch at the averaged factor
     the reserve publishes no longer closes. A reserve is not a solution
     (``interslice.FALLBACK_RESIDUAL_LIMIT``); the reconstruction is checked
@@ -50,13 +50,9 @@ def _no_tension_floor(test):
 
     @functools.wraps(test)
     def run(*args, **kwargs):
-        from ogr_slip2d.methods import base
-        saved = base.ZERO_STRENGTH_IN_TENSION
-        base.ZERO_STRENGTH_IN_TENSION = False
-        try:
+        import _tension_floor
+        with _tension_floor.floor_off():
             return test(*args, **kwargs)
-        finally:
-            base.ZERO_STRENGTH_IN_TENSION = saved
     return run
 
 

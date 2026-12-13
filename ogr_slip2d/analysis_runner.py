@@ -571,7 +571,28 @@ def settings_warnings(project, method_ids=()) -> list[str]:
     notes.extend(_interslice_convention_notes(project, method_ids))
     notes.extend(_max_iterations_scope_notes(project, method_ids))
     notes.extend(_steffensen_scope_notes(project, method_ids))
+    notes.extend(_tension_floor_notes(project, method_ids))
     return notes
+
+
+def _tension_floor_notes(project, method_ids) -> list[str]:
+    """Say that the floor of a base in tension is off (v0.1.566, D536).
+
+    The setting moves the factor of safety (``tests/
+    test_tension_setting_v1566.py``: Corps #2 1.42216 -> 1.39766 on
+    problem 51), and with it on, the run says which bases it floored
+    (:func:`tension_zero_strength_note`). With it off the methods do not
+    look for those bases at all, so this is the only place the choice is
+    seen next to the result (D-4 of the interface guide). Only off is said:
+    on is the default and the reference program's, and a note on every run
+    would be read by nobody. Not when the run asks for Sarma alone, which
+    does not read it."""
+    if bool(getattr(project.settings.advanced, "zero_strength_in_tension",
+                    True)):
+        return []
+    if not any(m != "sarma" for m in (method_ids or ())):
+        return []
+    return [_note(N.TENSION_FLOOR_OFF)]
 
 
 def _max_iterations_scope_notes(project, method_ids) -> list[str]:
@@ -1839,8 +1860,9 @@ def zero_strength_note(result) -> list[str]:
 
 def tension_zero_strength_note(result) -> list[str]:
     """Say which slice bases were in tension with a strength that would
-    have been negative, and were solved with none (v0.1.560, D536; see
-    ``methods.base.ZERO_STRENGTH_IN_TENSION``).
+    have been negative, and were solved with none (v0.1.560, D536; the
+    project's ``settings.advanced.zero_strength_in_tension``, see
+    ``methods.base.strength_is_negative``).
 
     Unlike :func:`zero_strength_note` this one does change the factor: the
     method solved those slices with no soil shear on the base. It is said
@@ -1961,6 +1983,11 @@ def build_method(project, method_id: str, num_slices: Optional[int] = None):
 
     s = project.settings
     kwargs = dict(s.lem_kwargs())
+    # v0.1.566 (D536) -- the zero strength of a base in tension, a project
+    # setting since OGR-Core 0.2.27 (``advanced``, True when absent). Not in
+    # the core's ``lem_kwargs``: the core stores it and the methods apply it.
+    kwargs["zero_strength_in_tension"] = bool(getattr(
+        s.advanced, "zero_strength_in_tension", True))
     if method_id in _LAMBDA_METHODS:
         kwargs["min_lambda"] = s.advanced.min_lambda
         kwargs["max_lambda"] = s.advanced.max_lambda

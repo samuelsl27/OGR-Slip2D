@@ -8722,6 +8722,35 @@ _DICTS: dict[str, dict[str, str]] = {
         "The stored k_h was negative (%g). k_h is a magnitude that "
         "always acts in the direction of failure: enter it positive.":
             'El k_h guardado era negativo (%g). k_h es una magnitud que actúa siempre en el sentido de la rotura: introdúcelo positivo.',
+
+        # --- v0.1.566 · D536: la resistencia nula de una base en tracción -
+        'Slice base strength': 'Resistencia de la base de la dovela',
+        'Zero shear strength for a base in tension':
+            'Resistencia al corte nula en una base en tracción',
+        'A slice base in tension whose strength c + σ′·tan φ′ would be '
+        'negative resists nothing: τ = max(0, c + σ′·tan φ′). The cohesion '
+        'is kept while that sum stays positive. Off, the base resists with '
+        'the negative strength the straight envelope gives below σ′ = 0, '
+        'which pulls the mass down the slope. Read by every method except '
+        "Sarma's; the reference program applies the same rule by default.":
+            'Una base de dovela en tracción cuya resistencia c + σ′·tan φ′ '
+            'saldría negativa no resiste nada: τ = máx(0, c + σ′·tan φ′). '
+            'La cohesión se conserva mientras esa suma siga siendo positiva. '
+            'Desactivado, la base resiste con la resistencia negativa que da '
+            'la envolvente recta por debajo de σ′ = 0, que tira de la masa '
+            'talud abajo. Lo leen todos los métodos salvo el de Sarma; el '
+            'programa de referencia aplica la misma regla por defecto.',
+        'Zero shear strength for a base in tension is off (Project Settings '
+        '> Methods): a slice base in tension whose strength c + σ′·tan φ′ '
+        'is negative resists with that negative strength, which pulls the '
+        "mass down the slope. Every method but Sarma's reads it; the "
+        'reference program applies the zero strength by default.':
+            'La resistencia al corte nula en una base en tracción está '
+            'desactivada (Ajustes de proyecto > Métodos): una base de '
+            'dovela en tracción cuya resistencia c + σ′·tan φ′ es negativa '
+            'resiste con esa resistencia negativa, que tira de la masa talud '
+            'abajo. La leen todos los métodos salvo el de Sarma; el programa '
+            'de referencia aplica la resistencia nula por defecto.',
     },
 }
 

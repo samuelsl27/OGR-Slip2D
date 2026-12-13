@@ -89,19 +89,15 @@ def _no_tension_floor(test):
     """v0.1.560 (D536) -- The witness's stage 1 converges with Lowe-Karafiath below 1
     only on the root its crest bases reach with a negative strength (0.212,
     where Bishop and Spencer give 1.85): with the floor of
-    ``methods.base.ZERO_STRENGTH_IN_TENSION`` the method finds no root
+    ``settings.advanced.zero_strength_in_tension`` the method finds no root
     there. The precondition this test is about is asked on that root."""
     import functools
 
     @functools.wraps(test)
     def run(*args, **kwargs):
-        from ogr_slip2d.methods import base
-        saved = base.ZERO_STRENGTH_IN_TENSION
-        base.ZERO_STRENGTH_IN_TENSION = False
-        try:
+        import _tension_floor
+        with _tension_floor.floor_off():
             return test(*args, **kwargs)
-        finally:
-            base.ZERO_STRENGTH_IN_TENSION = saved
     return run
 
 

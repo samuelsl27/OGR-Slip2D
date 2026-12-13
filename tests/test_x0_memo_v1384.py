@@ -36,20 +36,16 @@ from ogr_slip2d.methods.bishop import BishopSimplified, X0Pass, slide_sense
 def _no_tension_floor(test):
     """v0.1.561 (D536) -- this file proves that a memo gives the same floats
     as the code it replaced, written out above as it was. That code had no
-    floor for a base in tension (``methods.base.ZERO_STRENGTH_IN_TENSION``),
+    floor for a base in tension (``settings.advanced.zero_strength_in_tension``),
     so the comparison is made without it; both paths share the one function
     that applies it (``bishop._floored_term``)."""
     import functools
 
     @functools.wraps(test)
     def run(*args, **kwargs):
-        from ogr_slip2d.methods import base
-        saved = base.ZERO_STRENGTH_IN_TENSION
-        base.ZERO_STRENGTH_IN_TENSION = False
-        try:
+        import _tension_floor
+        with _tension_floor.floor_off():
             return test(*args, **kwargs)
-        finally:
-            base.ZERO_STRENGTH_IN_TENSION = saved
     return run
 
 FACTORS = (1.0, 1.31, 1.27, 1.2734, 1.27338)

@@ -429,15 +429,11 @@ class TestThisFileWouldHaveFailedAgainstTheOldArithmetic:
         """v0.1.561 (D536) -- on the old arithmetic, which had no floor for
         a base in tension either: with the support's load annulled, bases
         of the polyline go into tension with a negative strength, and the
-        floor of ``methods.base.ZERO_STRENGTH_IN_TENSION`` would shrink the
+        floor of ``settings.advanced.zero_strength_in_tension`` would shrink the
         signature this measures (-3.01, -1.49, -0.35 %)."""
-        from ogr_slip2d.methods import base
-        saved = base.ZERO_STRENGTH_IN_TENSION
-        base.ZERO_STRENGTH_IN_TENSION = False
-        try:
+        import _tension_floor
+        with _tension_floor.floor_off():
             self._identity_breaks()
-        finally:
-            base.ZERO_STRENGTH_IN_TENSION = saved
 
     def _identity_breaks(self):
         surf = _polyline()

@@ -926,6 +926,7 @@ def solve_branch(
     *,
     patience: int = STALL_PATIENCE,
     rescue_gate: Optional[int] = None,
+    floor: bool = True,
 ) -> Optional[BranchState]:
     """One branch of the GLE system, iterated to its OWN fixed point.
 
@@ -947,6 +948,9 @@ def solve_branch(
             :data:`STALL_PATIENCE` and :data:`BRANCH_STALL_PAIR`; a value
             of at least 80 keeps every answer this function gave before
             v0.1.159 bit for bit.
+        floor: whether a base whose strength would be negative resists
+            nothing (v0.1.562, D536): the method's
+            ``zero_strength_in_tension``, a project setting since v0.1.566.
 
     Returns:
         The converged :class:`BranchState`, or ``None`` if the branch is
@@ -1003,9 +1007,10 @@ def solve_branch(
     n = len(rows)
     if n == 0:
         return None
-    # v0.1.562 (D536) -- read once, not per slice and pass.
-    from .methods import base as _base
-    floor = _base.ZERO_STRENGTH_IN_TENSION
+    # v0.1.562 (D536) -- ``floor`` is the method's own
+    # ``zero_strength_in_tension`` (v0.1.566, a project setting), handed
+    # down by its ``GLESystem``.
+    floor = bool(floor)
     F = max(f_min, float(initial_fos))
     X = [0.0] * (n + 1)
     normals = [0.0] * n
@@ -1170,7 +1175,7 @@ def solve_branch(
             # v0.1.562 (D536) -- a base whose strength at this state would be
             # negative resists nothing: its normal is the vertical
             # equilibrium with no soil shear (the reinforcement stays). See
-            # ``methods.base.ZERO_STRENGTH_IN_TENSION``. One comparison per
+            # ``methods.base.strength_is_negative``. One comparison per
             # slice and pass in the hottest loop; the rest only on a floor.
             if s_i < 0.0 and floor and m_alpha > 0.0:
                 n_i = (r.w_eff + X[i + 1] - X[i]
@@ -2155,7 +2160,7 @@ class GLESystem:
 
     __slots__ = ("rows", "forces", "s_list", "shape", "order", "reversed_",
                  "tolerance", "initial_fos", "max_passes", "strict",
-                 "thrust_exempt",
+                 "thrust_exempt", "floor",
                  "n_thrust_rejected", "thrust_rejected_pairs",
                  "n_passes_exhausted",
                  "n_thrust_overflow", "n_stalled", "n_rescued",
@@ -2173,7 +2178,7 @@ class GLESystem:
                  circle_R, circle_yc, sup=None, axis=None,
                  tolerance: float = 1e-3, initial_fos: float = 1.0,
                  max_passes: int = MAX_PASSES,
-                 envelope_stress=None) -> None:
+                 envelope_stress=None, *, floor: bool = True) -> None:
         # v0.1.213 (D84) -- ``envelope_stress`` last and keyword-defaulted
         # for the reason ``max_passes`` is: see ``prepare_rows``.
         self.s_list = list(s_list)
@@ -2195,6 +2200,9 @@ class GLESystem:
                               for k, h in held}
         self.tolerance = tolerance
         self.initial_fos = initial_fos
+        #: v0.1.566 (D536) -- the method's ``zero_strength_in_tension``, which
+        #: every branch of THIS system is solved with (``solve_branch``).
+        self.floor = bool(floor)
         #: v0.1.173 (D117) — the pass budget every branch of THIS system is
         #: solved with. Held here rather than read from :data:`MAX_PASSES` at
         #: the call because it is now the user's ``max_iterations``, floored
@@ -2444,7 +2452,7 @@ class GLESystem:
     def tension_zero_strength(self, state) -> list[int]:
         """Slicer indices of the slices the branch ``state`` solved with no
         strength on the base, because it would have been negative (v0.1.562,
-        D536; see ``methods.base.ZERO_STRENGTH_IN_TENSION``). Read from the
+        D536; see ``methods.base.strength_is_negative``). Read from the
         state: a slice whose material has strength and whose resisting force
         is exactly zero is one ``solve_branch`` floored -- the sum
         ``c l + (N - u l) tan phi`` landing on 0.0 by itself is not a case
@@ -2477,10 +2485,10 @@ class GLESystem:
         lam_b = self.lambda_boundary(lam)
         force = solve_branch(self.rows, lam_b, None,
                              self.tolerance, self.initial_fos,
-                             max_passes=self.max_passes)
+                             max_passes=self.max_passes, floor=self.floor)
         moment = solve_branch(self.rows, lam_b, self._moment_fos,
                               self.tolerance, self.initial_fos,
-                              max_passes=self.max_passes)
+                              max_passes=self.max_passes, floor=self.floor)
         # v0.1.193 (D185) -- the partner's retry, only where the force branch
         # left no state at all and the moment branch converged at this same
         # lambda. Taken only if it converges, so it can admit a lost lambda
@@ -2489,7 +2497,8 @@ class GLESystem:
                 and moment.converged):
             again = solve_branch(self.rows, lam_b, None,
                                  self.tolerance, moment.fos,
-                                 max_passes=self.max_passes, rescue_gate=1)
+                                 max_passes=self.max_passes, rescue_gate=1,
+                                 floor=self.floor)
             if again is not None and again.converged:
                 again.retried = True
                 force = again

@@ -124,6 +124,8 @@ class Spencer(LEMMethod):
             max_passes=branch_budget(self.max_iterations),
             # v0.1.213 (D84) -- see ``base.self_consistent_envelope``.
             envelope_stress=self._envelope_stress,
+            # v0.1.566 (D536) -- the project's setting, on every branch.
+            floor=self.zero_strength_in_tension,
         )
 
         def solve(lam):
@@ -362,8 +364,8 @@ class Spencer(LEMMethod):
                     "solved_base_normal": list(normals),
                     # v0.1.213 (D84) -- see ``zero_strength_note``.
                     "zero_strength_slices": system.zero_strength_slices(),
-                    # v0.1.562 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
-                    "tension_floor": base.ZERO_STRENGTH_IN_TENSION,
+                    # v0.1.562 (D536) -- see ``base.strength_is_negative``.
+                    "tension_floor": self.zero_strength_in_tension,
                     "tension_zero_strength":
                         system.tension_zero_strength(force),
                     # v0.1.159 (D63) — this is the path where losing a λ can
@@ -617,8 +619,8 @@ class Spencer(LEMMethod):
                 "solved_base_normal": list(normals),
                 # v0.1.213 (D84) -- see ``zero_strength_note``.
                 "zero_strength_slices": system.zero_strength_slices(),
-                # v0.1.562 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
-                "tension_floor": base.ZERO_STRENGTH_IN_TENSION,
+                # v0.1.562 (D536) -- see ``base.strength_is_negative``.
+                "tension_floor": self.zero_strength_in_tension,
                 "tension_zero_strength":
                     system.tension_zero_strength(force),
                 # v0.1.159 (D63) — false here by construction: a bracket was

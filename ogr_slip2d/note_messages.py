@@ -35,6 +35,8 @@ MAX_ITERATIONS_FLOORED = "model.max_iterations_floored"
 MAX_ITERATIONS_RAISED = "model.max_iterations_raised"
 STEFFENSEN_NOTHING = "model.steffensen_nothing"
 STEFFENSEN_NOTHING_BISHOP = "model.steffensen_nothing_bishop"
+#: v0.1.566 (D536) -- the floor of a base in tension switched off.
+TENSION_FLOOR_OFF = "model.tension_floor_off"
 BLOCK_NO_OBJECT = "model.block_no_object"
 BLOCK_MULTIPLE_NO_OBJECT = "model.block_multiple_no_object"
 BLOCK_BANDS_IGNORED = "model.block_bands_ignored"
@@ -223,6 +225,13 @@ NOTES = {s.code: s for s in (
     MessageSpec(STEFFENSEN_NOTHING_BISHOP,
                 _STEFFENSEN.replace("{bishop}", _BISHOP_POLYLINES),
                 kinds=METHODS),
+    MessageSpec(TENSION_FLOOR_OFF,
+                "Zero shear strength for a base in tension is off (Project "
+                "Settings > Methods): a slice base in tension whose strength "
+                "c + σ′·tan φ′ is negative resists "
+                "with that negative strength, which pulls the mass down the "
+                "slope. Every method but Sarma's reads it; the reference "
+                "program applies the zero strength by default."),
     MessageSpec(BLOCK_NO_OBJECT,
                 "No Block Search object is drawn, so the sampling region is "
                 "chosen by the program and not by the model: a box over the "

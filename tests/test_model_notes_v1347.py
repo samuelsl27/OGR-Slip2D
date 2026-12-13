@@ -129,6 +129,14 @@ _V1346 = [('model.seismic_statistics',
   'alone leaves the force behind. Lowe-Karafiath and Corps of Engineers #1 '
   'and #2 iterate on the factor but are not wired to it. Ordinary/Fellenius '
   'has no iteration at all.'),
+ # v0.1.566 (D536) -- born as a code, with no f-string before it.
+ ('model.tension_floor_off',
+  {},
+  'Zero shear strength for a base in tension is off (Project Settings > '
+  'Methods): a slice base in tension whose strength c + σ′·tan φ′ is '
+  'negative resists with that negative strength, which pulls the mass down '
+  "the slope. Every method but Sarma's reads it; the reference program "
+  'applies the zero strength by default.'),
  ('model.block_no_object',
   {'bands': 3},
   'No Block Search object is drawn, so the sampling region is chosen by the '

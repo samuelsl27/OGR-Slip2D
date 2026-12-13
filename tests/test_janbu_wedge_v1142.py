@@ -117,20 +117,16 @@ def _no_tension_floor(test):
     is paid for by the rest of the plane. With the anchor on it, one slice of
     Corps of Engineers #2's march and of both Janbu (the one whose top
     crosses the crest) has a negative strength at 35-50 degrees, and the
-    floor of ``methods.base.ZERO_STRENGTH_IN_TENSION`` moves their factor
+    floor of ``settings.advanced.zero_strength_in_tension`` moves their factor
     0.3-1.7 % away from the wedge, as the rule intends (v0.1.560 and
     v0.1.561). The identity is the methods' without it."""
     import functools
 
     @functools.wraps(test)
     def run(*args, **kwargs):
-        from ogr_slip2d.methods import base
-        saved = base.ZERO_STRENGTH_IN_TENSION
-        base.ZERO_STRENGTH_IN_TENSION = False
-        try:
+        import _tension_floor
+        with _tension_floor.floor_off():
             return test(*args, **kwargs)
-        finally:
-            base.ZERO_STRENGTH_IN_TENSION = saved
     return run
 
 

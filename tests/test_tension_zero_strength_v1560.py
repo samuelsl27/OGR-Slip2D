@@ -91,21 +91,18 @@ def _zhu():
 
 def _evaluate(method_id, project=None, on=True, circle=_CIRCLE):
     from ogr_slip2d.analysis_runner import build_method
-    from ogr_slip2d.methods import base
     from ogr_slip2d.search import GridSearch
     from ogr_slip2d.surface import SlipCircle
     p = project if project is not None else _zhu()
-    saved = base.ZERO_STRENGTH_IN_TENSION
-    base.ZERO_STRENGTH_IN_TENSION = on
-    try:
-        n = p.settings.methods.num_slices
-        gs = GridSearch(method=build_method(p, method_id, n), num_slices=n,
-                        min_area=0.0)
-        cx, cy, r = circle
-        return gs.evaluate_circle(p, SlipCircle(centre_x=cx, centre_y=cy,
-                                                radius=r))
-    finally:
-        base.ZERO_STRENGTH_IN_TENSION = saved
+    # v0.1.566 -- the floor is the project's setting (OGR-Core 0.2.27); it
+    # was a module switch until 0.1.565.
+    p.settings.advanced.zero_strength_in_tension = on
+    n = p.settings.methods.num_slices
+    gs = GridSearch(method=build_method(p, method_id, n), num_slices=n,
+                    min_area=0.0)
+    cx, cy, r = circle
+    return gs.evaluate_circle(p, SlipCircle(centre_x=cx, centre_y=cy,
+                                            radius=r))
 
 
 _CACHE: dict = {}

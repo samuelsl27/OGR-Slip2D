@@ -40,7 +40,6 @@ from .. import messages as msg
 from ..external_forces import seismic_vertical_load, slice_forces
 from ..slicer import Slices
 from ..surface import SlipCircle, SurfaceProtocol
-from . import base as _base_module
 from .base import (
     REASON_ACTIVE_SUPPORT_EXCEEDS_DRIVING,
     REASON_NON_PHYSICAL_FOS,
@@ -110,7 +109,7 @@ CRACK_THRUST_OUT_OF_NORMAL = True
 MOMENT_NORMAL_OWN = True
 # v0.1.563 (D536) -- a base in tension resists along the Mohr-Coulomb line
 # carried into tension, ``c*l + (N' + T_N)*tan(phi')`` with N' + T_N
-# negative, and nothing below zero (``base.ZERO_STRENGTH_IN_TENSION``), as
+# negative, and nothing below zero (``zero_strength_in_tension``), as
 # the other eight methods have since v0.1.560-0.1.562. Until v0.1.562 this
 # method alone clipped the effective normal at zero, so a base in tension
 # kept its whole cohesion: c*l where the straight envelope gives less, and
@@ -124,7 +123,7 @@ SIGNED_EFFECTIVE_NORMAL = True
 
 
 def _tension_strength(c: float, tan_phi: float, n_eff: float,
-                      length: float) -> tuple[float, bool]:
+                      length: float, floor: bool) -> tuple[float, bool]:
     """Shear strength per unit length of a base whose effective normal
     force is ``n_eff`` (``SIGNED_EFFECTIVE_NORMAL``), and whether the floor
     at zero took it.
@@ -132,9 +131,10 @@ def _tension_strength(c: float, tan_phi: float, n_eff: float,
     ``c + (n_eff / l) tan(phi')`` is Mohr-Coulomb's line, Coulomb (1776),
     read on both sides of zero normal stress; it reaches zero shear strength
     at sigma' = -c / tan(phi'), where the line meets the normal-stress axis,
-    and ``base.ZERO_STRENGTH_IN_TENSION`` keeps it there."""
+    and ``floor``, the method's ``zero_strength_in_tension``, keeps it
+    there."""
     tau = c + n_eff / max(length, 1e-9) * tan_phi
-    if tau < 0.0 and _base_module.ZERO_STRENGTH_IN_TENSION:
+    if tau < 0.0 and floor:
         return 0.0, True
     return tau, False
 
@@ -264,7 +264,8 @@ class OrdinaryFellenius(LEMMethod):
             # v0.1.563 (D536) -- see ``SIGNED_EFFECTIVE_NORMAL``.
             if SIGNED_EFFECTIVE_NORMAL and n_eff < 0.0:
                 tau, cut = _tension_strength(c_loc, tan_phi, n_eff,
-                                             s.base_length)
+                                             s.base_length,
+                                             self.zero_strength_in_tension)
                 if cut:
                     floored.append(i)
                 strength = tau * s.base_length
@@ -334,7 +335,7 @@ class OrdinaryFellenius(LEMMethod):
                 "zero_strength_slices": zero,
                 "num_slices": len(normals),
                 # v0.1.563 (D536) -- see ``SIGNED_EFFECTIVE_NORMAL``.
-                "tension_floor": _base_module.ZERO_STRENGTH_IN_TENSION,
+                "tension_floor": self.zero_strength_in_tension,
                 "tension_zero_strength": sorted(floored),
                 # v0.1.221 (D212) -- the whole force of the support on each
                 # slice, at this F, and its moment about the base midpoint,
@@ -557,7 +558,8 @@ class OrdinaryFellenius(LEMMethod):
             # v0.1.563 (D536) -- see ``SIGNED_EFFECTIVE_NORMAL``.
             if SIGNED_EFFECTIVE_NORMAL and n_eff < 0.0:
                 tau, cut = _tension_strength(c_loc, tan_phi, n_eff,
-                                             s.base_length)
+                                             s.base_length,
+                                             self.zero_strength_in_tension)
                 if cut:
                     floored.append(i_s)
             else:
@@ -703,7 +705,7 @@ class OrdinaryFellenius(LEMMethod):
                 "zero_strength_slices": zero,
                 "num_slices": len(normals),
                 # v0.1.563 (D536) -- see ``SIGNED_EFFECTIVE_NORMAL``.
-                "tension_floor": _base_module.ZERO_STRENGTH_IN_TENSION,
+                "tension_floor": self.zero_strength_in_tension,
                 "tension_zero_strength": sorted(floored),
                 # v0.1.221 (D212) -- the whole force of the support on each
                 # slice, at this F, and its moment about the base midpoint,

@@ -326,12 +326,17 @@ def _sums_at_fixed_fos(slices, surface, target_fos, kh, kv, elevation,
                 raise _NoOwnNormal
             return own
 
+    # v0.1.566 (D536) -- the floor of a base in tension, as the method applies
+    # it: the model's setting, the default (on) without a model.
+    floor = bool(getattr(getattr(getattr(project, "settings", None),
+                                 "advanced", None),
+                         "zero_strength_in_tension", True))
     try:
         if is_bishop:
             _free, driving = _bishop.circle_driving_sum(
                 s_list, circle, kh, kv, slide_sign, sup)
             pas = _bishop.x0_resisting_pass(s_list, kh, kv, slide_sign, sup,
-                                            target_fos, imposed)
+                                            target_fos, imposed, floor=floor)
             passive = sup.moment_passive
             # Moment of a horizontal force about the centre is
             # T·(y_c − y_T); dividing by R keeps it commensurate with the
@@ -341,7 +346,8 @@ def _sums_at_fixed_fos(slices, surface, target_fos, kh, kv, elevation,
             _free, driving, _active, passive = _janbu.horizontal_driving_sum(
                 s_list, kh, kv, slide_sign, sup)
             pas = _bishop.x0_resisting_pass(s_list, kh, kv, slide_sign, sup,
-                                            target_fos, imposed, janbu=True)
+                                            target_fos, imposed, janbu=True,
+                                            floor=floor)
             # Force equilibrium: a horizontal force enters directly, and
             # its elevation is irrelevant — exactly as the reference states.
             arm = 1.0

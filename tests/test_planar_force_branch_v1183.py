@@ -104,7 +104,7 @@ def _no_tension_floor(test):
     pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
     lambdas, on anchored planes and wedges whose bases go deep into tension
     in the passes before a solution. The floor of a base strength that would
-    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    be negative (``settings.advanced.zero_strength_in_tension``) changes those
     passes and, with them, which pathology each fixture shows; it does not
     change what the machinery under test is for. So the machinery is held to
     its fixtures without the floor, as it was written."""
@@ -112,13 +112,9 @@ def _no_tension_floor(test):
 
     @functools.wraps(test)
     def run(*args, **kwargs):
-        from ogr_slip2d.methods import base
-        saved = base.ZERO_STRENGTH_IN_TENSION
-        base.ZERO_STRENGTH_IN_TENSION = False
-        try:
+        import _tension_floor
+        with _tension_floor.floor_off():
             return test(*args, **kwargs)
-        finally:
-            base.ZERO_STRENGTH_IN_TENSION = saved
     return run
 
 
