@@ -1538,6 +1538,51 @@ def _face_between(load, y_lo: float, y_hi: float):
     return total, y1 + (y2 - y1) * t_c
 
 
+#: v0.1.565 (D538) -- the vertical pressure of the distributed loads enters a
+#: slice integrated over its top, by stretches between the ends of the loads,
+#: and not as the pressure at the slice's mid-abscissa times its width. A
+#: load that ends inside a slice was all or nothing: whole if the midpoint
+#: fell under it, absent if not. On the reference's Spencer surface of bank
+#: problem 9 the surcharge from (23, 27.75) to (43, 27.75) covers 0.78 m of
+#: the first slice (42.22 to 43.92) and none of it reached the slice, 15.7
+#: kN/m of 20 kPa; the reference's results file loads it (N = 137.6 against
+#: OGR's 106.5 on that base). Sarma's wedges have integrated by stretches
+#: since v0.1.463 (``sarma.wedges``), and the horizontal half of these same
+#: loads is integrated over the overlap (``distributed_loads_on``); the
+#: vertical half of the vertical slices was the one reader left on the
+#: midpoint. A module switch, so an A/B can rebuild the old weights and a
+#: test can demand that they move (rule 7).
+LOAD_BY_STRETCHES = True
+
+
+def surface_load_on(project: Project, x_left: float, x_right: float) -> list:
+    """``(load, f_v)`` for each distributed load on the top
+    ``[x_left, x_right]``: the vertical force, kN/m, downward positive,
+    integrated over the stretches between the ends of the loads
+    (``LOAD_BY_STRETCHES``). Each load is linear along its length, so the
+    pressure at the midpoint of a stretch (the core's rule,
+    :func:`ogr_core.loads.overburden._surface_pressures_at`) times its
+    width is exact. In the order of ``project.distributed_loads``, one
+    entry per load that acts, as that function gives them."""
+    if not x_right > x_left:
+        return []
+    cuts = {x_left, x_right}
+    for load in getattr(project, "distributed_loads", None) or []:
+        for x in (load.start.x, load.end.x):
+            if x_left < x < x_right:
+                cuts.add(x)
+    cuts = sorted(cuts)
+    forces: dict = {}
+    order: list = []
+    for c0, c1 in zip(cuts[:-1], cuts[1:]):
+        for load, p in _surface_pressures_at(project, 0.5 * (c0 + c1)):
+            if load.id not in forces:
+                forces[load.id] = [load, 0.0]
+                order.append(load.id)
+            forces[load.id][1] += p * (c1 - c0)
+    return [tuple(forces[k]) for k in order]
+
+
 def distributed_loads_on(project: Project, x_left: float, x_right: float,
                          span: float, *, edges=None):
     """Distributed-load forces on the slice ``[x_left, x_right]``.
@@ -1733,9 +1778,53 @@ def _base_pore_pressure(project: Project, mat, xc: float, base_y_mid: float,
         du = excess_at(project, mat, xc, base_y_mid, top_y_mid,
                        slice_width=dx, weight_factor=weight_factor,
                        load_factors=load_factors, line_shares=line_shares)
+        # v0.1.565 (D538) -- and the distributed loads' part of it read over
+        # the slice's top, as its weight now is (``surface_load_on``).
+        if LOAD_BY_STRETCHES:
+            du += _excess_over_top(project, mat, xc, dx, load_factors)
         if du:
             u += du
     return u, u_raw, c_suction
+
+
+def _excess_over_top(project: Project, mat, xc: float, dx: float,
+                     load_factors: Optional[dict]) -> float:
+    """What the excess pore pressure of the distributed loads changes when
+    their vertical pressure is read as the mean over the slice's top
+    instead of at its mid-abscissa (v0.1.565, D538): ``B * (q_mean -
+    q_mid)`` over the loads that create excess, each with its design
+    factor.
+
+    The core's :func:`ogr_core.hydraulic.excess_pore_pressure.excess_at`
+    reads a distributed load at the point it is asked, and a line load as
+    its force over the slice's width. The slice's weight carries since this
+    version the mean of the distributed loads over its top, and Skempton's
+    Delta u = B * Delta sigma_v (1954) has to read the Delta sigma_v the
+    column carries: with B = 1 an undrained load leaves sigma'_v where it
+    was, on the slice a load edge crosses too. Zero, exactly, on a slice
+    with no end of a load strictly inside it, where the mean and the
+    midpoint agree."""
+    b_bar = float(getattr(mat, "b_bar", 0.0) or 0.0) if mat is not None else 0.0
+    if b_bar <= 0.0 or dx <= 0.0:
+        return 0.0
+    x_left, x_right = xc - 0.5 * dx, xc + 0.5 * dx
+    loads = [ld for ld in getattr(project, "distributed_loads", None) or []
+             if getattr(ld, "creates_excess_pore_pressure", False)]
+    if not any(x_left < x < x_right for ld in loads
+               for x in (ld.start.x, ld.end.x)):
+        return 0.0
+    ids = {ld.id for ld in loads}
+    mean = {ld.id: f / dx for ld, f in surface_load_on(project, x_left, x_right)
+            if ld.id in ids}
+    mid = {ld.id: q for ld, q in _surface_pressures_at(project, xc)
+           if ld.id in ids}
+    total = 0.0
+    for lid in ids:
+        dq = mean.get(lid, 0.0) - mid.get(lid, 0.0)
+        if load_factors:
+            dq *= load_factors.get(lid, 1.0)
+        total += dq
+    return b_bar * total
 
 
 def _contact_strength(s: Slice, mat: Material) -> float:
@@ -2713,12 +2802,22 @@ def slice_surface(
         # ``weight - loads``, which is not bit for bit the soil weight.
         soil_weight = weight
 
-        _q_parts = _surface_pressures_at(project, xc)
-        q = _summed(_q_parts)
-        weight += q * dx  # add the distributed-load surcharge
-        # v0.1.243 (D226b) -- and what each load put there, by itself.
-        _load_parts = [(_load.id, _action_of(_load), _p * dx, 0.0, 0.0)
-                       for _load, _p in _q_parts if _p]
+        if LOAD_BY_STRETCHES:
+            # v0.1.565 (D538) -- integrated over the slice's top, see
+            # ``surface_load_on``.
+            _q_forces = surface_load_on(project, xl, xr)
+            q_force = _summed(_q_forces)
+            q = q_force / dx if dx > 0.0 else 0.0
+            weight += q_force
+            _load_parts = [(_load.id, _action_of(_load), _f, 0.0, 0.0)
+                           for _load, _f in _q_forces if _f]
+        else:
+            _q_parts = _surface_pressures_at(project, xc)
+            q = _summed(_q_parts)
+            weight += q * dx  # add the distributed-load surcharge
+            # v0.1.243 (D226b) -- and what each load put there, by itself.
+            _load_parts = [(_load.id, _action_of(_load), _p * dx, 0.0, 0.0)
+                           for _load, _p in _q_parts if _p]
 
         # v0.1.75 — line loads. The vertical component joins ``weight``,
         # which is exactly how the distributed surcharge above is

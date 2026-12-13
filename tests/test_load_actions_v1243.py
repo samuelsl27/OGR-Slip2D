@@ -484,8 +484,12 @@ class TestOffAndUntouched:
         finally:
             DF.LOADS_BY_ACTION = saved
         # v0.1.242: the face load × 1.5 in the copy, measured 0.847712.
+        # v0.1.565 (D538): 0.847949, the face load now enters the slice its
+        # end falls in by the part of the top it covers, not all or nothing
+        # by that slice's midpoint (the identity above is what the case is
+        # about, and it holds either way).
         assert _close(off, _fos(_plain_loads(_slope(_face(30.0))))), off
-        assert abs(off - 0.847712) < 1e-6, off
+        assert abs(off - 0.847949) < 1e-6, off
 
     def test_the_users_loads_are_never_touched(self):
         import json
