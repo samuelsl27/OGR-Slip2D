@@ -101,6 +101,31 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+
+def _criterion_v1558(fn):
+    """Solve under the thrust criterion of v0.1.558 (v0.1.559, D492).
+
+    This file tests what the engine does with an INADMISSIBLE inter-slice
+    thrust. Its fixtures are inadmissible because a support's whole force
+    sits on one slice and the faces between that slice and the support's
+    head come out in tension; since v0.1.559 the thrust test reads the soil's
+    share there (``support_integration.HELD_BY_SUPPORT``) and they pass. The
+    machinery under test is still needed for states the bar does not explain,
+    so these solves keep the old test, restored afterwards (rule 5).
+    """
+    import functools
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        from ogr_slip2d import support_integration as _si
+        old = _si.HELD_BY_SUPPORT
+        _si.HELD_BY_SUPPORT = False
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            _si.HELD_BY_SUPPORT = old
+    return wrapper
+
 import contextlib
 import math
 
@@ -179,6 +204,7 @@ def _slices(project, beta_deg=BETA):
     return sl
 
 
+@_criterion_v1558
 def _system(cap, method_id=METHOD):
     """The ``GLESystem`` the METHOD builds, cached.
 
@@ -217,6 +243,7 @@ def _system(cap, method_id=METHOD):
     return system
 
 
+@_criterion_v1558
 def _closed_form(cap):
     """The wedge, from geometry and the model's own support terms.
 
@@ -245,6 +272,7 @@ def _closed_form(cap):
     return (num + t_pas) / (W * math.sin(a) - t_act)
 
 
+@_criterion_v1558
 def _result(cap, method_id=METHOD):
     from ogr_slip2d.methods.base import method_registry
     project = _anchored(cap)
@@ -253,6 +281,7 @@ def _result(cap, method_id=METHOD):
             project, _plane(), _slices(project))
 
 
+@_criterion_v1558
 def _grid(method_id=METHOD):
     from ogr_slip2d.methods.base import method_registry
     m = method_registry()[method_id](tolerance=TIGHT, max_iterations=MAX_IT)
@@ -284,6 +313,7 @@ def _no_edge_recovery():
         interslice.LAMBDA_EDGE_RECOVERY = keep
 
 
+@_criterion_v1558
 def _nodos(cap, method_id=METHOD):
     """The grid, node by node: ``(λ, F_f, F_m, Σ E interior, admissible)``.
 
@@ -325,6 +355,7 @@ def _cruce(f, lo, hi, pasos=60):
     return 0.5 * (lo + hi)
 
 
+@_criterion_v1558
 def _lam_g(cap):
     system = _system(cap)
     nodos = _nodos(cap)
@@ -342,6 +373,7 @@ def _lam_g(cap):
     return _cruce(g, par[0]["lam"], par[1]["lam"])
 
 
+@_criterion_v1558
 def _lam_e(cap):
     system = _system(cap)
     nodos = _nodos(cap)
@@ -483,6 +515,7 @@ class TestWhatItDoesNotTouch:
               "lambdas_lost_to_stall", "lambdas_lost_to_inadmissible",
               "lambdas_rescued", "thrust_admissible")
 
+    @_criterion_v1558
     def _par(self, cap, method_id=METHOD):
         con = _result(cap, method_id)
         with _no_edge_recovery():

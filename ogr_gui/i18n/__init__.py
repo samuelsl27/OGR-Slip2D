@@ -5661,6 +5661,16 @@ _DICTS: dict[str, dict[str, str]] = {
             'dovelas la resuelva: su factor de seguridad depende de ese '
             'número. Se calculó con {num_slices} dovelas. Repite el cálculo '
             'con más y compara antes de darlo por bueno.',
+        'A lower surface was found but is inadmissible: {low:.4f} on the '
+        'mass from x = {x0:g} to {x1:g}, against the {crit:.4f} published, '
+        'which is the lowest admissible one. It fails an admissibility '
+        'check (see its notes); the reference publishes the lowest surface '
+        'whatever its admissibility.':
+            'Hay una superficie más baja, pero es inadmisible: {low:.4f} en la '
+            'masa de x = {x0:g} a {x1:g}, frente al {crit:.4f} publicado, que '
+            'es el mínimo admisible. No pasa una comprobación de '
+            'admisibilidad (ver sus avisos); la referencia publica la '
+            'superficie más baja sea cual sea su admisibilidad.',
         'The critical centre lies on the edge of the search grid ({edges}; '
         'grid x {x0:g} to {x1:g}, y {y0:g} to {y1:g}). A minimum on the '
         'boundary is the best of what was searched, not necessarily the '

@@ -354,7 +354,7 @@ class GLEMorgensternPrice(LEMMethod):
             # pass produced the sample. See
             # ``interslice.THRUST_FLAG_FROM_STATE``.
             estado_inadmisible = (force is None
-                                  or not thrust_is_admissible(force))
+                                  or not thrust_is_admissible(force, system.thrust_exempt))
             flag_inadmisible = (estado_inadmisible
                                 if interslice.THRUST_FLAG_FROM_STATE
                                 else inadmissible)
@@ -381,7 +381,7 @@ class GLEMorgensternPrice(LEMMethod):
                     # all, see ``Spencer.compute_fos``.
                     "thrust_admissible": not estado_inadmisible,
                     # v0.1.185 (D155) — see ``interslice.thrust_margin``.
-                    "thrust_margin": thrust_margin(force),
+                    "thrust_margin": thrust_margin(force, system.thrust_exempt),
                     "slide_sign": slide_sign,
                     # v0.1.189 (D112) -- the sign the denominator of
                     # ``interslice.py`` carried. It equals
@@ -551,7 +551,7 @@ class GLEMorgensternPrice(LEMMethod):
         driving = driving_shear_forces(slices, kh, kv, slide_sign)
         # v0.1.106 — see ``Spencer.compute_fos``: the flag is a property of
         # the state returned, not of the pass that found it.
-        inadmissible = force is None or not thrust_is_admissible(force)
+        inadmissible = force is None or not thrust_is_admissible(force, system.thrust_exempt)
         result = LEMResult(
             fos=0.5 * (ff_final + fm_final),
             converged=converged,
@@ -580,7 +580,7 @@ class GLEMorgensternPrice(LEMMethod):
                 "lambda": lam_lo,
                 "thrust_admissible": not inadmissible,
                 # v0.1.185 (D155) — see ``interslice.thrust_margin``.
-                "thrust_margin": thrust_margin(force),
+                "thrust_margin": thrust_margin(force, system.thrust_exempt),
                 "slide_sign": slide_sign,
                 # v0.1.189 (D112) -- the sign the denominator of
                 # ``interslice.py`` carried. It equals

@@ -616,6 +616,45 @@ class SearchResult:
         return best
 
     @property
+    def critical_any(self) -> Optional[LEMResult]:
+        """The lowest valid surface WHATEVER its admissibility: the
+        population of ``critical`` plus the inadmissible masses that
+        ``_best_of_masses`` passed over in favour of an admissible mass of
+        the same surface.
+
+        v0.1.559 (D492). ``critical`` prefers an admissible surface to a
+        lower inadmissible one (D374), which is the engine's answer, and the
+        reference publishes the lowest whatever its stress state (its
+        Tensile Stress Check is off by default). Both are kept so that the
+        run can say when they differ and the reader can see the other one.
+        Same objective as ``critical``.
+        """
+        pool = []
+        for r in self.all_evaluations():
+            if r.is_valid:
+                pool.append(r)
+                alt = getattr(r, "lower_inadmissible", None)
+                if alt is not None and alt.is_valid:
+                    pool.append(alt)
+        if not pool:
+            return None
+        return min(pool, key=self.score)
+
+    @property
+    def lower_inadmissible_critical(self) -> Optional[LEMResult]:
+        """``critical_any`` when it is inadmissible and below ``critical``,
+        else None: the surface the run warns about (v0.1.559, D492)."""
+        crit = self.critical
+        low = self.critical_any
+        if crit is None or low is None or low is crit:
+            return None
+        if getattr(low, "admissible", True):
+            return None
+        if not self.score(low) < self.score(crit):
+            return None
+        return low
+
+    @property
     def total_count(self) -> int:
         """Every surface the search GENERATED, valid or not.
 
@@ -1788,6 +1827,7 @@ class BaseSearch(ABC):
         definition, so it is asked after them and before the solve.
         """
         best: Optional[LEMResult] = None
+        lowest: Optional[LEMResult] = None
         # v0.1.261 (D263) — whether a piece of this surface fell to the
         # Slope Limits, for the count below.
         limits_refused = False
@@ -1943,6 +1983,12 @@ class BaseSearch(ABC):
                     res = self._analyse(project, trial, slices)
                 if res is None:
                     continue
+                # v0.1.559 (D492) -- the lowest valid mass whatever its
+                # admissibility, so a lower inadmissible mass passed over
+                # below can still be reported (``SearchResult.critical_any``).
+                if res.is_valid and (lowest is None or self.score(res)
+                                     < self.score(lowest)):
+                    lowest = res
                 if best is None:
                     best = res
                 elif res.is_valid and (criticality_key(res, self.score)
@@ -1951,6 +1997,12 @@ class BaseSearch(ABC):
                     # mass beats a lower inadmissible one. An invalid
                     # one still never replaces what is there.
                     best = res
+        if (best is not None and lowest is not None and lowest is not best
+                and not getattr(lowest, "admissible", True)
+                and self.score(lowest) < self.score(best)):
+            # v0.1.559 (D492) -- kept on the mass that was published, not in
+            # the population: a circle is still one surface (D374)
+            best.lower_inadmissible = lowest
         if best is None and steep_refused:
             # v0.1.446 (D403) — said until now only in the run's note, so
             # the door of one surface said it "does not cut the model" and a

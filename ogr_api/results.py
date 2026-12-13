@@ -343,6 +343,11 @@ def search_summary(method_id: str, search_result, factor_report=None,
     if source is not None and getattr(search_result, "crossed",
                                       None) is crit:
         out["crossed_from"] = source
+    # v0.1.559 (D492) -- the lowest surface of the run when it is
+    # inadmissible and was passed over for ``critical``: said only then
+    low = getattr(search_result, "lower_inadmissible_critical", None)
+    if low is not None:
+        out["lowest_inadmissible"] = summary_in_search(search_result, low)
     minima = getattr(search_result, "minima", None) or []
     if minima:
         out["minima"] = [lem_summary(m) for m in minima[:10]]

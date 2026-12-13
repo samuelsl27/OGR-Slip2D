@@ -113,6 +113,31 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+
+def _criterion_v1558(fn):
+    """Solve under the thrust criterion of v0.1.558 (v0.1.559, D492).
+
+    This file tests what the engine does with an INADMISSIBLE inter-slice
+    thrust. Its fixtures are inadmissible because a support's whole force
+    sits on one slice and the faces between that slice and the support's
+    head come out in tension; since v0.1.559 the thrust test reads the soil's
+    share there (``support_integration.HELD_BY_SUPPORT``) and they pass. The
+    machinery under test is still needed for states the bar does not explain,
+    so these solves keep the old test, restored afterwards (rule 5).
+    """
+    import functools
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        from ogr_slip2d import support_integration as _si
+        old = _si.HELD_BY_SUPPORT
+        _si.HELD_BY_SUPPORT = False
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            _si.HELD_BY_SUPPORT = old
+    return wrapper
+
 import contextlib
 import math
 
@@ -210,6 +235,7 @@ def _witness_class():
     return _Witness
 
 
+@_criterion_v1558
 def _solve(clase, project=None):
     """Run ``compute_fos`` and hand back ``(result, system)``.
 
@@ -236,12 +262,14 @@ def _solve(clase, project=None):
     return res, (cap[0] if cap else None)
 
 
+@_criterion_v1558
 def _witness():
     if "w" not in _CACHE:
         _CACHE["w"] = _solve(_witness_class())
     return _CACHE["w"]
 
 
+@_criterion_v1558
 def _state_rule(system, res):
     """``thrust_is_admissible`` asked at the λ the result publishes.
 
@@ -257,6 +285,7 @@ def _state_rule(system, res):
     return None if force is None else thrust_is_admissible(force)
 
 
+@_criterion_v1558
 @contextlib.contextmanager
 def _flag_from_pass():
     """The reserve flag of 0.1.184: derived from which PASS produced it.
@@ -335,6 +364,7 @@ def _reinforced(capacity, layers=4, phi=20.0, cohesion=8.0):
     return p
 
 
+@_criterion_v1558
 def _solve_circle(method_id, capacity, phi=20.0, cohesion=8.0):
     from ogr_slip2d.methods.base import method_registry
     from ogr_slip2d.slicer import slice_surface
@@ -407,6 +437,7 @@ class TestWhyTheWitnessIsNotSpencers:
     a measured statement with its reason attached rather than a gap.
     """
 
+    @_criterion_v1558
     def _sum_e(self, method_id, lam):
         from ogr_slip2d.interslice import GLESystem, branch_budget
         from ogr_slip2d.methods.gle import GLEMorgensternPrice

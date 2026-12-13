@@ -302,6 +302,13 @@ class SupportTerms:
     #: couples of the supports that act on it. Empty when every couple is
     #: zero, which is every support that acts at its own crossing.
     slice_couple: list = field(default_factory=list)
+    #: v0.1.559 (D492) -- ``((k, h), ...)``: the interior slice boundaries
+    #: (slice order: ``k`` is the face between slices ``k-1`` and ``k``) that
+    #: a support's bar crosses between the point where it crosses the slip
+    #: surface and its head, when the head is on the sliding mass's side, and
+    #: ``h`` the horizontal force the bars carry across that face, positive
+    #: against the sliding. See ``HELD_BY_SUPPORT``.
+    held_boundaries: tuple = ()
 
     def total_active_t(self) -> float:
         """The ACTIVE tangential force on the bases, for FORCE equilibrium.
@@ -446,6 +453,72 @@ def _failure_text(failures) -> str:
                                   for sid, why in failures], sep="; ",
                                  refs=[(sid, str(why))
                                        for sid, why in failures]))
+
+
+#: v0.1.559 (D492) -- the inter-slice thrust test does not count the faces a
+#: support's bar holds. The engine puts the whole force of a support on the
+#: ONE slice whose base it crosses, as the reference does with its default
+#: ("Apply Support Forces to Interslice Boundaries" off: "the support force is
+#: only applied at the intersection point of the slip surface and the support
+#: (i.e. on the base of a single slice)"; off in all 290 originals of the
+#: bank's manual 02). The slices between that point and the plate at the
+#: face then hang from the force concentrated on that one slice, and their
+#: faces come out in tension: that tension is carried by the bar, which runs
+#: through them, and says nothing about whether the SOIL is pulled apart. On
+#: the reference's critical circle of bank problem 059 (slope 5, one active
+#: tieback from the face at (0, 12)), Spencer's mass from x = 0 to 12.58 had
+#: E < 0 on the 18 faces between the face and the slice of the anchor and a
+#: jump of +9932 on that slice, margin -0.42: inadmissible, and the search
+#: published another mass of the same circle at 0.9758 against the 0.5958 of
+#: the reference, whose F_f(lambda) and F_m(lambda) OGR reproduces to 0.05 %.
+#: So the thrust test reads, on those faces, the SOIL's normal force: the
+#: inter-slice thrust plus the horizontal force the bar carries across the
+#: face (the plate pushes the face in and the bar pulls the anchor slice, so
+#: the soil between is compressed by it). Only the faces strictly between the
+#: crossing and the head, on a support whose head lies on the mass's side of
+#: the slip surface: a bolt drawn into the stable ground holds nothing there.
+#: Leaving those faces out of the test instead was tried and rejected: it lets
+#: spurious lambda roots through (bank 085 active non-circular, Spencer
+#: 1.6586 -> 2.2566 against the reference's 1.6736). A module switch, read at
+#: call time, for the A/B.
+HELD_BY_SUPPORT = True
+
+
+def _held_boundaries(project, s_list, effects, slide_sign) -> tuple:
+    """``((k, h), ...)``: the interior boundaries (slice order) a support's
+    bar crosses between the slip surface and its head, and the horizontal
+    force it carries across each, positive against the sliding; see
+    ``HELD_BY_SUPPORT`` (v0.1.559, D492)."""
+    n = len(s_list)
+    if n < 2 or not effects:
+        return ()
+    by_id = {getattr(s, "id", None): s for s in (project.supports or [])}
+    x0, x1 = s_list[0].base_x_left, s_list[-1].base_x_right
+    width = max(x1 - x0, 1e-12)
+    tol = 1e-9 * width
+    edges = [s_list[k].base_x_left for k in range(1, n)]
+    held: dict = {}
+    for eff in effects:
+        sup = by_id.get(eff.support_id)
+        if sup is None:
+            continue
+        hx, hy = sup.head.x, sup.head.y
+        # The head on the sliding mass's side of the slip surface, measured
+        # at the crossing with the surface's own slope there, as
+        # ``reversed_support_notes`` does: a bolt drawn into the stable
+        # ground holds nothing between the surface and its head.
+        slope = _slip_tangent_at_x(s_list, eff.intersection_x)
+        if slope is None or _side_of_slip(hx, hy, eff.intersection_x,
+                                          eff.intersection_y, slope) <= tol:
+            continue
+        # The downslope tangent is -slide_sign*(cos a, sin a), so a force's
+        # horizontal part resists the sliding with the sign of slide_sign.
+        h = slide_sign * eff.force_h
+        lo, hi = sorted((eff.intersection_x, hx))
+        for k, xk in enumerate(edges, start=1):
+            if lo + tol < xk < hi - tol:
+                held[k] = held.get(k, 0.0) + h
+    return tuple(sorted(held.items()))
 
 
 def resolve_support_terms(
@@ -706,7 +779,10 @@ def resolve_support_terms(
                         moment_passive=moment_passive,
                         normal_couple=normal_couple,
                         slice_couple=(slice_couple if any(slice_couple)
-                                      else []))
+                                      else []),
+                        held_boundaries=(_held_boundaries(project, s_list,
+                                                          effects, slide_sign)
+                                         if HELD_BY_SUPPORT else ()))
 
 
 def support_failure_details(sup: "SupportTerms", details=None) -> dict:

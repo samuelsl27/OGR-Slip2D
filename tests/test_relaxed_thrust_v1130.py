@@ -49,6 +49,31 @@ are covered here so the two never get merged again.
 """
 from __future__ import annotations
 
+
+def _criterion_v1558(fn):
+    """Solve under the thrust criterion of v0.1.558 (v0.1.559, D492).
+
+    This file tests what the engine does with an INADMISSIBLE inter-slice
+    thrust. Its fixtures are inadmissible because a support's whole force
+    sits on one slice and the faces between that slice and the support's
+    head come out in tension; since v0.1.559 the thrust test reads the soil's
+    share there (``support_integration.HELD_BY_SUPPORT``) and they pass. The
+    machinery under test is still needed for states the bar does not explain,
+    so these solves keep the old test, restored afterwards (rule 5).
+    """
+    import functools
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        from ogr_slip2d import support_integration as _si
+        old = _si.HELD_BY_SUPPORT
+        _si.HELD_BY_SUPPORT = False
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            _si.HELD_BY_SUPPORT = old
+    return wrapper
+
 H, TOE, CREST = 12.0, 30.0, 50.0
 
 #: Four passive layers at 200 kN each. Swept for, not guessed: this is the
@@ -112,6 +137,7 @@ def _circle():
     return SlipCircle(centre_x=38.0, centre_y=26.0, radius=20.0)
 
 
+@_criterion_v1558
 def _solve(method_id, project, num_slices=25):
     from ogr_slip2d.methods.base import method_registry
     from ogr_slip2d.slicer import slice_surface
@@ -262,6 +288,7 @@ class TestItMovesNoFactorOfSafety:
     veto" means.
     """
 
+    @_criterion_v1558
     def _run(self):
         from ogr_slip2d.methods.base import method_registry
         from ogr_slip2d.search import GridSearch

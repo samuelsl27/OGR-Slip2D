@@ -1895,7 +1895,7 @@ def recover_thrust_edge(samples, rejected):
 
 
 # ----------------------------------------------------------------------
-def thrust_is_admissible(state: BranchState) -> bool:
+def thrust_is_admissible(state: BranchState, exempt=()) -> bool:
     """Is the inter-slice thrust of this state a stress state soil can hold?
 
     ``E`` is the NORMAL force on a vertical face between two slices, positive
@@ -1955,14 +1955,27 @@ def thrust_is_admissible(state: BranchState) -> bool:
             20(4), 661-672 — on multiple and spurious roots of the GLE system
             and on rejecting them by the sign of the inter-slice forces.
     """
-    interior = state.boundary_e[1:-1]
+    interior = _interior_thrust(state, exempt)
     if not interior:
         return True
     return math.fsum(interior) > 0.0
 
 
+def _interior_thrust(state, held=()) -> list:
+    """The interior boundary thrusts of ``state`` as the SOIL carries them:
+    on a face a support's bar holds (``held``, marching-order index of
+    ``boundary_e`` -> the horizontal force of the bar across it) the bar's
+    force is added back (v0.1.559, D492; see
+    ``support_integration.HELD_BY_SUPPORT``)."""
+    e = state.boundary_e
+    if not held:
+        return list(e[1:-1])
+    return [v + held.get(k, 0.0) for k, v in enumerate(e)
+            if 0 < k < len(e) - 1]
+
+
 # ----------------------------------------------------------------------
-def thrust_margin(state) -> Optional[float]:
+def thrust_margin(state, exempt=()) -> Optional[float]:
     """How far the interior thrust is from the sign change, as a fraction.
 
     ``thrust_is_admissible`` answers a yes/no on the sign of the resultant,
@@ -1994,7 +2007,7 @@ def thrust_margin(state) -> Optional[float]:
     """
     if state is None:
         return None
-    interior = state.boundary_e[1:-1]
+    interior = _interior_thrust(state, exempt)
     escala = math.fsum(abs(v) for v in interior)
     if not interior or escala <= 0.0:
         return None
@@ -2130,6 +2143,7 @@ class GLESystem:
 
     __slots__ = ("rows", "forces", "s_list", "shape", "order", "reversed_",
                  "tolerance", "initial_fos", "max_passes", "strict",
+                 "thrust_exempt",
                  "n_thrust_rejected", "thrust_rejected_pairs",
                  "n_passes_exhausted",
                  "n_thrust_overflow", "n_stalled", "n_rescued",
@@ -2159,6 +2173,14 @@ class GLESystem:
         # ``rows`` order, and boundary k of the reversed march is boundary
         # n − k of the slicer.
         self.shape = list(reversed(shape)) if self.reversed_ else list(shape)
+        # v0.1.559 (D492) -- the faces a support's bar holds, in MARCHING
+        # order, with the horizontal force it carries across each: the
+        # thrust test reads the soil's share there (see
+        # ``support_integration.HELD_BY_SUPPORT``).
+        n_sl = len(self.s_list)
+        held = tuple(getattr(sup, "held_boundaries", ()) or ()) if sup else ()
+        self.thrust_exempt = {((n_sl - k) if self.reversed_ else k): h
+                              for k, h in held}
         self.tolerance = tolerance
         self.initial_fos = initial_fos
         #: v0.1.173 (D117) — the pass budget every branch of THIS system is
@@ -2545,7 +2567,7 @@ class GLESystem:
             self.n_rescued += 1
         if force.retried:
             self.n_retried += 1
-        if not thrust_is_admissible(force):
+        if not thrust_is_admissible(force, self.thrust_exempt):
             self.n_thrust_rejected += 1
             # v0.1.182 (D149) — kept rather than discarded. Recorded BEFORE
             # the ``strict`` test so the dict means the same thing on both

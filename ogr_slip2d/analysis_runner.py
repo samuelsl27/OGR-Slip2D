@@ -1848,6 +1848,27 @@ def zero_strength_note(result) -> list[str]:
 _GRID_EDGE_REL_TOL = 1e-6
 
 
+def lower_inadmissible_note(result) -> list[str]:
+    """Say so when the lowest surface of the run is inadmissible and a
+    higher admissible one was published (v0.1.559, D492).
+
+    ``SearchResult.critical`` prefers an admissible surface (D374); the
+    reference publishes the lowest whatever its stress state. Reporting
+    only: the published surface does not change, and
+    ``SearchResult.critical_any`` holds the other one.
+    """
+    low = getattr(result, "lower_inadmissible_critical", None)
+    crit = getattr(result, "critical", None)
+    if low is None or crit is None or low.fos is None or crit.fos is None:
+        return []
+    sl = getattr(low, "slices", None)
+    s_list = getattr(sl, "slices", None) or []
+    if not s_list:
+        return []
+    return [_mnote(MN.LOWER_INADMISSIBLE, low=low.fos, crit=crit.fos,
+                   x0=s_list[0].base_x_left, x1=s_list[-1].base_x_right)]
+
+
 def grid_edge_note(search, result) -> list[str]:
     """Warn when the critical centre came off the edge of the grid.
 
@@ -2667,6 +2688,13 @@ def run_analysis(project, method_ids=None,
                 line = method_note(mid, note)
                 if line not in warnings:
                     warnings.append(line)
+        # v0.1.559 (D492) — and whether a lower surface was passed over for
+        # being inadmissible: the run publishes the lowest admissible one,
+        # and says so when the lowest of all is another.
+        for note in lower_inadmissible_note(results[mid]):
+            line = method_note(mid, note)
+            if line not in warnings:
+                warnings.append(line)
         # v0.1.102 — and once per method, whether the answer came off the
         # boundary of the region that was searched at all.
         for note in grid_edge_note(search, results[mid]):

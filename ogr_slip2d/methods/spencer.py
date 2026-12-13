@@ -287,7 +287,7 @@ class Spencer(LEMMethod):
             # winner can perfectly well be admissible. See
             # ``interslice.THRUST_FLAG_FROM_STATE``.
             estado_inadmisible = (force is None
-                                  or not thrust_is_admissible(force))
+                                  or not thrust_is_admissible(force, system.thrust_exempt))
             flag_inadmisible = (estado_inadmisible
                                 if interslice.THRUST_FLAG_FROM_STATE
                                 else inadmissible)
@@ -323,7 +323,7 @@ class Spencer(LEMMethod):
                     # v0.1.185 (D155) — and how far that verdict is from
                     # flipping, which the boolean cannot say. See
                     # ``interslice.thrust_margin``.
-                    "thrust_margin": thrust_margin(force),
+                    "thrust_margin": thrust_margin(force, system.thrust_exempt),
                     "slide_sign": slide_sign,
                     # v0.1.189 (D112) -- the sign the denominator of
                     # ``interslice.py`` carried. It equals
@@ -533,7 +533,7 @@ class Spencer(LEMMethod):
         # from which pass produced it. A bisection can land on a lambda its
         # bracketing samples did not share, so "the strict pass found this"
         # is not the same claim as "this answer is admissible".
-        inadmissible = force is None or not thrust_is_admissible(force)
+        inadmissible = force is None or not thrust_is_admissible(force, system.thrust_exempt)
         result = LEMResult(
             fos=0.5 * (ff_final + fm_final),
             converged=converged,
@@ -578,7 +578,7 @@ class Spencer(LEMMethod):
                 # v0.1.185 (D155) — written in BOTH exits so that a reader of
                 # ``details`` never has to know which one produced them. See
                 # ``interslice.thrust_margin``.
-                "thrust_margin": thrust_margin(force),
+                "thrust_margin": thrust_margin(force, system.thrust_exempt),
                 "slide_sign": slide_sign,
                 # v0.1.189 (D112) -- the sign the denominator of
                 # ``interslice.py`` carried. It equals

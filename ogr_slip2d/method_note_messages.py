@@ -79,6 +79,7 @@ M_ALPHA_ADVICE_MOMENT = "method.m_alpha_advice_moment"
 M_ALPHA_ADVICE_UNKNOWN = "method.m_alpha_advice_unknown"
 ZERO_STRENGTH = "method.zero_strength"
 GRID_EDGE = "method.grid_edge"
+LOWER_INADMISSIBLE = "method.lower_inadmissible"
 
 # --- the seismic modes ------------------------------------------------------
 SEISMIC_KH_REPLACED = "method.seismic_kh_replaced"
@@ -435,6 +436,12 @@ METHOD_NOTES = {s.code: s for s in (
                 one="{n} slice entered with zero shear strength (slice "
                     "{shown}" + _ZERO_TAIL + "that base.",
                 count="n"),
+    MessageSpec(LOWER_INADMISSIBLE,
+                "A lower surface was found but is inadmissible: {low:.4f} on "
+                "the mass from x = {x0:g} to {x1:g}, against the {crit:.4f} "
+                "published, which is the lowest admissible one. It fails an "
+                "admissibility check (see its notes); the reference "
+                "publishes the lowest surface whatever its admissibility."),
     MessageSpec(GRID_EDGE,
                 "The critical centre lies on the edge of the search grid "
                 "({edges}; grid x {x0:g} to {x1:g}, y {y0:g} to {y1:g}). A "
