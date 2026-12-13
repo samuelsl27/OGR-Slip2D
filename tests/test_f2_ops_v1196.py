@@ -52,6 +52,26 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 import test_anchored_wedge_root_v1177 as W  # noqa: E402
 
+
+def _no_tension_floor(test):
+    """v0.1.561 (D536) -- the anchored wedge is Coulomb's RIGID wedge, where a
+    base in tension is paid for by the rest of the plane; Janbu's march has
+    one slice with a negative strength there, which the floor of
+    ``methods.base.ZERO_STRENGTH_IN_TENSION`` sets to zero (1.3 % at 35
+    degrees). The closed form is the method's without it."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
 _SOIL = {"model": "mohr_coulomb",
          "params": {"cohesion": 3.0, "friction_angle": 19.6}}
 _SLOPE = [[20, 20], [70, 20], [70, 35], [50, 35], [30, 25], [20, 25]]
@@ -139,6 +159,7 @@ class TestTheWedgeThroughTheOperations:
     CELLS = [("active", 35.0), ("active", 40.0), ("passive", 35.0),
              ("passive", 40.0), ("active", 45.0)]
 
+    @_no_tension_floor
     def test_the_anchored_wedge_is_coulomb(self):
         from ogr_api import call
         from ogr_core.support import ForceApplication
@@ -178,6 +199,7 @@ class TestTheWedgeThroughTheOperations:
         finally:
             ws.shutdown()
 
+    @_no_tension_floor
     def test_janbu_reaches_it_on_every_plane(self):
         # Force equilibrium alone: no lambda to find, so no cell is spared.
         from ogr_api import call

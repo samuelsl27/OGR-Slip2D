@@ -347,7 +347,13 @@ class TestBBarMovesTheNumber:
         # failed to converge.
         solved = [b for b in (1.0, 0.5, 0.25)
                   if _fos(_slope(final_y=50.0, b_bar=b)) is not None]
-        assert solved == [1.0, 0.5], (
+        # v0.1.561 (D536) -- and B̄ = 0.25 too. The negative factor above was
+        # the excess pore pressure leaving bases with a NEGATIVE strength
+        # (c l + (N - u l) tan phi < 0) that Bishop summed as such; with the
+        # floor of ``methods.base.ZERO_STRENGTH_IN_TENSION`` those bases
+        # resist nothing and the three come out in order, 1.5710, 0.7482
+        # and 0.4068, all below the full reservoir's 2.5809.
+        assert solved == [1.0, 0.5, 0.25], (
             f"the set of B̄ that yield a factor of safety has moved: {solved}")
 
     def test_a_freely_draining_material_retains_no_excess(self):

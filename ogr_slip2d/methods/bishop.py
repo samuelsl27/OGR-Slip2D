@@ -45,6 +45,7 @@ from .. import messages as msg
 from ..external_forces import seismic_vertical_load, slice_forces
 from ..slicer import Slice, Slices
 from ..surface import SlipCircle, SurfaceProtocol
+from . import base as _base
 from .base import (
     REASON_ACTIVE_SUPPORT_EXCEEDS_DRIVING,
     REASON_M_ALPHA_COLLAPSED,
@@ -191,6 +192,9 @@ class BishopSimplified(LEMMethod):
         # v0.1.213 (D84) -- the slices of the LAST pass that entered with no
         # strength because their estimate was clipped; see ``_zero_strength``.
         zero: list[int] = []
+        # v0.1.561 (D536) -- the slices of the LAST pass whose strength was
+        # floored at zero; see ``_floored_term``.
+        floored: list[int] = []
         for it in range(1, self.max_iterations + 1):
             iterations = it
             forces = []
@@ -202,6 +206,7 @@ class BishopSimplified(LEMMethod):
             sigma_load = [0.0] * len(s_list) if sup.present else None
             support_force = [None] * len(s_list) if sup.present else None
             zero = []
+            floored = []
             for i_s, s in enumerate(s_list):
                 row = rows[i_s]
                 if row is not None:
@@ -222,6 +227,10 @@ class BishopSimplified(LEMMethod):
                                           value=m_alpha, slice=s.index),
                             reason=REASON_M_ALPHA_COLLAPSED)
                     q = num / m_alpha
+                    if (q < 0.0 and m_alpha > 0.0
+                            and _base.ZERO_STRENGTH_IN_TENSION):
+                        q = 0.0
+                        floored.append(i_s)
                     normal = (w_n - (q / fos) * sin_a) / max_cos
                     forces.append(f)
                     weights.append(w)
@@ -286,6 +295,12 @@ class BishopSimplified(LEMMethod):
                 num = (c * s.width
                        + (w_n - s.pore_pressure * s.width) * tan_phi)
                 q = num / m_alpha
+                # v0.1.561 (D536) -- a base strength that would be negative
+                # is zero; see ``_floored_term``.
+                if (q < 0.0 and m_alpha > 0.0
+                        and _base.ZERO_STRENGTH_IN_TENSION):
+                    q = 0.0
+                    floored.append(i_s)
                 # N from the slice's own vertical equilibrium, the same one
                 # m_alpha comes from. On a circle this force points at the
                 # centre and takes no moment; on a polyline it does, and the
@@ -415,7 +430,7 @@ class BishopSimplified(LEMMethod):
             base_forces_no_interslice_shear(
                 s_list, kh, kv, slide_sign, fos,
                 envelope_stress=self._envelope_stress,
-                support_load=sigma_load))
+                support_load=sigma_load, zero_shear=floored))
 
         return LEMResult(
             fos=fos, converged=converged, iterations=iterations,
@@ -457,6 +472,9 @@ class BishopSimplified(LEMMethod):
                 # v0.1.213 (D84) -- read by
                 # ``analysis_runner.zero_strength_note``.
                 "zero_strength_slices": zero,
+                # v0.1.561 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
+                "tension_floor": _base.ZERO_STRENGTH_IN_TENSION,
+                "tension_zero_strength": sorted(floored),
             }),
             **({} if converged else msg.failure(msg.NOT_CONVERGED)),
             reason="" if converged else REASON_NOT_CONVERGED,
@@ -598,6 +616,7 @@ class BishopSimplified(LEMMethod):
         support_force = None   # v0.1.221 (D212), as sigma_load
         # v0.1.213 (D84) -- as in ``_general_moment_fos``.
         zero: list[int] = []
+        floored: list[int] = []   # v0.1.561 (D536), as ``zero``
         imposed = self._imposed_reader()
         memo: dict = {}   # v0.1.384 (V6): what the passes of this solve share
         for it in range(1, self.max_iterations + 1):
@@ -609,6 +628,7 @@ class BishopSimplified(LEMMethod):
                                     imposed, memo=memo)
             sigma_load, zero = pas.sigma_load, pas.zero
             support_force = pas.support_force
+            floored = pas.floored
             if pas.collapsed is not None:
                 index, m_alpha = pas.collapsed
                 return LEMResult(
@@ -676,7 +696,7 @@ class BishopSimplified(LEMMethod):
         normals, shears, strengths = base_forces_no_interslice_shear(
             s_list, kh, kv, slide_sign, fos,
             envelope_stress=self._envelope_stress,
-            support_load=sigma_load)
+            support_load=sigma_load, zero_shear=floored)
 
         return LEMResult(
             fos=fos,
@@ -712,6 +732,9 @@ class BishopSimplified(LEMMethod):
                 "support_moment": support_moments(sup, s_list),
                 # v0.1.213 (D84) -- see the non-circular exit.
                 "zero_strength_slices": zero,
+                # v0.1.561 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
+                "tension_floor": _base.ZERO_STRENGTH_IN_TENSION,
+                "tension_zero_strength": sorted(floored),
             }),
         )
 
@@ -874,6 +897,20 @@ def circle_driving_sum(slices, circle, kh: float, kv: float,
     return driving_no_support, denominator
 
 
+def _floored_term(num: float, den: float, i_s: int, out) -> float:
+    """One slice's term ``num / den`` of :func:`x0_resisting_pass`, which is
+    its base strength ``c*l + (N - u*l)*tan phi`` (over cos a for Janbu),
+    floored at zero when it would be negative (v0.1.561, D536; see
+    ``base.ZERO_STRENGTH_IN_TENSION``). Only where the denominator is
+    positive: with m_alpha < 0 the quotient's sign says nothing about the
+    strength's, and the m-alpha check is what speaks for that slice."""
+    q = num / den
+    if q < 0.0 and den > 0.0 and _base.ZERO_STRENGTH_IN_TENSION:
+        out.floored.append(i_s)
+        return 0.0
+    return q
+
+
 @dataclass(slots=True)
 class X0Pass:
     """One pass of :func:`x0_resisting_pass` (v0.1.220, D210)."""
@@ -895,6 +932,10 @@ class X0Pass:
     #: ``(slice index, denominator)`` when a denominator vanished; the sum
     #: is then incomplete, and each caller says so in its own words.
     collapsed: Optional[tuple] = None
+    #: v0.1.561 (D536) -- the slices whose term was negative, a base whose
+    #: strength c*l + (N - u*l)*tan phi would be negative, and was taken as
+    #: zero (``base.ZERO_STRENGTH_IN_TENSION``).
+    floored: list = field(default_factory=list)
 
 
 def x0_resisting_pass(slices, kh: float, kv: float, slide_sign: float, sup,
@@ -963,7 +1004,7 @@ def x0_resisting_pass(slices, kh: float, kv: float, slide_sign: float, sup,
                 out.collapsed = (s.index, den)
                 out.total = total
                 return out
-            total += num / den
+            total += _floored_term(num, den, i_s, out)
             continue
         # v0.1.61 — the base normal follows from the VERTICAL
         # equilibrium of the slice, so it carries the ponded-water
@@ -1027,7 +1068,7 @@ def x0_resisting_pass(slices, kh: float, kv: float, slide_sign: float, sup,
         num = c * b + (W_eff - s.pore_pressure * b) * tan_phi
         if rows is not None and not (sup.present and sup.t_passive[i_s]):
             rows[i_s] = (num, trig, mob, flagged, load, force)
-        total += num / den
+        total += _floored_term(num, den, i_s, out)
     out.total = total
     return out
 
@@ -1049,6 +1090,7 @@ def base_forces_no_interslice_shear(
     fos: float,
     envelope_stress: Optional[list] = None,
     support_load: Optional[list] = None,
+    zero_shear=(),
 ) -> tuple[list[float], list[float], list[float]]:
     """Per-slice base normal, driving shear and available strength, with X = 0.
 
@@ -1091,6 +1133,11 @@ def base_forces_no_interslice_shear(
     ``N/l - u`` = 12.83 kPa where the method's own normal gives 32.35. The
     driving column keeps the soil's ``W*sin(alpha)``: the support's
     tangential effect is in the method's own terms, not in a slice's shear.
+
+    ``zero_shear`` (v0.1.561, D536) are the slices the method solved with
+    no strength on the base because it would have been negative
+    (``base.ZERO_STRENGTH_IN_TENSION``): their N is the vertical equilibrium
+    with no base shear, ``W / cos(alpha)``, and their strength 0.
 
     References: Bishop, A.W. (1955), Geotechnique 5(1), 7-17; Janbu, N.
     (1954, 1973).
@@ -1186,6 +1233,9 @@ def base_forces_no_interslice_shear(
         c_rep, tan_phi_rep = BishopSimplified._local_c_phi(
             s, s.material, sigma_eff)
         tau = max(0.0, c_rep + sigma_eff * tan_phi_rep)
+        if i in zero_shear:
+            N = W_n / max(math.cos(alpha), 1e-9)
+            tau = 0.0
         normals.append(N)
         shears.append(slide_sign * W_eff * math.sin(alpha))
         strengths.append(tau * l)

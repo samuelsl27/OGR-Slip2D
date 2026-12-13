@@ -426,6 +426,20 @@ class TestThisFileWouldHaveFailedAgainstTheOldArithmetic:
             si.support_vertical_load = good
 
     def test_the_identity_breaks_and_stops_shrinking(self):
+        """v0.1.561 (D536) -- on the old arithmetic, which had no floor for
+        a base in tension either: with the support's load annulled, bases
+        of the polyline go into tension with a negative strength, and the
+        floor of ``methods.base.ZERO_STRENGTH_IN_TENSION`` would shrink the
+        signature this measures (-3.01, -1.49, -0.35 %)."""
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            self._identity_breaks()
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+
+    def _identity_breaks(self):
         surf = _polyline()
         gaps = self._with_branch_annulled(
             lambda: [_gap("bishop_simplified", surf, n) for n in SWEEP])

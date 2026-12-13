@@ -296,7 +296,10 @@ class TestTheReferencePolyline:
     def test_bishop_names_its_axis_and_its_ends(self):
         p, results = _ej1()
         block = _block(_capture(p, results), "Method: Bishop Simplified")
-        assert block[1:3] == ["Factor of Safety (FS)", "0.9239"], block
+        # v0.1.556 (D497) -- 0.9239 until a tie in the apportionment of
+        # this polyline's slices was broken by the geometry
+        # (``slicer.SHARE_OUT_TIES``; off, the old digit).
+        assert block[1:3] == ["Factor of Safety (FS)", "0.9240"], block
         assert block[3:] == self._USERS + [
             "Axis Location", _REFERENCE["axis"],
             "Left Slip Surface Endpoint", _REFERENCE["left"],

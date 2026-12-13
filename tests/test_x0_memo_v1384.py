@@ -32,6 +32,26 @@ import math
 from ogr_slip2d.methods import bishop, janbu
 from ogr_slip2d.methods.bishop import BishopSimplified, X0Pass, slide_sense
 
+
+def _no_tension_floor(test):
+    """v0.1.561 (D536) -- this file proves that a memo gives the same floats
+    as the code it replaced, written out above as it was. That code had no
+    floor for a base in tension (``methods.base.ZERO_STRENGTH_IN_TENSION``),
+    so the comparison is made without it; both paths share the one function
+    that applies it (``bishop._floored_term``)."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
 FACTORS = (1.0, 1.31, 1.27, 1.2734, 1.27338)
 
 
@@ -170,19 +190,24 @@ class TestEveryPassAsTheFullPass:
                 assert _pass_bits(kept) == want, (kind, is_janbu, f)
         return sup, memo
 
+    @_no_tension_floor
     def test_dry(self):
         self._sequence("dry")
 
+    @_no_tension_floor
     def test_with_water(self):
         self._sequence("water")
 
+    @_no_tension_floor
     def test_with_water_and_an_earthquake(self):
         self._sequence("seismic")
 
+    @_no_tension_floor
     def test_a_curved_envelope_read_where_it_is_imposed(self):
         _sup, memo = self._sequence("power", imposed=_imposed)
         assert all(r is not None for r in memo["rows"])
 
+    @_no_tension_floor
     def test_slices_with_no_strength_are_flagged_in_every_pass(self):
         # A curve through the origin read at the negative stresses the
         # reader imposes on slices 0, 2 and 4: they enter with no strength
@@ -190,17 +215,20 @@ class TestEveryPassAsTheFullPass:
         _sup, memo = self._sequence("power0", imposed=_imposed)
         assert [i for i, r in enumerate(memo["rows"]) if r[3]] == [0, 2, 4]
 
+    @_no_tension_floor
     def test_an_active_support_is_kept(self):
         sup, memo = self._sequence("active")
         crossed = [i for i, v in enumerate(sup.t_active) if v]
         assert crossed and all(memo["rows"][i] is not None for i in crossed)
 
+    @_no_tension_floor
     def test_a_passive_support_is_recomputed_every_pass(self):
         sup, memo = self._sequence("passive")
         crossed = [i for i, v in enumerate(sup.t_passive) if v]
         assert crossed
         assert [i for i, r in enumerate(memo["rows"]) if r is None] == crossed
 
+    @_no_tension_floor
     def test_a_passive_term_against_the_slide_is_recomputed_too(self):
         # Any non-zero t_passive reads F (the truthiness test of
         # support_vertical_load), not only a positive one.
@@ -237,10 +265,12 @@ class TestWorkCounted:
             BishopSimplified._local_c_phi = desc
         return len(sl.slices), sup, reads
 
+    @_no_tension_floor
     def test_once_per_slice_and_solve(self):
         n, _sup, reads = self._reads("dry")
         assert reads == [n] + [0] * (len(FACTORS) - 1)
 
+    @_no_tension_floor
     def test_a_passive_slice_every_pass(self):
         n, sup, reads = self._reads("passive")
         k = sum(1 for v in sup.t_passive if v)
@@ -263,6 +293,7 @@ class TestTheSolveAsWithoutTheMemo:
         return _bits(([getattr(res, f, None) for f in cls.FIELDS],
                       [res.details.get(k) for k in cls.DETAILS]))
 
+    @_no_tension_floor
     def test_bishop_and_janbu_on_every_kind(self):
         from ogr_slip2d.methods import method_registry
         real = bishop.x0_resisting_pass
@@ -296,6 +327,7 @@ class TestEverySliceAlone:
 
     LISTS = ("t_active", "t_passive", "n_press", "nf_h", "nf_v")
 
+    @_no_tension_floor
     def test_each_term_bit_for_bit(self):
         for kind in ("dry", "water", "seismic", "power", "power0", "active",
                      "passive", "passive_against"):
@@ -328,6 +360,7 @@ class TestACollapseOnAReplayedPass:
     the same (slice, den) and partial sum as the full pass. Every collapse
     from the second pass on goes through the replayed branch."""
 
+    @_no_tension_floor
     def test_bishop_and_janbu(self):
         p, circle, sl = _case("dry")
         kh, kv, slide, sup = _terms(p, circle, sl)
@@ -356,6 +389,7 @@ class TestEachSolveUsesItsMemo:
     per solve, and Janbu's passes replay it as Bishop's do. Without these
     the saving could vanish with every result still right."""
 
+    @_no_tension_floor
     def test_one_fresh_memo_per_solve(self):
         from ogr_slip2d.methods import method_registry
         real = bishop.x0_resisting_pass
@@ -385,6 +419,7 @@ class TestEachSolveUsesItsMemo:
             assert all(x is second[0] for x in second), mid
             assert second[0] is not first[0], mid
 
+    @_no_tension_floor
     def test_janbu_reads_the_envelope_once_per_slice(self):
         p, circle, sl = _case("dry")
         kh, kv, slide, sup = _terms(p, circle, sl)

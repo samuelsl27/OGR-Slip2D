@@ -47,6 +47,7 @@ from .. import messages as msg
 from ..external_forces import slice_forces
 from ..slicer import Slice, Slices
 from ..surface import SurfaceProtocol
+from . import base as _base
 from .base import (
     REASON_ACTIVE_SUPPORT_EXCEEDS_DRIVING,
     REASON_N_ALPHA_COLLAPSED,
@@ -171,6 +172,7 @@ class JanbuSimplified(LEMMethod):
         # strength because their estimate was clipped; see
         # ``BishopSimplified._zero_strength``.
         zero: list[int] = []
+        floored: list[int] = []   # v0.1.561 (D536), as ``zero``
         imposed = self._imposed_reader()
         memo: dict = {}   # v0.1.384 (V6), as in Bishop
         for it in range(1, self.max_iterations + 1):
@@ -197,6 +199,7 @@ class JanbuSimplified(LEMMethod):
                                     imposed, janbu=True, memo=memo)
             sigma_load, zero = pas.sigma_load, pas.zero
             support_force = pas.support_force
+            floored = pas.floored
             if pas.collapsed is not None:
                 return LEMResult(
                     fos=None,
@@ -291,7 +294,7 @@ class JanbuSimplified(LEMMethod):
         normals, shears, strengths = base_forces_no_interslice_shear(
             s_list, kh, kv, slide_sign, state_fos,
             envelope_stress=self._envelope_stress,
-            support_load=sigma_load)
+            support_load=sigma_load, zero_shear=floored)
 
         return LEMResult(
             fos=fos,
@@ -338,6 +341,9 @@ class JanbuSimplified(LEMMethod):
                 # v0.1.213 (D84) -- read by
                 # ``analysis_runner.zero_strength_note``.
                 "zero_strength_slices": zero,
+                # v0.1.561 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
+                "tension_floor": _base.ZERO_STRENGTH_IN_TENSION,
+                "tension_zero_strength": sorted(floored),
                 **(correction or {}),
                 # v0.1.220 (D211) -- read by ``checks.equilibrium_fos``.
                 **_equilibrium_keys(f_eq),

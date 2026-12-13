@@ -36,6 +36,26 @@ from __future__ import annotations
 import math
 
 
+def _no_tension_floor(test):
+    """v0.1.561 (D536) -- this file proves that a memo gives the same floats
+    as the code it replaced, written out above as it was. That code had no
+    floor for a base in tension (``methods.base.ZERO_STRENGTH_IN_TENSION``),
+    so the comparison is made without it; both paths share the one function
+    that applies it (``bishop._floored_term``)."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 def _old_general_moment_fos(self, project, surface, slices, s_list, kh, kv,
                             slide_sign, sup):
     """``BishopSimplified._general_moment_fos`` of v0.1.389, comments
@@ -236,7 +256,9 @@ def _published(res):
     return (h(res.fos), res.converged, res.iterations, res.reason,
             res.error_message, h(res.base_normal_force),
             h(res.base_shear_force), h(res.base_shear_strength),
-            h(res.details or {}))
+            # v0.1.561 (D536) -- two keys v0.1.389 did not write.
+            h({k: v for k, v in (res.details or {}).items()
+               if k not in ("tension_floor", "tension_zero_strength")}))
 
 
 def _solve(p, surface, old=False, max_iterations=None):
@@ -265,26 +287,31 @@ class TestASolveIsV0_1_389s:
         assert new == old
         return new
 
+    @_no_tension_floor
     def test_dry(self):
         got = self._same(*_slope())
         assert got[1] and got[2] > 2, "converged after several passes"
 
+    @_no_tension_floor
     def test_under_a_water_table_with_an_earthquake(self):
         p, surface = _slope(water=True)
         p.seismic.enabled = True
         p.seismic.kh = 0.12
         self._same(p, surface)
 
+    @_no_tension_floor
     def test_with_an_active_and_a_passive_support(self):
         from ogr_core.support import ForceApplication
         got = self._same(*_slope(water=True,
                                  supports=ForceApplication.PASSIVE))
         assert got[1]
 
+    @_no_tension_floor
     def test_with_two_active_supports(self):
         from ogr_core.support import ForceApplication
         self._same(*_slope(supports=ForceApplication.ACTIVE))
 
+    @_no_tension_floor
     def test_with_a_curved_envelope(self):
         """A power curve: the self-consistent passes re-linearise it at the
         solver's own stresses (``_imposed_stress``)."""
@@ -292,9 +319,11 @@ class TestASolveIsV0_1_389s:
         self._same(*_slope(strength=PowerCurve(a=1.6, b=0.7, c=2.0, d=0.0,
                                                waviness=0.0), water=True))
 
+    @_no_tension_floor
     def test_with_a_generalized_anisotropic_material(self):
         self._same(*_slope(strength=_anisotropic()))
 
+    @_no_tension_floor
     def test_with_slices_entering_with_no_strength(self):
         """A power curve through the origin with a flat tangent there
         (c = d = 0, b > 1) and the water above the crest: the steep bases
@@ -323,6 +352,7 @@ class TestASolveIsV0_1_389s:
         assert len(dict(new[8])["zero_strength_slices"]) > 1
         assert new[1] and new[2] > 2
 
+    @_no_tension_floor
     def test_every_slice_at_every_pass(self):
         """What each pass hands the moment sum, slice by slice: a factor of
         safety can swallow a last bit that moved in one slice (v0.1.384's
@@ -363,6 +393,7 @@ class TestASolveIsV0_1_389s:
         assert len(seen["new"]) > 3
         assert seen["new"] == seen["old"]
 
+    @_no_tension_floor
     def test_stopped_by_its_pass_budget(self):
         got = self._same(*_slope(water=True), max_iterations=3)
         assert not got[1] and got[2] == 3
@@ -420,9 +451,11 @@ class TestTheWorkIsCounted:
         assert old["lin"] - new["lin"] == extra * (n - passive), (new, old)
         assert new["geom"] == new["solves"], new
 
+    @_no_tension_floor
     def test_without_supports(self):
         self._check(*_slope(water=True), passive=0)
 
+    @_no_tension_floor
     def test_a_passive_slice_is_computed_every_pass(self):
         from ogr_core.support import ForceApplication
         from ogr_slip2d.slicer import slice_surface

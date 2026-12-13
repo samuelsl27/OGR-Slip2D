@@ -115,11 +115,11 @@ from pathlib import Path
 def _no_tension_floor(test):
     """v0.1.560 (D536) -- The closed form is the RIGID wedge, where a base in tension
     is paid for by the rest of the plane. With the anchor on it, one slice of
-    Corps of Engineers #2's march (the one whose top crosses the crest) has a
-    negative strength at 35-50 degrees, and the floor of
-    ``methods.base.ZERO_STRENGTH_IN_TENSION`` moves its factor 0.3-1.5 %
-    away from the wedge, as the rule intends. The identity is the method's
-    without it."""
+    Corps of Engineers #2's march and of both Janbu (the one whose top
+    crosses the crest) has a negative strength at 35-50 degrees, and the
+    floor of ``methods.base.ZERO_STRENGTH_IN_TENSION`` moves their factor
+    0.3-1.7 % away from the wedge, as the rule intends (v0.1.560 and
+    v0.1.561). The identity is the methods' without it."""
     import functools
 
     @functools.wraps(test)
@@ -397,6 +397,7 @@ class TestTheClosedFormOnAPlane:
                 e = _err(mid, _bare(), beta)
                 assert abs(e) < TOL_EXACT, (beta, mid, e)
 
+    @_no_tension_floor
     def test_both_janbu_reproduce_it(self):
         """The defect. Before v0.1.142 this failed by +1.93 %, +1.96 %,
         −0.81 % and −20.01 % on the four ACTIVE angles, and by +1.53 %,
@@ -432,6 +433,7 @@ class TestTheTrendIsWhatDiscriminates:
     only now it is measured against a closed form instead of a published
     column, so there is no geometry left to blame."""
 
+    @_no_tension_floor
     def test_the_janbu_error_used_to_run_with_the_plane_angle(self):
         """The three exact methods are flat at zero across the sweep. If
         Janbu's error were the mesh, it would be flat too."""
@@ -440,6 +442,7 @@ class TestTheTrendIsWhatDiscriminates:
                     for beta in BETAS + (BETA_STEEP,)]
             assert max(errs) - min(errs) < TOL_EXACT, errs
 
+    @_no_tension_floor
     def test_refining_the_mesh_does_not_change_the_answer(self):
         """On a plane every slice has the same angle, so there is no
         chord-versus-tangent residual to shrink: the closed form must come
@@ -807,6 +810,7 @@ class TestTheResidualIsTheIteration:
     discriminator the refinement sweeps use elsewhere in this project.
     """
 
+    @_no_tension_floor
     def test_it_collapses_with_the_convergence_tolerance(self):
         from ogr_core.support import ForceApplication
         p = _anchored(ForceApplication.ACTIVE)
@@ -818,6 +822,7 @@ class TestTheResidualIsTheIteration:
             prev = e
         assert prev < 1e-12, prev
 
+    @_no_tension_floor
     def test_the_default_residual_is_small_and_of_that_size(self):
         """It is not zero at the default, and saying so is the point: the
         number OGR reports out of the box carries the iteration, and the
