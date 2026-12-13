@@ -1819,7 +1819,11 @@ def _excess_over_top(project: Project, mat, xc: float, dx: float,
     mid = {ld.id: q for ld, q in _surface_pressures_at(project, xc)
            if ld.id in ids}
     total = 0.0
-    for lid in ids:
+    # v0.1.568 -- summed in the project's order of its loads. Iterating the
+    # set of ids took the order of their hashes, which for strings changes
+    # from process to process: a pool worker and the serial run could add
+    # the same terms in a different order and differ in the last bit.
+    for lid in dict.fromkeys(ld.id for ld in loads):
         dq = mean.get(lid, 0.0) - mid.get(lid, 0.0)
         if load_factors:
             dq *= load_factors.get(lid, 1.0)

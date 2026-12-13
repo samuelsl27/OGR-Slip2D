@@ -493,6 +493,13 @@ def _held_boundaries(project, s_list, effects, slide_sign) -> tuple:
     if n < 2 or not effects:
         return ()
     by_id = {getattr(s, "id", None): s for s in (project.supports or [])}
+    # v0.1.568 -- a sheet whose sense the sliding decides (D480) has no
+    # head: its end on the mass's side plays that part, whichever end was
+    # drawn first. Reading ``head`` here made Spencer's and GLE's thrust
+    # test depend on the drawing order that D480 had taken out of the force.
+    from ogr_core.support import support_type_pairs
+    headless = {id(sup) for sup, st in support_type_pairs(project)
+                if sense_from_sliding(st)}
     x0, x1 = s_list[0].base_x_left, s_list[-1].base_x_right
     width = max(x1 - x0, 1e-12)
     tol = 1e-9 * width
@@ -502,15 +509,21 @@ def _held_boundaries(project, s_list, effects, slide_sign) -> tuple:
         sup = by_id.get(eff.support_id)
         if sup is None:
             continue
-        hx, hy = sup.head.x, sup.head.y
         # The head on the sliding mass's side of the slip surface, measured
         # at the crossing with the surface's own slope there, as
         # ``reversed_support_notes`` does: a bolt drawn into the stable
         # ground holds nothing between the surface and its head.
         slope = _slip_tangent_at_x(s_list, eff.intersection_x)
-        if slope is None or _side_of_slip(hx, hy, eff.intersection_x,
-                                          eff.intersection_y, slope) <= tol:
+        if slope is None:
             continue
+        ends = ((sup.head, sup.tail) if id(sup) in headless
+                else (sup.head,))
+        on_mass = [e for e in ends
+                   if _side_of_slip(e.x, e.y, eff.intersection_x,
+                                    eff.intersection_y, slope) > tol]
+        if not on_mass:
+            continue
+        hx = on_mass[0].x
         # The downslope tangent is -slide_sign*(cos a, sin a), so a force's
         # horizontal part resists the sliding with the sign of slide_sign.
         h = slide_sign * eff.force_h

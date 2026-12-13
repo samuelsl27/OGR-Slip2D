@@ -455,6 +455,19 @@ def _applied_envelope_stress(result, n: int):
     return vals
 
 
+def _floored_slices(result) -> frozenset:
+    """The slices a method solved with zero base strength because their
+    strength would have been negative (v0.1.560-0.1.563, D536), as it
+    reports them in ``details["tension_zero_strength"]``; empty when it says
+    nothing usable."""
+    details = getattr(result, "details", None) or {}
+    raw = details.get("tension_zero_strength")
+    if not isinstance(raw, (list, tuple, set, frozenset)):
+        return frozenset()
+    return frozenset(i for i in raw if isinstance(i, int)
+                     and not isinstance(i, bool))
+
+
 def _solved_normals(result, n: int):
     """The total base normal of the method's OWN solution, per slice, or
     None (v0.1.210, D172). See :func:`base_effective_stresses`."""
@@ -624,6 +637,7 @@ def base_effective_stresses(result) -> list[float]:
     kv = _applied_kv(result)
     load = _applied_support_load(result, len(slices))
     env = _applied_envelope_stress(result, len(slices))
+    floored = _floored_slices(result)
     for i, s in enumerate(slices):
         alpha = s.base_angle
         l = max(s.base_length, 1e-12)
@@ -635,6 +649,14 @@ def base_effective_stresses(result) -> list[float]:
             sigma_est = max(0.0, env[i])
         c_loc, tan_phi = BishopSimplified._local_c_phi(s, s.material,
                                                        sigma_est)
+        # v0.1.568 -- a base the method solved with no strength (D536,
+        # ``details["tension_zero_strength"]``) has N = W / cos a, the normal
+        # it publishes (``bishop.base_forces_no_interslice_shear``,
+        # ``zero_shear``). Rebuilt with its full strength, the check judged
+        # a normal the method never used, and on a toe-side slice it could
+        # report tension where the method's own normal is compressive.
+        if i in floored:
+            c_loc, tan_phi = 0.0, 0.0
         N, _m = x0_base_normal(W, alpha, l, u, c_loc, tan_phi, F, sgn,
                                m_floor=1e-9)
         if N is None:
