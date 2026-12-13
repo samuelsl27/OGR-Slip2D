@@ -437,8 +437,13 @@ class TestGuidedSearchesCanBeCutOffByTheirFocus:
     The Particle Swarm has the milder version of the same thing: its
     particles are circles built from a toe point, a tangent angle and a
     crest point, and that parametrisation cannot place a circle tangent
-    to y = -5 within 2 m of this model. Widen the tolerance to 5 and it
-    works and narrows properly.
+    to y = -5 within 0.5 m of this model. Widen the tolerance to 2 and it
+    works and narrows properly. Until v0.1.566 the cut was at 2 m and the
+    working tolerance 5: the two points were drawn in windows the size of
+    the face, and v0.1.567 (D491) draws them over the whole ground, as the
+    reference does, so deeper circles are within reach. Measured, 12
+    particles x 8 iterations, valid surfaces at tolerance 0.5 / 1 / 2 / 5:
+    before 0 / 0 / 0 / 56, after 0 / 13 / 22 / 25.
     """
 
     def _sa(self, focus, **kw):
@@ -493,13 +498,13 @@ class TestGuidedSearchesCanBeCutOffByTheirFocus:
         p = _layered_slope()
         free = ParticleSwarmSearch(**kw).run(p)
         tight = ParticleSwarmSearch(
-            focus_objects=[_deep_tangent(2.0)], **kw).run(p)
+            focus_objects=[_deep_tangent(0.5)], **kw).run(p)
         wide = ParticleSwarmSearch(
-            focus_objects=[_deep_tangent(5.0)], **kw).run(p)
+            focus_objects=[_deep_tangent(2.0)], **kw).run(p)
         assert tight.critical is None          # cannot be reached at all
         assert wide.critical is not None
         assert abs(wide.min_fos - free.min_fos) > 1e-9
-        assert _satisfies(_deep_tangent(5.0), wide)
+        assert _satisfies(_deep_tangent(2.0), wide)
 
 
 class TestOptimiseSurfacesStaysInsideTheFocus:

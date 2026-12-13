@@ -58,8 +58,21 @@ def _frame(drift, use_limits):
 
 
 def _key(f):
-    return (round(f.toe_x0, 9), round(f.toe_x1, 9), round(f.crest_x0, 9),
-            round(f.crest_x1, 9), f.to_right, round(f.beta_deg, 9))
+    """What the face decides: the toe/crest split, the side and the angle.
+
+    v0.1.567 (D491) -- the outer ends of the two windows are no longer the
+    face's: they are the Slope Limits (the ground without them), so they
+    differ by the drift itself and are checked apart, in
+    ``_outer``.
+    """
+    split = f.toe_x1 if f.to_right else f.toe_x0
+    return (round(split, 9), f.to_right, round(f.beta_deg, 9))
+
+
+def _outer(f):
+    lo = f.toe_x0 if f.to_right else f.crest_x0
+    hi = f.crest_x1 if f.to_right else f.toe_x1
+    return (round(lo, 9), round(hi, 9))
 
 
 class TestTheFaceIsInsideTheLimits:
@@ -73,6 +86,9 @@ class TestTheFaceIsInsideTheLimits:
         assert abs(straight.beta_deg - 45.0) < 1e-9
         assert _key(_frame(drift=True, use_limits=True)) == _key(straight)
         assert _key(_frame(drift=False, use_limits=True)) == _key(straight)
+        # the windows reach the limits, which are the crest corners
+        assert _outer(_frame(drift=True, use_limits=True)) == (0.02, 99.96)
+        assert _outer(straight) == (0.0, 100.0)
 
     def test_every_reader_gets_the_same_face(self):
         from ogr_slip2d.failure_direction import slope_face

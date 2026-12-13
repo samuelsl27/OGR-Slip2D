@@ -4721,12 +4721,13 @@ class SlopeFrame:
         points within the Slope Limits, which are the whole ground when
         none are declared. The two ranges keep the split this frame
         already has between the toe side and the crest side (the toe plus
-        0.6 of the face) and stretch outwards to the limits. Used only with
-        a Focus Tangent: there a circle tangent to a deep line needs its
-        ends far apart (bank problem 78, case 1b: the reference's critical
-        daylights at x = 36.8 and 211, the face frame samples 58..190), and
-        widening the frame of every Slope Search would move searches this
-        change is not about.
+        0.6 of the face) and stretch outwards to the limits. It was used
+        only with a Focus Tangent: there a circle tangent to a deep line
+        needs its ends far apart (bank problem 78, case 1b: the reference's
+        critical daylights at x = 36.8 and 211, the face frame samples
+        58..190). Since v0.1.567 (D491) ``slope_frame`` applies it to every
+        frame, behind ``FRAME_SPANS_SLOPE_LIMITS``; applied twice it gives
+        the same frame, so the Focus Tangent's call stays for the A/B.
         """
         from dataclasses import replace as _replace
         split = self.toe_x1 if self.to_right else self.toe_x0
@@ -4826,10 +4827,28 @@ def slope_frame(project: Project,
     if ang_lo > ang_hi:
         ang_lo, ang_hi = ang_hi, ang_lo
 
-    return SlopeFrame(top=top, toe_x0=toe_x0, toe_x1=toe_x1,
-                      crest_x0=crest_x0, crest_x1=crest_x1,
-                      ang_lo=ang_lo, ang_hi=ang_hi, to_right=to_right,
-                      beta_deg=beta_deg, height=H)
+    frame = SlopeFrame(top=top, toe_x0=toe_x0, toe_x1=toe_x1,
+                       crest_x0=crest_x0, crest_x1=crest_x1,
+                       ang_lo=ang_lo, ang_hi=ang_hi, to_right=to_right,
+                       beta_deg=beta_deg, height=H)
+    # v0.1.567 (D491) -- the two points are drawn over the Slope Limits,
+    # the whole ground when none are declared, as the reference documents
+    # for its Slope Search. The face-sized windows above kept the critical
+    # surface of bank problem 105 out of reach: on a benched slope whose
+    # limits run from x = 0.1 to 699.6, the steepest bench (33 m wide) set
+    # windows over 282..392, the reference's critical daylights at x = 77
+    # and 679, and the Particle Swarm reported Spencer 2.64 against 1.08.
+    if FRAME_SPANS_SLOPE_LIMITS:
+        x0, x1 = _slope_limits_hull(limits) if limits else (x_left, x_right)
+        frame = frame.spanning(max(x0, x_left), min(x1, x_right))
+    return frame
+
+
+#: v0.1.567 (D491) -- the Slope Search and the Particle Swarm draw their two
+#: points over the Slope Limits (the whole ground without them). Off, for
+#: the A/B: the windows of v0.1.566, the face plus a fraction of its width
+#: on each side, widened to the limits only with a Focus Tangent (D483).
+FRAME_SPANS_SLOPE_LIMITS = True
 
 
 #: v0.1.555 (D483) -- with one Focus Tangent the Slope Search builds its

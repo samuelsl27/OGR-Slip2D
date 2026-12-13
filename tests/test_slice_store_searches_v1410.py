@@ -133,6 +133,11 @@ def _slices_canon(sl):
                           for s in sl)
 
 
+def _store_type():
+    from ogr_slip2d.slice_store import SpilledSlices
+    return SpilledSlices
+
+
 def _spilled(evaluations):
     from ogr_slip2d.slice_store import SpilledSlices
     return [e for e in evaluations if type(e.slices) is SpilledSlices]
@@ -153,7 +158,15 @@ class TestEverySearchReadsBackWhatItComputed:
     def test_each_search(self):
         for name, (mem, disk) in _pairs().items():
             ev = disk.evaluations
-            assert len(_spilled(ev)) >= len(ev) - 1 > 0, name
+            assert len(_spilled(ev)) > 0, name
+            # v0.1.567 (D491) -- all but the critical is spilled. The
+            # critical may be listed more than once: a repeated candidate
+            # keeps its recorded result again (D377, v0.1.426), and with
+            # the frame over the whole ground the swarm of this file
+            # revisits its best four times. Counting "all but one" read
+            # those repeats as unspilled surfaces.
+            kept = [e for e in ev if type(e.slices) is not _store_type()]
+            assert all(e is disk.critical for e in kept), name
             _same(mem.evaluations, ev)
             assert disk.critical.fos.hex() == mem.critical.fos.hex(), name
             assert type(disk.critical.slices).__name__ == "Slices", name
