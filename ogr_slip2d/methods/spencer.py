@@ -39,6 +39,7 @@ from .. import messages as msg
 from ..external_forces import seismic_vertical_load
 from ..slicer import Slices
 from ..surface import SlipCircle, SurfaceProtocol
+from . import base
 from .base import (
     REASON_ALL_LAMBDA_DIVERGED,
     REASON_DIVERGENT_AT_LAMBDA,
@@ -361,6 +362,10 @@ class Spencer(LEMMethod):
                     "solved_base_normal": list(normals),
                     # v0.1.213 (D84) -- see ``zero_strength_note``.
                     "zero_strength_slices": system.zero_strength_slices(),
+                    # v0.1.562 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
+                    "tension_floor": base.ZERO_STRENGTH_IN_TENSION,
+                    "tension_zero_strength":
+                        system.tension_zero_strength(force),
                     # v0.1.159 (D63) — this is the path where losing a λ can
                     # decide the answer, so this is the path that has to be
                     # able to say it did. See ``analysis_runner.lambda_budget_note``.
@@ -612,6 +617,10 @@ class Spencer(LEMMethod):
                 "solved_base_normal": list(normals),
                 # v0.1.213 (D84) -- see ``zero_strength_note``.
                 "zero_strength_slices": system.zero_strength_slices(),
+                # v0.1.562 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
+                "tension_floor": base.ZERO_STRENGTH_IN_TENSION,
+                "tension_zero_strength":
+                    system.tension_zero_strength(force),
                 # v0.1.159 (D63) — false here by construction: a bracket was
                 # found and refined. Written rather than omitted so that a
                 # reader of ``details`` does not have to know which of the
@@ -731,11 +740,18 @@ def _base_forces(system, force):
     # slice panel index by slice.
     rows = system.to_slice_order(system.rows)
     n_of = system.to_slice_order(force.normals)
+    # v0.1.562 (D536) -- the slices the branch solved with no strength.
+    no_shear = set(system.tension_zero_strength(force))
     normals: list[float] = []
     shears: list[float] = []
     strengths: list[float] = []
     for i, r in enumerate(rows):
         n_i = n_of[i]
+        if i in no_shear:
+            normals.append(n_i)
+            shears.append(0.0)
+            strengths.append(0.0)
+            continue
         length = max(r.length, 1e-9)
         # Reported with its sign, exactly as Bishop does since v0.1.96:
         # clamping sigma' at zero hands a base in tension the full cohesion.

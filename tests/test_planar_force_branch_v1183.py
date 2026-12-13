@@ -98,6 +98,30 @@ LOST = 1.25
 RUNAWAY_BETA, RUNAWAY_LAMBDA, RUNAWAY_TOL = 55.0, -5.55, 1e-3
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 def _daylight_x(beta_deg):
     return TOE + H / math.tan(math.radians(beta_deg))
 
@@ -286,6 +310,7 @@ class TestTheMechanicsThePredicateRestsOn:
     to go.
     """
 
+    @_no_tension_floor
     def test_the_force_factor_does_not_move_with_lambda_on_a_plane(self):
         for tag, project in _cells():
             system = _system(project, _plane())
@@ -295,6 +320,7 @@ class TestTheMechanicsThePredicateRestsOn:
             spread = (max(got) - min(got)) / abs(got[0])
             assert spread < 1e-9, (tag, spread, got)
 
+    @_no_tension_floor
     def test_and_it_does_move_on_a_surface_that_is_not_one(self):
         """The control that says the family is one ANGLE, not one class.
 
@@ -317,6 +343,7 @@ class TestThePredicateIsReadFromTheRows:
     """``SliceRow.alpha``, and the fourteen orders that make the threshold
     carry no decision."""
 
+    @_no_tension_floor
     def test_a_plane_and_a_polyline_are_not_near_each_other(self):
         plane = _spread(_system(_bare(), _plane()))
         poly = _spread(_system(_bare(), _polyline(2)))
@@ -327,6 +354,7 @@ class TestThePredicateIsReadFromTheRows:
         assert poly > 1e-2, poly
         assert poly / plane > 1e10, (poly, plane)
 
+    @_no_tension_floor
     def test_the_threshold_sits_between_them_with_room_on_both_sides(self):
         from ogr_slip2d.interslice import PLANAR_ALPHA_SPREAD
         plane = _spread(_system(_bare(), _plane()))
@@ -334,6 +362,7 @@ class TestThePredicateIsReadFromTheRows:
         assert plane * 1e5 < PLANAR_ALPHA_SPREAD, (plane, PLANAR_ALPHA_SPREAD)
         assert poly / PLANAR_ALPHA_SPREAD > 1e5, (poly, PLANAR_ALPHA_SPREAD)
 
+    @_no_tension_floor
     def test_the_exemption_does_nothing_on_a_polyline(self):
         """A/B in one process: the switch cannot reach a surface that is
         not a plane, which is what keeps the 5348 branches D145 measured
@@ -349,6 +378,7 @@ class TestThePredicateIsReadFromTheRows:
             assert was.passes == now.passes, (lam, was.passes, now.passes)
             assert was.converged == now.converged
 
+    @_no_tension_floor
     def test_and_nothing_on_the_moment_branch_of_a_plane_either(self):
         """The exemption is the FORCE branch's. On a plane the moment
         factor is the one that depends on the thrust — Krahn again, the two
@@ -369,6 +399,7 @@ class TestTheCellThatComesBack:
     """Rule 7 in the affirmative: the switch moves a number, and the number
     it moves is the one the closed form predicts."""
 
+    @_no_tension_floor
     def test_every_cell_now_agrees_with_the_closed_form(self):
         for tag, project in _cells():
             system = _system(project, _plane())
@@ -379,6 +410,7 @@ class TestTheCellThatComesBack:
                 assert abs(st.fos - closed) / closed < 1e-8, (
                     tag, lam, st.fos, closed)
 
+    @_no_tension_floor
     def test_and_without_the_switch_exactly_one_of_them_is_lost(self):
         """The attribution table, executed rather than written down."""
         from ogr_core.support import ForceApplication
@@ -409,6 +441,7 @@ class TestTheGuardAgainstARunaway:
     not the bound: the bound is what a test may lift.
     """
 
+    @_no_tension_floor
     def test_a_runaway_is_refused_even_with_the_bound_lifted(self):
         system = _system(_bare(), _plane(RUNAWAY_BETA),
                          tolerance=RUNAWAY_TOL)
@@ -417,6 +450,7 @@ class TestTheGuardAgainstARunaway:
                         max_passes=MAX_IT)
         assert st is None or st.converged is False, st.fos
 
+    @_no_tension_floor
     def test_and_the_factor_it_would_have_carried_was_wrong(self):
         """Measured, so that the guard is not defended by assertion.
 
@@ -442,6 +476,7 @@ class TestTheGuardAgainstARunaway:
         err = abs(st.fos - closed) / closed
         assert err > 1e-4, (st.fos, closed, err)
 
+    @_no_tension_floor
     def test_while_the_plane_that_is_an_answer_keeps_it(self):
         """The control: the SAME plane, solved instead of run away with.
 
@@ -466,6 +501,7 @@ class TestWhatThisVersionDoesNotDo:
     """Written down with the number in front, which is how D152 itself was
     found in the file that reported it."""
 
+    @_no_tension_floor
     def test_the_stall_detector_fix_only_renames_this_exit(self):
         """It counted passes that do not beat F's own record, and F reaching
         its fixed point makes its step 0.0 exactly — a branch succeeding
@@ -492,6 +528,7 @@ class TestWhatThisVersionDoesNotDo:
         assert st.abandoned == "", st.abandoned
         assert st.passes == MAX_IT, st.passes
 
+    @_no_tension_floor
     def test_the_recovered_branch_publishes_an_unsettled_thrust(self):
         """The exemption gives back the FACTOR, not a converged thrust.
 

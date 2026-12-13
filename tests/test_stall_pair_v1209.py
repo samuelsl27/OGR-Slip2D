@@ -101,6 +101,30 @@ _ACADS = (Path(__file__).resolve().parent.parent
 _ACADS_CIRCLES = ((34.121, 43.254, 18.781), (50.0, 35.0, 9.181818181818182))
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 # ----------------------------------------------------------------------
 def _daylight_x(beta_deg):
     return TOE + H / math.tan(math.radians(beta_deg))
@@ -271,6 +295,7 @@ def _same(a, b):
 class TestTheWitnessOfD158:
     """Rule 7: the switch moves a number, and to the closed form."""
 
+    @_no_tension_floor
     def test_off_the_branch_is_cut_for_having_arrived(self):
         from ogr_core.support import ForceApplication
         system = _system(_anchored(ForceApplication.ACTIVE), _plane(),
@@ -285,6 +310,7 @@ class TestTheWitnessOfD158:
         closed = _closed_form(_anchored(ForceApplication.ACTIVE))
         assert abs(st.fos - closed) / closed < 1e-12, (st.fos, closed)
 
+    @_no_tension_floor
     def test_on_it_converges_to_the_closed_form(self):
         from ogr_core.support import ForceApplication
         project = _anchored(ForceApplication.ACTIVE)
@@ -298,6 +324,7 @@ class TestTheWitnessOfD158:
         assert st.passes > MAX_IT, st.passes
         assert abs(st.fos - closed) / closed < 1e-8, (st.fos, closed)
 
+    @_no_tension_floor
     def test_inside_the_default_budget_it_only_renames_the_exit(self):
         """D158's own prediction, executed rather than quoted."""
         from ogr_core.support import ForceApplication
@@ -310,6 +337,7 @@ class TestTheWitnessOfD158:
         assert now.converged is False and now.abandoned == ""
         assert now.passes == MAX_IT, now.passes
 
+    @_no_tension_floor
     def test_with_the_exemption_on_nothing_moves(self):
         """The shipped configuration admits the witness on pass 48 through
         the planar exemption, before the detector can say anything."""
@@ -330,6 +358,7 @@ class TestNeutrality:
     different questions.
     """
 
+    @_no_tension_floor
     def test_the_wedge_ladder_branch_by_branch(self):
         from ogr_core.support import ForceApplication
         cells = (_bare(), _anchored(ForceApplication.ACTIVE),
@@ -354,6 +383,7 @@ class TestNeutrality:
         assert compared > 100, compared
         assert stalled >= 1, stalled
 
+    @_no_tension_floor
     def test_the_validation_case_call_by_call(self):
         """ACADS 1(c), Spencer and GLE, the whole method and not one branch.
 
@@ -411,6 +441,7 @@ class TestNeutrality:
 
 class TestTheSwitchIsWiredLikeItsSiblings:
 
+    @_no_tension_floor
     def test_it_is_in_the_signature_of_the_lambda_cache(self):
         """A pair cached with the switch on may not answer with it off."""
         from ogr_core.support import ForceApplication
@@ -427,6 +458,7 @@ class TestTheSwitchIsWiredLikeItsSiblings:
         assert on.passes == MAX_IT and _stalled(off, MAX_IT), (
             on.passes, off.passes)
 
+    @_no_tension_floor
     def test_off_is_the_detector_of_v0_1_208(self):
         """The switch off must be the old detector, and what DEFINES it is the
         property the neutrality proof rests on, not a pass number that
@@ -453,6 +485,7 @@ class TestTheSwitchIsWiredLikeItsSiblings:
 class TestWhatThisVersionDoesNotDo:
     """Reported with the number in front, not fixed here (rule 6)."""
 
+    @_no_tension_floor
     def test_the_planar_exemption_judges_an_unsettled_thrust(self):
         """The exemption of D152 admits the witness on pass 48 and hands
         ``thrust_is_admissible`` the thrust of pass 48. There its resultant

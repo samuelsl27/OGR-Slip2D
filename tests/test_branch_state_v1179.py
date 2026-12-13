@@ -153,6 +153,30 @@ NSLICES = 50
 FLOOR_BETA, FLOOR_LAMBDA, FLOOR_TOL = 50.0, 0.0, 5e-3
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 # ----------------------------------------------------------------------
 def _caras():
     return [X_PIE + i * RETRANQUEO for i in range(N_BANCADAS)]
@@ -381,6 +405,7 @@ class TestAChatteringBranchIsRefused:
     """DISCRIMINATES. Against 0.1.178 the first two cases fail, because
     there the branch is accepted."""
 
+    @_no_tension_floor
     def test_it_used_to_be_accepted_on_a_node_of_a_growing_thrust(self):
         """The measurement this class rests on, asserted so that the case
         below cannot pass in a vacuum. Two facts about the old acceptance:
@@ -397,6 +422,7 @@ class TestAChatteringBranchIsRefused:
                                was.passes)
         assert d_x > 100.0 * system.tolerance, d_x
 
+    @_no_tension_floor
     def test_and_the_thrust_was_growing_when_it_was(self):
         """A node is not a small residual: it is the moment a large one
         happens to stop moving F. The quantity asserted here is the one the
@@ -421,6 +447,7 @@ class TestAChatteringBranchIsRefused:
         assert all(d is not None for d in seen), seen
         assert seen[0] < seen[1] < seen[2], seen
 
+    @_no_tension_floor
     def test_now_it_is_refused_and_one_exit_names_it(self):
         """Rule 7 in the affirmative: a refusal that left no trace would be
         a fifth way out of the loop wearing no name. Exactly one of the three
@@ -446,6 +473,7 @@ class TestASettledBranchStopsWaiting:
     """DISCRIMINATES. Against 0.1.178 the first case fails on the pass
     count; the other two are green on both sides and say why."""
 
+    @_no_tension_floor
     def test_the_steps_alternate_instead_of_shrinking(self):
         """The mechanism, asserted through behaviour and not by reading the
         source. Between the pass where the branch is already on its answer
@@ -474,6 +502,7 @@ class TestASettledBranchStopsWaiting:
         # wandered would satisfy the run test too.
         assert window[-1] < 0.01 * window[0], (window[0], window[-1])
 
+    @_no_tension_floor
     def test_it_is_now_accepted_where_it_already_sat(self):
         """The pass moves and the answer does not. Both halves are asserted,
         because a criterion that accepted sooner on a DIFFERENT number would
@@ -489,6 +518,7 @@ class TestASettledBranchStopsWaiting:
         assert now.passes < 60, now.passes
         assert abs(now.fos - was.fos) < system.tolerance, (now.fos, was.fos)
 
+    @_no_tension_floor
     def test_and_what_it_settled_on_is_a_fixed_point(self):
         """Rule 1 without a reference value: the accepted iterate, fed back
         in as the start, has to come straight back. One more march is the
@@ -520,6 +550,7 @@ class TestTheThirdPassFloorSurvives:
     coming back by another door.
     """
 
+    @_no_tension_floor
     def test_the_first_two_steps_of_that_cell_are_already_inside(self):
         """The danger is real, and this is the half of it that does not
         depend on the fix: one cell of the sixteen measured has both of its
@@ -528,6 +559,7 @@ class TestTheThirdPassFloorSurvives:
         seq = _steps(system, FLOOR_LAMBDA, True, FLOOR_TOL, 2)
         assert all(s is not None and s < FLOOR_TOL for s in seq), seq
 
+    @_no_tension_floor
     def test_and_the_branch_still_takes_three(self):
         """And this is the half that does: it is admitted on the third pass
         all the same."""
@@ -536,6 +568,7 @@ class TestTheThirdPassFloorSurvives:
         assert st is not None and st.converged, st
         assert st.passes == 3, st.passes
 
+    @_no_tension_floor
     def test_the_thrust_residual_at_that_lambda_is_exactly_zero(self):
         """Not "small": zero, and by construction. It is what makes the case
         above a guard on the floor and not on the gate."""
@@ -597,6 +630,7 @@ class TestOnlyADirtyThrustMovesABranch:
                                None if now is None else now.passes, d_x, gap))
         return clean, movers
 
+    @_no_tension_floor
     def test_a_branch_whose_thrust_had_settled_is_bit_for_bit(self):
         """Same factor, same pass, same everything — and counted, so that a
         fixture that stopped producing converged branches cannot pass this
@@ -604,6 +638,7 @@ class TestOnlyADirtyThrustMovesABranch:
         clean, _movers = self._sweep()
         assert clean >= 60, clean
 
+    @_no_tension_floor
     def test_and_every_branch_that_moved_carries_its_reason(self):
         """The other half, and the one that makes the first half mean
         something: nothing moves without a reason that can be read off the
@@ -642,11 +677,13 @@ class TestEachSwitchMovesANumber:
     setting that cannot change an answer is worse than no setting, so each
     one is asked to prove it changes one."""
 
+    @_no_tension_floor
     def test_both_are_on_by_default(self):
         import ogr_slip2d.interslice as interslice
         assert interslice.BRANCH_PAIR_TIGHTEN is True
         assert interslice.BRANCH_PAIR_SETTLE is True
 
+    @_no_tension_floor
     def test_the_tightening_alone_changes_a_branch(self):
         system = _wall_system(False, CIRCLE_087, "gle_morgenstern_price",
                               SLICES_087)
@@ -655,6 +692,7 @@ class TestEachSwitchMovesANumber:
         now = _branch(system, LAMBDA_087, system.tolerance, moment=True)
         assert was.converged != now.converged, (was, now)
 
+    @_no_tension_floor
     def test_the_settling_alone_changes_a_branch(self):
         system = _wall_system(True, CIRCLE_091, "spencer", SLICES_091)
         with _pair_off(tighten=False, settle=True):
@@ -662,6 +700,7 @@ class TestEachSwitchMovesANumber:
         now = _branch(system, LAMBDA_091, system.tolerance)
         assert was.passes != now.passes, (was.passes, now.passes)
 
+    @_no_tension_floor
     def test_the_four_constants_did_not_move(self):
         """CONTROL. This version buys nothing by loosening a limit, and the
         four that bound the loop are the ones a change of criterion would be
@@ -673,6 +712,7 @@ class TestEachSwitchMovesANumber:
         assert interslice.THRUST_SCALE_LIMIT == 10.0
         assert interslice.BRANCH_RESCUE is True
 
+    @_no_tension_floor
     def test_the_rescue_still_accepts_on_its_own_terms(self):
         """CONTROL. The rescue's acceptance is the rule this version
         generalises, and generalising it must not have changed it: entering
@@ -692,6 +732,7 @@ class TestWhatThisDoesNotFix:
     left alone — so they are asserted here, and the day one of them is
     repaired this class goes red and says which."""
 
+    @_no_tension_floor
     def test_an_accepted_value_can_still_sit_far_from_its_fixed_point(self):
         """The residual estimate that v0.1.172 considered and did not adopt,
         and that this version does not adopt either. A contraction of ratio r
@@ -706,6 +747,7 @@ class TestWhatThisDoesNotFix:
         assert st is not None and st.converged and root is not None
         assert abs(st.fos - root.fos) > 3.0 * tol, (st.fos, root.fos)
 
+    @_no_tension_floor
     def test_converged_still_does_not_mean_the_thrust_state_is_admissible(self):
         """``thrust_is_admissible`` is a separate and weaker preference, and
         this version does not merge the two. A branch can satisfy the pair

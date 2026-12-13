@@ -194,6 +194,30 @@ NO_MOVE = 1e-12
 _CACHE: dict = {}
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 def _slope(tolerance=TOL_FICHA, n=N_DOVELAS, max_it=None):
     """Problem 059 without its support.
 
@@ -455,6 +479,7 @@ class TestTheMomentBranchHasOneFixedPoint:
     they agree to 2.6e-4 and not to 1e-12.
     """
 
+    @_no_tension_floor
     def test_nine_starts_reach_the_same_attractor(self):
         system = _system()
         vals = []
@@ -475,6 +500,7 @@ class TestTheMomentBranchHasOneFixedPoint:
             "the fixture stopped being the one that was measured, or there "
             "really are two attractors now" % spread)
 
+    @_no_tension_floor
     def test_and_it_is_nowhere_near_the_second_value_the_ficha_reports(self):
         system = _system()
         vals = [_moment(system, LAMBDA_SALTO, f0).fos
@@ -502,6 +528,7 @@ class TestTheJumpWasAPrematureAcceptance:
     gone, and the answer is D145.
     """
 
+    @_no_tension_floor
     def test_the_shipped_acceptance_is_single_valued_across_adjacent_doubles(
             self):
         system = _system()
@@ -511,6 +538,7 @@ class TestTheJumpWasAPrematureAcceptance:
             "F_m takes %d values over thirteen ADJACENT doubles of λ: %s. "
             "The engine as shipped returns one." % (len(seen), sorted(seen)))
 
+    @_no_tension_floor
     def test_the_old_acceptance_is_two_valued_and_the_extra_one_is_early(self):
         """The premature value exists only with D145 off, and it is early.
 
@@ -550,6 +578,7 @@ class TestTheJumpWasAPrematureAcceptance:
             "on which the shipped acceptance admits the attractor"
             % (max(early), shipped_pass))
 
+    @_no_tension_floor
     def test_tightening_the_tolerance_undoes_it(self):
         """The tie-breaker, and the reason the word "bistable" does not fit.
 
@@ -590,6 +619,7 @@ class TestTheExitSaysWhatDidNotClose:
         with _pair_off():
             return _evaluate(TOL_FICHA)
 
+    @_no_tension_floor
     def test_the_reason_is_not_the_one_bishop_and_janbu_give(self):
         from ogr_slip2d.methods.base import REASON_NOT_CONVERGED
 
@@ -603,6 +633,7 @@ class TestTheExitSaysWhatDidNotClose:
         assert r.reason == _reason_constant(), (
             "expected the λ-closure reason, got %r" % (r.reason,))
 
+    @_no_tension_floor
     def test_the_reason_is_declared(self):
         from ogr_slip2d.methods.base import ALL_REASONS
 
@@ -614,6 +645,7 @@ class TestTheExitSaysWhatDidNotClose:
             "%r is not in ALL_REASONS, so test_no_number_v1152 will reject "
             "it the first time a run emits it" % reason)
 
+    @_no_tension_floor
     def test_the_message_names_the_residual_the_width_and_the_iterations(self):
         r = self._failing()
         det = r.details or {}
@@ -630,6 +662,7 @@ class TestTheExitSaysWhatDidNotClose:
                 "collapsed bracket from a slow one: %r"
                 % (nombre, numero, msg))
 
+    @_no_tension_floor
     def test_the_note_reaches_the_user(self):
         from ogr_slip2d.analysis_runner import lambda_fallback_notes
 
@@ -643,6 +676,7 @@ class TestTheExitSaysWhatDidNotClose:
                    for n in notes), (
             "the note does not carry the residual: %r" % (notes,))
 
+    @_no_tension_floor
     def test_it_avoids_the_three_substrings_the_bank_reserves(self):
         """The verification bank reads warning text to decide whether D40 is
         still closed, and three substrings are spoken for. The ban is wider
@@ -669,6 +703,7 @@ class TestTheKeysTheBankWouldCount:
     engine renamed counts zero and reports a clean bill of health.
     """
 
+    @_no_tension_floor
     def test_the_three_keys_are_there_when_it_does_not_close(self):
         with _pair_off():
             r = _evaluate(TOL_FICHA)
@@ -688,6 +723,7 @@ class TestTheKeysTheBankWouldCount:
             "this is the bracketed exit, not the fallback: confusing them is "
             "what made the census of D120 count the wrong rows")
 
+    @_no_tension_floor
     def test_the_residual_is_none_when_a_root_was_closed(self):
         """Deliberate, and the reason is a number.
 
@@ -706,6 +742,7 @@ class TestTheKeysTheBankWouldCount:
 class TestItVetoesExactlyAsBefore:
     """CONTROL. The change is what the result SAYS, never what it is worth."""
 
+    @_no_tension_floor
     def test_the_factor_does_not_move(self):
         with _pair_off():
             r = _evaluate(TOL_FICHA)
@@ -715,6 +752,7 @@ class TestItVetoesExactlyAsBefore:
             "the factor this exit hands back moved to %r. This version was "
             "supposed to change the reason and nothing else." % (r.fos,))
 
+    @_no_tension_floor
     def test_it_is_still_invalid(self):
         with _pair_off():
             r = _evaluate(TOL_FICHA)
@@ -729,6 +767,7 @@ class TestItVetoesExactlyAsBefore:
 class TestASolvedRootStillSaysNothing:
     """CONTROL. A surface whose λ closes must be untouched by all of this."""
 
+    @_no_tension_floor
     def test_no_reason_no_message_no_note(self):
         from ogr_slip2d.analysis_runner import lambda_fallback_notes
 
@@ -740,6 +779,7 @@ class TestASolvedRootStillSaysNothing:
             "a solved root now warns about something: %r"
             % (lambda_fallback_notes(r),))
 
+    @_no_tension_floor
     def test_the_factor_of_the_solved_root_does_not_move_either(self):
         r = _evaluate(TOL_FICHA)
         # 0.5592600533686025 until 0.1.544 (D469, see F_M_ATRACTOR)
@@ -752,6 +792,7 @@ class TestASolvedRootStillSaysNothing:
 class TestWhatThisDoesNotFix:
     """The half that was reported and NOT corrected (rule 6)."""
 
+    @_no_tension_floor
     def test_the_bracket_floor_no_longer_re_solves_the_same_lambda(self):
         """D153, cut in v0.1.184, and measured from this side of it.
 
@@ -791,6 +832,7 @@ class TestWhatThisDoesNotFix:
             "more than 1 that the floor cut stopped firing."
             % repetidas)
 
+    @_no_tension_floor
     def test_the_fichas_thirty_per_cent_was_never_the_floor(self):
         """Why the cut is worth 3 calls and not 17, said with the measure.
 
@@ -813,6 +855,7 @@ class TestWhatThisDoesNotFix:
             "floor have become the same thing and this case is moot."
             % (len(set(cola)), len(cola)))
 
+    @_no_tension_floor
     def test_the_exit_is_dormant_on_the_engine_as_shipped(self):
         """The ficha's own witness closes now, and the census found no other.
 

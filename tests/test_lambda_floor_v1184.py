@@ -150,6 +150,30 @@ CIRCULO_GLE = (-32.0, 69.66666666666666, 78.86964881062671)
 _CACHE: dict = {}
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 @contextlib.contextmanager
 def _floor_cut(on):
     """The cut on or off, in this process, restored by hand.
@@ -226,6 +250,7 @@ def _run(method_id="spencer", cut=True, max_it=None):
 class TestTheBracketReallyReachesTheFloor:
     """CONTROL. Without this, everything below is about a different state."""
 
+    @_no_tension_floor
     def test_the_witness_does_not_close_lambda(self):
         """Both witnesses take the exit the cut lives on, or nothing applies."""
         for mid in ("spencer", "gle_morgenstern_price"):
@@ -236,6 +261,7 @@ class TestTheBracketReallyReachesTheFloor:
             assert r.reason == "lambda_not_closed", (
                 "%s answers %r and not the λ reason" % (mid, r.reason))
 
+    @_no_tension_floor
     def test_the_bracket_is_two_adjacent_doubles(self):
         """The criterion stated exactly, with no threshold anywhere in it.
 
@@ -254,6 +280,7 @@ class TestTheBracketReallyReachesTheFloor:
                 "ulp. The floor is not reached and the cut below is measuring "
                 "something else." % (mid, ancho, lam))
 
+    @_no_tension_floor
     def test_and_the_residual_clears_the_tolerance_with_room(self):
         """The guard's second half is satisfied here, and by how much.
 
@@ -284,6 +311,7 @@ class TestTheCutChangesNoDigit:
     not counted as strength.
     """
 
+    @_no_tension_floor
     def test_the_factor_is_the_same_double(self):
         for mid in ("spencer", "gle_morgenstern_price"):
             con, _a = _run(mid, cut=True)
@@ -293,6 +321,7 @@ class TestTheCutChangesNoDigit:
                 "past the floor was supposed to be a fixed point."
                 % (mid, con.fos, sin.fos))
 
+    @_no_tension_floor
     def test_the_lambda_and_the_width_are_the_same_doubles(self):
         for mid in ("spencer", "gle_morgenstern_price"):
             con, _a = _run(mid, cut=True)
@@ -303,6 +332,7 @@ class TestTheCutChangesNoDigit:
             assert (con.details["lambda_residual"]
                     == sin.details["lambda_residual"])
 
+    @_no_tension_floor
     def test_the_verdict_and_the_reason_do_not_move(self):
         for mid in ("spencer", "gle_morgenstern_price"):
             con, _a = _run(mid, cut=True)
@@ -313,6 +343,7 @@ class TestTheCutChangesNoDigit:
                     "%s: %s moved, %r against %r"
                     % (mid, campo, getattr(con, campo), getattr(sin, campo)))
 
+    @_no_tension_floor
     def test_nothing_in_details_moves_at_all(self):
         """The whole dictionary, because a key nobody thought of is the risk.
 
@@ -339,6 +370,7 @@ class TestTheCutChangesNoDigit:
 class TestItSpendsLessToSayTheSameThing:
     """Rule 7: an adjustment that changes nothing is worse than none."""
 
+    @_no_tension_floor
     def test_the_cut_saves_the_turns_at_the_floor(self):
         """A few turns, and never none.
 
@@ -361,6 +393,7 @@ class TestItSpendsLessToSayTheSameThing:
                 "3-4 on Linux, never none and never many."
                 % (mid, ahorro, len(con), len(sin)))
 
+    @_no_tension_floor
     def test_the_published_iteration_count_drops_too(self):
         for mid in ("spencer", "gle_morgenstern_price"):
             con, _a = _run(mid, cut=True)
@@ -369,6 +402,7 @@ class TestItSpendsLessToSayTheSameThing:
                 "%s: iterations did not drop (%d against %d)"
                 % (mid, con.iterations, sin.iterations))
 
+    @_no_tension_floor
     def test_and_the_message_is_the_only_text_that_changes(self):
         """The one published string the cut moves, said out loud.
 
@@ -390,6 +424,7 @@ class TestItSpendsLessToSayTheSameThing:
 class TestTheBudgetIsWhereItBites:
     """The argument of the whole version, executed rather than written."""
 
+    @_no_tension_floor
     def test_without_the_cut_a_bigger_budget_buys_only_calls(self):
         """CONTROL, and green on both trees: the defect as an identity.
 
@@ -412,6 +447,7 @@ class TestTheBudgetIsWhereItBites:
                 "If this is 0 the loop is leaving by some other exit and the "
                 "defect is not what it was." % (mid, len(tl) - len(tc)))
 
+    @_no_tension_floor
     def test_with_the_cut_the_budget_stops_being_visible(self):
         """The strong discriminator, and it does not need the switch.
 
@@ -425,6 +461,7 @@ class TestTheBudgetIsWhereItBites:
                 "%s still spends the budget: %d inner solves at 50 and %d at "
                 "200. The cut is not firing." % (mid, len(corto), len(largo)))
 
+    @_no_tension_floor
     def test_the_saving_grows_with_the_budget_and_the_answer_does_not(self):
         """The extra budget is saved WHOLE: exactly 150 more at 200 than at
         50, on every platform (v0.1.205: this pinned 153, which is 150 plus
@@ -445,12 +482,14 @@ class TestTheBudgetIsWhereItBites:
 class TestTheTwinLoopGotTheSameCut:
     """``gle.py`` keeps the λ search of ``spencer.py`` line for line."""
 
+    @_no_tension_floor
     def test_gle_reaches_the_floor_on_its_own_witness(self):
         r, _t = _run("gle_morgenstern_price", cut=False)
         lam = r.details["lambda"]
         assert math.nextafter(lam, math.inf) == (
             lam + r.details["lambda_bracket_width"])
 
+    @_no_tension_floor
     def test_and_spends_less_for_the_same_factor(self):
         con, tc = _run("gle_morgenstern_price", cut=True)
         sin, ts = _run("gle_morgenstern_price", cut=False)
@@ -462,6 +501,7 @@ class TestTheTwinLoopGotTheSameCut:
             "GLE: the cut moved the factor, %r against %r"
             % (con.fos, sin.fos))
 
+    @_no_tension_floor
     def test_the_switch_is_on_by_default(self):
         """Rule 7 from the other side: the shipped default does the cut.
 
@@ -477,6 +517,7 @@ class TestTheTwinLoopGotTheSameCut:
 class TestWhatThisDoesNotFix:
     """Reported and NOT corrected (rule 6)."""
 
+    @_no_tension_floor
     def test_the_turns_inside_the_fichas_window_are_still_spent(self):
         """The fourteen the cut cannot reach, and why it must not.
 
@@ -495,6 +536,7 @@ class TestWhatThisDoesNotFix:
             "If that has collapsed to one, the window and the floor have "
             "become the same thing." % (len(set(cola)), len(cola)))
 
+    @_no_tension_floor
     def test_one_repeat_of_the_final_lambda_survives_the_cut(self):
         """D159, found while measuring this one and CLOSED in v0.1.186.
 
@@ -523,6 +565,7 @@ class TestWhatThisDoesNotFix:
             "were 4; 0 would mean the final CALL went, which D159 deliberately "
             "did not remove." % repetidas)
 
+    @_no_tension_floor
     def test_the_other_guard_in_this_loop_still_has_no_birth_certificate(self):
         """``abs(g_hi - g_lo) < 1e-12`` is the last bare number in here.
 

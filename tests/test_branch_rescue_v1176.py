@@ -107,6 +107,30 @@ RETRANQUEO, ANCHO_BLOQUE, SEPARACION, LONGITUD = 1.2, 0.2, 0.6, 6.3
 N_BANCADAS = 3
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 def _caras():
     return [X_PIE + i * RETRANQUEO for i in range(N_BANCADAS)]
 
@@ -336,6 +360,7 @@ class TestTheRescueSettlesTheCycle:
     with ``F`` on one phase of a period-2 cycle, and the outer search falls
     back with a residual of 0.0608."""
 
+    @_no_tension_floor
     def test_the_damped_iteration_cycles_and_the_rescue_does_not(self):
         """The defect and the fix on the same branch, in one process: with
         the switch off the branch is abandoned on pass 1 + STALL_PATIENCE
@@ -367,6 +392,7 @@ class TestTheRescueSettlesTheCycle:
         assert now.rescued is True
         assert now.passes < system.max_passes, now.passes
 
+    @_no_tension_floor
     def test_the_rescued_value_does_not_depend_on_where_it_started(self):
         """A period-2 cycle traps every start value on the same two phases
         (measured: nine starts from 0.9124 to 40.0). The rescued value is
@@ -380,6 +406,7 @@ class TestTheRescueSettlesTheCycle:
         spread = max(values) - min(values)
         assert spread < 10.0 * 1e-4, values
 
+    @_no_tension_floor
     def test_and_one_more_march_reproduces_it(self):
         """Rule 1 without a reference value: a fixed point is a number the
         map gives back. Restarted AT the rescued value the damped iteration
@@ -392,6 +419,7 @@ class TestTheRescueSettlesTheCycle:
         assert again is not None and again.converged, again
         assert abs(again.fos - st.fos) < 10.0 * 1e-4, (again.fos, st.fos)
 
+    @_no_tension_floor
     def test_the_outer_search_now_brackets_the_root(self):
         """What the bank sees: a bracketed root instead of the nearest
         sample. The lambda is asserted as a band because the flip and the
@@ -408,6 +436,7 @@ class TestTheRescueSettlesTheCycle:
         assert r30 is not None and r30.is_valid
         assert abs(r50.fos - r30.fos) / r30.fos < 0.01, (r50.fos, r30.fos)
 
+    @_no_tension_floor
     def test_and_says_how_many_lambdas_it_rescued(self):
         r50 = _evaluate(_wall(), "spencer", 50)
         d = r50.details or {}
@@ -433,6 +462,7 @@ class TestTheSlowBranchReachesItsFixedPoint:
         assert st is not None and st.converged, st
         return st.fos
 
+    @_no_tension_floor
     def test_the_stalled_moment_branch_now_converges_to_it(self):
         """v0.1.209 (D158) — the "was" side is the solver of 0.1.175, so the
         stall detector is v0.1.208's as well: with the one that watches the
@@ -449,6 +479,7 @@ class TestTheSlowBranchReachesItsFixedPoint:
             assert st is not None and st.converged and st.rescued, (tol, st)
             assert abs(st.fos - root) < 10.0 * tol, (tol, st.fos, root)
 
+    @_no_tension_floor
     def test_the_budget_no_longer_eats_the_55_degree_lambda(self):
         """The D117 cell, turned round: the lambda the shipped budget lost
         is now solved inside it, and the answer is the one the same solver
@@ -475,6 +506,7 @@ class TestWhatIsCountedAndSaid:
     counting whenever the OTHER branch was ``None``, and the stall exit was
     counted nowhere at all."""
 
+    @_no_tension_floor
     def test_a_loss_is_counted_even_when_the_partner_is_none(self):
         """At lambda 1.0 on the 091 circle the force branch is ``None`` and
         the moment branch dies of thrust overflow. That overflow was
@@ -487,6 +519,7 @@ class TestWhatIsCountedAndSaid:
         system.branches(1.0)
         assert system.n_thrust_overflow == before + 1
 
+    @_no_tension_floor
     def test_a_stall_is_counted(self):
         system = _system_091()
         before = (system.n_stalled, system.n_passes_exhausted,
@@ -498,6 +531,7 @@ class TestWhatIsCountedAndSaid:
         assert system.n_passes_exhausted == before[1]
         assert system.n_thrust_overflow == before[2]
 
+    @_no_tension_floor
     def test_and_so_is_a_rescue(self):
         """As a delta: the captured system already carries the counts of
         the ``compute_fos`` that built it."""
@@ -508,6 +542,7 @@ class TestWhatIsCountedAndSaid:
         assert system.n_rescued == before[0] + 1, (before, system.n_rescued)
         assert system.n_stalled == before[1], (before, system.n_stalled)
 
+    @_no_tension_floor
     def test_both_exits_publish_the_two_keys(self):
         """The bracketed exit (the rescued 091 circle) and the fallback exit
         (the same circle with the rescue off, which brackets nothing) both
@@ -524,6 +559,7 @@ class TestWhatIsCountedAndSaid:
         assert (fallback.details or {})["lambdas_lost_to_stall"] > 0
         assert (bracketed.details or {})["lambdas_rescued"] > 0
 
+    @_no_tension_floor
     def test_the_fallback_of_a_reinforced_surface_keeps_the_d94_key(self):
         """Until this version the fallback exit skipped
         ``support_failure_details``, so the one exit where the reinforcement
@@ -553,6 +589,7 @@ class TestWhatIsCountedAndSaid:
         assert d.get("support_failure") == "rescue test: priced nothing", sorted(d)
         assert (bracketed.details or {}).get("support_failure") ==             "rescue test: priced nothing"
 
+    @_no_tension_floor
     def test_the_damping_sits_inside_the_bounds(self):
         """The ordinary update is the relaxation with omega = 0.5, so 0.5
         has to be an allowed value — otherwise the rescue could not even
@@ -564,6 +601,7 @@ class TestWhatIsCountedAndSaid:
         assert lo <= 0.25 < 0.5 <= hi, (lo, hi)
         assert interslice.BRANCH_RESCUE is True
 
+    @_no_tension_floor
     def test_the_stall_reaches_the_user_as_a_note(self):
         from ogr_slip2d.analysis_runner import lambda_fallback_notes
         with _unrescued():
@@ -587,6 +625,7 @@ class TestTheControl:
     the branches that were already converging — and not against the defect
     it removes."""
 
+    @_no_tension_floor
     def test_the_four_constants_did_not_move(self):
         from ogr_slip2d import interslice
         assert interslice.STALL_PATIENCE == 80
@@ -594,6 +633,7 @@ class TestTheControl:
         assert interslice.FALLBACK_RESIDUAL_LIMIT == 0.02
         assert interslice.THRUST_SCALE_LIMIT == 10.0
 
+    @_no_tension_floor
     def test_a_branch_that_converges_inside_the_patience_is_untouched(self):
         """Bit for bit, in one process: every branch of the wedge ladder at
         the loose tolerance converges long before pass 80, and the switch
@@ -618,6 +658,7 @@ class TestTheControl:
                     checked += 1
         assert checked >= 12, checked
 
+    @_no_tension_floor
     def test_a_root_found_without_the_rescue_is_the_same_root_with_it(self):
         """The outer search on the ladder at the shipped 1e-3: wherever the
         old solver bracketed a root, the new one publishes the identical
@@ -640,6 +681,7 @@ class TestTheControl:
                     compared += 1
         assert compared >= 12, compared
 
+    @_no_tension_floor
     def test_a_branch_already_under_the_tolerance_is_left_to_the_old_rule(self):
         """The 091 circle at 30 slices: the damped iteration solves it, one
         of its branches only after pass 80, and that branch is already
@@ -653,6 +695,7 @@ class TestTheControl:
         assert now.fos == was.fos, (was.fos, now.fos)
         assert (now.details or {}).get("lambdas_rescued", 0) == 0
 
+    @_no_tension_floor
     def test_no_branch_converges_before_its_third_pass(self):
         """The v0.1.172 floor, unchanged: the rescue cannot start before
         pass 81, so it cannot lower it."""

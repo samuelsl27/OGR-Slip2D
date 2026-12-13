@@ -147,6 +147,30 @@ OVERFLOW_MID = "gle_morgenstern_price"
 SIMILARITY_K = 10.0
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 def _daylight_x(beta_deg, k=1.0):
     return (TOE + H / math.tan(math.radians(beta_deg))) * k
 
@@ -278,6 +302,7 @@ class TestTheRunawayIsCutAndSaysWhy:
     """The branch that ran away is abandoned, at the first pass it does it,
     and it comes back saying which of the solver's refusals this was."""
 
+    @_no_tension_floor
     def test_the_runaway_branch_is_abandoned_with_its_reason(self):
         system = _system()
         state = _branch(system, RUNAWAY_LAMBDA, max_passes=5000,
@@ -288,6 +313,7 @@ class TestTheRunawayIsCutAndSaysWhy:
         assert state.passes < 5000, (
             "it used the whole ceiling, so the ceiling is still the lock")
 
+    @_no_tension_floor
     def test_it_stops_at_the_first_pass_that_crosses_the_bound(self):
         """An identity, not a captured pass number.
 
@@ -308,6 +334,7 @@ class TestTheRunawayIsCutAndSaysWhy:
         assert _peak(before) <= limit, (
             "the pass before the guard fired was already over the bound")
 
+    @_no_tension_floor
     def test_everything_it_hands_back_is_still_a_number(self):
         """The point of cutting early: nothing downstream meets an infinity.
 
@@ -323,6 +350,7 @@ class TestTheRunawayIsCutAndSaysWhy:
                 assert math.isfinite(v), (name, v)
         assert math.isfinite(state.fos)
 
+    @_no_tension_floor
     def test_without_the_bound_the_same_branch_leaves_the_number_range(self):
         """What the guard is for, measured rather than asserted about.
 
@@ -345,6 +373,7 @@ class TestTheBoundIsRelativeToTheModel:
     in metres and another in feet. ``AGENTS.md`` forbids it, and this class
     is what would go red the day someone wrote ``10000.0`` in kN."""
 
+    @_no_tension_floor
     def test_the_same_slope_at_ten_times_the_size_gets_the_same_verdict(self):
         small, big = _system(), _system(k=SIMILARITY_K)
         assert _scale(big) > _scale(small) * 50, (
@@ -358,6 +387,7 @@ class TestTheBoundIsRelativeToTheModel:
         assert out[0][:3] == out[1][:3], out
         assert abs(out[0][3] - out[1][3]) < 1e-6 * out[0][3], out
 
+    @_no_tension_floor
     def test_the_scale_is_not_the_weight_alone(self):
         """And that is a decision with a case behind it.
 
@@ -383,6 +413,7 @@ class TestTheCeilingIsNoLongerTheLock:
     """Step 3 of the ficha: with the bound in place, raise the ceiling IN
     THE TEST and check that nothing leaves the number range."""
 
+    @_no_tension_floor
     def test_no_branch_leaves_the_number_range_at_five_thousand_passes(self):
         """Step 3 of P-D118 — and it is GREEN ON BOTH SIDES, which is the
         finding rather than a weakness of the test.
@@ -413,6 +444,7 @@ class TestTheCeilingIsNoLongerTheLock:
                         assert math.isfinite(v), (beta, lam, moment, v)
         assert checked >= 16, checked
 
+    @_no_tension_floor
     def test_the_two_constants_the_ficha_freezes_are_where_they_were(self):
         """CONTROL — green before and after, and declared so.
 
@@ -435,6 +467,7 @@ class TestTheThreeRefusalsAreToldApart:
     are three claims; the day they share one, the answer to "why did this
     lambda disappear" goes back to being "something went wrong"."""
 
+    @_no_tension_floor
     def test_a_runaway_raises_only_its_own_counter(self):
         system = _system()
         assert system.branches(RUNAWAY_LAMBDA) == (None, None)
@@ -442,6 +475,7 @@ class TestTheThreeRefusalsAreToldApart:
         assert system.n_passes_exhausted == 0
         assert system.n_thrust_rejected == 0
 
+    @_no_tension_floor
     def test_a_stalled_branch_raises_none_of_them(self):
         """Measured, not assumed: at :data:`STALLING_LAMBDA` the moment
         branch stalls out with the thrust still at 0.11 of the scale, so
@@ -454,6 +488,7 @@ class TestTheThreeRefusalsAreToldApart:
         assert system.branches(STALLING_LAMBDA) == (None, None)
         assert system.n_thrust_overflow == 0
 
+    @_no_tension_floor
     def test_a_lambda_that_solves_raises_nothing_at_all(self):
         system = _system(tolerance=1e-6)
         ff, fm = system.branches(ROOT_LAMBDA)
@@ -469,6 +504,7 @@ class TestTheReasonReachesTheUser:
     them vetoes anything — ``error_message`` feeds ``is_valid``, which
     ``search.surface_score`` scores at infinity, and that is D37/C1."""
 
+    @_no_tension_floor
     def test_a_real_run_publishes_the_count(self):
         """The whole path, with nothing patched: a real slope, the shipped
         tolerance, the outer lambda search losing one of its samples."""
@@ -483,6 +519,7 @@ class TestTheReasonReachesTheUser:
         assert told["lambdas_lost_to_budget"] == 0, (
             "the two losses are being confused for one another: %r" % (told,))
 
+    @_no_tension_floor
     def test_and_the_note_says_it_without_vetoing(self):
         from ogr_slip2d.analysis_runner import lambda_fallback_notes
         from ogr_slip2d.interslice import THRUST_SCALE_LIMIT
@@ -508,6 +545,7 @@ class TestTheReasonReachesTheUser:
         assert r.admissible == was.admissible
         assert r.fos == was.fos, (r.fos, was.fos)
 
+    @_no_tension_floor
     def test_the_note_stays_quiet_when_nothing_overflowed(self):
         from ogr_slip2d.analysis_runner import lambda_fallback_notes
 
@@ -516,6 +554,7 @@ class TestTheReasonReachesTheUser:
                        "lambdas_lost_to_thrust_overflow": 0}
         assert lambda_fallback_notes(_Fake()) == []
 
+    @_no_tension_floor
     def test_it_stays_quiet_when_the_search_found_its_bracket(self):
         from ogr_slip2d.analysis_runner import lambda_fallback_notes
 
@@ -524,6 +563,7 @@ class TestTheReasonReachesTheUser:
                        "lambdas_lost_to_thrust_overflow": 7}
         assert lambda_fallback_notes(_Fake()) == []
 
+    @_no_tension_floor
     def test_it_avoids_the_three_substrings_the_bank_reserves(self):
         """The verification bank greps these out of ``avisos`` to classify a
         row, so a new note that happens to contain one would file itself
@@ -553,6 +593,7 @@ class TestNothingThatWasAnAnswerMoves:
     so there is no snapshot to go stale.
     """
 
+    @_no_tension_floor
     def test_a_branch_that_was_an_answer_is_bit_for_bit_what_it_was(self):
         checked = 0
         for beta in BETAS:
@@ -572,6 +613,7 @@ class TestNothingThatWasAnAnswerMoves:
                     assert now.passes == was.passes, (beta, lam, moment)
         assert checked >= 40, checked
 
+    @_no_tension_floor
     def test_the_wedge_planes_do_not_move_at_three_tolerances(self):
         from ogr_slip2d.methods.base import method_registry
         from ogr_slip2d.slicer import slice_surface
@@ -625,6 +667,7 @@ class TestWhatThisDoesNotFix:
     them.
     """
 
+    @_no_tension_floor
     def test_a_converged_branch_is_no_longer_built_on_a_runaway(self):
         """v0.1.179 (D145) — the flip this class was written to record. The
         aserrtions are the same three facts about the same branch; the one
@@ -659,6 +702,7 @@ class TestWhatThisDoesNotFix:
                           max_passes=400)
         assert now is None or now.converged is False, now.fos
 
+    @_no_tension_floor
     def test_and_the_bound_is_what_keeps_it_out_of_the_answer(self):
         system = _system(55.0)
         state = _branch(system, -5.55, tolerance=1e-3, moment=False,

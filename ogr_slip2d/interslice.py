@@ -1003,6 +1003,9 @@ def solve_branch(
     n = len(rows)
     if n == 0:
         return None
+    # v0.1.562 (D536) -- read once, not per slice and pass.
+    from .methods import base as _base
+    floor = _base.ZERO_STRENGTH_IN_TENSION
     F = max(f_min, float(initial_fos))
     X = [0.0] * (n + 1)
     normals = [0.0] * n
@@ -1164,6 +1167,15 @@ def solve_branch(
                    - t_mob * r.sin_a
                    ) / m_alpha
             s_i = r.c_l + (n_i - r.u * r.length) * r.tan_phi
+            # v0.1.562 (D536) -- a base whose strength at this state would be
+            # negative resists nothing: its normal is the vertical
+            # equilibrium with no soil shear (the reinforcement stays). See
+            # ``methods.base.ZERO_STRENGTH_IN_TENSION``. One comparison per
+            # slice and pass in the hottest loop; the rest only on a floor.
+            if s_i < 0.0 and floor and m_alpha > 0.0:
+                n_i = (r.w_eff + X[i + 1] - X[i]
+                       - t_mob * r.sin_a) / max(r.cos_a, 1e-9)
+                s_i = 0.0
             normals[i] = n_i
             resisting[i] = s_i
             # Horizontal equilibrium of the slice. The external loads are
@@ -2426,6 +2438,22 @@ class GLESystem:
         nothing (v0.1.213, D84). The rows are resolved once per surface, so
         this is the same at every lambda."""
         flags = self.to_slice_order([r.zero_strength for r in self.rows])
+        return [i for i, z in enumerate(flags) if z]
+
+    # ------------------------------------------------------------------
+    def tension_zero_strength(self, state) -> list[int]:
+        """Slicer indices of the slices the branch ``state`` solved with no
+        strength on the base, because it would have been negative (v0.1.562,
+        D536; see ``methods.base.ZERO_STRENGTH_IN_TENSION``). Read from the
+        state: a slice whose material has strength and whose resisting force
+        is exactly zero is one ``solve_branch`` floored -- the sum
+        ``c l + (N - u l) tan phi`` landing on 0.0 by itself is not a case
+        worth a list in the hottest loop."""
+        if state is None or not state.resisting:
+            return []
+        flags = [s == 0.0 and (r.c_l > 0.0 or r.tan_phi > 0.0)
+                 for s, r in zip(state.resisting, self.rows)]
+        flags = self.to_slice_order(flags)
         return [i for i, z in enumerate(flags) if z]
 
     # ------------------------------------------------------------------

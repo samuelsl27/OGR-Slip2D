@@ -103,6 +103,30 @@ PAST_ROOT = 1.32
 EARLY_GATE = 30
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 def _daylight_x(beta_deg):
     return TOE + H / math.tan(math.radians(beta_deg))
 
@@ -378,6 +402,7 @@ class TestTheForceBranchIsTheWedgeWhateverLambdaIs:
     def _cells(self):
         return (("bare", _bare()),) + _both()
 
+    @_no_tension_floor
     def test_it_does_not_move_with_lambda_anchor_or_not(self):
         """v0.1.179 (D145) — swept over the lambdas where the branch is
         ADMITTED rather than over all four, because one of the twelve cells
@@ -397,6 +422,7 @@ class TestTheForceBranchIsTheWedgeWhateverLambdaIs:
             spread = (max(seen) - min(seen)) / seen[0]
             assert spread < 1e-9, (name, spread, seen)
 
+    @_no_tension_floor
     def test_and_the_cell_the_thrust_gate_used_to_take_away(self):
         """v0.1.179 (D145) took one cell away; v0.1.183 (D152) gives it back.
 
@@ -441,6 +467,7 @@ class TestTheForceBranchIsTheWedgeWhateverLambdaIs:
                 assert abs(st.fos - closed) / closed < 1e-8, (
                     tag, lam, st.fos, closed)
 
+    @_no_tension_floor
     def test_and_the_two_cells_that_were_paying_for_it_stop_paying(self):
         """The pass counts, which is the part a factor cannot show.
 
@@ -470,6 +497,7 @@ class TestTheForceBranchIsTheWedgeWhateverLambdaIs:
             was[-1.0].passes, now[-1.0].passes)
         assert now[1.25].passes == 48, now[1.25].passes
 
+    @_no_tension_floor
     def test_and_it_is_the_closed_form(self):
         for name, project in self._cells():
             state = _force(_system(project), 0.0, max_passes=MAX_IT)
@@ -491,6 +519,7 @@ class TestTheMomentBranchStopsBeingSolvableBeforeTheCrossing:
     neither the stall test nor the v0.1.176 rescue is ever consulted.
     """
 
+    @_no_tension_floor
     def test_the_last_solvable_lambda_is_still_short_of_the_crossing(self):
         """Both branches converge, and ``F_m`` is still ABOVE ``F_f``: the
         search has not crossed anything by the time it runs out of lambdas."""
@@ -502,6 +531,7 @@ class TestTheMomentBranchStopsBeingSolvableBeforeTheCrossing:
         assert moment is not None and moment.converged, moment
         assert force.fos - moment.fos < 0.0, (force.fos, moment.fos)
 
+    @_no_tension_floor
     def test_the_next_lambda_had_no_branch_at_all(self):
         """Not stalled, not out of budget, not a runaway thrust: ``None``,
         which was the one outcome ``branches`` could not name.
@@ -519,6 +549,7 @@ class TestTheMomentBranchStopsBeingSolvableBeforeTheCrossing:
         assert st is not None and st.converged, st
         assert _force(system, FIRST_LOST, max_passes=MAX_IT) is not None
 
+    @_no_tension_floor
     def test_and_it_gave_up_before_the_pass_gate_could_see_it(self):
         """The load-bearing number of this whole file, and it does not move.
 
@@ -541,6 +572,7 @@ class TestTheMomentBranchStopsBeingSolvableBeforeTheCrossing:
         assert 0 < died < STALL_PATIENCE, (died, STALL_PATIENCE)
         assert _dies_on(system, FIRST_LOST) == 0, "it still dies"
 
+    @_no_tension_floor
     def test_so_the_search_of_0_1_180_reported_no_bracket(self):
         """The end of the chain, through the method's own door.
 
@@ -580,12 +612,14 @@ class TestTheRootIsThereWhenTheGateComesForward:
         from ogr_core.support import ForceApplication
         return _anchored(ForceApplication.PASSIVE)
 
+    @_no_tension_floor
     def test_the_branch_that_had_none_solves_with_an_earlier_gate(self):
         system = _system(self._passive())
         with _uncycled():
             value, paths, _spread = _reach(system, FIRST_LOST)
         assert value is not None and paths > 1, (value, paths)
 
+    @_no_tension_floor
     def test_and_g_changes_sign_just_above_it(self):
         """Which is what "there is a root" means for this method: the two
         factors are on opposite sides of each other at two lambdas the
@@ -598,6 +632,7 @@ class TestTheRootIsThereWhenTheGateComesForward:
         assert below is not None and above is not None, (below, above)
         assert (ff - below) < 0.0 < (ff - above), (ff, below, above)
 
+    @_no_tension_floor
     def test_the_recovered_root_is_the_wedge(self):
         """And this is why it is a root and not a coincidence. On a plane
         every method that closes force equilibrium owes the closed form, so
@@ -624,6 +659,7 @@ class TestTheRootIsThereWhenTheGateComesForward:
         published = abs((_result(project).fos - wedge) / wedge)
         assert published <= near, (published, near)
 
+    @_no_tension_floor
     def test_which_gate_it_is_does_not_matter(self):
         """The control of the whole class: a fixed point is where the
         iteration would STAY, so gates that differ have to land on the same
@@ -638,6 +674,7 @@ class TestTheRootIsThereWhenTheGateComesForward:
         assert value is not None and paths >= 3, paths
         assert spread < 1e-8, (spread, paths)
 
+    @_no_tension_floor
     def test_an_earlier_gate_does_not_move_what_already_converged(self):
         """The neutrality half. Where the shipped gate reaches a fixed point,
         the early one reaches the same fixed point — so what the experiment
@@ -670,6 +707,7 @@ class TestWhatTheProgramPublishedUntil0_1_180:
     the evidence that the diagnosis was right.
     """
 
+    @_no_tension_floor
     def test_the_two_steep_cells_published_a_refused_fallback(self):
         from ogr_slip2d.interslice import FALLBACK_RESIDUAL_LIMIT
         for name, project in _both():
@@ -680,6 +718,7 @@ class TestWhatTheProgramPublishedUntil0_1_180:
             assert r.converged is False, name
             assert r.error_message, name
 
+    @_no_tension_floor
     def test_and_the_residual_did_not_follow_the_tolerance(self):
         """The signature that separates "cannot reach the root" from "has not
         reached it yet". Three decades of tolerance, same residual."""
@@ -713,6 +752,7 @@ class TestNotEveryFallbackHidesAReachableRoot:
     BETA = 45.0
     LAMBDAS = (-1.4, -0.1, 1.0, 1.75)
 
+    @_no_tension_floor
     def test_g_keeps_one_sign_over_everything_that_solves(self):
         from ogr_core.support import ForceApplication
         system = _system(_anchored(ForceApplication.PASSIVE), self.BETA)
@@ -725,6 +765,7 @@ class TestNotEveryFallbackHidesAReachableRoot:
             signs.append(force.fos - moment.fos > 0.0)
         assert all(signs) or not any(signs), signs
 
+    @_no_tension_floor
     def test_and_its_fallback_is_the_small_honest_one(self):
         """Under ``FALLBACK_RESIDUAL_LIMIT``, so it is published as an
         answer — which is a different thing from the refusal at 50 degrees
@@ -747,6 +788,7 @@ class TestTheFixtureStillDiscriminates:
     is the same 120 kN/m and only the steep plane loses its root.
     """
 
+    @_no_tension_floor
     def test_the_shallower_anchored_planes_still_bracket_a_root(self):
         for name, project in _both():
             for beta in (35.0, 40.0):
@@ -754,11 +796,13 @@ class TestTheFixtureStillDiscriminates:
                 assert details.get("lambda_search_fell_back") is False, (
                     name, beta)
 
+    @_no_tension_floor
     def test_the_45_degree_plane_brackets_one_with_the_active_anchor(self):
         from ogr_core.support import ForceApplication
         details = _result(_anchored(ForceApplication.ACTIVE), 45.0).details
         assert (details or {}).get("lambda_search_fell_back") is False
 
+    @_no_tension_floor
     def test_the_unreinforced_steep_plane_brackets_one_too(self):
         """Same plane, same slicer, no anchor: the root is found and the
         answer is the wedge. Whatever the anchor does, it is not breaking
@@ -770,6 +814,7 @@ class TestTheFixtureStillDiscriminates:
         wedge = _closed_form(project)
         assert abs((r.fos - wedge) / wedge) < 1e-8, (r.fos, wedge)
 
+    @_no_tension_floor
     def test_the_anchor_is_actually_in_the_system(self):
         """Rule 7 for a fixture: a support that resolved to nothing would
         make every claim above vacuous, and this fixture has had that bug

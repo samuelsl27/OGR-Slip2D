@@ -33,6 +33,7 @@ from .. import messages as msg
 from ..external_forces import seismic_vertical_load, slice_forces
 from ..slicer import Slices
 from ..surface import SlipCircle, SurfaceProtocol
+from . import base
 from .base import (
     REASON_ALL_LAMBDA_DIVERGED,
     REASON_DIVERGENT_AT_LAMBDA,
@@ -417,6 +418,10 @@ class GLEMorgensternPrice(LEMMethod):
                     "solved_base_normal": list(normals),
                     # v0.1.213 (D84) -- see ``zero_strength_note``.
                     "zero_strength_slices": system.zero_strength_slices(),
+                    # v0.1.562 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
+                    "tension_floor": base.ZERO_STRENGTH_IN_TENSION,
+                    "tension_zero_strength":
+                        system.tension_zero_strength(force),
                     # v0.1.159 (D63) — see ``Spencer.compute_fos``.
                     "lambda_search_fell_back": True,
                     "lambdas_lost_to_budget": system.n_passes_exhausted,
@@ -614,6 +619,10 @@ class GLEMorgensternPrice(LEMMethod):
                 "solved_base_normal": list(normals),
                 # v0.1.213 (D84) -- see ``zero_strength_note``.
                 "zero_strength_slices": system.zero_strength_slices(),
+                # v0.1.562 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
+                "tension_floor": base.ZERO_STRENGTH_IN_TENSION,
+                "tension_zero_strength":
+                    system.tension_zero_strength(force),
                 # v0.1.159 (D63) — see ``Spencer.compute_fos``.
                 "lambda_search_fell_back": False,
                 "lambdas_lost_to_budget": system.n_passes_exhausted,

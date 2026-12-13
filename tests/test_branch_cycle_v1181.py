@@ -146,6 +146,30 @@ PAST_ROOT = 1.32
 DEATH_PASS = 69
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 # ----------------------------------------------------------------------
 @contextlib.contextmanager
 def _uncycled():
@@ -352,6 +376,7 @@ class TestTheExitIsTheFifthOneAndTheIterateIsInsideItsWindow:
     ``[F_MIN, F_MAX]`` the whole time.
     """
 
+    @_no_tension_floor
     def test_the_branch_dies_where_the_ficha_says_and_no_later(self):
         with _uncycled():
             assert _moment(_system(), FIRST_LOST) is None
@@ -360,6 +385,7 @@ class TestTheExitIsTheFifthOneAndTheIterateIsInsideItsWindow:
             alive = _moment(_system(), FIRST_LOST, max_passes=DEATH_PASS - 1)
         assert alive is not None and not alive.converged, alive
 
+    @_no_tension_floor
     def test_the_iterate_is_well_inside_the_window_when_it_dies(self):
         """So a guard that clamped the ITERATE would change nothing — rule 7
         applied to a repair before it is written rather than after."""
@@ -371,6 +397,7 @@ class TestTheExitIsTheFifthOneAndTheIterateIsInsideItsWindow:
         # Not marginal, either: an order of magnitude from either end.
         assert 10 * F_MIN < last.fos < F_MAX / 10, last.fos
 
+    @_no_tension_floor
     def test_and_what_leaves_the_region_is_the_map_going_negative(self):
         """The moment closure returns a NEGATIVE factor of safety, which is
         the branch of ``f_new <= 0.0`` and not the m_alpha collapse."""
@@ -390,6 +417,7 @@ class TestTheExitIsTheFifthOneAndTheIterateIsInsideItsWindow:
         assert seen[-1] is not None, "that would be the vanishing-driving exit"
         assert seen[-1] < 0.0, seen[-1]
 
+    @_no_tension_floor
     def test_m_alpha_never_collapsed(self):
         """The other candidate exit, ruled out from its own definition."""
         with _uncycled():
@@ -413,6 +441,7 @@ class TestTheCycleIsTwoPhasedSoTheObviousTestCannotFire:
 
     WINDOW = 40
 
+    @_no_tension_floor
     def test_the_steps_alternate_instead_of_growing_monotonically(self):
         with _uncycled():
             steps = _steps(_system(), FIRST_LOST, self.WINDOW)
@@ -422,6 +451,7 @@ class TestTheCycleIsTwoPhasedSoTheObviousTestCannotFire:
         # The claim in the title: never twice in a row over the window.
         assert not any(ups[i] and ups[i + 1] for i in range(len(ups) - 1)), ups
 
+    @_no_tension_floor
     def test_so_a_three_in_a_row_growth_test_would_never_arm(self):
         """The rule that was NOT used, asserted so nobody writes it later."""
         with _uncycled():
@@ -430,6 +460,7 @@ class TestTheCycleIsTwoPhasedSoTheObviousTestCannotFire:
                  if steps[i] > steps[i - 1] > steps[i - 2]]
         assert fires == [], fires
 
+    @_no_tension_floor
     def test_but_the_envelope_of_the_same_phase_does_grow(self):
         """And this one arms, which is the whole choice of the signature."""
         with _uncycled():
@@ -464,6 +495,7 @@ class TestTheEarlyEntryTakesOnlyWhatTheGateWouldHave:
     CLEAN = (("bare", 35.0, 0.70), ("bare", 50.0, 0.00),
              ("passive", 45.0, 0.20), ("active", 40.0, 0.50))
 
+    @_no_tension_floor
     def test_a_branch_that_contracts_is_bit_for_bit_untouched(self):
         for kind, beta, lam in self.CLEAN:
             system = _system(kind, beta)
@@ -477,6 +509,7 @@ class TestTheEarlyEntryTakesOnlyWhatTheGateWouldHave:
             assert now.passes == was.passes, (kind, beta, lam)
             assert now.rescued is False, (kind, beta, lam)
 
+    @_no_tension_floor
     def test_and_the_branch_that_died_now_settles(self):
         with _uncycled():
             assert _moment(_system(), FIRST_LOST) is None
@@ -484,6 +517,7 @@ class TestTheEarlyEntryTakesOnlyWhatTheGateWouldHave:
         assert now is not None and now.converged, now
         assert now.rescued is True, "it can only have arrived through the rescue"
 
+    @_no_tension_floor
     def test_what_it_settles_on_does_not_depend_on_where_it_started(self):
         """A fixed point is where the iteration would STAY, so several
         starting values have to reach the same number. Without this the case
@@ -506,6 +540,7 @@ class TestTheRootIsFoundAndBothChangesAreNeeded:
     because with either one alone it does not.
     """
 
+    @_no_tension_floor
     def test_the_two_lambdas_that_bracket_the_root_are_solvable_now(self):
         system = _system()
         with _uncycled():
@@ -517,6 +552,7 @@ class TestTheRootIsFoundAndBothChangesAreNeeded:
         g_lo, g_hi = lo[0] - lo[1], hi[0] - hi[1]
         assert g_lo < 0.0 < g_hi, (g_lo, g_hi)
 
+    @_no_tension_floor
     def test_the_published_answer_is_the_closed_form(self):
         project = _passive()
         wedge = _closed_form(project)
@@ -527,6 +563,7 @@ class TestTheRootIsFoundAndBothChangesAreNeeded:
         assert details.get("lambda_search_fell_back") is not True, details
         assert abs(details["lambda"] - 1.31988) < 1e-3, details["lambda"]
 
+    @_no_tension_floor
     def test_and_neither_change_alone_does_it(self):
         """The attribution table, executed. Three of the four corners are
         made to fail the same assertion for three different reasons, which
@@ -561,6 +598,7 @@ class TestTheFifthExitIsCounted:
     v0.1.159, v0.1.171 and v0.1.176 came to point somewhere else here.
     """
 
+    @_no_tension_floor
     def test_a_lost_branch_raises_the_new_counter(self):
         system = _system()
         with _uncycled():
@@ -568,6 +606,7 @@ class TestTheFifthExitIsCounted:
             system.branches(FIRST_LOST)
             assert system.n_inadmissible == before + 1, system.n_inadmissible
 
+    @_no_tension_floor
     def test_and_it_is_kept_apart_from_the_three_that_existed(self):
         system = _system()
         with _uncycled():
@@ -578,12 +617,14 @@ class TestTheFifthExitIsCounted:
                      system.n_thrust_overflow)
         assert after == counts, (counts, after)
 
+    @_no_tension_floor
     def test_the_method_publishes_it(self):
         with _uncycled(), _unrefined():
             details = _result(_anchored()).details or {}
         assert "lambdas_lost_to_inadmissible" in details, sorted(details)
         assert details["lambdas_lost_to_inadmissible"] > 0, details
 
+    @_no_tension_floor
     def test_and_it_reaches_the_user_as_a_note(self):
         from ogr_slip2d.analysis_runner import lambda_fallback_notes
         with _uncycled(), _unrefined():
@@ -593,6 +634,7 @@ class TestTheFifthExitIsCounted:
         assert any(str(lost) in n and "admissible solution" in n
                    for n in notes), notes
 
+    @_no_tension_floor
     def test_the_refinement_is_reportable_even_though_it_succeeded(self):
         """The door v0.1.180 had to open for ``REASON_LAMBDA_NOT_CLOSED``,
         opened again: this note fires precisely when the surface did NOT
@@ -609,6 +651,7 @@ class TestTheFifthExitIsCounted:
 class TestTheControl:
     """Declared control: what this version is not allowed to have moved."""
 
+    @_no_tension_floor
     def test_the_four_constants_did_not_move(self):
         import ogr_slip2d.interslice as interslice
         assert interslice.STALL_PATIENCE == 80
@@ -617,6 +660,7 @@ class TestTheControl:
         assert interslice.THRUST_SCALE_LIMIT == 10.0
         assert interslice.F_MIN == 0.05 and interslice.F_MAX == 50.0
 
+    @_no_tension_floor
     def test_the_gate_argument_defaults_to_the_old_behaviour(self):
         """``rescue_gate=None`` has to mean ``patience``, or the separation
         of the two roles would be a change of behaviour dressed as a
@@ -628,6 +672,7 @@ class TestTheControl:
         assert a is not None and a.fos == b.fos == c.fos
         assert a.passes == b.passes == c.passes
 
+    @_no_tension_floor
     def test_a_surface_that_brackets_does_not_refine_anything(self):
         """The refinement may not cost anything where nothing was wrong."""
         r = _result(_bare(), beta_deg=35.0)
@@ -644,12 +689,14 @@ class TestWhatIsStillOutOfReach:
     which is the only way a limitation stays honest across versions.
     """
 
+    @_no_tension_floor
     def test_the_active_cell_still_falls_back(self):
         """Its escape arrives before the crossing whatever gate is used, so
         no entry to the rescue reaches it. Reported, not hidden."""
         details = _result(_anchored()).details or {}
         assert details.get("lambda_search_fell_back") is True, details
 
+    @_no_tension_floor
     def test_a_branch_that_dies_too_early_has_no_signature_to_read(self):
         """Most of what the bank loses this way dies on pass two, with no
         history any run length could see. The guard does not reach them and

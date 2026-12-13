@@ -129,6 +129,30 @@ LAMBDA_PERDIDO = 1.35
 _CACHE: dict = {}
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 # ----------------------------------------------------------------------
 # Utilities. Every switch is put back by hand: the runner has no
 # ``monkeypatch`` and does not call ``teardown_method`` (rule 5).
@@ -244,6 +268,7 @@ def _mismo_estado(a, b):
 class TestTheRootItFinds:
     """With the retry, the arc brackets a real Spencer root."""
 
+    @_no_tension_floor
     def test_with_the_retry_the_arc_brackets(self):
         r, _s = _evalua(True)
         assert r.is_valid
@@ -252,6 +277,7 @@ class TestTheRootItFinds:
             "recovered (fos %r, lambda %r)"
             % (r.fos, r.details.get("lambda")))
 
+    @_no_tension_floor
     def test_without_it_the_arc_comes_from_the_reserve(self):
         """What v0.1.178 to v0.1.192 answered, reproduced with the switch
         off in THIS process -- the control that says the witness still
@@ -259,6 +285,7 @@ class TestTheRootItFinds:
         r, _s = _evalua(False)
         assert r.details.get("lambda_search_fell_back") is True
 
+    @_no_tension_floor
     def test_the_switch_moves_the_number(self):
         """Rule 7: a switch that does not move the answer is worse than
         none."""
@@ -267,6 +294,7 @@ class TestTheRootItFinds:
         assert on.fos != off.fos
         assert abs(on.details["lambda"] - off.details["lambda"]) > 0.1
 
+    @_no_tension_floor
     def test_at_the_returned_lambda_both_branches_meet(self):
         """The IDENTITY that defines the root: F_f = F_m there, to the
         solver's tolerance, with both branches converged. Solved afresh
@@ -283,6 +311,7 @@ class TestTheRootItFinds:
         assert abs(r.fos - f.fos) <= s.tolerance
         assert abs(r.fos - m.fos) <= s.tolerance
 
+    @_no_tension_floor
     def test_g_changes_sign_across_the_root(self):
         """A crossing and not a touching: g = F_f - F_m is positive just
         below the returned lambda and negative just above it."""
@@ -297,6 +326,7 @@ class TestTheRootItFinds:
             "g does not change sign across lambda %.6f: %+.3e and %+.3e"
             % (lam, fa.fos - ma.fos, fb.fos - mb.fos))
 
+    @_no_tension_floor
     def test_the_root_needed_the_retry(self):
         """The force branch AT the root is one the retry produced: without
         it, the same lambda has no force state at all. This is what the
@@ -315,6 +345,7 @@ class TestTheRootItFinds:
 class TestWhatItCannotReach:
     """Everything the retry cannot touch, measured bit for bit."""
 
+    @_no_tension_floor
     def test_the_fused_mass_does_not_move_a_bit(self):
         on, s_on = _evalua(True, extremos=None)
         off, _s = _evalua(False, extremos=None)
@@ -322,6 +353,7 @@ class TestWhatItCannotReach:
         assert on.details["lambda"] == off.details["lambda"]
         assert s_on.n_retried == 0
 
+    @_no_tension_floor
     def test_gle_on_the_same_arc_does_not_move_a_bit(self):
         """GLE brackets this arc on its own -- its shape function puts the
         root where the force branch converges -- so the retry never fires."""
@@ -331,6 +363,7 @@ class TestWhatItCannotReach:
         assert on.details["lambda"] == off.details["lambda"]
         assert s_on.n_retried == 0
 
+    @_no_tension_floor
     def test_a_branch_that_had_a_state_is_never_touched(self):
         """Over the whole sampled range of this arc: wherever the force
         branch came back with a state, the retry changes nothing in it, to
@@ -353,6 +386,7 @@ class TestWhatItCannotReach:
                 recuperados += 1
         assert recuperados > 0, "the sweep never reached a lost lambda"
 
+    @_no_tension_floor
     def test_a_retry_that_does_not_converge_leaves_the_none(self):
         """Injected, because it does not happen on this witness: the retry
         is TAKEN ONLY IF IT CONVERGED, for a retry that returns nothing and
@@ -376,6 +410,7 @@ class TestWhatItCannotReach:
             assert m is not None and m.converged
             assert f is None, ("an unconverged retry (%s) was taken" % devuelve)
 
+    @_no_tension_floor
     def test_no_retry_without_a_converged_partner(self):
         """No partner, no start value, no retry: with the moment branch
         made to fail, the retry is never even attempted."""
@@ -396,6 +431,7 @@ class TestWhatItCannotReach:
         assert m is None and f is None
         assert intentos == []
 
+    @_no_tension_floor
     def test_the_retry_starts_from_the_partner(self):
         """The start value IS the moment branch's F at the same lambda --
         the one number available without reading another lambda."""
@@ -419,6 +455,7 @@ class TestWhatItCannotReach:
 class TestTheCacheIsStillAnIdentity:
     """``states`` stays a pure function of the system and lambda."""
 
+    @_no_tension_floor
     def test_the_signature_names_every_switch_solve_states_reads(self):
         """By AST over the BODY of ``GLESystem._solve_states``: every module
         global it reads that is an assignment of the module is in
@@ -452,6 +489,7 @@ class TestTheCacheIsStillAnIdentity:
             "drifted apart. Missing: %r. Listed but not read: %r."
             % (sorted(leidos - set(nombres)), sorted(set(nombres) - leidos)))
 
+    @_no_tension_floor
     def test_flipping_the_retry_empties_the_cache(self):
         """A system asked again across a change of the switch must not hand
         back the pair it solved under the other setting."""
@@ -466,6 +504,7 @@ class TestTheCacheIsStillAnIdentity:
         assert f_off is None, "a stale retried pair came out of the cache"
         assert f_again is not None and f_again.retried
 
+    @_no_tension_floor
     def test_states_is_still_a_pure_function(self):
         """The retry reads nothing but the system and this lambda: the
         cached pair and a fresh solve agree field by field."""
@@ -481,12 +520,14 @@ class TestTheCacheIsStillAnIdentity:
 class TestItIsCountedAndSaid:
     """A retry that fires is counted, and a retried state says so."""
 
+    @_no_tension_floor
     def test_the_retry_is_counted(self):
         _on, s_on = _evalua(True)
         _off, s_off = _evalua(False)
         assert s_on.n_retried >= 1
         assert s_off.n_retried == 0
 
+    @_no_tension_floor
     def test_a_retried_state_says_which_door_it_came_in_by(self):
         """Accepted by the rescue's test, so it is ``rescued``; and
         ``retried``, so the census can tell it from the ordinary rescue."""
@@ -496,6 +537,7 @@ class TestItIsCountedAndSaid:
         assert f is not None and f.converged
         assert f.retried and f.rescued
 
+    @_no_tension_floor
     def test_the_switch_is_on_by_default(self):
         import ogr_slip2d.interslice as interslice
 

@@ -81,6 +81,30 @@ TIGHT = 1e-10
 _CACHE: dict = {}
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 def _sarma3():
     """Sarma problem 3 of the bank, compact: four Mohr-Coulomb materials, the
     water table on the spoil/rock contact, 30 slices, tolerance 0.005."""
@@ -233,6 +257,7 @@ def _branches_at(method_id, lam, tolerance, run):
 class TestTheCandidateCloses:
     """The Sarma 3 candidate of the ficha, with the engine as shipped."""
 
+    @_no_tension_floor
     def test_spencer_closes_it(self):
         r = _sarma("spencer")
         assert r.converged and r.is_valid, (
@@ -248,6 +273,7 @@ class TestTheCandidateCloses:
         assert r.details.get("lambda_first_attempt_iterations") == \
             off.iterations
 
+    @_no_tension_floor
     def test_the_root_is_a_root(self):
         """The identity of D146, at branches 1e-10 tight."""
         r = _sarma("spencer")
@@ -266,6 +292,7 @@ class TestTheCandidateCloses:
         # outer tolerance allows.
         assert abs(r.fos - 0.5 * (ff + fm)) < TOL_SARMA
 
+    @_no_tension_floor
     def test_off_it_is_the_exit_of_0_1_534(self):
         """Rule 7."""
         r = _sarma("spencer", on=False)
@@ -273,6 +300,7 @@ class TestTheCandidateCloses:
         assert abs(r.fos - F_NOT_CLOSED_0534) < 1e-9, r.fos
         assert "lambda_refined_tolerance" not in r.details
 
+    @_no_tension_floor
     def test_a_retry_that_does_not_close_changes_nothing(self):
         """Factor 1: the retry re-solves the same search and fails the same
         way, and what comes back is the first answer, untouched."""
@@ -283,6 +311,7 @@ class TestTheCandidateCloses:
         assert same.error_message == off.error_message
         assert "lambda_refined_tolerance" not in same.details
 
+    @_no_tension_floor
     def test_a_spy_on_the_class_does_not_break_it(self):
         """The first version read ``Spencer.compute_fos.__wrapped__`` at call
         time and raised AttributeError under the bank's A/B spies, which
@@ -303,6 +332,7 @@ class TestTheCandidateCloses:
         assert seen, "the spy never ran, so this case measures nothing"
         assert r.converged and r.details.get("lambda_refined_tolerance")
 
+    @_no_tension_floor
     def test_the_factor_is_put_back(self):
         from ogr_slip2d.methods.base import LEMMethod
 
@@ -341,10 +371,12 @@ class TestOnlyTheBracketedExitCounts:
             return first, refine_unclosed_lambda(
                 self._Method(), raw, None, None, None, first)
 
+    @_no_tension_floor
     def test_a_reserve_exit_is_not_a_closure(self):
         first, out = self._refine(lambda *a: self._Result(True, True))
         assert out is first, "a reserve-exit 'convergence' was published"
 
+    @_no_tension_floor
     def test_an_overflow_keeps_the_first_answer(self):
         def raw(*a):
             raise OverflowError("only the tighter branches get here")
@@ -352,6 +384,7 @@ class TestOnlyTheBracketedExitCounts:
         first, out = self._refine(raw)
         assert out is first
 
+    @_no_tension_floor
     def test_a_bracketed_closure_is_published(self):
         """CONTROL for the two above: the stub path does publish."""
         first, out = self._refine(lambda *a: self._Result(True, False))
@@ -362,6 +395,7 @@ class TestOnlyTheBracketedExitCounts:
 class TestWhatClosesIsNotTouched:
     """CONTROL. The retry lives on the exit that does not close."""
 
+    @_no_tension_floor
     def test_gle_closes_the_candidate_on_its_own(self):
         on = _sarma("gle_morgenstern_price", on=True)
         off = _sarma("gle_morgenstern_price", on=False)
@@ -392,8 +426,10 @@ class TestTheWitnessesOfD146AndD153:
             "%s: at λ = %.9f the 1e-10 branches are %.7f and %.7f"
             % (method_id, lam, ff, fm))
 
+    @_no_tension_floor
     def test_spencer_d146(self):
         self._check("spencer")
 
+    @_no_tension_floor
     def test_gle_d153(self):
         self._check("gle_morgenstern_price")

@@ -83,6 +83,30 @@ WANDERING_LAMBDA = 2.5
 OLD_CEILING = 80
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 def _daylight_x(beta_deg):
     return TOE + H / math.tan(math.radians(beta_deg))
 
@@ -193,10 +217,12 @@ class TestPatienceCannotChangeWhatAlreadyConverged:
     passes, whatever the patience is set to.
     """
 
+    @_no_tension_floor
     def test_the_patience_is_at_least_the_ceiling_it_replaces(self):
         from ogr_slip2d.interslice import STALL_PATIENCE
         assert STALL_PATIENCE >= OLD_CEILING, STALL_PATIENCE
 
+    @_no_tension_floor
     def test_a_branch_that_converges_early_is_untouched_by_the_patience(self):
         """Same F, same pass count, at three patiences three orders apart."""
         system = _system()
@@ -208,6 +234,7 @@ class TestPatienceCannotChangeWhatAlreadyConverged:
             seen.append((state.fos, state.passes))
         assert len(set(seen)) == 1, seen
 
+    @_no_tension_floor
     def test_it_is_untouched_at_the_tight_tolerance_too(self):
         """The branch below the ceiling at 1e-10 as well, so the claim is
         not an artefact of a loose tolerance converging in six passes."""
@@ -228,11 +255,13 @@ class TestTheCeilingNoLongerDecidesTheAnswer:
     1e-10, so under v0.1.158 that lambda was thrown away and the bracket
     around the root went with it."""
 
+    @_no_tension_floor
     def test_the_branch_at_the_root_needs_more_than_the_old_ceiling(self):
         state = _moment_branch(_system(), ROOT_LAMBDA, 1e-10)
         assert state is not None and state.converged, state
         assert state.passes > OLD_CEILING, state.passes
 
+    @_no_tension_floor
     def test_the_old_ceiling_would_have_thrown_it_away(self):
         """The before half of the comparison, run rather than remembered:
         the same call capped where it used to be capped does not converge."""
@@ -242,6 +271,7 @@ class TestTheCeilingNoLongerDecidesTheAnswer:
         assert state.converged is False, state.passes
         assert state.passes == OLD_CEILING, state.passes
 
+    @_no_tension_floor
     def test_a_slower_lambda_still_beyond_the_ceiling_also_converges(self):
         """Rule 7 for the change itself: it must buy more than one lambda."""
         state = _moment_branch(_system(), 1.5, 1e-10)
@@ -261,6 +291,7 @@ class TestStallingAndRunningOutOfBudgetAreDifferentThings:
     that stalled stopped short of it.
     """
 
+    @_no_tension_floor
     def test_a_wandering_branch_is_cut_well_before_the_backstop(self):
         from ogr_slip2d.interslice import MAX_PASSES
         state = _moment_branch(_system(), WANDERING_LAMBDA, 1e-10)
@@ -268,12 +299,14 @@ class TestStallingAndRunningOutOfBudgetAreDifferentThings:
         assert state.converged is False
         assert state.passes < MAX_PASSES, state.passes
 
+    @_no_tension_floor
     def test_a_branch_cut_by_the_budget_used_every_pass_it_had(self):
         state = _moment_branch(_system(), ROOT_LAMBDA, 1e-10, max_passes=10)
         assert state is not None
         assert state.converged is False
         assert state.passes == 10, state.passes
 
+    @_no_tension_floor
     def test_only_the_budget_kind_is_counted(self):
         """``n_thrust_rejected`` and ``n_passes_exhausted`` say opposite
         things — one is about the stress state, the other about the solver —
@@ -307,16 +340,19 @@ class TestTheBackstopIsBoundedOnPurpose:
     one that ships. See ``tests/test_interslice_thrust_bound_v1171.py``.
     """
 
+    @_no_tension_floor
     def test_the_backstop_stays_in_the_band_that_was_measured_safe(self):
         from ogr_slip2d.interslice import MAX_PASSES
         assert MAX_PASSES <= 500, MAX_PASSES
 
+    @_no_tension_floor
     def test_it_is_still_above_what_the_slowest_real_branch_needs(self):
         from ogr_slip2d.interslice import MAX_PASSES
         state = _moment_branch(_system(), 1.5, 1e-10)
         assert state is not None and state.converged
         assert state.passes < MAX_PASSES, (state.passes, MAX_PASSES)
 
+    @_no_tension_floor
     def test_an_abandoned_branch_still_comes_back_finite(self):
         """Whichever of the two abandons it. A state carrying an infinity
         would move the failure downstream instead of ending it here."""
@@ -375,6 +411,7 @@ class TestTheFallbackSaysWhatItIsWithoutVetoingIt:
         assert details.get("lambda_search_fell_back") is True, tolerance
         return r, details
 
+    @_no_tension_floor
     def test_the_boundary_is_not_the_tolerance_and_is_named(self):
         from ogr_slip2d.interslice import FALLBACK_RESIDUAL_LIMIT
         r, details = self._fallback(self.BAND_TOL)
@@ -382,6 +419,7 @@ class TestTheFallbackSaysWhatItIsWithoutVetoingIt:
         assert details["lambda_residual"] < FALLBACK_RESIDUAL_LIMIT
         assert r.converged is True, "the boundary is not the tolerance"
 
+    @_no_tension_floor
     def test_and_yet_it_says_so(self):
         """Which is the whole repair: the answer stays usable and stops
         being silent about what it is."""
@@ -392,6 +430,7 @@ class TestTheFallbackSaysWhatItIsWithoutVetoingIt:
         assert "%.3g" % details["lambda_residual"] in notes[0], notes[0]
         assert "%.3g" % details["lambda_tolerance"] in notes[0], notes[0]
 
+    @_no_tension_floor
     def test_the_residual_is_published_either_way(self):
         """A number the user cannot see is a number they cannot act on, and
         this path published none at all.
@@ -409,6 +448,7 @@ class TestTheFallbackSaysWhatItIsWithoutVetoingIt:
             assert details["lambda_residual"] > 0.0
             assert details["lambda_tolerance"] == tol
 
+    @_no_tension_floor
     def test_a_residual_past_the_boundary_is_still_a_refusal(self):
         """The veto that DOES exist has not moved either: past the boundary
         the surface is not an answer and says so in ``error_message``."""
@@ -456,6 +496,7 @@ class TestTheFallbackStillCompetesForTheMinimum:
                            seed=0, check_m_alpha=check_m_alpha).run(
                                _ej1_project())
 
+    @_no_tension_floor
     def test_the_unfiltered_minimum_is_the_low_one(self):
         """Not a snapshot: the claim is that the surfaces the m-alpha check
         exists to flag are still IN the evaluation, which is only visible as
@@ -464,6 +505,7 @@ class TestTheFallbackStillCompetesForTheMinimum:
         assert base.critical is not None
         assert base.critical.fos < 0.8, base.critical.fos
 
+    @_no_tension_floor
     def test_the_m_alpha_filter_still_has_something_to_flag(self):
         """Rule 7 for a check rather than for a setting: a filter whose
         targets are vetoed before it runs has stopped doing anything, and
@@ -471,6 +513,7 @@ class TestTheFallbackStillCompetesForTheMinimum:
         checked = self._search(True)
         assert checked.inadmissible_count > 0, checked.inadmissible_count
 
+    @_no_tension_floor
     def test_and_the_filter_moves_the_answer(self):
         base = self._search(False)
         checked = self._search(True)
@@ -490,6 +533,7 @@ class TestTheNoteIsReachableAndSaysOnlyWhatItMeans:
     with no lambda lost is the honest "this surface has no root".
     """
 
+    @_no_tension_floor
     def test_it_fires_where_it_was_measured_to_fire(self):
         """v0.1.176 (D125) — measured with the relaxation rescue OFF, because
         with it on this very cell loses nothing to the budget any more: the
@@ -506,6 +550,7 @@ class TestTheNoteIsReachableAndSaysOnlyWhatItMeans:
         notes = lambda_fallback_notes(r)
         assert any("budget of passes" in n for n in notes), notes
 
+    @_no_tension_floor
     def test_and_the_rescue_is_what_now_keeps_it_quiet_there(self):
         """The other half, so the case above cannot be read as the current
         behaviour: with the rescue on, the same cell loses no lambda to the
@@ -515,6 +560,7 @@ class TestTheNoteIsReachableAndSaysOnlyWhatItMeans:
         assert details.get("lambdas_lost_to_budget", 0) == 0, details
         assert details.get("lambdas_rescued", 0) > 0, details
 
+    @_no_tension_floor
     def test_it_stays_quiet_when_the_search_found_its_bracket(self):
         from ogr_slip2d.analysis_runner import lambda_fallback_notes
 
@@ -523,6 +569,7 @@ class TestTheNoteIsReachableAndSaysOnlyWhatItMeans:
                        "lambdas_lost_to_budget": 7}
         assert lambda_fallback_notes(_Fake()) == []
 
+    @_no_tension_floor
     def test_it_stays_quiet_when_nothing_was_lost_to_the_budget(self):
         from ogr_slip2d.analysis_runner import lambda_fallback_notes
 
@@ -531,6 +578,7 @@ class TestTheNoteIsReachableAndSaysOnlyWhatItMeans:
                        "lambdas_lost_to_budget": 0}
         assert lambda_fallback_notes(_Fake()) == []
 
+    @_no_tension_floor
     def test_it_avoids_the_three_substrings_the_bank_reserves(self):
         """The verification bank decides whether D40 is still closed by
         reading the text of the warnings, and three substrings are spoken

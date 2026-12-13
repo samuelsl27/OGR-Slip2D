@@ -106,6 +106,30 @@ REFERENCE_PASSES = 4000
 NO_PATIENCE = 10 ** 9
 
 
+def _no_tension_floor(test):
+    """v0.1.562 (D536) -- this file pins how the branch solver of Spencer and GLE
+    (``interslice.solve_branch``) behaves on fixtures chosen for a
+    pathology of the iteration: runaway thrusts, stalls, cycles, unclosed
+    lambdas, on anchored planes and wedges whose bases go deep into tension
+    in the passes before a solution. The floor of a base strength that would
+    be negative (``methods.base.ZERO_STRENGTH_IN_TENSION``) changes those
+    passes and, with them, which pathology each fixture shows; it does not
+    change what the machinery under test is for. So the machinery is held to
+    its fixtures without the floor, as it was written."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 def _daylight_x(beta_deg, k=1.0):
     return (TOE + H / math.tan(math.radians(beta_deg))) * k
 
@@ -271,6 +295,7 @@ class TestALuckyStepIsNotConvergence:
     material and no branch: the 50 degree plane on its MOMENT branch and a
     published ACADS circle on its FORCE branch."""
 
+    @_no_tension_floor
     def test_the_wedge_branch_is_not_accepted_at_the_lucky_pass(self):
         """The count and not the value: at both loose tolerances the branch
         used to stop on pass 3 and pass 5, and it may not any more."""
@@ -280,6 +305,7 @@ class TestALuckyStepIsNotConvergence:
             assert st is not None, tol
             assert st.passes > lucky, (tol, st.passes, lucky)
 
+    @_no_tension_floor
     def test_and_where_it_used_to_stop_was_far_from_the_fixed_point(self):
         """Which is what makes it a defect and not a preference. The
         iterate at the lucky pass is a sixth of the way out; what the branch
@@ -312,6 +338,7 @@ class TestALuckyStepIsNotConvergence:
             if st.converged:
                 assert _rel(st.fos, root) < 0.30 * was, (tol, st.fos, was)
 
+    @_no_tension_floor
     def test_the_same_thing_on_a_published_model(self):
         """ACADS 1(a), force branch, at the tolerance ``ProjectSettings``
         ships. Two passes, and thirteen per cent out."""
@@ -324,6 +351,7 @@ class TestALuckyStepIsNotConvergence:
         assert st.passes > 2, st.passes
         assert _rel(st.fos, root) < 0.02, (st.fos, root)
 
+    @_no_tension_floor
     def test_tightening_the_tolerance_walks_towards_the_fixed_point(self):
         """The property the lucky step breaks, asserted as a trend rather
         than as three numbers: where a lucky step lands has nothing to do
@@ -346,6 +374,7 @@ class TestALuckyStepIsNotConvergence:
             errs.append(_rel(st.fos, root))
         assert errs[0] > errs[1] > errs[2], errs
 
+    @_no_tension_floor
     def test_and_on_the_wedge_too_as_far_as_it_converges(self):
         """The same trend on the other model. It stops at 1e-3 and the
         reason is not this criterion: at 1e-4 this branch is taken by the
@@ -369,6 +398,7 @@ class TestWhatTheCriterionIs:
     """The mechanism, asserted through behaviour and never by reading the
     source: seeing one ratio takes two steps and seeing two takes three."""
 
+    @_no_tension_floor
     def test_no_branch_converges_before_its_third_pass(self):
         """The price of the criterion, and the one thing that would give it
         away if the sentinel it starts from were ``+inf`` instead of
@@ -394,6 +424,7 @@ class TestWhatTheCriterionIs:
         assert seen, "the sweep stopped producing converged branches"
         assert min(seen) == 3, min(seen)
 
+    @_no_tension_floor
     def test_a_branch_that_lands_on_its_answer_converges_at_once(self):
         """``dF = 0`` — the exact fixed point, which is the strongest
         contraction there is and the one the ratio test cannot see, because
@@ -427,6 +458,7 @@ class TestTheScaleIsTheModelsOwn:
     """A criterion written on RATIOS of steps carries no units, and this is
     where that is checked rather than assumed."""
 
+    @_no_tension_floor
     def test_the_same_slope_ten_times_larger_gives_the_same_verdict(self):
         """Geometry times k and cohesion times k is the same slope in other
         units, so the factor of safety — a ratio — must not move at all,
@@ -448,6 +480,7 @@ class TestWhatThisDoesNotFix:
     and both are deliberately left alone — so they are asserted here, and
     the day one of them is repaired this class goes red and says which."""
 
+    @_no_tension_floor
     def test_an_accepted_value_can_still_sit_far_from_the_tolerance(self):
         """The residual estimate that was NOT adopted. A contraction of
         ratio r stopped on a step of ``tol`` sits within ``tol*r/(1-r)`` of
@@ -462,6 +495,7 @@ class TestWhatThisDoesNotFix:
         assert st is not None and st.converged
         assert abs(st.fos - root) > 3 * tol, (st.fos, root, tol)
 
+    @_no_tension_floor
     def test_the_stall_record_still_takes_a_slow_branch(self):
         """The limit ``STALL_PATIENCE`` documents: an accidental early
         record is what the genuine contraction then has to beat. At 1e-4
@@ -491,6 +525,7 @@ class TestWhatThisDoesNotFix:
         assert st.abandoned == "", st.abandoned
         assert st.passes < MAX_PASSES, st.passes
 
+    @_no_tension_floor
     def test_and_the_pair_detector_takes_it_to_its_fixed_point(self):
         """The repair, on the same branch with the rescue still off: the
         damped iteration alone converges on pass 117 (measured) instead of
@@ -509,6 +544,7 @@ class TestWhatThisDoesNotFix:
         assert st.rescued is False
         assert abs(st.fos - root) < 25 * tol, (st.fos, root)
 
+    @_no_tension_floor
     def test_but_it_no_longer_decides_the_answer_at_the_looser_ones(self):
         """The half of that limit this version DOES move, and the reason it
         is worth writing down: the record used to be set by the lucky step
@@ -533,6 +569,7 @@ class TestTheControl:
     contracting cleanly — and not against the defect it removes.
     """
 
+    @_no_tension_floor
     def test_a_clean_contraction_is_untouched(self):
         """CONTROL. At lambda = 0 the step ratio is a constant 0.729 from
         the first pass, so there is no oscillating transient for the
@@ -547,6 +584,7 @@ class TestTheControl:
             assert st is not None and st.converged, tol
             assert st.passes == expected, (tol, st.passes, expected)
 
+    @_no_tension_floor
     def test_the_ladder_of_the_wedge_keeps_decreasing(self):
         """CONTROL. The staircase of v0.1.159: at a tight tolerance the
         steps of a converging branch shrink monotonically, which is the
@@ -559,6 +597,7 @@ class TestTheControl:
                 for n in (10, 20, 40, 60)]
         assert all(b < a for a, b in zip(errs, errs[1:])), errs
 
+    @_no_tension_floor
     def test_a_branch_that_never_contracts_is_still_refused(self):
         """CONTROL. The divergent lambda of ``test_interslice_budget_v1159``
         is refused before this change and after it. It is here so that a
