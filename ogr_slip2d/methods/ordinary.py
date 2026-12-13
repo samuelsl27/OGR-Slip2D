@@ -40,6 +40,7 @@ from .. import messages as msg
 from ..external_forces import seismic_vertical_load, slice_forces
 from ..slicer import Slices
 from ..surface import SlipCircle, SurfaceProtocol
+from . import base as _base_module
 from .base import (
     REASON_ACTIVE_SUPPORT_EXCEEDS_DRIVING,
     REASON_NON_PHYSICAL_FOS,
@@ -94,6 +95,35 @@ POND_THRUST_OUT_OF_NORMAL = True
 # always has on this path: its effect enters through its own terms, and
 # putting it in N counted it twice (v0.1.115).
 MOMENT_NORMAL_OWN = True
+# v0.1.563 (D536) -- a base in tension resists along the Mohr-Coulomb line
+# carried into tension, ``c*l + (N' + T_N)*tan(phi')`` with N' + T_N
+# negative, and nothing below zero (``base.ZERO_STRENGTH_IN_TENSION``), as
+# the other eight methods have since v0.1.560-0.1.562. Until v0.1.562 this
+# method alone clipped the effective normal at zero, so a base in tension
+# kept its whole cohesion: c*l where the straight envelope gives less, and
+# where the reference's results file gives less on every Fellenius base
+# with N' < 0 (16 bases in problem 12, 5 in problem 13 of the 02 bank,
+# with frictional strengths of -0.07 to -6.0 kPa and both parts at zero
+# where the sum is negative). The clip was the only thing that kept a
+# support lifting a base (D198) from taking the strength below c*l; with
+# the straight envelope a lift costs friction like any other normal force.
+SIGNED_EFFECTIVE_NORMAL = True
+
+
+def _tension_strength(c: float, tan_phi: float, n_eff: float,
+                      length: float) -> tuple[float, bool]:
+    """Shear strength per unit length of a base whose effective normal
+    force is ``n_eff`` (``SIGNED_EFFECTIVE_NORMAL``), and whether the floor
+    at zero took it.
+
+    ``c + (n_eff / l) tan(phi')`` is Mohr-Coulomb's line, Coulomb (1776),
+    read on both sides of zero normal stress; it reaches zero shear strength
+    at sigma' = -c / tan(phi'), where the line meets the normal-stress axis,
+    and ``base.ZERO_STRENGTH_IN_TENSION`` keeps it there."""
+    tau = c + n_eff / max(length, 1e-9) * tan_phi
+    if tau < 0.0 and _base_module.ZERO_STRENGTH_IN_TENSION:
+        return 0.0, True
+    return tau, False
 
 
 @register_method
@@ -147,6 +177,8 @@ class OrdinaryFellenius(LEMMethod):
         n_negative_normal = 0
         # v0.1.213 (D84) -- see ``_B._zero_strength``.
         zero: list[int] = []
+        # v0.1.563 (D536) -- the bases the floor at zero took.
+        floored: list[int] = []
         # v0.1.210 (D172) -- the base normal of THIS method's own solution,
         # for the Tensile Stress Check; see where it is filled.
         solved: list[float] = []
@@ -212,7 +244,15 @@ class OrdinaryFellenius(LEMMethod):
             c_loc, tan_phi = _B._local_c_phi(s, s.material, sigma_n_eff)
             if n_eff < 0.0 and _B._zero_strength(s, n_eff, c_loc, tan_phi):
                 zero.append(i)
-            strength = (c_loc + sigma_n_eff * tan_phi) * s.base_length
+            # v0.1.563 (D536) -- see ``SIGNED_EFFECTIVE_NORMAL``.
+            if SIGNED_EFFECTIVE_NORMAL and n_eff < 0.0:
+                tau, cut = _tension_strength(c_loc, tan_phi, n_eff,
+                                             s.base_length)
+                if cut:
+                    floored.append(i)
+                strength = tau * s.base_length
+            else:
+                strength = (c_loc + sigma_n_eff * tan_phi) * s.base_length
             if sup.present:
                 if t_n and not SUPPORT_IN_EFFECTIVE_NORMAL:
                     strength += t_n * tan_phi
@@ -276,6 +316,9 @@ class OrdinaryFellenius(LEMMethod):
                 "negative_effective_normal": n_negative_normal,
                 "zero_strength_slices": zero,
                 "num_slices": len(normals),
+                # v0.1.563 (D536) -- see ``SIGNED_EFFECTIVE_NORMAL``.
+                "tension_floor": _base_module.ZERO_STRENGTH_IN_TENSION,
+                "tension_zero_strength": sorted(floored),
                 # v0.1.221 (D212) -- the whole force of the support on each
                 # slice, at this F, and its moment about the base midpoint,
                 # for the free body the interslice march draws.
@@ -334,6 +377,8 @@ class OrdinaryFellenius(LEMMethod):
         n_negative_normal = 0
         # v0.1.213 (D84) -- see ``_B._zero_strength``.
         zero: list[int] = []
+        # v0.1.563 (D536) -- the bases the floor at zero took.
+        floored: list[int] = []
         # v0.1.210 (D172) -- the base normal of THIS method's own solution,
         # for the Tensile Stress Check; see where it is filled.
         solved: list[float] = []
@@ -487,7 +532,14 @@ class OrdinaryFellenius(LEMMethod):
             c_loc, tan_phi = _B._local_c_phi(s, s.material, sigma_n_eff)
             if n_eff < 0.0 and _B._zero_strength(s, n_eff, c_loc, tan_phi):
                 zero.append(i_s)
-            tau = c_loc + sigma_n_eff * tan_phi
+            # v0.1.563 (D536) -- see ``SIGNED_EFFECTIVE_NORMAL``.
+            if SIGNED_EFFECTIVE_NORMAL and n_eff < 0.0:
+                tau, cut = _tension_strength(c_loc, tan_phi, n_eff,
+                                             s.base_length)
+                if cut:
+                    floored.append(i_s)
+            else:
+                tau = c_loc + sigma_n_eff * tan_phi
             strength = tau * s.base_length
 
             # v0.1.105 — the seismic term was ``H·cos α``, and it was wrong
@@ -628,6 +680,9 @@ class OrdinaryFellenius(LEMMethod):
                 "negative_effective_normal": n_negative_normal,
                 "zero_strength_slices": zero,
                 "num_slices": len(normals),
+                # v0.1.563 (D536) -- see ``SIGNED_EFFECTIVE_NORMAL``.
+                "tension_floor": _base_module.ZERO_STRENGTH_IN_TENSION,
+                "tension_zero_strength": sorted(floored),
                 # v0.1.221 (D212) -- the whole force of the support on each
                 # slice, at this F, and its moment about the base midpoint,
                 # for the free body the interslice march draws.

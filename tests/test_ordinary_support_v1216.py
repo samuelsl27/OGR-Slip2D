@@ -43,6 +43,19 @@ The expected strength is written out here from the slice and from
 CONTROLS: without a support the method is bit for bit what it was, with the
 switch ``methods.ordinary.SUPPORT_IN_EFFECTIVE_NORMAL`` on or off; and the
 switch moves the factor of the lifting witness (rule 7).
+
+v0.1.563 (D536) -- THE CLIP IS GONE, the sum is not. Where ``N' + T_N`` is
+negative the base now resists along Mohr-Coulomb's straight line carried
+into tension, ``max(0, c*l + (N' + T_N)*tan(phi'))``, the rule the other
+eight methods follow since v0.1.560-0.1.562
+(``methods.ordinary.SIGNED_EFFECTIVE_NORMAL``). What D198 fixed stays fixed
+and is still what these cases check: ``T_N`` is inside the effective normal
+before the envelope is read, and the counter sees it. What changes is the
+case that relied on the clip: a support that lifts a base out of
+compression now takes friction off it like any other normal force, down to
+zero, instead of leaving it exactly ``c*l``. Without a support and with
+ru = 1.3 the method may have no strength left to give a factor with; the
+control compares the two answers whatever they are.
 """
 from __future__ import annotations
 
@@ -106,7 +119,8 @@ def _surface(kind):
     return _circle() if kind == "circle" else _polyline_of(_circle())
 
 
-def _solve(witness, kind="circle", power=False, support=True, on=True):
+def _solve(witness, kind="circle", power=False, support=True, on=True,
+           allow_none=False):
     key = (witness, kind, power, support, on)
     if key not in _CACHE:
         from ogr_slip2d.methods import method_registry
@@ -117,7 +131,8 @@ def _solve(witness, kind="circle", power=False, support=True, on=True):
         sl = slice_surface(p, surf, num_slices=NSLICES)
         with _Switch(on):
             res = method_registry()[ORD]().compute_fos(p, surf, sl)
-        assert res.fos is not None, (res.reason, res.error_message)
+        assert allow_none or res.fos is not None, (res.reason,
+                                                   res.error_message)
         _CACHE[key] = (p, surf, sl, res)
     return _CACHE[key]
 
@@ -144,9 +159,12 @@ def _expected_strengths(p, surf, sl):
     t_n = _t_n(p, surf, sl)
     out = []
     for s, t in zip(sl.slices, t_n):
-        star = max(0.0, _n_eff(s) + t) / s.base_length
+        signed = (_n_eff(s) + t) / s.base_length
+        star = max(0.0, signed)
         c, tan_phi = BishopSimplified._local_c_phi(s, s.material, star)
-        out.append((c + star * tan_phi) * s.base_length)
+        # v0.1.563 (D536): the envelope read at the clipped stress, its
+        # line applied to the signed one, nothing below zero.
+        out.append(max(0.0, c + signed * tan_phi) * s.base_length)
     return out
 
 
@@ -176,7 +194,7 @@ class TestTheWitnessesAreWhatTheyClaim:
                        for s, t in zip(sl.slices, t_n)), kind
 
 
-class TestTheStrengthIsCPlusTheClippedSumTimesTanPhi:
+class TestTheStrengthIsTheEnvelopeAtTheSum:
 
     def _check(self, witness, kind, power):
         p, surf, sl, res = _solve(witness, kind, power)
@@ -200,17 +218,26 @@ class TestTheStrengthIsCPlusTheClippedSumTimesTanPhi:
             for kind in ("circle", "polyline"):
                 self._check(witness, kind, True)
 
-    def test_a_lifting_support_never_takes_it_below_c_l(self):
-        from test_support_normal_v1137 import COH
+    def test_a_lifting_support_takes_friction_off_down_to_zero(self):
+        """v0.1.563 (D536): the base it lifts out of compression resists
+        less than ``c*l`` -- the straight envelope in tension -- and no
+        base resists less than nothing."""
+        from test_support_normal_v1137 import COH, PHI
+        tan_phi = math.tan(math.radians(PHI))
         for kind in ("circle", "polyline"):
             p, surf, sl, res = _solve(LIFTS, kind)
-            for k, (g, s) in enumerate(zip(res.base_shear_strength,
-                                           sl.slices)):
-                assert g >= COH * s.base_length * (1.0 - 1e-12), (kind, k)
-            for i in _crossed(p, surf, sl):
-                cl = COH * sl.slices[i].base_length
-                assert abs(res.base_shear_strength[i] - cl) <= 1e-9 * cl, (
-                    kind, i, res.base_shear_strength[i], cl)
+            assert min(res.base_shear_strength) >= 0.0, kind
+            t_n = _t_n(p, surf, sl)
+            lifted = [i for i in _crossed(p, surf, sl)
+                      if _n_eff(sl.slices[i]) + t_n[i] < 0.0]
+            assert lifted, kind
+            for i in lifted:
+                s = sl.slices[i]
+                cl = COH * s.base_length
+                want = max(0.0, cl + (_n_eff(s) + t_n[i]) * tan_phi)
+                got = res.base_shear_strength[i]
+                assert abs(got - want) <= 1e-9 * cl, (kind, i, got, want)
+                assert got < cl * (1.0 - 1e-6), (kind, i, got, cl)
 
 
 class TestTheCounterSeesTheSupport:
@@ -234,8 +261,10 @@ class TestControls:
         for witness in (LIFTS, PUSHES):
             for kind in ("circle", "polyline"):
                 for power in (False, True):
-                    a = _solve(witness, kind, power, support=False, on=False)
-                    b = _solve(witness, kind, power, support=False, on=True)
+                    a = _solve(witness, kind, power, support=False, on=False,
+                               allow_none=True)
+                    b = _solve(witness, kind, power, support=False, on=True,
+                               allow_none=True)
                     assert a[3].fos == b[3].fos, (witness, kind, power)
                     assert (a[3].base_shear_strength
                             == b[3].base_shear_strength), (witness, kind)
