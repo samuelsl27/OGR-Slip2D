@@ -1837,6 +1837,29 @@ def zero_strength_note(result) -> list[str]:
     return [_mnote(MN.ZERO_STRENGTH, n=n, shown=shown)]
 
 
+def tension_zero_strength_note(result) -> list[str]:
+    """Say which slice bases were in tension with a strength that would
+    have been negative, and were solved with none (v0.1.560, D536; see
+    ``methods.base.ZERO_STRENGTH_IN_TENSION``).
+
+    Unlike :func:`zero_strength_note` this one does change the factor: the
+    method solved those slices with no soil shear on the base. It is said
+    because a base that resists nothing is worth knowing about whatever the
+    reason, and because a user comparing with a program that does not floor
+    the strength will find a different number. Numbered from 1, as the
+    interpretation windows number slices.
+    """
+    details = getattr(result, "details", None) or {}
+    idx = list(details.get("tension_zero_strength") or ())
+    if not idx:
+        return []
+    n = len(idx)
+    shown = ", ".join(str(i + 1) for i in idx[:8])
+    if n > 8:
+        shown += ", ..."
+    return [_mnote(MN.TENSION_ZERO_STRENGTH, n=n, shown=shown)]
+
+
 #: How close to a grid edge the critical centre must fall, as a fraction
 #: of that axis' own span, before the run says the grid may be too small.
 #:
@@ -2659,6 +2682,12 @@ def run_analysis(project, method_ids=None,
         # and for the same reason as the two above.
         if crit is not None:
             for note in zero_strength_note(crit):
+                line = method_note(mid, note)
+                if line not in warnings:
+                    warnings.append(line)
+            # v0.1.560 (D536) -- and whether any base in tension was solved
+            # with no strength because its own would have been negative.
+            for note in tension_zero_strength_note(crit):
                 line = method_note(mid, note)
                 if line not in warnings:
                     warnings.append(line)

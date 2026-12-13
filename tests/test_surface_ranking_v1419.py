@@ -139,7 +139,10 @@ class TestTheRealPair:
         _p, ok, rejected = _pair()
         assert ok.is_valid and ok.admissible
         assert rejected.is_valid and not rejected.admissible
-        assert math.isclose(ok.fos, 1.4134927355114606, rel_tol=1e-9)
+        # v0.1.556 (D497) -- 1.4134927355114606 until then: a tie in the
+        # apportionment of the slices of this surface is broken by the
+        # geometry now (``slicer.SHARE_OUT_TIES``; off, the old digits).
+        assert math.isclose(ok.fos, 1.4135270562002369, rel_tol=1e-9)
         assert math.isclose(rejected.fos, 0.8621129506601936, rel_tol=1e-9)
         sr = _search(rejected, ok)
         assert sr.critical is ok

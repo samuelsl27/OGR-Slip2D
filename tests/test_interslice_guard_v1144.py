@@ -70,6 +70,28 @@ from ogr_slip2d.analysis_runner import build_method, settings_warnings
 from ogr_slip2d.search import GridSearch
 from ogr_slip2d.surface import SlipCircle
 
+def _no_tension_floor(test):
+    """v0.1.560 (D536) -- The spurious root of Lowe-Karafiath at F = 0.22 on the
+    ponded slope exists only while its crest bases resist with a negative
+    strength: with the floor of ``methods.base.ZERO_STRENGTH_IN_TENSION``
+    slices 43-49 resist nothing and the method finds no root at all
+    (``no_force_bracket``, see ``test_tension_zero_strength_v1560``). The
+    diagnostic these tests are about is measured on that root, so they
+    solve as before."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 PRESCRIBED = ("lowe_karafiath", "corps_engineers_1", "corps_engineers_2")
 
 #: A fragment of the note, chosen so it cannot match any other warning.
@@ -224,6 +246,7 @@ class TestTheThrustReversalDiagnostic:
             rev = r.details["thrust_reversal"]
             assert rev < 0.03, (mid, rev)
 
+    @_no_tension_floor
     def test_the_spurious_root_turns_a_quarter_of_its_thrust_around(self):
         """And it is the same model, the same method and the same circle
         as the effective-forces root next door: only the convention
@@ -241,6 +264,7 @@ class TestTheThrustReversalDiagnostic:
         assert 1.5 < ok.fos < 1.7, ok.fos
         assert ok.details["thrust_reversal"] < 0.03, ok.details
 
+    @_no_tension_floor
     def test_it_is_published_and_nothing_vetoes_on_it(self):
         """Rule 7 read backwards. The reversal is NOT wired to
         ``admissible``, and that is deliberate — measured over 22 000

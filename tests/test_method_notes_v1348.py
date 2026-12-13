@@ -287,6 +287,16 @@ _V1347 = [{'code': 'method.sarma_near_pole',
              'strength at zero stress. The factor of safety counts no '
              'resistance on those bases.',
   'args': {'n': 10, 'shown': '1, 2, 3, 4, 5, 6, 7, 8, ...'}},
+ {'code': 'method.tension_zero_strength',
+  'english': '1 slice base is in tension and would have resisted with a '
+             'negative shear strength (slice 74); it was solved with none, as '
+             'the reference does by default.',
+  'args': {'n': 1, 'shown': '74'}},
+ {'code': 'method.tension_zero_strength',
+  'english': '3 slice bases are in tension and would have resisted with a '
+             'negative shear strength (slices 74, 75, 76); they were solved '
+             'with none, as the reference does by default.',
+  'args': {'n': 3, 'shown': '74, 75, 76'}},
  {'code': 'method.lower_inadmissible',
   'english': 'A lower surface was found but is inadmissible: 0.5959 on the mass from x = 0 to 12.5832, against the 0.9758 published, which is the lowest admissible one. It fails an admissibility check (see its notes); the reference publishes the lowest surface whatever its admissibility.',
   'args': {'low': 0.5959, 'crit': 0.9758, 'x0': 0.0, 'x1': 12.5832}},
@@ -695,7 +705,7 @@ _CODED = {
     "ogr_slip2d/analysis_runner.py": (
         "lambda_fallback_notes", "daylight_tangent_note",
         "m_alpha_margin_note", "zero_strength_note", "grid_edge_note",
-        "lower_inadmissible_note",
+        "lower_inadmissible_note", "tension_zero_strength_note",
         # v0.1.451 (D406): ``_seismic_lines``, the body of
         # ``_seismic_notes`` that ``evaluate_surfaces`` asks too
         "_seismic_notes", "_seismic_lines", "run_analysis",

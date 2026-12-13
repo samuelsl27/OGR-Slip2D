@@ -70,6 +70,7 @@ from ..external_forces import (interslice_water_thrust,
                                seismic_vertical_load, slice_forces)
 from ..slicer import Slices
 from ..surface import SurfaceProtocol
+from . import base
 from .base import (
     REASON_FORCE_BALANCE_DIVERGED,
     REASON_NO_FORCE_BRACKET,
@@ -400,8 +401,9 @@ class PrescribedInclinationMethod(LEMMethod):
                 reason=REASON_FORCE_BALANCE_DIVERGED,
             )
 
+        floored: list[int] = []
         normals, _mobilised, strengths = self._base_forces(
-            list(slices), ctx, fos)
+            list(slices), ctx, fos, floored_out=floored)
         reversal = self._thrust_reversal(list(slices), ctx, fos)
         # v0.1.107 - ``base_shear_force`` is the DRIVING force in every
         # method now. This one used to publish the MOBILISED shear there,
@@ -476,6 +478,9 @@ class PrescribedInclinationMethod(LEMMethod):
                 # v0.1.213 (D84) -- see ``_zero_strength_slices``.
                 "zero_strength_slices": self._zero_strength_slices(
                     list(slices), ctx),
+                # v0.1.560 (D536) -- see ``base.ZERO_STRENGTH_IN_TENSION``.
+                "tension_floor": base.ZERO_STRENGTH_IN_TENSION,
+                "tension_zero_strength": sorted(floored),
             }),
         )
 
@@ -540,7 +545,7 @@ class PrescribedInclinationMethod(LEMMethod):
 
     # ==================================================================
     def _march(self, slices_list, theta, alpha_n, kh, kv, F: float,
-               h_water=None, v_support=None, t_support=None):
+               h_water=None, v_support=None, t_support=None, floored=None):
         """The inter-slice resultant ``Z`` on the right face of every slice.
 
         Each slice carries a resultant inter-slice force ``Z_i`` on its
@@ -591,6 +596,11 @@ class PrescribedInclinationMethod(LEMMethod):
         residual ``Z_n`` is driven to zero by the correct ``F``.
 
         Returns ``None`` when the march hits an inadmissible state.
+
+        v0.1.560 (D536) -- a slice whose base strength at the state of the
+        march would be negative is marched with no soil shear on its base
+        (``base.ZERO_STRENGTH_IN_TENSION``); its index goes into
+        ``floored`` when the caller passes a list.
         """
         Z = 0.0
         out: list[float] = []
@@ -657,7 +667,28 @@ class PrescribedInclinationMethod(LEMMethod):
                 (fx.h_seismic + hw - k0 * ca) * (ca - a * sa)
                 - (W_eff + k0 * sa) * (sa + a * ca)
             )
-            Z = (Z * D_prev + const_i) / D_i
+            Z_new = (Z * D_prev + const_i) / D_i
+            # v0.1.560 (D536) -- a base whose strength at this state would be
+            # negative resists nothing: the slice is solved again with no
+            # soil shear on its base (the reinforcement's tangential force,
+            # which is not soil strength, stays). The base normal is the one
+            # ``_base_forces`` reads, from the vertical equilibrium with the
+            # full strength. See ``base.ZERO_STRENGTH_IN_TENSION``.
+            if base.ZERO_STRENGTH_IN_TENSION:
+                den = ca - a * sa
+                N = (W_eff + Z_new * math.sin(th) - Z * math.sin(theta_prev)
+                     + k0 * sa) / (den if abs(den) > 1e-9 else 1e-9)
+                if base.strength_is_negative(c_loc, tan_phi, N, u, l):
+                    k0 = ts or 0.0
+                    c0, s0 = math.cos(alpha - th), math.cos(alpha - theta_prev)
+                    if c0 <= 1e-6 or s0 <= 1e-6:
+                        return None
+                    const_i = ((fx.h_seismic + hw - k0 * ca) * ca
+                               - (W_eff + k0 * sa) * sa)
+                    Z_new = (Z * s0 + const_i) / c0
+                    if floored is not None:
+                        floored.append(i)
+            Z = Z_new
             out.append(Z)
 
         return out
@@ -738,7 +769,7 @@ class PrescribedInclinationMethod(LEMMethod):
         return max(0.0, max(-dominant * z for z in interior)) / peak
 
     # ==================================================================
-    def _base_forces(self, slist, ctx, F: float):
+    def _base_forces(self, slist, ctx, F: float, floored_out=None):
         """Per-slice base normal, mobilised shear and available strength.
 
         The base normal comes from the VERTICAL equilibrium of the slice
@@ -773,11 +804,18 @@ class PrescribedInclinationMethod(LEMMethod):
             return [], [], []
         alpha_n, theta, kh, kv, h_water, v_sup, t_act, t_pas = ctx
         t_sup = [t_act[i] + t_pas[i] / F for i in range(len(t_act))]
+        # v0.1.560 (D536) -- and the slices the march solved with no soil
+        # shear on the base, which keep it here: their N, their mobilised
+        # shear and their strength are those of that state.
+        floored: list[int] = []
         zs = self._march(slist, theta, alpha_n, kh, kv, F,
                          h_water=h_water, v_support=v_sup,
-                         t_support=t_sup)
+                         t_support=t_sup, floored=floored)
         if zs is None:
             return [], [], []
+        if floored_out is not None:
+            floored_out.extend(floored)
+        no_shear = set(floored)
 
         normals: list[float] = []
         shears: list[float] = []
@@ -804,6 +842,8 @@ class PrescribedInclinationMethod(LEMMethod):
             # a base-tangential force is exactly an addition to ``k0``.
             if t_sup[i]:
                 k0 += t_sup[i]
+            if i in no_shear:
+                a, k0 = 0.0, t_sup[i] or 0.0
             dz_v = zs[i] * math.sin(th) - z_prev * math.sin(th_prev)
             den = ca - a * sa
             N = (W_eff + dz_v + k0 * sa) / (den if abs(den) > 1e-9 else 1e-9)
@@ -816,6 +856,11 @@ class PrescribedInclinationMethod(LEMMethod):
                 s, s.material, sigma_eff)
             tau = max(0.0, c_rep + sigma_eff * tan_phi_rep)
             normals.append(N)
+            if i in no_shear:
+                shears.append(0.0)
+                strengths.append(0.0)
+                z_prev = zs[i]
+                continue
             # The shear force that force equilibrium actually mobilises,
             # S = [c·l + (N − u·l)·tanφ]/F, and not the driving W·sinα
             # Bishop reports: for a force method this is the quantity

@@ -80,6 +80,7 @@ M_ALPHA_ADVICE_UNKNOWN = "method.m_alpha_advice_unknown"
 ZERO_STRENGTH = "method.zero_strength"
 GRID_EDGE = "method.grid_edge"
 LOWER_INADMISSIBLE = "method.lower_inadmissible"
+TENSION_ZERO_STRENGTH = "method.tension_zero_strength"
 
 # --- the seismic modes ------------------------------------------------------
 SEISMIC_KH_REPLACED = "method.seismic_kh_replaced"
@@ -435,6 +436,14 @@ METHOD_NOTES = {s.code: s for s in (
                 + _ZERO_TAIL + "those bases.",
                 one="{n} slice entered with zero shear strength (slice "
                     "{shown}" + _ZERO_TAIL + "that base.",
+                count="n"),
+    MessageSpec(TENSION_ZERO_STRENGTH,
+                "{n} slice bases are in tension and would have resisted with a "
+                "negative shear strength (slices {shown}); they were solved "
+                "with none, as the reference does by default.",
+                one="{n} slice base is in tension and would have resisted with "
+                    "a negative shear strength (slice {shown}); it was solved "
+                    "with none, as the reference does by default.",
                 count="n"),
     MessageSpec(LOWER_INADMISSIBLE,
                 "A lower surface was found but is inadmissible: {low:.4f} on "

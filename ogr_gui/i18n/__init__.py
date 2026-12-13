@@ -5661,6 +5661,18 @@ _DICTS: dict[str, dict[str, str]] = {
             'dovelas la resuelva: su factor de seguridad depende de ese '
             'número. Se calculó con {num_slices} dovelas. Repite el cálculo '
             'con más y compara antes de darlo por bueno.',
+        '{n} slice bases are in tension and would have resisted with a '
+        'negative shear strength (slices {shown}); they were solved with '
+        'none, as the reference does by default.':
+            '{n} bases de dovela están en tracción y habrían resistido con una '
+            'resistencia al corte negativa (dovelas {shown}); se calcularon '
+            'sin resistencia, como hace la referencia por defecto.',
+        '{n} slice base is in tension and would have resisted with a '
+        'negative shear strength (slice {shown}); it was solved with none, '
+        'as the reference does by default.':
+            '{n} base de dovela está en tracción y habría resistido con una '
+            'resistencia al corte negativa (dovela {shown}); se calculó sin '
+            'resistencia, como hace la referencia por defecto.',
         'A lower surface was found but is inadmissible: {low:.4f} on the '
         'mass from x = {x0:g} to {x1:g}, against the {crit:.4f} published, '
         'which is the lowest admissible one. It fails an admissibility '

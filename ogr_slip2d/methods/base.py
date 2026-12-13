@@ -453,6 +453,66 @@ class LEMResult:
 
 
 # ======================================================================
+# v0.1.560 (D536) -- a base in tension has no shear strength, never a
+# negative one.
+#
+# Every method mobilises on each base ``S = [c l + (N - u l) tan phi] / F``.
+# With N below u l -- a base in tension, which the methods allow (the
+# Tensile Stress Check is a separate, opt-in screen) -- the friction term is
+# negative, and once it outweighs the cohesion the base's "strength" is
+# negative: a base that drags the mass down the slope instead of holding it.
+# That is not a strength. It is an artefact of extrapolating the straight
+# envelope below sigma' = 0, so the strength is floored at zero:
+#
+#     tau = max(0, c + sigma' tan phi)
+#
+# and a base whose strength would be negative resists nothing. Cohesion is
+# NOT dropped as soon as sigma' < 0: while c + sigma' tan phi stays
+# positive, the base keeps it, negative friction and all.
+#
+# That is what the reference program does by default (its option for this
+# is on unless the user turns it off), and the rule above is read from its
+# own result files, not from its prose. They store, for every slice of the
+# critical surface of every method, the frictional and the cohesive part of
+# the base strength. Over the 290 originals of the bank's manual 02, 451
+# bases of those surfaces are in tension. In the 421 where c + sigma' tan
+# phi stays positive, the frictional part is negative and the cohesive part
+# is the whole c. In the 30 where it does not, problems 12, 51, 87, 88,
+# 90-94 and 111, both are zero.
+#
+# Measured on the given circle of problem 51 with the reference's own
+# slices, Corps of Engineers #2: three crest slices (73-75) carry a base in
+# tension. OGR's inter-slice forces followed the reference's to 0.1 kN on
+# every other slice and left it by 22, 253 and 118 kN on those three, and
+# the factor was 1.71 % low (D485). With the floor, 1.42217 against the
+# reference's 1.42211. The reference's own forces close each of the three
+# slices' equilibrium only with a zero base shear.
+#
+# Each method states which slices it floored in ``details
+# ["tension_zero_strength"]`` (slice order), and ``details
+# ["tension_floor"]`` says whether the rule was on when it solved, which is
+# what the interpretation's inter-slice march reads to rebuild the state the
+# method solved. A module switch, so an A/B can rebuild the old factors and
+# a test can demand that they move (rule 7).
+ZERO_STRENGTH_IN_TENSION = True
+
+
+def strength_is_negative(c: float, tan_phi: float, normal: float,
+                         u: float, length: float) -> bool:
+    """True when the base of a slice would resist with a NEGATIVE shear
+    strength, ``c l + (N - u l) tan phi < 0``, and the floor of
+    ``ZERO_STRENGTH_IN_TENSION`` applies to it (v0.1.560, D536).
+
+    ``c`` and ``tan_phi`` are the envelope's linearisation the method used
+    on that base, ``normal`` the total base normal force N of the method's
+    own equilibrium, ``u`` the pore pressure and ``length`` the base length.
+    Always False with the switch off."""
+    if not ZERO_STRENGTH_IN_TENSION:
+        return False
+    return c * length + (normal - u * length) * tan_phi < 0.0
+
+
+# ======================================================================
 # v0.1.213 (D84) -- the strength envelope is read at the normal stress the
 # method RESOLVES on each slice base, not at the Fellenius estimate.
 #

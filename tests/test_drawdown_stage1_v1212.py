@@ -85,6 +85,26 @@ from __future__ import annotations
 
 import math
 
+def _no_tension_floor(test):
+    """v0.1.560 (D536) -- The witness's stage 1 converges with Lowe-Karafiath below 1
+    only on the root its crest bases reach with a negative strength (0.212,
+    where Bishop and Spencer give 1.85): with the floor of
+    ``methods.base.ZERO_STRENGTH_IN_TENSION`` the method finds no root
+    there. The precondition this test is about is asked on that root."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 N_SLICES = 25        # Pilarcitos, as in test_rapid_drawdown_v168
 N_APPG = 50          # the Appendix G slope, as in test_drawdown_usace_v169
 DW = "duncan_wright"
@@ -362,6 +382,7 @@ class TestWhatDoesNotMove:
                                    procedure=DW)
             assert w.fos == r.fos, (cls.__name__, w.fos, r.fos)
 
+    @_no_tension_floor
     def test_a_converged_stage_one_below_one_is_still_not_applicable(self):
         """Lowe-Karafiath CONVERGES on the witness at the full reservoir,
         below 1: the slope is unstable before the drawdown there, and that

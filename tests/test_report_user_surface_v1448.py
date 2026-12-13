@@ -11,8 +11,10 @@ polylines), so a hand-drawn surface can be the global minimum. The «Global
 Minimums» block of the PDF report wrote it exactly as it writes one of the
 search's: on the demo slope with a Path Search of 5 and the polyline of
 ``test_user_polylines_v1427``, Bishop's critical surface is the user's
-(1.1789; the search alone gives 1.3834) and Corps of Engineers #2's is the
-search's (1.4150), and nothing said whose either surface was. Since D424
+(1.1790, 1.1789 until v0.1.556 broke a tie in the apportionment of its
+slices by the geometry, D497; the search alone gives 1.3834) and Corps of
+Engineers #2's is the search's (1.4150), and nothing said whose either
+surface was. Since D424
 Bishop's block also names the axis of its moments, which Corps of Engineers
 #2 does not keep, but that difference comes from the method, not from who
 drew the surface.
@@ -148,14 +150,14 @@ class TestTheFichasCase:
         bishop, corps = (results["bishop_simplified"],
                          results["corps_engineers_2"])
         assert bishop.is_user_surface(bishop.critical)
-        assert "%.4f" % bishop.critical.fos == "1.1789"
+        assert "%.4f" % bishop.critical.fos == "1.1790"
         assert not corps.is_user_surface(corps.critical)
         assert "%.4f" % corps.critical.fos == "1.4150"
 
     def test_the_row_under_bishop_right_after_its_factor(self):
         p, results = _polyline_run()
         block = _block(_capture(p, results), "Method: Bishop Simplified")
-        assert block[1:5] == ["Factor of Safety (FS)", "1.1789"] + _ROW, \
+        assert block[1:5] == ["Factor of Safety (FS)", "1.1790"] + _ROW, \
             block
 
     def test_no_row_under_the_searchs_surface(self):
@@ -182,7 +184,7 @@ class TestTheFichasCase:
             bishop = method_name("bishop_simplified")
             corps = method_name("corps_engineers_2")
         mine = _block(said, "Método: " + bishop)
-        assert mine[1:5] == ["Factor de seguridad (FS)", "1.1789"] + _FILA, \
+        assert mine[1:5] == ["Factor de seguridad (FS)", "1.1790"] + _FILA, \
             mine
         assert not _has_row(_block(said, "Método: " + corps), _FILA)
         assert not any("Defined by the user" in t for t in said)
@@ -237,7 +239,7 @@ class TestOneRuleForTheReportAndTheWindows:
         double = self._double(False)
         block = _block(_capture(p, {"bishop_simplified": double}),
                        "Method: Bishop Simplified")
-        assert block[1:3] == ["Factor of Safety (FS)", "1.1789"], block
+        assert block[1:3] == ["Factor of Safety (FS)", "1.1790"], block
         assert not _has_row(block), block
 
     def test_the_engine_hands_out_the_cores_rule(self):

@@ -204,7 +204,8 @@ def _per_slice_list(details, key, n):
 
 def _march(slist, ratios, F, kh, kv,
            envelope_stress=None, slide_sign=None, support_force=None,
-           support_moment=None, support_load=None) -> InterSliceState:
+           support_moment=None, support_load=None,
+           zero_shear=()) -> InterSliceState:
     """Single left→right equilibrium march with the given boundary
     ratios. Returns the full state (E, X, N, S, thrust line).
 
@@ -214,7 +215,12 @@ def _march(slist, ratios, F, kh, kv,
     ``support_force``, ``support_moment`` and ``support_load`` (v0.1.221,
     D212) are the reinforcement the method applied, per slice: the force
     ``[f_x, f_y]`` (+x, +y), its moment about the base midpoint and the load
-    the method's stress estimate carried; None without a support."""
+    the method's stress estimate carried; None without a support.
+
+    ``zero_shear`` (v0.1.560, D536) are the slices the method solved with
+    no soil shear on the base because its strength there would have been
+    negative (``details["tension_zero_strength"]``); they are marched the
+    same way."""
     n = len(slist)
     st = InterSliceState()
     st.E = [0.0] * (n + 1)
@@ -284,6 +290,8 @@ def _march(slist, ratios, F, kh, kv,
 
         a = tan_phi / F
         k0 = (c_loc * l - u * l * tan_phi) / F
+        if i in zero_shear:
+            a = k0 = 0.0
         tx, ty = math.cos(alpha), math.sin(alpha)
         nx, ny = -ty, tx
         r_R = ratios[i + 1]
@@ -550,8 +558,13 @@ def compute_interslice_state(result: LEMResult,
         if sup_f is not None:
             sup_m = _per_slice_list(details, "support_moment", n)
             sup_l = _per_slice_list(details, "sigma_support_load", n)
+    # v0.1.560 (D536) -- the bases the method solved with no soil shear.
+    zero_shear = frozenset(
+        i for i in (details.get("tension_zero_strength") or ())
+        if isinstance(i, int) and 0 <= i < n)
     kw = dict(envelope_stress=env, slide_sign=sense, support_force=sup_f,
-              support_moment=sup_m, support_load=sup_l)
+              support_moment=sup_m, support_load=sup_l,
+              zero_shear=zero_shear)
 
     st_pos = _march(slist, ratios, F, kh, kv, **kw)
     if all(abs(r) < 1e-12 for r in ratios):

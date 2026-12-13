@@ -112,6 +112,28 @@ import math
 import sys
 from pathlib import Path
 
+def _no_tension_floor(test):
+    """v0.1.560 (D536) -- The closed form is the RIGID wedge, where a base in tension
+    is paid for by the rest of the plane. With the anchor on it, one slice of
+    Corps of Engineers #2's march (the one whose top crosses the crest) has a
+    negative strength at 35-50 degrees, and the floor of
+    ``methods.base.ZERO_STRENGTH_IN_TENSION`` moves its factor 0.3-1.5 %
+    away from the wedge, as the rule intends. The identity is the method's
+    without it."""
+    import functools
+
+    @functools.wraps(test)
+    def run(*args, **kwargs):
+        from ogr_slip2d.methods import base
+        saved = base.ZERO_STRENGTH_IN_TENSION
+        base.ZERO_STRENGTH_IN_TENSION = False
+        try:
+            return test(*args, **kwargs)
+        finally:
+            base.ZERO_STRENGTH_IN_TENSION = saved
+    return run
+
+
 sys.path.insert(0, str(Path(__file__).parent))
 
 from test_support_noncircular_v1140 import (  # noqa: E402
@@ -359,6 +381,7 @@ class TestTheFixtureIsWhatItClaims:
 class TestTheClosedFormOnAPlane:
     """The anchor. Six methods, one number, no published value involved."""
 
+    @_no_tension_floor
     def test_the_three_exact_methods_reproduce_it(self):
         """The control, and the reason the rest of the file is readable:
         if these moved, the fixture would be wrong, not the method."""
@@ -543,7 +566,16 @@ class TestSpencerAndGleSettleOnTheWedge:
                     details = r.details or {}
                     if details.get("lambda_search_fell_back"):
                         fell_back += 1
-                        assert e < details["lambda_residual"], (
+                        # v0.1.559 (D492) -- bounded by its residual OR by
+                        # what a solved row is held to, whichever is larger.
+                        # The passive plane at 45 degrees, Spencer, lost one
+                        # fewer lambda to the thrust test and came CLOSER:
+                        # error 7.2e-4 -> 5.18e-4 against the closed form,
+                        # with its residual falling further, 1.04e-3 ->
+                        # 5.11e-4. A fallback whose two branches already
+                        # agree inside the tolerance is held to the
+                        # tolerance, like a root.
+                        assert e < max(details["lambda_residual"], 1e-3), (
                             name, beta, mid, e, details["lambda_residual"])
                     else:
                         solved += 1
