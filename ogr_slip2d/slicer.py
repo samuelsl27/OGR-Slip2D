@@ -35,6 +35,7 @@ from ogr_core.geometry import (
     envelope_y_at, ground_surface,
 )
 from ogr_core.geometry.anisotropic_surface import (anisotropy_angle_at,
+                                                   bedding_angle_on_vertical,
                                                    surface_angles_at)
 from ogr_core.hydraulic.excess_pore_pressure import (
     excess_at,
@@ -1444,6 +1445,29 @@ DESIGN_WEIGHT_FACTORS = True
 GA_CHILD_WATER = True
 
 
+#: v0.1.570 (D488) -- the bedding of an Anisotropic Linear or Snowden
+#: material with an anisotropic surface is the orientation of the segment of
+#: that surface straight above or below the base midpoint (OGR-Core 0.2.28,
+#: ``bedding_angle_on_vertical``; outside the surface's horizontal reach, its
+#: closest point). Until v0.1.569 it was the segment CLOSEST to the midpoint,
+#: a rule the core called deliberate and the reference refutes: on problem
+#: 105 of its verification manual, over the reference's own critical
+#: surface, the closest point leaves Bishop, Janbu and GLE at +1.40, +1.63 and
+#: +0.76 % (MMO) and the vertical at +0.00, +0.02 and +0.07 %. The supports
+#: read the same rule (``bedding_angle_at``, in the core). The joints of a
+#: Generalized Anisotropic material keep the closest point, which is what the
+#: reference's help gives for them. A module switch for the A/B (rule 7).
+BEDDING_ON_VERTICAL = True
+
+
+def _bedding_angle(polyline, x: float, y: float):
+    """The bedding angle at ``(x, y)`` of an anisotropic surface, by the
+    rule of ``BEDDING_ON_VERTICAL``."""
+    if BEDDING_ON_VERTICAL:
+        return bedding_angle_on_vertical(polyline, x, y)
+    return anisotropy_angle_at(polyline, x, y)
+
+
 def _linked_child(project, material, alpha: float):
     """The material the Generalized Anisotropic range holding a base at
     ``alpha`` (radians) links, or None (v0.1.247, D230).
@@ -1881,7 +1905,7 @@ def _weaker_on_contact(project: Project, sl: Slice, lower: Material,
     if aniso_by_material:
         pl = aniso_by_material.get(getattr(lower, "id", None))
         if pl is not None:
-            bedding = anisotropy_angle_at(pl, xc, base_y_mid)
+            bedding = _bedding_angle(pl, xc, base_y_mid)
     angles = (surface_angles_at(joints_by_material.get(
         getattr(lower, "id", None), {}), xc, base_y_mid)
         if joints_by_material else None)
@@ -2755,15 +2779,16 @@ def slice_surface(
             distance_to_profile(ground, xc, base_y_mid)
             if wants_slope_distance else None)
 
-        # v0.1.126 — the bedding orientation where THIS base sits. Read at
-        # the CLOSEST point of the polyline, not the one vertically above:
-        # that is what an anisotropic surface means and what separates it
-        # from a water surface.
+        # v0.1.126 — the bedding orientation where THIS base sits.
+        # v0.1.570 (D488) -- read on the segment of the anisotropic surface
+        # straight above or below the base midpoint, not at its closest
+        # point; see ``BEDDING_ON_VERTICAL``. The joints of a Generalized
+        # Anisotropic material, just below, keep the closest point.
         bedding_angle_deg = None
         if aniso_by_material:
             pl = aniso_by_material.get(getattr(mat, "id", None))
             if pl is not None:
-                bedding_angle_deg = anisotropy_angle_at(pl, xc, base_y_mid)
+                bedding_angle_deg = _bedding_angle(pl, xc, base_y_mid)
         # v0.1.249 (D231b) -- the orientation of each joint surface at this
         # base, by the same rule.
         surface_angles = (surface_angles_at(

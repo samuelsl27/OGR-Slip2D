@@ -19,12 +19,18 @@ surface, or naming one that has been deleted, falls back on its global
 angle. Not a digit may change for any model in the suite, which is why
 that is asserted rather than assumed.
 
-**The closest point, not the one overhead.** This is the whole content of
-the entity and the one place it differs from every other polyline in the
-program: a water surface is read straight up, an anisotropic surface is
-read at its nearest point. Under a steeply dipping fold the two are
-different segments, and reading it the water way would give the wrong dip
-exactly where the dip matters most.
+**The closest point, not the one overhead -- for the JOINTS only, since
+v0.1.570.** Until v0.1.569 this was the rule for every reader, and this
+header called reading straight up "the wrong dip exactly where the dip
+matters most". The reference refutes it for Anisotropic Linear and Snowden
+(D488, OGR-Core 0.2.28): on problem 105 of its verification manual the
+vertical reading leaves Bishop, Janbu and GLE at +0.00 / +0.02 / +0.07 %
+and the closest point at +1.40 / +1.63 / +0.76 %, so their bedding is now
+read on the segment straight above or below the base
+(``bedding_angle_on_vertical``, pinned in ``test_anisotropy_vertical_v1570``).
+``closest_segment_index`` and ``anisotropy_angle_at`` are unchanged: they are
+what the joints of a Generalized Anisotropic material read, for which the
+reference's help gives the closest point, and what the tests below pin.
 
 **The vertex rule, awkwardness included.** When the nearest point of the
 polyline is a vertex, the orientation taken is that of the segment drawn
@@ -152,8 +158,9 @@ class TestTheGeometryRule:
         Two segments: a long shallow one, then a short steep one that
         doubles back above it. A point placed under the shallow segment
         but nearer the steep one must take the STEEP angle. Read
-        vertically it would take the shallow one, which is what a water
-        surface would do and what this entity exists not to do.
+        vertically it would take the shallow one -- which, since v0.1.570
+        (D488), is what an Anisotropic Linear or Snowden bedding does; the
+        closest point is the rule of a Generalized Anisotropic joint.
         """
         pl = _line((0.0, 0.0), (10.0, 0.0), (11.0, 10.0))
         # Just right of the kink and well below it: the perpendicular
@@ -274,8 +281,26 @@ class TestRuleSeven:
         """
         kinked = _line((0.0, -10.0), (60.0, 10.0), (120.0, -10.0))
         rev = Polyline(vertices=list(reversed(kinked.vertices)), closed=False)
+        # v0.1.570 (D488): the slices read an Anisotropic Linear bedding on
+        # the VERTICAL, and straight below a base there is one segment unless
+        # the base midpoint falls exactly on the apex's abscissa, which none
+        # does here: reversing the drawing changes nothing but the rounding of
+        # the segment's angle drawn the other way. The closest-point
+        # rule, which the joints of a Generalized Anisotropic material keep,
+        # is put back with the slicer's switch, and there the vertex rule
+        # still moves the factor.
+        from ogr_slip2d import slicer
         a = _fos(_slope(bedding_angle=0.0, surface=kinked))
         b = _fos(_slope(bedding_angle=0.0, surface=rev))
+        assert abs(a - b) <= 1e-12 * abs(a), (
+            "the vertical reading depends on the drawing: %r %r" % (a, b))
+        old = slicer.BEDDING_ON_VERTICAL
+        slicer.BEDDING_ON_VERTICAL = False
+        try:
+            a = _fos(_slope(bedding_angle=0.0, surface=kinked))
+            b = _fos(_slope(bedding_angle=0.0, surface=rev))
+        finally:
+            slicer.BEDDING_ON_VERTICAL = old
         assert abs(a - b) > 1e-6, (
             "reversing a kinked surface changed nothing: %.8f" % a)
 
