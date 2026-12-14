@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ogr-slip2d"
-version = "0.1.568"
+version = "0.1.569"
 description = "OGR Slip2D — open-source slope stability and groundwater analysis (OpenGeoRock Suite)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -70,7 +70,12 @@ dependencies = [
     # read by every limit-equilibrium method but Sarma; 0.2.22-0.2.26 add
     # what OGR FEM2D asked for (memory, water rules, axisymmetric and
     # transient seepage, streamlines) with the same numbers here.
-    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.27",
+    # v0.1.569 -- v0.2.28: the bedding of an Anisotropic Linear or Snowden
+    # material is read on the segment of its anisotropic surface straight
+    # above or below the point (bedding_angle_on_vertical; bedding_angle_at,
+    # the supports, follows it); the joints of a Generalized Anisotropic
+    # keep the closest point (D488).
+    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.28",
     "numpy>=1.26",
     "scipy>=1.14",
     "shapely>=2.0",
