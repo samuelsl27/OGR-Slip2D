@@ -94,9 +94,14 @@ class TestTheSheetHoldsTheSameFaces:
             g = GridSearch(method=method_registry()["spencer"](),
                            num_slices=30, min_area=0.0)
             r = g.evaluate_circle(_sheet_model(rev), _circle())
-            out.append((r.fos.hex(), r.admissible,
+            out.append((r.fos, r.admissible,
                         r.slices.slices[0].base_x_left))
-        assert out[0] == out[1]
+        # Equal to rounding, as the held faces above (1e-12): the crossing is
+        # computed from the other end. Compared with ``fos.hex()`` until
+        # v0.1.570, which held on Windows and failed in the Linux CI (Python
+        # 3.11-3.13) on the last bit of the factor.
+        assert abs(out[0][0] - out[1][0]) <= 1e-12 * abs(out[0][0])
+        assert out[0][1:] == out[1][1:]
 
     def test_a_bolt_drawn_backwards_still_holds_nothing(self):
         # The rule did not leak to supports that do have a head.
