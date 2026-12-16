@@ -1131,6 +1131,49 @@ def _crossing_cuts(project: Project, surface: SurfaceProtocol, x_l: float,
             # relative, and said so, since v0.1.66.
             if x_l + grid_tol < x < x_r - grid_tol:
                 out.append(x)
+        if VERTICAL_CONTACT_CUTS:
+            out.extend(_vertical_contact_crossings(
+                surface, b.polyline, x_l, x_r, grid_tol))
+    return out
+
+
+#: v0.1.572 (D541) -- a VERTICAL stretch of a material boundary or of the
+#: water table that the slip surface crosses is a mandatory cut, like any
+#: other crossing. ``_surface_crossings`` finds a crossing as a sign change
+#: of ``base_y(x) - line_y(x)`` and skips a vertical segment, which has no
+#: ``line_y(x)``; until 0.1.571 a surface through a vertical contact was
+#: therefore not cut there, and a slice straddling it took ONE material for
+#: its whole base. Measured on the verification bank, over the reference's
+#: own critical surfaces: the reference puts a slice boundary on every such
+#: crossing (41 of 41), and on problem 35-2, where the circle crosses the
+#: vertical face of a sand filter chimney (c = 0) between two clay fills,
+#: Bishop / Spencer / Lowe-Karafiath went from +0.46 / +0.66 / +0.73 % to
+#: -0.02 / +0.08 / -0.02 %. Kept apart from ``_surface_crossings``, which a
+#: tension crack also reads, so the crack keeps its own rule. A module
+#: switch, read at call time, for the A/B.
+VERTICAL_CONTACT_CUTS = True
+
+
+def _vertical_contact_crossings(surface, polyline, x_l: float, x_r: float,
+                                grid_tol: float) -> list:
+    """The abscissas of the vertical segments of ``polyline`` that the slip
+    surface crosses strictly inside ``(x_l, x_r)``: the base at that x lies
+    strictly between the segment's two ends, by more than ``grid_tol``
+    (touching an end separates nothing, as for a graze in
+    :func:`_crossing_cuts`)."""
+    out = []
+    pts = polyline.vertices
+    for p1, p2 in zip(pts[:-1], pts[1:]):
+        if abs(p2.x - p1.x) >= 1e-12:
+            continue
+        x = p1.x
+        if not (x_l + grid_tol < x < x_r - grid_tol):
+            continue
+        by = surface.base_y_at(x)
+        if by is None:
+            continue
+        if min(p1.y, p2.y) + grid_tol < by < max(p1.y, p2.y) - grid_tol:
+            out.append(x)
     return out
 
 

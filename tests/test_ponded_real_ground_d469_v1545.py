@@ -127,16 +127,25 @@ class TestNoFreeWaterNoWater:
         nothing left to move here (2.3277 either way with 97 slices; the
         witness on the slicing of today is the corner of problem 059,
         below). The switch still governs every slice whose top holds a
-        vertex of the ground that is not a vertical face."""
+        vertex of the ground that is not a vertical face.
+
+        v0.1.572 (D541) -- and with ``slicer.VERTICAL_CONTACT_CUTS`` off
+        too: this block's water table drops vertically at the face (17
+        behind, 5 in front), the base crosses that vertical stretch, and
+        since 0.1.572 a crossing of a vertical stretch is a cut. With it on,
+        the face is a boundary again and the switch has nothing to move
+        (2.3277 either way); with both off, the slicing of 0.1.545 and its
+        2.3175 / 2.6128 come back."""
         from ogr_slip2d import slicer
         p, s = _block(), _surface()
-        saved = slicer.DRY_FACE_CUTS
+        saved = slicer.DRY_FACE_CUTS, slicer.VERTICAL_CONTACT_CUTS
         slicer.DRY_FACE_CUTS = False
+        slicer.VERTICAL_CONTACT_CUTS = False
         try:
             on = _spencer(p, s, 97)
             off = _switch(False, lambda: _spencer(p, s, 97))
         finally:
-            slicer.DRY_FACE_CUTS = saved
+            slicer.DRY_FACE_CUTS, slicer.VERTICAL_CONTACT_CUTS = saved
         assert off > on * 1.1, (on, off)
 
     def test_problem_059_published_circle(self):
