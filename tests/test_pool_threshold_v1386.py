@@ -114,6 +114,10 @@ def _search(focus=(), **kw):
     # the path a tangent still takes beside a second focus object. The
     # attribute travels with the search into a pool's workers.
     search.tangent_generates = False
+    # v0.1.575 (D551) -- and ONE Focus Point builds the one circle through it
+    # per centre since then; ``test_with_each_kind_of_focus`` and the two
+    # windows ask for the point's FILTER, so it keeps the sweep too.
+    search.point_generates = False
     return search
 
 

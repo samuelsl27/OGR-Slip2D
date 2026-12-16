@@ -3760,6 +3760,36 @@ def _parallel_grid_run(search, project, centres, workers):
 #: module afresh, generate what the parent asked for.
 GRID_TANGENT_GENERATES = True
 
+#: v0.1.575 (D551) -- with one Focus Point the Grid Search generates, at each
+#: centre, the ONE circle that passes through the point (its radius is the
+#: distance from the centre to the point), instead of sweeping the radius
+#: bracket and keeping the radii within the focus tolerance of the point. The
+#: reference documents it so (help, Focus Point): one circle through the point
+#: per grid centre, and the Radius Increment does not apply; the Slope Limits
+#: stay a filter, as with the Focus Tangent. On bank problem 037, whose
+#: original declares a Focus Point at (5, 5) with tolerance 0.5, the bracket of
+#: the grid node nearest the reference's centre collapsed to one radius 2.15
+#: from the one through the point, and the filter left the search at +12.5 %;
+#: the circle through the point from that node gives 0.7593 against the
+#: reference's 0.7641. Off, for the A/B: the v0.1.574 behaviour. Read when the
+#: search is BUILT (``GridSearch.point_generates``), as the tangent's switch.
+GRID_POINT_GENERATES = True
+
+
+def _single_focus_point(focus_objects):
+    """The point of the one enabled, well-formed Focus Point, or None (none,
+    or more than one focus object of any kind: with two, the one circle through
+    the point need not satisfy the other, so the filter stays; v0.1.575,
+    D551, the rule of :func:`_single_focus_tangent`)."""
+    from ogr_core.geometry.focus import FocusKind, FocusObject
+    if any(not isinstance(fo, FocusObject) for fo in (focus_objects or ())):
+        return None
+    active = [fo for fo in (focus_objects or ()) if fo.enabled and fo.valid]
+    if len(active) != 1 or active[0].kind != FocusKind.POINT:
+        return None
+    px, py = active[0].points[0]
+    return (float(px), float(py))
+
 
 def _single_focus_tangent(focus_objects):
     """The line of the one enabled, well-formed Focus Tangent, as two points,
@@ -3860,6 +3890,8 @@ class GridSearch(BaseSearch):
         self.grid_ny = max(2, grid_ny)
         # v0.1.558 (D479) -- see ``GRID_TANGENT_GENERATES``
         self.tangent_generates = GRID_TANGENT_GENERATES
+        # v0.1.575 (D551) -- see ``GRID_POINT_GENERATES``
+        self.point_generates = GRID_POINT_GENERATES
         # radius_increment is the NUMBER OF INTERVALS (the reference's convention).
         # Accept floats for back-compat but use as an integer count.
         self.radius_increment = max(1, int(round(radius_increment)))
@@ -3880,10 +3912,32 @@ class GridSearch(BaseSearch):
             return None
         return _single_focus_tangent(self.focus_objects)
 
+    def _focus_point(self):
+        """The Focus Point this grid builds its circles through, or None
+        (v0.1.575, D551; see ``GRID_POINT_GENERATES``)."""
+        if not getattr(self, "point_generates", GRID_POINT_GENERATES):
+            return None
+        return _single_focus_point(self.focus_objects)
+
+    def _radius_generator(self):
+        """The radius of the ONE circle the focus builds at a centre, as a
+        function of the centre, or None when the grid sweeps its bracket:
+        tangent to the Focus Tangent (v0.1.558, D479) or through the Focus
+        Point (v0.1.575, D551)."""
+        line = self._tangent_line()
+        if line is not None:
+            return lambda xc, yc: _distance_to_line(xc, yc, line)
+        point = self._focus_point()
+        if point is not None:
+            px, py = point
+            return lambda xc, yc: math.hypot(xc - px, yc - py)
+        return None
+
     def _circles_per_centre(self) -> int:
-        """``radius_increment + 1``, or ONE with a Focus Tangent, where the
-        Radius Increment does not apply (v0.1.558, D479)."""
-        return 1 if self._tangent_line() is not None else (
+        """``radius_increment + 1``, or ONE with a Focus Tangent or a Focus
+        Point, where the Radius Increment does not apply (v0.1.558, D479;
+        v0.1.575, D551)."""
+        return 1 if self._radius_generator() is not None else (
             self.radius_increment + 1)
 
     def nominal_surfaces(self) -> int:
@@ -4401,7 +4455,7 @@ class GridSearch(BaseSearch):
         """
         from ogr_core.progress import checkpoint
         slope_pts = self._slope_surface(project)
-        line = self._tangent_line()
+        built = self._radius_generator()
         n_circles = self._circles_per_centre()
         count = 0
         for xc, yc in centres:
@@ -4411,9 +4465,10 @@ class GridSearch(BaseSearch):
                 continue
             r_min, r_max = bracket
             for k in range(n_circles):
-                if line is not None:
-                    # v0.1.558 (D479) -- built tangent, so nothing to filter
-                    r = _distance_to_line(xc, yc, line)
+                if built is not None:
+                    # v0.1.558 (D479), v0.1.575 (D551) -- built on the
+                    # focus, so nothing to filter
+                    r = built(xc, yc)
                     if r <= 0:
                         continue
                     count += 1
@@ -4548,8 +4603,9 @@ class GridSearch(BaseSearch):
                               objective=self.objective)
         processed = done_before
         n_circles = self._circles_per_centre()  # circles per centre
-        # v0.1.558 (D479) -- the Focus Tangent the circles are built on
-        line = self._tangent_line()
+        # v0.1.558 (D479) -- the Focus Tangent the circles are built on, and
+        # v0.1.575 (D551) the Focus Point: their one radius per centre
+        built = self._radius_generator()
 
         # v0.1.397 (V18) — the run's slice share, for the grid's own circles
         # and only while they are evaluated here (None in a pool's worker)
@@ -4577,9 +4633,10 @@ class GridSearch(BaseSearch):
                 r_min, r_max = bracket
                 # v0.1.495 (D434) -- no valid radius at this centre: whatever
                 # refuses each of its circles, it is the reference's -1000.
-                # Not with a Focus Tangent: its radius is not the bracket's.
+                # Not with a Focus Tangent or Point: its radius is not the
+                # bracket's.
                 no_valid = (type(bracket) is _NoValidRadius
-                            and line is None)
+                            and built is None)
                 for k in range(n_circles):
                     # v0.1.187 — counted HERE, before anything can reject
                     # it, so ``attempts`` is exactly (nx+1)(ny+1)(rinc+1)
@@ -4587,10 +4644,11 @@ class GridSearch(BaseSearch):
                     # a recorded number. That is also what makes
                     # ``attempts - total_count == focus_rejected`` hold.
                     result.attempts += 1
-                    if line is not None:
+                    if built is not None:
                         # v0.1.558 (D479) -- the one circle tangent to the
-                        # line: the focus has nothing left to reject.
-                        r = _distance_to_line(xc, yc, line)
+                        # line, or through the point (v0.1.575, D551): the
+                        # focus has nothing left to reject.
+                        r = built(xc, yc)
                     else:
                         r = self._grid_radius(r_min, r_max, k, n_circles)
                     if r <= 0:
@@ -4600,7 +4658,7 @@ class GridSearch(BaseSearch):
                         # whatever the geometry does — see total_count.
                         result.invalid_count += 1
                         continue
-                    if (line is None
+                    if (built is None
                             and self._focus_rejects_circle(xc, yc, r)):
                         # Skipped, NOT counted, and that is the one exception
                         # to the sentence above: a focus object is a choice

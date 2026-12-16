@@ -83,17 +83,17 @@ def _tangent(y=-4.0, tolerance=0.5):
                        points=[(0.0, y), (60.0, y)], tolerance=tolerance)
 
 
-def _point(x=30.0, y=0.0, tolerance=0.5):
-    """A focus point at the toe.
+def _line():
+    """A focus line under the toe, from (20, -3) to (40, -3).
 
-    v0.1.558 (D479) -- the grid's own focus for the subtraction test. A Focus
-    Tangent no longer filters a Grid Search: it builds the one tangent circle
-    per centre, so it rejects nothing and the subtraction would measure
-    nothing. A point still filters the radius sweep.
+    v0.1.575 (D551) -- the grid's own focus for the subtraction test since
+    then. A Focus Point, like the Focus Tangent before it (D479), builds the
+    one circle through it per centre and rejects nothing; a Focus Line still
+    filters the radius sweep: a circle that does not reach y = -3 there does
+    not cross it.
     """
     from ogr_slip2d.focus import FocusKind, FocusObject
-    return FocusObject(kind=FocusKind.POINT, points=[(x, y)],
-                       tolerance=tolerance)
+    return FocusObject(kind=FocusKind.LINE, points=[(20.0, -3.0), (40.0, -3.0)])
 
 
 def _grid(project, **kw):
@@ -151,7 +151,7 @@ class TestTheGridPopulationIsAnIdentity:
         them were analysed, and the difference now has a name.
         """
         p = _slope()
-        r = _grid(p, focus_objects=[_point()]).run(p)
+        r = _grid(p, focus_objects=[_line()]).run(p)
         assert r.attempts == POBLACION_GRID, r.attempts
         assert r.focus_rejected > 0, "the focus rejected nothing: no measure"
         assert r.attempts - r.total_count == r.focus_rejected, (
