@@ -164,8 +164,10 @@ def catalog(kind: str, project=None):
         from ogr_core.project.settings import GroundwaterMethod
         return [m.value for m in GroundwaterMethod]
     if kind == "interslice_functions":
-        from ogr_slip2d.methods.gle import INTERSLICE_FUNCTIONS
-        return list(INTERSLICE_FUNCTIONS)
+        # v0.1.571 (D481) -- with "points", whose points are
+        # methods.interslice_points
+        from ogr_slip2d.methods.gle import INTERSLICE_IDS
+        return list(INTERSLICE_IDS)
     if kind == "failure_directions":
         from ogr_core.project import FailureDirection
         return [{"id": m.value, "name": m.name.lower()}

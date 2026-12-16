@@ -510,9 +510,19 @@ class TestTheIntersliceFunctionIsChoosable:
             assert name in INTERSLICE_FUNCTIONS
             assert callable(interslice_function(name))
 
-    def test_an_unknown_name_falls_back_to_the_half_sine(self):
-        from ogr_slip2d.methods.gle import half_sine, interslice_function
-        assert interslice_function("nonsense") is half_sine
+    def test_an_unknown_name_is_an_error(self):
+        """v0.1.571 (D481) -- until 0.1.570 this test asserted the silent
+        fallback to the half sine, and that is the defect: problem 25 of
+        the verification bank, whose function is defined by points, came
+        out +7.2 % from the reference with nothing saying why. An unknown
+        name raises now, and ``run_analysis`` leaves GLE out with a note
+        (``tests/test_gle_points_function_v1571.py``)."""
+        from ogr_slip2d.methods.gle import UnknownInterslice, interslice_function
+        try:
+            interslice_function("nonsense")
+        except UnknownInterslice:
+            return
+        raise AssertionError("an unknown interslice function was accepted")
 
     def test_the_choice_moves_the_factor_of_safety(self):
         """Rule 7 for this control."""

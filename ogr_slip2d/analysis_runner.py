@@ -1631,6 +1631,30 @@ def non_vertical_skip(project) -> Optional[str]:
     return None
 
 
+def gle_setting_problem(project):
+    """The note code and its values when GLE cannot take the interslice
+    function the project stores, or None.
+
+    v0.1.571 (D481) -- the same treatment as :func:`sarma_setting_problem`:
+    the run leaves GLE out with a note naming what is wrong, and the other
+    methods still run. Up to 0.1.570 an unknown id fell back to the half
+    sine without a word (problem 25 of the verification bank, +7.2 %)."""
+    from ogr_slip2d.methods.gle import (INTERSLICE_IDS, POINTS,
+                                        interslice_points_problem)
+    m = project.settings.methods
+    name = getattr(m, "interslice_function", "half_sine")
+    if name not in INTERSLICE_IDS:
+        return MN.GLE_UNKNOWN_FUNCTION, {
+            "value": repr(name), "available": ", ".join(INTERSLICE_IDS)}
+    if name == POINTS:
+        why = interslice_points_problem(
+            getattr(m, "interslice_points", None))
+        if why is not None:
+            return MN.GLE_BAD_POINTS, {
+                "why": MN.nested_method_note(MN.GLE_POINTS_PROBLEM[why])}
+    return None
+
+
 def sarma_setting_problem(project):
     """``(field, value)`` of the first field of ``settings.sarma`` the
     method cannot take, or None (v0.1.464, the adversarial review: a bad
@@ -1992,8 +2016,12 @@ def build_method(project, method_id: str, num_slices: Optional[int] = None):
         kwargs["min_lambda"] = s.advanced.min_lambda
         kwargs["max_lambda"] = s.advanced.max_lambda
     if method_id in _INTERSLICE_METHODS:
+        # v0.1.571 (D481) -- the points of a function defined by points.
+        # ``getattr``: the field is the core's, and a settings object that
+        # lacks it has no points to give (``gle_setting_problem`` says so).
         kwargs["interslice_func"] = interslice_function(
-            s.methods.interslice_function)
+            s.methods.interslice_function,
+            getattr(s.methods, "interslice_points", None))
     if method_id in _PRESCRIBED_THETA_METHODS:
         # v0.1.144 — the fallback is the class default, not a third
         # opinion. It is reached only by a settings object old enough to
@@ -2622,6 +2650,11 @@ def run_analysis(project, method_ids=None,
             said.append(("line", method_note(mid, _mnote(
                 MN.SARMA_BAD_SETTING, field=bad[0], value=bad[1]))))
             continue
+        bad = (gle_setting_problem(project) if mid in _INTERSLICE_METHODS
+               else None)
+        if bad is not None:
+            said.append(("line", method_note(mid, _mnote(bad[0], **bad[1]))))
+            continue
 
         def _progress(done, total, _i=i, _n=n_methods):
             if progress_cb is not None:
@@ -2850,6 +2883,11 @@ def evaluate_surfaces(project, surface, method_ids=None, *,
             if _bad is not None:
                 warnings.append(method_note(mid, _mnote(
                     MN.SARMA_BAD_SETTING, field=_bad[0], value=_bad[1])))
+                continue
+        if mid in _INTERSLICE_METHODS:
+            _bad = gle_setting_problem(project)
+            if _bad is not None:
+                warnings.append(method_note(mid, _mnote(_bad[0], **_bad[1])))
                 continue
         search = build_search(project, mid)
         # v0.1.385 (V7) -- the freeze every door outside a search now takes,

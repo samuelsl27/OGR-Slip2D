@@ -67,6 +67,38 @@ _V1347 = [{'code': 'method.sarma_near_pole',
  {'code': 'method.sarma_bad_setting',
   'english': "not computed: its setting 'num_slices' has a value it cannot take (0).",
   'args': {'field': 'num_slices', 'value': '0'}},
+ # v0.1.571 (D481) -- GLE left out: its interslice function cannot be built
+ {'code': 'method.gle_unknown_function',
+  'english': "not computed: its interslice force function 'user_defined' is "
+             "not one this version knows. Available: half_sine, constant, "
+             "trapezoidal, clipped_sine, points.",
+  'args': {'value': "'user_defined'",
+           'available': 'half_sine, constant, trapezoidal, clipped_sine, '
+                        'points'}},
+ {'code': 'method.gle_bad_points',
+  'english': 'not computed: its interslice force function is defined by '
+             'points and they cannot define one (there are no points).',
+  'args': {'why': {'$code': 'method.gle_points_none', '$args': {}}}},
+ {'code': 'method.gle_bad_points',
+  'english': 'not computed: its interslice force function is defined by '
+             'points and they cannot define one (they are not (x, f) pairs of numbers).',
+  'args': {'why': {'$code': 'method.gle_points_not_pairs', '$args': {}}}},
+ {'code': 'method.gle_bad_points',
+  'english': 'not computed: its interslice force function is defined by '
+             'points and they cannot define one (there must be at least two).',
+  'args': {'why': {'$code': 'method.gle_points_few', '$args': {}}}},
+ {'code': 'method.gle_bad_points',
+  'english': 'not computed: its interslice force function is defined by '
+             'points and they cannot define one (every x and f must be a finite number).',
+  'args': {'why': {'$code': 'method.gle_points_not_finite', '$args': {}}}},
+ {'code': 'method.gle_bad_points',
+  'english': 'not computed: its interslice force function is defined by '
+             'points and they cannot define one (x must increase strictly from one point to the next).',
+  'args': {'why': {'$code': 'method.gle_points_not_increasing', '$args': {}}}},
+ {'code': 'method.gle_bad_points',
+  'english': 'not computed: its interslice force function is defined by '
+             'points and they cannot define one (x must run from 0 to 1).',
+  'args': {'why': {'$code': 'method.gle_points_not_0_1', '$args': {}}}},
  {'code': 'method.sarma_own_settings',
   'english': 'uses its own number of wedges (25), tolerance and iterations (Sarma group of the Methods page): the global ones do not reach it.',
   'args': {'count': 25}},

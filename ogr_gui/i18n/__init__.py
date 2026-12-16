@@ -4566,6 +4566,44 @@ _DICTS: dict[str, dict[str, str]] = {
         "({value}).":
             "no calculado: su ajuste «{field}» tiene un valor que no "
             "admite ({value}).",
+        # v0.1.571 (D481) — GLE left out: its interslice function
+        "not computed: its interslice force function {value} is not one "
+        "this version knows. Available: {available}.":
+            "no calculado: su función de fuerzas entre dovelas {value} no es "
+            "una que esta versión conozca. Disponibles: {available}.",
+        "not computed: its interslice force function is defined by points "
+        "and they cannot define one ({why}).":
+            "no calculado: su función de fuerzas entre dovelas está definida "
+            "por puntos y no pueden definir una ({why}).",
+        "there are no points": "no hay puntos",
+        "they are not (x, f) pairs of numbers":
+            "no son pares (x, f) de números",
+        "there must be at least two": "tiene que haber al menos dos",
+        "every x and f must be a finite number":
+            "cada x y cada f tienen que ser un número finito",
+        "x must increase strictly from one point to the next":
+            "x tiene que crecer estrictamente de un punto al siguiente",
+        "x must run from 0 to 1": "x tiene que ir de 0 a 1",
+        # v0.1.571 (D481) — the function defined by points, Project Settings
+        "Defined by Points": "Definida por puntos",
+        "x (0 = left end)": "x (0 = extremo izquierdo)",
+        "Value f(x)": "Valor f(x)",
+        "Add Point": "Añadir punto",
+        "Remove Point": "Quitar punto",
+        "The points define the function.": "Los puntos definen la función.",
+        "The points do not define a function: %s.":
+            "Los puntos no definen una función: %s.",
+        "Points (x, f) of the interslice force function, x from 0 at the "
+        "LEFT end of the surface to 1 at the right, whatever the failure "
+        "direction; f is interpolated linearly between them.":
+            "Puntos (x, f) de la función de fuerzas entre dovelas, con x de 0 "
+            "en el extremo IZQUIERDO de la superficie a 1 en el derecho, sea "
+            "cual sea la dirección de rotura; f se interpola linealmente "
+            "entre ellos.",
+        "Read only by GLE / Morgenstern-Price with the interslice force "
+        "function «Defined by Points».":
+            "Solo lo lee GLE / Morgenstern-Price con la función de fuerzas "
+            "entre dovelas «Definida por puntos».",
         "uses its own number of wedges ({count}), tolerance and iterations "
         "(Sarma group of the Methods page): the global ones do not reach it.":
             "usa su propio número de cuñas ({count}), tolerancia e "

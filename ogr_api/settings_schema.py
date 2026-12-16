@@ -71,8 +71,9 @@ def _drawdown_methods() -> list[str]:
 
 
 def _interslice_functions() -> list[str]:
-    from ogr_slip2d.methods.gle import INTERSLICE_FUNCTIONS
-    return list(INTERSLICE_FUNCTIONS)
+    # v0.1.571 (D481) -- the four named shapes and "points"
+    from ogr_slip2d.methods.gle import INTERSLICE_IDS
+    return list(INTERSLICE_IDS)
 
 
 def _unit_systems() -> list[str]:
@@ -516,6 +517,25 @@ def _check_cross_rules(s, changes: dict, project) -> None:
                                 "favourable one at most 1, and above 0 for "
                                 "a permanent action, 0 or more for a "
                                 "variable one.")
+
+    # v0.1.571 (D481) -- the function defined by points, asked of the rule
+    # the run asks (``analysis_runner.gle_setting_problem``). Only when the
+    # batch touches the function or its points, as with the design factors
+    # above: a stored value is the analysis's to refuse.
+    if (s.methods.interslice_function == "points"
+            and {"methods.interslice_function",
+                 "methods.interslice_points"} & set(changes)):
+        from ogr_slip2d.methods.gle import (POINTS_PROBLEMS,
+                                            interslice_points_problem)
+        why = interslice_points_problem(s.methods.interslice_points)
+        if why is not None:
+            raise Conflict(
+                "methods.interslice_points cannot define the interslice "
+                "function: " + POINTS_PROBLEMS[why] + ".",
+                hint="Pairs [x, f], at least two, x strictly increasing "
+                     "from 0 (the LEFT end of the surface) to 1, e.g. "
+                     "[[0, 1], [0.3, 1], [0.6, 0], [1, 0]]; set them in "
+                     "the same batch as interslice_function 'points'.")
 
     if s.seismic.newmark and not s.seismic.record_id:
         raise Conflict("seismic.newmark needs seismic.record_id.",

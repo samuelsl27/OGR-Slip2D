@@ -32,7 +32,10 @@ from PySide6.QtWidgets import (
     QListWidget,
     QPlainTextEdit,
     QSpinBox,
+    QPushButton,
     QStackedWidget,
+    QTableWidget,
+    QTableWidgetItem,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -422,6 +425,8 @@ class _MethodsPage(QWidget):
             (tr("Constant"), "constant"),
             (tr("Trapezoidal"), "trapezoidal"),
             (tr("Clipped Sine"), "clipped_sine"),
+            # v0.1.571 (D481) -- f(x) through the points of the table below
+            (tr("Defined by Points"), "points"),
         ):
             self.cbo_f.addItem(label, value)
         # v0.1.522 (D462): a value this version does not list is kept
@@ -433,6 +438,7 @@ class _MethodsPage(QWidget):
             "Spencer. x runs from 0 at the LEFT end of the surface to 1 "
             "at the right, whatever the failure direction."))
         form.addRow(tr("Interslice force function:"), self.cbo_f)
+        form.addRow(self._interslice_points_box(s))
 
         # v0.1.98 — read only by the three methods that PRESCRIBE the
         # inter-slice inclination, so it is gated on one of them being
@@ -599,9 +605,110 @@ class _MethodsPage(QWidget):
             for mid, cb in self.checkboxes.items()
             if mid != LEM.SARMA.value))
 
-    def _refresh_interslice(self) -> None:
+    # ------------------------------------------------------------------
+    # v0.1.571 (D481) -- the interslice function defined by points
+    def _interslice_points_box(self, s) -> QWidget:
+        """The points (x, f) of the function defined by points: a table,
+        two buttons and a line that says whether they define one.
+
+        Read only with «Defined by Points» chosen and GLE ticked, and greyed
+        out otherwise with its reason, never hidden. The stored points are
+        shown as they are; with none, the table starts empty (no shape is
+        invented for the user)."""
+        box = QWidget()
+        lay = QVBoxLayout(box)
+        lay.setContentsMargins(0, 0, 0, 0)
+        self.tbl_f = QTableWidget(0, 2)
+        self.tbl_f.setHorizontalHeaderLabels(
+            [tr("x (0 = left end)"), tr("Value f(x)")])
+        self.tbl_f.horizontalHeader().setStretchLastSection(True)
+        self.tbl_f.verticalHeader().setVisible(False)
+        self.tbl_f.setMinimumHeight(110)
+        stored = getattr(s.methods, "interslice_points", None)
+        for row in (stored if isinstance(stored, (list, tuple)) else ()):
+            cells = list(row) if isinstance(row, (list, tuple)) else [row]
+            self._add_point_row(*(cells + ["", ""])[:2])
+        btns = QHBoxLayout()
+        self.btn_f_add = QPushButton(tr("Add Point"))
+        self.btn_f_del = QPushButton(tr("Remove Point"))
+        self.btn_f_add.clicked.connect(lambda: self._add_point_row("", ""))
+        self.btn_f_del.clicked.connect(self._remove_point_row)
+        btns.addWidget(self.btn_f_add)
+        btns.addWidget(self.btn_f_del)
+        btns.addStretch(1)
+        self.lbl_f = QLabel()
+        self.lbl_f.setWordWrap(True)
+        lay.addWidget(self.tbl_f)
+        lay.addLayout(btns)
+        lay.addWidget(self.lbl_f)
+        box.setToolTip(tr(
+            "Points (x, f) of the interslice force function, x from 0 at "
+            "the LEFT end of the surface to 1 at the right, whatever the "
+            "failure direction; f is interpolated linearly between them."))
+        self.tbl_f.itemChanged.connect(self._refresh_points_status)
+        self.cbo_f.currentIndexChanged.connect(self._refresh_interslice)
+        self._refresh_points_status()
+        return box
+
+    def _add_point_row(self, x, f) -> None:
+        r = self.tbl_f.rowCount()
+        self.tbl_f.insertRow(r)
+        for c, v in enumerate((x, f)):
+            text = v if isinstance(v, str) else (
+                "%.12g" % v if isinstance(v, (int, float)) else str(v))
+            self.tbl_f.setItem(r, c, QTableWidgetItem(text))
+        self._refresh_points_status()
+
+    def _remove_point_row(self) -> None:
+        r = self.tbl_f.currentRow()
+        if r < 0:
+            r = self.tbl_f.rowCount() - 1
+        if r >= 0:
+            self.tbl_f.removeRow(r)
+        self._refresh_points_status()
+
+    def points_from_table(self) -> list:
+        """The table as ``[[x, f], ...]``: a cell that is a number (comma
+        or point) as a float, any other as its text, so that the run says
+        which (``method.gle_bad_points``) instead of the dialog dropping a
+        row in silence."""
+        out = []
+        for r in range(self.tbl_f.rowCount()):
+            row = []
+            for c in range(2):
+                item = self.tbl_f.item(r, c)
+                text = (item.text() if item is not None else "").strip()
+                try:
+                    row.append(float(text.replace(",", ".")))
+                except ValueError:
+                    row.append(text)
+            out.append(row)
+        return out
+
+    def _refresh_points_status(self, *_args) -> None:
+        if not hasattr(self, "lbl_f"):
+            return
+        from ogr_slip2d.methods.gle import (POINTS_PROBLEMS,
+                                            interslice_points_problem)
+        why = interslice_points_problem(self.points_from_table())
+        if why is None:
+            self.lbl_f.setText(tr("The points define the function."))
+        else:
+            self.lbl_f.setText(tr("The points do not define a function: "
+                                  "%s.") % tr(POINTS_PROBLEMS[why]))
+
+    def _refresh_interslice(self, *_args) -> None:
         gle = self.checkboxes.get(LEM.GLE_MORGENSTERN_PRICE.value)
-        self.cbo_f.setEnabled(bool(gle is not None and gle.isChecked()))
+        gle_on = bool(gle is not None and gle.isChecked())
+        self.cbo_f.setEnabled(gle_on)
+        if hasattr(self, "tbl_f"):
+            points_on = gle_on and self.cbo_f.currentData() == "points"
+            for w in (self.tbl_f, self.btn_f_add, self.btn_f_del,
+                      self.lbl_f):
+                w.setEnabled(points_on)
+            self.tbl_f.setToolTip("" if points_on else tr(
+                "Read only by GLE / Morgenstern-Price with the interslice "
+                "force function «Defined by Points»."))
         prescribed = [self.checkboxes.get(mid)
                       for mid in self._PRESCRIBED_THETA]
         self.cbo_zf.setEnabled(
@@ -615,6 +722,11 @@ class _MethodsPage(QWidget):
         self.s.methods.tolerance = self.dsp_tol.value()
         self.s.methods.max_iterations = self.spn_iter.value()
         self.s.methods.interslice_function = self.cbo_f.currentData()
+        # v0.1.571 (D481) -- the table is written when the function is the
+        # one defined by points; with another, the stored points stay, so
+        # trying another shape does not throw the user's points away.
+        if self.cbo_f.currentData() == "points":
+            self.s.methods.interslice_points = self.points_from_table()
         self.s.methods.interslice_forces = self.cbo_zf.currentData()
         # v0.1.566 (D536) -- in ``advanced``; see where the box is built.
         self.s.advanced.zero_strength_in_tension = (

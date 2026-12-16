@@ -24,6 +24,7 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+import bisect
 import math
 from typing import Callable, Tuple
 
@@ -101,10 +102,112 @@ INTERSLICE_FUNCTIONS = {
     "clipped_sine": clipped_sine,
 }
 
+#: v0.1.571 (D481) -- the id of the function defined by points, whose
+#: points the project stores beside the id (``interslice_points``). Not in
+#: ``INTERSLICE_FUNCTIONS``: it is not one function but a family, built by
+#: :func:`points_function` from those points.
+POINTS = "points"
 
-def interslice_function(name: str):
-    """Look a function up by its stored id, falling back to the half sine."""
-    return INTERSLICE_FUNCTIONS.get(str(name), half_sine)
+#: Every id a project may store: the four named shapes and ``POINTS``.
+INTERSLICE_IDS = (*INTERSLICE_FUNCTIONS, POINTS)
+
+
+class InterslicePointsError(ValueError):
+    """The points of an interslice function cannot define one."""
+
+
+class UnknownInterslice(ValueError):
+    """An interslice function id this version does not know."""
+
+
+#: Why a list of points cannot define an interslice function: a stable id
+#: (``interslice_points_problem`` returns it; the run's note is coded by it,
+#: ``method.gle_points_<id>``) and the English said by the exception.
+POINTS_PROBLEMS = {
+    "none": "there are no points",
+    "not_pairs": "they are not (x, f) pairs of numbers",
+    "few": "there must be at least two",
+    "not_finite": "every x and f must be a finite number",
+    "not_increasing": "x must increase strictly from one point to the next",
+    "not_0_1": "x must run from 0 to 1",
+}
+
+
+def interslice_points_problem(points) -> "str | None":
+    """The id (in :data:`POINTS_PROBLEMS`) of why ``points`` cannot define an
+    interslice function, or None.
+
+    ``points`` is a sequence of ``(x, f)`` pairs with x normalised over the
+    slip surface as for the named shapes (0 at the LEFT end, 1 at the right,
+    whatever the failure direction). They must be at least two, finite,
+    with x strictly increasing from exactly 0 to exactly 1: the function is
+    then defined over the whole surface by interpolation alone, and nothing
+    is extrapolated, which no source would justify."""
+    if points is None:
+        return "none"
+    try:
+        pairs = [(float(x), float(f)) for x, f in points]
+    except (TypeError, ValueError):
+        return "not_pairs"
+    if len(pairs) < 2:
+        return "few"
+    if not all(math.isfinite(x) and math.isfinite(f) for x, f in pairs):
+        return "not_finite"
+    if any(b[0] <= a[0] for a, b in zip(pairs, pairs[1:])):
+        return "not_increasing"
+    if pairs[0][0] != 0.0 or pairs[-1][0] != 1.0:
+        return "not_0_1"
+    return None
+
+
+def points_function(points) -> Callable[[float, float, float], float]:
+    """The interslice function interpolated linearly through ``points``.
+
+    Morgenstern, N.R. & Price, V.E. (1965), "The analysis of the stability
+    of general slip surfaces", *Géotechnique* 15(1), 79-93, leave the shape
+    of f(x) to the analyst; a piecewise-linear f given by points is the
+    general form, of which the named shapes are particular cases (a
+    constant f is two points at the same height). Raises
+    :class:`InterslicePointsError` with the reason when the points cannot
+    define one (:func:`interslice_points_problem`)."""
+    why = interslice_points_problem(points)
+    if why is not None:
+        raise InterslicePointsError(POINTS_PROBLEMS[why])
+    xs = [float(x) for x, _ in points]
+    fs = [float(f) for _, f in points]
+
+    def by_points(x: float, x0: float, x1: float) -> float:
+        if x1 <= x0:
+            return 1.0
+        t = min(1.0, max(0.0, (x - x0) / (x1 - x0)))
+        k = bisect.bisect_right(xs, t) - 1
+        if k >= len(xs) - 1:
+            return fs[-1]
+        w = (t - xs[k]) / (xs[k + 1] - xs[k])
+        return fs[k] + w * (fs[k + 1] - fs[k])
+
+    by_points.points = tuple(zip(xs, fs))
+    return by_points
+
+
+def interslice_function(name: str, points=None):
+    """The function a project stores by its id (and, for ``POINTS``, its
+    points).
+
+    v0.1.571 (D481) -- an id this version does not know raises
+    :class:`UnknownInterslice`. From v0.1.74 it fell back to the half sine
+    in silence, and problem 25 of the verification bank, whose function is
+    given by points, came out +7.2 % from the reference with nothing in the
+    project or the result saying so. ``run_analysis`` leaves the method out
+    with a note instead of aborting the run
+    (``analysis_runner.gle_setting_problem``)."""
+    name = str(name)
+    if name == POINTS:
+        return points_function(points)
+    try:
+        return INTERSLICE_FUNCTIONS[name]
+    except KeyError:
+        raise UnknownInterslice(name) from None
 
 
 # ----------------------------------------------------------------------

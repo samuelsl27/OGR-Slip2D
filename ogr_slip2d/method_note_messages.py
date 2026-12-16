@@ -48,6 +48,13 @@ SARMA_NEAR_POLE = "method.sarma_near_pole"
 SARMA_NEAR_PAIR = "method.sarma_near_pair"
 SARMA_WEDGES_REFUSED = "method.sarma_wedges_refused"
 SARMA_OWN_SETTINGS = "method.sarma_own_settings"
+#: v0.1.571 (D481): GLE left out, its interslice function cannot be built
+GLE_UNKNOWN_FUNCTION = "method.gle_unknown_function"
+GLE_BAD_POINTS = "method.gle_bad_points"
+#: ... and why its points cannot define one, by the id of
+#: ``ogr_slip2d.methods.gle.POINTS_PROBLEMS``
+GLE_POINTS_PROBLEM = {k: "method.gle_points_" + k for k in (
+    "none", "not_pairs", "few", "not_finite", "not_increasing", "not_0_1")}
 SARMA_BAD_SETTING = "method.sarma_bad_setting"
 # v0.1.465
 SARMA_VERTEX_DATA_UNUSED = "method.sarma_vertex_data_unused"
@@ -332,6 +339,21 @@ METHOD_NOTES = {s.code: s for s in (
     MessageSpec(SARMA_BAD_SETTING,
                 "not computed: its setting '{field}' has a value it cannot "
                 "take ({value})."),
+    MessageSpec(GLE_UNKNOWN_FUNCTION,
+                "not computed: its interslice force function {value} is not "
+                "one this version knows. Available: {available}."),
+    MessageSpec(GLE_BAD_POINTS,
+                "not computed: its interslice force function is defined by "
+                "points and they cannot define one ({why})."),
+    MessageSpec(GLE_POINTS_PROBLEM["none"], "there are no points"),
+    MessageSpec(GLE_POINTS_PROBLEM["not_pairs"],
+                "they are not (x, f) pairs of numbers"),
+    MessageSpec(GLE_POINTS_PROBLEM["few"], "there must be at least two"),
+    MessageSpec(GLE_POINTS_PROBLEM["not_finite"],
+                "every x and f must be a finite number"),
+    MessageSpec(GLE_POINTS_PROBLEM["not_increasing"],
+                "x must increase strictly from one point to the next"),
+    MessageSpec(GLE_POINTS_PROBLEM["not_0_1"], "x must run from 0 to 1"),
     MessageSpec(SARMA_OWN_SETTINGS,
                 "uses its own number of wedges ({count}), tolerance and "
                 "iterations (Sarma group of the Methods page): the global ones "
