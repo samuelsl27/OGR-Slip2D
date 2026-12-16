@@ -488,21 +488,43 @@ class TestTheHonouredSettings:
 
     def test_the_surface_checks_bite(self):
         """A Minimum Depth that the cohesionless slope wants to break: on,
-        the alteration respects it; off, it does not."""
+        the alteration respects it; off, it does not.
+
+        v0.1.573 (D540) -- 1000 evaluations and the depth itself, where
+        there were 120 and the order of the two factors. Measured with
+        0.1.572: after 120 evaluations (two passes) neither answer had come
+        within 3 m of the ground yet (4.44 m deep both), so the check had
+        not bitten and the two factors differed by the trajectory alone;
+        the respread of every pass (``REDISTRIBUTE_EACH_PASS``) changed
+        that trajectory and their order. After 1000, with the switch off
+        and on, the answer with the check is 3.00-3.02 m deep, the one
+        without 0.29-1.35 m, and its factor is the lower."""
+        from ogr_core.geometry import envelope_y_at, ground_surface
+
         def run(checks):
             p = _sand_model()
             p.settings.search.min_depth = 3.0
-            return _sao(p, "spencer", _SAND_START, max_iterations=120,
-                        use_surface_checks=checks)
-        on, off = run(True), run(False)
-        assert abs(on[1].fos - off[1].fos) > 1e-6
-        assert off[1].fos < on[1].fos
+            sup, res, _rep = _sao(p, "spencer", _SAND_START,
+                                  max_iterations=1000,
+                                  use_surface_checks=checks)
+            g = ground_surface(p.external_boundary())
+            depth = max(envelope_y_at(g, v.x) - v.y
+                        for v in sup.polyline.vertices)
+            return res.fos, depth
+        (f_on, d_on), (f_off, d_off) = run(True), run(False)
+        assert d_on >= 3.0 - 1e-6, d_on
+        assert d_off < 3.0, d_off
+        assert f_off < f_on - 1e-6, (f_off, f_on)
 
     def test_snap_shallow_surfaces_runs_on_the_answer(self):
         """The cohesionless answer runs a few decimetres under the ground
         near its ends, inside a 0.5 m snap distance."""
+        # v0.1.573 (D540) -- 1000 evaluations, where there were 300: after
+        # 300 (two passes) the answer of 0.1.573 is still 0.50-1.2 m deep
+        # near its ends, just past the snap distance; after 1000 it is
+        # inside it with the respread of every pass on and off.
         sup, res, rep = _sao(_sand_model(), "spencer", _SAND_START,
-                             max_iterations=300, snap_shallow_to_slope=True,
+                             max_iterations=1000, snap_shallow_to_slope=True,
                              snap_distance=0.5)
         assert rep.notes.get("snapped_vertices", 0) > 0, rep.notes
 

@@ -112,6 +112,22 @@ _ON_GROUND_REL = 1e-6
 #: evaluated once.
 _KEY_REL = 1e-12
 
+#: v0.1.573 (D540) -- at the start of every pass, the best surface with its
+#: control points spread evenly along its length (:func:`by_arc_length`) is
+#: offered as one more candidate, kept only if it lowers the objective. The
+#: proportional moves of steps A and B compress the points between a fixed
+#: point and a moving end, and the pass after them gives step C points with
+#: no room: on verification problem 109 the points ended 0.10 m apart
+#: against 0.75 m on average, the dynamic bounds of C were zero at half of
+#: them, and the walk stopped at 1.5855 (+4.5 %) whatever the budget. With
+#: the points respread it reaches 1.5226 (+0.37 %). The respread is a new
+#: parametrisation of the same polyline, never a new mechanism, and it costs
+#: one evaluation per pass. It is this module's own decision: the
+#: document of the technique does not say how its points are kept apart,
+#: and Cheng (2003) is not yet in hand. A module switch, read at call time,
+#: for the A/B.
+REDISTRIBUTE_EACH_PASS = True
+
 
 class _BudgetExhausted(Exception):
     """The evaluation budget is spent: stop where we are."""
@@ -227,6 +243,35 @@ class GroundPath:
                         s_hi = s[i] + max(0.0, min(1.0, t)) * (s[i + 1] - s[i])
                     break
         return s_lo, s_hi
+
+
+def by_arc_length(pts) -> list:
+    """The polyline through ``pts`` with the same ends and the same number
+    of points, the interior ones evenly spaced along its length (each on
+    the polyline, linearly interpolated). A polyline whose points are
+    already evenly spaced comes back as it is, to rounding. Used at the
+    start of every pass (``REDISTRIBUTE_EACH_PASS``)."""
+    n = len(pts)
+    if n < 3:
+        return list(pts)
+    s = [0.0]
+    for a, b in zip(pts, pts[1:]):
+        s.append(s[-1] + math.dist(a, b))
+    total = s[-1]
+    if total <= 0.0:
+        return list(pts)
+    out = [tuple(pts[0])]
+    j = 0
+    for k in range(1, n - 1):
+        t = total * k / (n - 1)
+        while j < n - 2 and s[j + 1] < t:
+            j += 1
+        seg = s[j + 1] - s[j]
+        w = (t - s[j]) / seg if seg > 0.0 else 0.0
+        (xa, ya), (xb, yb) = pts[j], pts[j + 1]
+        out.append((xa + w * (xb - xa), ya + w * (yb - ya)))
+    out.append(tuple(pts[-1]))
+    return out
 
 
 def stretch_from_end(pts, a: int, d) -> list:
@@ -674,6 +719,10 @@ def alter(ctx: SaoContext) -> tuple:
             run.rep.passes += 1
             before_pts = list(run.best_pts)
             before = run.best_score
+            if REDISTRIBUTE_EACH_PASS:
+                # one more candidate, through the same door as every other
+                # (counted, cached, kept only if it lowers the objective)
+                run.value(by_arc_length(run.best_pts))
             if "A" in STEPS:
                 _step_a(run, path, windows)
             if "B" in STEPS:
