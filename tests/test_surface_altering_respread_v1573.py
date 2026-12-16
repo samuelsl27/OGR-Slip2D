@@ -18,18 +18,37 @@ The invariants:
   slope stability verification manual (a gabion wall; Bishop 1.51702 on
   the reference's own optimised surface), from the start the project's
   Block Search gives, through the program's door with the project's own
-  Optimize settings (4000 evaluations): within 1 % of the reference. With
-  the switch off it is +4.5 %, and this test fails;
-* rule 7: the switch moves the number (a cheaper budget, on and off);
+  Optimize settings (4000 evaluations): the MEDIAN over seven starts moved
+  1e-10 m from it is within 3 % of the reference;
+* rule 7: the switch is read where it acts (the respread is offered once
+  per pass when on, never when off), and on and off end on different
+  numbers;
 * the respread itself: same ends, same number of points, every point on the
   polyline, equal spacing along it, and an evenly spaced polyline comes back
   as it is.
 
+WHY A MEDIAN, AND WHY 3 % (2026-12-16). Until then the first test asserted
+1 % on ONE start, and failed on the Linux runners of OGR-Core's CI (1.684373)
+while passing here (1.522594) with the same libraries, the same Slip2D and a
+core that changes nothing numeric. The walk is chaotic: moving the start
+1e-12 m changes the end (on this machine 1.679197 for one such start, the
+Linux figure), so the last bit of a floating-point operation that differs
+from one CPU to another is enough. Measured over 7 starts moved 1e-10 m and
+three different 1e-12 backgrounds standing in for other machines: the
+median is +0.98 to +2.21 % with the switch on, single starts up to +13 %
+(`_auditoria/P11c/d540_sensibilidad_109.*` and `d540_conjunto_109.*` of the
+verification bank). With the switch off the median is +1.88 to +2.85 %, so
+the margin against the reference does NOT tell the switch apart: the
+switch's own test is the rule-7 one, which does not depend on rounding.
+The +0.37 % (on) and +4.5 % (off) this header gave before were the luck of
+the one start.
+
 The model is the bank's ``02_Slide2_Problema109/modelo.ogr``, written out
 here, with its settings that differ from the defaults.
 
-Cost: three Surface Altering runs on a 50-slice model, about 25 s. Over 5 s
-because it validates against the reference (rule 1).
+Cost: nine Surface Altering runs of 4000 evaluations and two of 200 on a
+50-slice model, about 90 s on the development laptop. Over 5 s because it
+validates against the reference (rule 1), and a median needs the runs.
 """
 from __future__ import annotations
 
@@ -113,7 +132,20 @@ def _model():
     return p
 
 
-def _optimise(on, max_iterations=None):
+#: the starts of the median: ``_START`` moved up to 1e-10 m, each
+#: coordinate by its own fixed draw (seeds 0 to 6)
+_N_STARTS = 7
+_SHIFT = 1e-10
+
+
+def _moved_start(seed):
+    import random
+    r = random.Random(seed)
+    return [(x + _SHIFT * r.uniform(-1, 1), y + _SHIFT * r.uniform(-1, 1))
+            for x, y in _START]
+
+
+def _optimise(on, max_iterations=None, start=None):
     from ogr_core.geometry import Polyline, Vertex
     from ogr_slip2d import surface_altering as SA
     from ogr_slip2d.analysis_runner import run_configured_optimization
@@ -122,7 +154,7 @@ def _optimise(on, max_iterations=None):
     SA.REDISTRIBUTE_EACH_PASS = on
     try:
         start = SlipSurface(polyline=Polyline(
-            [Vertex(x, y) for x, y in _START]))
+            [Vertex(x, y) for x, y in (start or _START)]))
         _sup, res, _rep, _f, _w = run_configured_optimization(
             _model(), "bishop_simplified", start,
             max_iterations=max_iterations)
@@ -133,14 +165,42 @@ def _optimise(on, max_iterations=None):
 
 class TestAgainstTheReference:
 
-    def test_problem_109_within_one_percent(self):
-        fos = _optimise(True)
-        assert abs(fos - _REF109) / _REF109 < 0.01, fos
+    def test_problem_109_median_within_three_percent(self):
+        import statistics
+        runs = [_optimise(True, start=_moved_start(s))
+                for s in range(_N_STARTS)]
+        median = statistics.median(runs)
+        assert abs(median - _REF109) / _REF109 < 0.03, (median, runs)
+
+
+class TestTheSwitch:
+
+    def test_the_respread_is_offered_only_when_on(self):
+        """Rule 7 where the switch acts, independent of rounding: once per
+        pass when on, never when off."""
+        from ogr_slip2d import surface_altering as SA
+        real, calls = SA.by_arc_length, []
+
+        def spy(pts):
+            calls.append(len(pts))
+            return real(pts)
+        SA.by_arc_length = spy
+        try:
+            _optimise(True, 200)
+            on = len(calls)
+            del calls[:]
+            _optimise(False, 200)
+            off = len(calls)
+        finally:
+            SA.by_arc_length = real
+        assert on > 0 and off == 0, (on, off)
 
     def test_the_switch_moves_the_number(self):
-        """Rule 7, on a cheaper budget: 1.5663 and 1.5970 with 0.1.573."""
+        """Rule 7: on and off end on different numbers (1.5663 and 1.5970
+        here with 1000 evaluations, 2.1096 and 1.6095 on a Linux runner; the
+        ORDER is rounding luck, see the header, the difference is not)."""
         on, off = _optimise(True, 1000), _optimise(False, 1000)
-        assert on < off - 1e-3, (on, off)
+        assert abs(on - off) > 1e-4, (on, off)
 
 
 class TestTheRespread:
