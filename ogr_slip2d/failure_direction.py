@@ -125,6 +125,22 @@ def model_crest_is_on_the_right(project) -> bool:
                                      verts[-1].x)
 
 
+#: v0.1.576 (D548) -- with Slope Limits declared, the face is also one whose
+#: TOE (its lower end) lies within the span of the windows. The searches that
+#: read the face start at its toe, and the reference starts them within the
+#: window nearest the toe of the slope (help, Path Search: one set halved, or
+#: of two sets the one closest to the toe), so a face whose toe is outside
+#: every window is not the slope being searched. On bank problem 042 (a dam,
+#: windows 99.7-143.2 on the crest and 204.3-265 at the right toe) the left
+#: face overlapped the span by its top 10 m and, steeper (0.49 against 0.40),
+#: was taken: the paths started on the crest window as if it were the toe's,
+#: steered back to the crest, and the search stayed at 2.1485 against the
+#: reference's 1.877. Measured on the whole bank (``d548_censo_cara``): the
+#: face moves on three models, all Path Searches with two windows. Off, for
+#: the A/B: the v0.1.575 face.
+FACE_TOE_IN_LIMITS = True
+
+
 def steepest_face_index(top, project, limits=None) -> int:
     """Index of the segment of ``top`` that is the slope face.
 
@@ -187,6 +203,15 @@ def steepest_face_index(top, project, limits=None) -> int:
                   if min(top[i + 1].x, hi) - max(top[i].x, lo) > tol]
         if inside:
             slopes = inside
+        # v0.1.576 (D548) -- and its toe within that span (see
+        # ``FACE_TOE_IN_LIMITS``). With none, the faces above, as before.
+        if FACE_TOE_IN_LIMITS:
+            band = 1e-6 * max(top[-1].x - top[0].x, 1e-12)
+            toe_in = [(i, s) for i, s in slopes
+                      if lo - band <= (top[i].x if top[i].y <= top[i + 1].y
+                                       else top[i + 1].x) <= hi + band]
+            if toe_in:
+                slopes = toe_in
     if not slopes:
         return 0
     steepest = max(s for _, s in slopes)
