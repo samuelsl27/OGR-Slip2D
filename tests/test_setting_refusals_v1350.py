@@ -336,6 +336,34 @@ _SINCE.append(
      'args': {'value': -3.0, 'floor': -1.5}})
 
 
+def _core_has(code):
+    from ogr_core.project.messages import REFUSALS
+    return code in REFUSALS
+
+
+#: OGR-Core 0.2.30 (D495 of this program): the two caps of the multimodal
+#: Particle Swarm (``SearchSettings.pso_max_minima`` and
+#: ``pso_max_minima_fos``), refused by the core's rules. Each sample counts
+#: only where the imported core has its code: the pinned core (0.2.29) does
+#: not yet, and ``--dev-core`` runs against the one that does. The condition
+#: goes when the pin moves to 0.2.30.
+if _core_has('rule.pso_max_minima_invalid'):
+    _SINCE.append(
+        {'cat': 'core',
+         'code': 'rule.pso_max_minima_invalid',
+         'english': 'The maximum number of minima the Particle Swarm reports '
+                    'must be a whole number of at least 1, got 0.',
+         'args': {'value': 0}})
+if _core_has('rule.pso_max_minima_fos_invalid'):
+    _SINCE.append(
+        {'cat': 'core',
+         'code': 'rule.pso_max_minima_fos_invalid',
+         'english': 'The factor of safety below which the Particle Swarm '
+                    'reports a minimum must be a finite number above 0, got '
+                    '-1.0.',
+         'args': {'value': -1.0}})
+
+
 def _cat(name):
     from ogr_core.project.messages import REFUSALS, RULES
     from ogr_slip2d.setting_messages import SETTING_NOTES

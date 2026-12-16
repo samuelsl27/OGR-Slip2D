@@ -6913,6 +6913,16 @@ _DICTS: dict[str, dict[str, str]] = {
             '{floor:g}, el λ más bajo que alcanza la búsqueda de la fuerza '
             'entre dovelas de Spencer y GLE (un valor menor no cambiaría '
             'nada); vale {value}.',
+        # OGR-Core 0.2.30 (D495): los dos topes del enjambre multimodal
+        'The maximum number of minima the Particle Swarm reports must be a '
+        'whole number of at least 1, got {value}.':
+            'El número máximo de mínimos que da el enjambre de partículas '
+            'tiene que ser un número entero no menor que 1; vale {value}.',
+        'The factor of safety below which the Particle Swarm reports a '
+        'minimum must be a finite number above 0, got {value}.':
+            'El factor de seguridad por debajo del cual el enjambre de '
+            'partículas da un mínimo tiene que ser un número finito mayor '
+            'que 0; vale {value}.',
         'kh must not be negative, got {value}. It is the magnitude of the '
         'horizontal seismic force, which always acts in the sliding '
         'direction of each surface, out of the slope; its sign does not '
