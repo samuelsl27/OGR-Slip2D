@@ -667,9 +667,30 @@ BASE_ON_CONTACT_RULES = ("weaker", "above")
 #: a layer thinner than it is not seen, the one under it is.
 _BELOW_IN_GRID = 100.0
 
+#: v0.1.574 (D549) -- how far above a base its material is asked first (the
+#: lift of D48r, below), in the same units and of the same size as the probe
+#: below: 1e-4 of the model's diagonal. It was an absolute 0.01 from v0.1.59,
+#: so a model and its copy in other units read different materials: problem
+#: 68 of the bank, whose bases 2 and 3 pass up to 1.36 cm under a contact of
+#: a 35 m model, read the soil below in feet (0.01 ft does not reach the
+#: contact) and the one above in metres, and Bishop on the same surface gave
+#: 1.065 and 1.048 (-1.6 %).
+#:
+#: Why this size and not the model's resolution (one cell, the band in which
+#: a base RUNS along a contact): measured on the whole bank (D549, 250
+#: models, 872 surfaces, ``_auditoria/P11c/censo_d549``), 100 cells moves
+#: only the two surfaces of problem 68, and 1 or 10 cells also move the
+#: block search of the spoil heap on rock (+25 to +65 %) and the deep
+#: surface of the undrained slope tangent to its firm stratum (+16 %). Both
+#: are surfaces placed ON a contact by a person or by the search, a few
+#: millimetres under it in a model of 100 to 300 m: within 1e-4 of the
+#: diagonal a base is still taken as on the contact's upper side, as a
+#: drawing is, and the probe below sees the other side at the same distance.
+_LIFT_IN_GRID = 100.0
+
 
 def _lift_and_below(project: Project, xc: float, base_y_mid: float,
-                    below_by: float):
+                    below_by: float, lift: float):
     """(the material at the lift, the material ``below_by`` under the base),
     in ONE lookup of the regions: ``materials_at`` validates the regions'
     cache once for both points (v0.1.63), and asking twice through
@@ -677,7 +698,7 @@ def _lift_and_below(project: Project, xc: float, base_y_mid: float,
     (measured on problems 3, 15 and 24 of the bank, v0.1.462). The same
     answers, through the same ``_material_in``."""
     above, below = project.materials_at(
-        [(xc, base_y_mid + 0.01), (xc, base_y_mid - below_by)])
+        [(xc, base_y_mid + lift), (xc, base_y_mid - below_by)])
     return above, below
 
 
@@ -729,13 +750,14 @@ def _base_material(project: Project, xc: float, base_y_mid: float,
     Three questions, asked in order, and each answers something the one
     before it cannot:
 
-    1. **``base_y_mid + 0.01``** — the lift, absolute and unchanged since
-       v0.1.59. It moves the query off the base and into the sliding mass
-       so that a base running along a material contact takes the material
-       ABOVE it rather than landing on a region edge, where
+    1. **``base_y_mid + lift``** — the lift (``_LIFT_IN_GRID`` grid cells,
+       1e-4 of the model's diagonal; an absolute 0.01 from v0.1.59 to
+       v0.1.573, D549). It moves the query off the base and into the
+       sliding mass so that a base running along a material contact takes
+       the material ABOVE it rather than landing on a region edge, where
        point-in-polygon is ambiguous.
     2. **``base_y_mid``** — v0.1.143, D48r. The lift OVERSHOOTS wherever
-       the base runs within 0.01 of the ground, which is the end slices of
+       the base runs within the lift of the ground, which is the end slices of
        every surface that enters or exits near the tangent, and then asks
        about a point in the air. Measured on the first four problems of the
        verification bank: 11 972 such queries, and on problem 3 alone 301
@@ -753,7 +775,7 @@ def _base_material(project: Project, xc: float, base_y_mid: float,
     a base below the floor of the model is still below the floor when
     probed further down, so no escaping surface can be rescued at any
     tolerance — verified at a hundred times this one, and on a model whose
-    diagonal makes this probe deeper than the 0.01 lift.
+    diagonal made this probe deeper than the absolute 0.01 lift of then.
 
     The honest caveat, because it is a departure from what (1) exists to
     enforce: where the edge it touches is a material contact, this answers
@@ -771,15 +793,16 @@ def _base_material(project: Project, xc: float, base_y_mid: float,
     change, and without ``contact`` (the ``"above"`` rule) or with a model
     of one material nothing more is asked than before v0.1.462.
     """
+    lift = _LIFT_IN_GRID * grid_tol
     if contact is not None and len(project.materials) > 1:
         mat, below = _lift_and_below(project, xc, base_y_mid,
-                                     _BELOW_IN_GRID * grid_tol)
+                                     _BELOW_IN_GRID * grid_tol, lift)
         # Identity is enough: ``materials_at`` answers with the objects of
         # ``project.materials`` (``material_by_id``).
         if mat is not None and below is not None and below is not mat:
             contact.append(below)
     else:
-        mat = _material_at(project, Vertex(xc, base_y_mid + 0.01))
+        mat = _material_at(project, Vertex(xc, base_y_mid + lift))
     if mat is None:
         mat = _material_at(project, Vertex(xc, base_y_mid))
     if mat is None:

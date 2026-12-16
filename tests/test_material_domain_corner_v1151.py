@@ -185,6 +185,10 @@ def _flat_bottom_model(width=10000.0, height=10000.0):
     the sharpest available control on the probe's reach: here it is the
     deepest of the three queries, so if it could rescue an escaping
     surface at all, it would rescue one here.
+
+    v0.1.574 (D549): no longer. The lift is 100 tolerances at every scale
+    now, so the probe is never the deepest query; the size is a parameter
+    so that a test can ask the same question at 100 m and at 10 km.
     """
     from ogr_core.geometry import Boundary, BoundaryType, Polyline, Vertex
     from ogr_core.materials import Material
@@ -386,29 +390,50 @@ class TestTheProbeOnlyGoesDown:
                              num_slices=40, reasons=why) is None
         assert REFUSED_OUTSIDE_MODEL in why
 
-    def test_the_refusal_holds_where_the_probe_is_deeper_than_the_lift(self):
-        """On a 10 km model the probe (0.0141) exceeds the 0.01 lift.
+    def test_the_refusal_holds_beyond_the_lift_at_every_scale(self):
+        """No query rescues a surface further under the floor than the lift.
 
-        So here the new query is the deepest of the three, and if it could
-        reach past its own tolerance this is where it would show.
+        Until v0.1.573 this was asked on a 10 km model only, the one scale
+        where the probe (0.0141) was deeper than the absolute 0.01 lift, and
+        at 0.9, 1.5 and 100 tolerances. v0.1.574 (D549) made the lift
+        relative, ``_LIFT_IN_GRID`` = 100 tolerances at every scale, so the
+        deepest query is now the lift itself: under the floor the soil is
+        overhead, and a base within the lift of the floor finds it, as it
+        always did on a model of about 100 m (owner's decision, 2026-12-16;
+        whether it should is the bank's D552). Beyond the lift, refused, on
+        a 100 m model and on a 10 km one.
         """
-        from ogr_slip2d.slicer import REFUSED_OUTSIDE_MODEL, slice_surface
+        from ogr_slip2d.slicer import (_LIFT_IN_GRID, REFUSED_OUTSIDE_MODEL,
+                                       slice_surface)
 
-        p = _flat_bottom_model()
-        tol = _probe_tol(p)
-        assert tol > 0.01, "the fixture no longer makes the probe the deepest"
-        for k in (0.9, 1.5, 100.0):
-            why = []
-            assert slice_surface(p, _flat_polyline(p, -k * tol),
-                                 num_slices=40, reasons=why) is None, (
-                "accepted a surface %g tolerances under the floor" % k)
-            assert REFUSED_OUTSIDE_MODEL in why
+        for size in (100.0, 10000.0):
+            p = _flat_bottom_model(size, size)
+            lift = _LIFT_IN_GRID * _probe_tol(p)
+            for k in (1.5, 10.0, 1000.0):
+                why = []
+                assert slice_surface(p, _flat_polyline(p, -k * lift),
+                                     num_slices=40, reasons=why) is None, (
+                    "accepted a surface %g lifts under the floor of a %g m "
+                    "model" % (k, size))
+                assert REFUSED_OUTSIDE_MODEL in why
+
+    def test_within_the_lift_the_floor_is_the_same_at_every_scale(self):
+        """The other side of the line above, and D549's point: the verdict
+        under the floor does not depend on the units. Half a lift under the
+        floor is accepted on a 100 m model and on a 10 km one alike."""
+        from ogr_slip2d.slicer import _LIFT_IN_GRID, slice_surface
+
+        for size in (100.0, 10000.0):
+            p = _flat_bottom_model(size, size)
+            lift = _LIFT_IN_GRID * _probe_tol(p)
+            assert slice_surface(p, _flat_polyline(p, -0.5 * lift),
+                                 num_slices=40, reasons=[]) is not None, size
 
     def test_a_surface_just_under_the_floor_is_still_accepted(self):
         """The control that keeps the three above from being vacuous.
 
-        Half a tolerance under the floor the 0.01 lift has always found
-        soil, and it still must: nothing here is allowed to make the
+        Half a tolerance under the floor the lift has always found soil
+        (0.01 until v0.1.573, 100 tolerances since), and it still must: nothing here is allowed to make the
         slicer STRICTER than it was.
         """
         from ogr_slip2d.slicer import REFUSED_OUTSIDE_MODEL, slice_surface
@@ -457,7 +482,8 @@ class TestTheThirdProbeIsBoundedAndSaysSo:
 
         Above the GROUND and not below the floor, because that is the only
         edge where the third probe can be the one that answers: under the
-        floor the soil is overhead, and the 0.01 lift has always found it.
+        floor the soil is overhead, and the lift (an absolute 0.01 until
+        v0.1.573, ``_LIFT_IN_GRID`` tolerances since D549) finds it.
         """
         from ogr_slip2d.slicer import _base_material
 

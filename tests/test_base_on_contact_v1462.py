@@ -533,7 +533,8 @@ class TestOnlyABaseThatRunsAlongIt:
             b = S.slice_surface(p, c, num_slices=98)
         below = S._BELOW_IN_GRID * S._model_grid_tol(p)
         reach = [s for s in a
-                 if S._lift_and_below(p, s.x_centre, s.base_y_mid, below)[1]
+                 if S._lift_and_below(p, s.x_centre, s.base_y_mid, below,
+                                      S._LIFT_IN_GRID * S._model_grid_tol(p))[1]
                  is _materials(p)["Lower"]]
         assert len(reach) == 2, len(reach)                 # premise
         assert {s.material.name for s in a} == {"Upper"}
