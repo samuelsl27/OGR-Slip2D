@@ -40,7 +40,12 @@ class DefineTensionCrackDialog(QDialog):
     # v0.1.321 (D300) — English here, through tr() where shown.
     #: v0.1.432 (D399) -- the names live in ``ogr_gui.labels``, where the
     #: window's status bar reads them too (it printed the identifier)
-    _MODES = list(WATER_LEVEL_MODE.items())
+    # OGR-Core 0.2.31 (D546): the height above the crack's boundary is not
+    # offered until this program wires its field (with the pin to 0.2.31);
+    # offered now, it would be a mode whose height nobody can type, and with
+    # the default 0 a dry crack -- a setting that does nothing (rule 7).
+    _MODES = [(m, l) for m, l in WATER_LEVEL_MODE.items()
+              if m.value != "filled_height_above_boundary"]
 
     def __init__(self, project, parent=None) -> None:
         super().__init__(parent)

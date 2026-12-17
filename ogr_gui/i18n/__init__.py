@@ -3631,6 +3631,9 @@ _DICTS: dict[str, dict[str, str]] = {
             'Llena por debajo de una cota (Y absoluta)',
         'Filled to Depth (relative to crack top)':
             'Llena hasta una profundidad (desde el techo de la grieta)',
+        # OGR-Core 0.2.31 (D546)
+        'Filled to Height (above crack boundary)':
+            'Llena hasta una altura (desde el contorno de la grieta)',
         'Use Water Table':
             'Usar el nivel freático',
         'Use Piezometric Line':
@@ -6933,6 +6936,13 @@ _DICTS: dict[str, dict[str, str]] = {
             'El factor de seguridad por debajo del cual el enjambre de '
             'partículas da un mínimo tiene que ser un número finito mayor '
             'que 0; vale {value}.',
+        # OGR-Core 0.2.31 (D546): la altura del agua en la grieta
+        "The height of the water in the tension crack, measured from the "
+        "crack's boundary, must be a finite number of at least 0, got "
+        "{value}.":
+            'La altura del agua en la grieta de tracción, medida desde su '
+            'contorno, tiene que ser un número finito no menor que 0; vale '
+            '{value}.',
         'kh must not be negative, got {value}. It is the magnitude of the '
         'horizontal seismic force, which always acts in the sliding '
         'direction of each surface, out of the slope; its sign does not '

@@ -357,6 +357,27 @@ _SINCE.append(
      'args': {'value': -1.0}})
 
 
+def _core_has(code):
+    from ogr_core.project.messages import REFUSALS
+    return code in REFUSALS
+
+
+#: OGR-Core 0.2.31 (D546 of this program): the height of the water in a
+#: tension crack measured from its own boundary
+#: (``TensionCrackProperties.height``), refused by the core's
+#: ``tension_crack_height_refusal``. Counts only where the imported core has
+#: the code: the pinned core (0.2.30) does not yet, and ``--dev-core`` runs
+#: against the one that does. The condition goes when the pin moves to 0.2.31.
+if _core_has('rule.tension_crack_height_invalid'):
+    _SINCE.append(
+        {'cat': 'core',
+         'code': 'rule.tension_crack_height_invalid',
+         'english': "The height of the water in the tension crack, measured "
+                    "from the crack's boundary, must be a finite number of at "
+                    "least 0, got -1.0.",
+         'args': {'value': -1.0}})
+
+
 def _cat(name):
     from ogr_core.project.messages import REFUSALS, RULES
     from ogr_slip2d.setting_messages import SETTING_NOTES
