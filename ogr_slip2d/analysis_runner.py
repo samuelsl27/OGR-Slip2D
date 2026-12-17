@@ -285,6 +285,19 @@ def check_analysis_settings(project) -> list[str]:
     if _tolerance is not None:
         problems.append(_tolerance.message)
 
+    # v0.1.577 (D495) -- the two caps of the multimodal Particle Swarm
+    # (OGR-Core v0.2.30): a count below 1 or not whole, a factor of safety
+    # not above 0 or not finite. The core's rules, which the API and the
+    # dialog ask too. Asked always, whether or not the multimodal mode is on,
+    # as the core's rules read the value alone.
+    from ogr_core.project.rules import (
+        pso_max_minima_fos_refusal, pso_max_minima_refusal,
+    )
+    for _cap_rule in (pso_max_minima_refusal, pso_max_minima_fos_refusal):
+        _cap = _cap_rule(project.settings.search)
+        if _cap is not None:
+            problems.append(_cap.message)
+
     # v0.1.543 (D473) -- a minimum λ below the floor of the calibrated grid
     # (``MIN_LAMBDA_FLOOR``, -1.5) gave exactly what the floor gives: the λ
     # search of Spencer and GLE never went lower. The core's rule, which the
@@ -2349,6 +2362,9 @@ def build_search(project, method_id: str, progress_cb: Optional[Callable] = None
             num_iterations=s_search.pso_num_iterations,
             multiple_minima=s_search.pso_multiple_minima,
             niche_radius_pct=s_search.pso_niche_radius_pct,
+            # v0.1.577 (D495) -- the two caps, None when unset
+            max_minima=getattr(s_search, "pso_max_minima", None),
+            max_minima_fos=getattr(s_search, "pso_max_minima_fos", None),
             enhanced=bool(getattr(s.advanced, "pso_enhanced", True)),
             # The swarm generates circles the way the Slope Search does,
             # so it honours the same two Initial Angle at Toe controls

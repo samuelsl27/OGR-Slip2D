@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ogr-slip2d"
-version = "0.1.576"
+version = "0.1.577"
 description = "OGR Slip2D — open-source slope stability and groundwater analysis (OpenGeoRock Suite)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -78,7 +78,7 @@ dependencies = [
     # v0.1.571 -- v0.2.29: MethodsSettings.interslice_points, the points of
     # the interslice function defined by points that GLE reads with
     # interslice_function "points" (D481); not written when None.
-    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.29",
+    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.30",
     "numpy>=1.26",
     "scipy>=1.14",
     "shapely>=2.0",

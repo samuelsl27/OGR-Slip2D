@@ -214,6 +214,8 @@ class ParticleSwarmSearch(BaseSearch):
         num_iterations: int = 50,
         multiple_minima: bool = False,
         niche_radius_pct: float = 10.0,
+        max_minima: Optional[int] = None,
+        max_minima_fos: Optional[float] = None,
         enhanced: bool = True,
         initial_angle_lower_deg: float = _WIDE_ANGLE_LO,
         initial_angle_upper_deg: Optional[float] = _WIDE_ANGLE_HI,
@@ -236,6 +238,11 @@ class ParticleSwarmSearch(BaseSearch):
         self.num_iterations = max(1, int(num_iterations))
         self.multiple_minima = bool(multiple_minima)
         self.niche_radius = max(0.0, float(niche_radius_pct)) / 100.0
+        # v0.1.577 (D495) -- the two caps of the multimodal mode, None for
+        # none: see ``_capped``. Validated by the core's rules at the doors
+        # (``check_analysis_settings``, the API, the dialog), not here.
+        self.max_minima = max_minima
+        self.max_minima_fos = max_minima_fos
         self.enhanced = bool(enhanced)
         self.initial_angle_lower_deg = initial_angle_lower_deg
         self.initial_angle_upper_deg = initial_angle_upper_deg
@@ -488,4 +495,25 @@ class ParticleSwarmSearch(BaseSearch):
         # span meant is the DIAGONAL: the reference speaks of one radius
         # for the whole space, not one per axis.
         radius = self.niche_radius * math.sqrt(3.0)
-        return species_seeds(finals, radius)
+        return self._capped(species_seeds(finals, radius))
+
+    def _capped(self, seeds: list) -> list:
+        """The species seeds within the two caps of the multimodal mode.
+
+        v0.1.577 (D495). The reference's multimodal search reports at most a
+        given number of minima, and only those below a given factor of safety
+        (its originals declare both: bank problem 105 MMO asks for at most 4,
+        below 3). Applied to the minima the swarm REPORTS, before Optimize
+        Surfaces walks them: the minima are the swarm's output, and the walk
+        only lowers a factor, so a minimum under the factor cap stays under
+        it. The factor cap first, then the count, so the count keeps the
+        lowest of the minima that qualify (the seeds come best first). The
+        critical surface of the run is still the lowest of everything
+        evaluated; the caps decide which minima are reported and walked.
+        """
+        if self.max_minima_fos is not None:
+            cap = float(self.max_minima_fos)
+            seeds = [r for r in seeds if r.is_valid and r.fos < cap]
+        if self.max_minima is not None:
+            seeds = seeds[:int(self.max_minima)]
+        return seeds

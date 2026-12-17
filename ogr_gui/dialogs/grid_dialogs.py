@@ -696,6 +696,10 @@ class SurfaceOptionsDialog(QDialog):
                 self._pso_multi.setChecked(bool(defaults.pso_multiple_minima))
                 self._pso_radius.setValue(
                     float(defaults.pso_niche_radius_pct))
+                # v0.1.577 (D495) -- no caps by default
+                self._pso_max_n_cb.setChecked(defaults.pso_max_minima is not None)
+                self._pso_max_fs_cb.setChecked(
+                    defaults.pso_max_minima_fos is not None)
                 self._sync_optimize_boxes(_optimize_default_for(m))
             elif m == SM.PATH_SEARCH:
                 self._p_num.setValue(int(defaults.path_num_surfaces))
@@ -1014,7 +1018,8 @@ class SurfaceOptionsDialog(QDialog):
 
     def _build_pso_panel(self, s):
         from PySide6.QtWidgets import (
-            QCheckBox, QDoubleSpinBox, QFormLayout, QGroupBox, QSpinBox,
+            QCheckBox, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout,
+            QSpinBox, QWidget,
         )
         w = QGroupBox(tr("Particle Swarm Search Options"))
         f = QFormLayout(w)
@@ -1045,6 +1050,61 @@ class SurfaceOptionsDialog(QDialog):
         f.addRow(tr("Grouping radius:"), self._pso_radius)
         self._pso_radius.setEnabled(self._pso_multi.isChecked())
         self._pso_multi.toggled.connect(self._pso_radius.setEnabled)
+
+        # v0.1.577 (D495) -- the two caps of the multimodal mode (OGR-Core
+        # v0.2.30). Unticked is no cap (None). The ranges are the core's
+        # rules (at least 1; above 0); a file value the rule refuses is shown
+        # as it is, never clamped, and the analysis refuses it with the
+        # reason (D182, the pattern of the minimum lambda, D473).
+        def _cap_row(spin, value):
+            cb = QCheckBox()
+            cb.setChecked(value is not None)
+            ww = QWidget()
+            h = QHBoxLayout(ww)
+            h.setContentsMargins(0, 0, 0, 0)
+            h.addWidget(cb)
+            h.addWidget(spin)
+            return cb, ww
+
+        n_cap = s.pso_max_minima
+        self._pso_max_n = QSpinBox()
+        low = 1
+        if isinstance(n_cap, int) and not isinstance(n_cap, bool):
+            low = min(1, n_cap)
+        self._pso_max_n.setRange(low, 100000)
+        self._pso_max_n.setValue(int(n_cap) if isinstance(n_cap, (int, float))
+                                 and not isinstance(n_cap, bool) else 4)
+        self._pso_max_n.setToolTip(tr(
+            "Report at most this many minima, the ones with the lowest "
+            "factor of safety. Optimize Surfaces then walks only those."))
+        self._pso_max_n_cb, n_row = _cap_row(self._pso_max_n, n_cap)
+        f.addRow(tr("Maximum number of minima:"), n_row)
+
+        fs_cap = s.pso_max_minima_fos
+        self._pso_max_fs = QDoubleSpinBox()
+        self._pso_max_fs.setDecimals(3)
+        fs_low = 0.001
+        if isinstance(fs_cap, (int, float)) and not isinstance(fs_cap, bool):
+            fs_low = min(fs_low, float(fs_cap))
+        self._pso_max_fs.setRange(fs_low, 1000.0)
+        self._pso_max_fs.setValue(float(fs_cap) if isinstance(fs_cap, (int, float))
+                                  and not isinstance(fs_cap, bool) else 3.0)
+        self._pso_max_fs.setToolTip(tr(
+            "Report only the minima whose factor of safety is below this "
+            "value."))
+        self._pso_max_fs_cb, fs_row = _cap_row(self._pso_max_fs, fs_cap)
+        f.addRow(tr("Only minima with factor of safety below:"), fs_row)
+
+        def _sync_caps():
+            on = self._pso_multi.isChecked()
+            for cb, spin in ((self._pso_max_n_cb, self._pso_max_n),
+                             (self._pso_max_fs_cb, self._pso_max_fs)):
+                cb.setEnabled(on)
+                spin.setEnabled(on and cb.isChecked())
+        self._pso_multi.toggled.connect(lambda _on: _sync_caps())
+        self._pso_max_n_cb.toggled.connect(lambda _on: _sync_caps())
+        self._pso_max_fs_cb.toggled.connect(lambda _on: _sync_caps())
+        _sync_caps()
         self._pso_optimize, pso_row = self._optimize_row(s)
         f.addRow("", pso_row)
         return w
@@ -1338,6 +1398,11 @@ class SurfaceOptionsDialog(QDialog):
         s.pso_num_iterations = int(self._pso_it.value())
         s.pso_multiple_minima = self._pso_multi.isChecked()
         s.pso_niche_radius_pct = self._pso_radius.value()
+        # v0.1.577 (D495) -- unticked is no cap
+        s.pso_max_minima = (int(self._pso_max_n.value())
+                            if self._pso_max_n_cb.isChecked() else None)
+        s.pso_max_minima_fos = (float(self._pso_max_fs.value())
+                                if self._pso_max_fs_cb.isChecked() else None)
 
         # ----- Path Search -----
         s.path_num_surfaces = int(self._p_num.value())

@@ -241,6 +241,19 @@ def _optimize_tolerance_rule(value):
     return optimize_tolerance_refusal(SimpleNamespace(optimize_tolerance=value))
 
 
+def _pso_max_minima_rule(value):
+    from types import SimpleNamespace
+    from ogr_core.project.rules import pso_max_minima_refusal
+    return pso_max_minima_refusal(SimpleNamespace(pso_max_minima=value))
+
+
+def _pso_max_minima_fos_rule(value):
+    from types import SimpleNamespace
+    from ogr_core.project.rules import pso_max_minima_fos_refusal
+    return pso_max_minima_fos_refusal(
+        SimpleNamespace(pso_max_minima_fos=value))
+
+
 def _min_lambda_rule(value):
     from types import SimpleNamespace
     from ogr_core.project.rules import lambda_range_refusal
@@ -258,7 +271,12 @@ def _min_lambda_rule(value):
 _RULES = {"search.optimize_tolerance": (_optimize_tolerance_rule,
                                         "positive and finite"),
           "advanced.min_lambda": (_min_lambda_rule,
-                                  "finite, at least %g" % _MIN_LAMBDA_FLOOR)}
+                                  "finite, at least %g" % _MIN_LAMBDA_FLOOR),
+          # v0.1.577 (D495) -- the multimodal Particle Swarm's two caps
+          "search.pso_max_minima": (_pso_max_minima_rule,
+                                    "a whole number of at least 1, or null"),
+          "search.pso_max_minima_fos": (_pso_max_minima_fos_rule,
+                                        "finite and above 0, or null")}
 
 
 def section_names(settings) -> list[str]:

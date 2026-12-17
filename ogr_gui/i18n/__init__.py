@@ -6607,6 +6607,16 @@ _DICTS: dict[str, dict[str, str]] = {
             'perdidas son las que cruzan más capas, así que no es un '
             'aclarado uniforme de la búsqueda. Usa menos vértices o más '
             'dovelas.',
+        'Maximum number of minima:': 'Número máximo de mínimos:',
+        'Report at most this many minima, the ones with the lowest factor of '
+        'safety. Optimize Surfaces then walks only those.':
+            'Informa como mucho de este número de mínimos, los de menor factor '
+            'de seguridad. La optimización de superficies recorre solo esos.',
+        'Only minima with factor of safety below:':
+            'Solo mínimos con factor de seguridad menor que:',
+        'Report only the minima whose factor of safety is below this value.':
+            'Informa solo de los mínimos cuyo factor de seguridad es menor que '
+            'este valor.',
         '{n} user-defined circular surfaces were not analysed: the Surface '
         'Type of this analysis is Non-Circular, and one analysis carries one '
         'Surface Type. Set Surface Options -> Surface Type = Circular to '
