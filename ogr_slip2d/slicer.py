@@ -792,6 +792,23 @@ def _base_material(project: Project, xc: float, base_y_mid: float,
     deciding by ``BASE_ON_CONTACT``. What this function returns does not
     change, and without ``contact`` (the ``"above"`` rule) or with a model
     of one material nothing more is asked than before v0.1.462.
+
+    v0.1.578 (D552) -- **the lift can rescue a base under the floor, and no
+    analysis lets one reach it.** Called on its own, (1) answers soil for a
+    base up to ``_LIFT_IN_GRID`` cells BELOW the floor of the model, since
+    the soil is overhead, and ``slice_surface`` accepts such a surface. D48
+    and D64 ask the opposite. It is left so, as the owner's decision,
+    because every way a surface reaches the slicer from an analysis is
+    fenced first by the containment rule of the -103, which is far finer
+    than the lift: ``polyline_leaves_soil`` at 1e-9 of the model's span
+    (``GridSearch.evaluate_surface``, the non-circular searches and the
+    optimiser) and ``leaves_soil_region`` at 1e-6 of the circle's span
+    (``_candidate_surfaces``), against a lift of 1e-4 of the diagonal.
+    Measured on the verification bank (its D552, ``censo_d552``): of 872
+    critical, optimised and published surfaces of 250 models, none has a
+    base the lift rescues from under the External Boundary, and a circle or
+    a polyline half a lift under the floor is refused before slicing. A
+    caller that slices by hand gets the lift as it is.
     """
     lift = _LIFT_IN_GRID * grid_tol
     if contact is not None and len(project.materials) > 1:
@@ -994,6 +1011,11 @@ def _slice_boundaries(
     if there are more mandatory cuts than slices to spend on them, which
     is a real modelling error and not something to paper over: the answer
     is to ask for more slices.
+
+    v0.1.578 (D545) -- with one exception: a crossing of the WATER TABLE
+    that is not a vertical stretch of it yields. If the mandatory cuts do
+    not fit in ``num_slices`` and they would without those crossings, the
+    surface is sliced without them (see ``WATER_TABLE_CUTS_YIELD``).
     """
     width = x_r - x_l
     if width <= 0.0:
@@ -1043,7 +1065,18 @@ def _slice_boundaries(
     cuts: set = set(surface.kinks(x_l, x_r))
     cuts.update(_crossing_cuts(
         project, surface, x_l, x_r, (s_lo, s_hi),
-        (BoundaryType.MATERIAL, BoundaryType.WATER_TABLE), grid_tol))
+        (BoundaryType.MATERIAL,), grid_tol))
+    # v0.1.578 (D545) -- the water table apart, so that its crossings can
+    # yield below (``WATER_TABLE_CUTS_YIELD``); a vertical stretch of it
+    # stays mandatory (D541). Same values as the single call this was, so a
+    # surface whose cuts fit is sliced bit for bit as before.
+    wt_cuts = _crossing_cuts(project, surface, x_l, x_r, (s_lo, s_hi),
+                             (BoundaryType.WATER_TABLE,), grid_tol)
+    wt_vertical = set(_crossing_cuts(
+        project, surface, x_l, x_r, (s_lo, s_hi),
+        (BoundaryType.WATER_TABLE,), grid_tol, verticals_only=True))
+    soft_cuts = set(wt_cuts) - wt_vertical - cuts
+    cuts.update(wt_cuts)
     # v0.1.519 (D468) -- and a vertical face of the ground with free water in
     # front of it, inside the mass: on a cut, the face is the side of the
     # slice on its high side and nobody's top; inside a slice it was read as
@@ -1092,7 +1125,11 @@ def _slice_boundaries(
 
     segments = _merged_segments(cuts, x_l, x_r)
     if len(segments) > num_slices:
-        return None
+        if not (WATER_TABLE_CUTS_YIELD and soft_cuts):
+            return None
+        segments = _merged_segments(cuts - soft_cuts, x_l, x_r)
+        if len(segments) > num_slices:
+            return None
     if not SHARE_OUT_TIES:
         return _share_out(segments, num_slices, x_l, x_r)
 
@@ -1117,10 +1154,12 @@ def _slice_boundaries(
 
 
 def _crossing_cuts(project: Project, surface: SurfaceProtocol, x_l: float,
-                   x_r: float, span, btypes, grid_tol: float) -> list:
+                   x_r: float, span, btypes, grid_tol: float,
+                   verticals_only: bool = False) -> list:
     """The abscissas where the surface crosses a boundary of one of
     ``btypes``, strictly inside ``(x_l, x_r)`` by more than ``grid_tol``;
-    ``span`` is the surface's ``y_span`` over it.
+    ``span`` is the surface's ``y_span`` over it. With ``verticals_only``
+    (v0.1.578, D545), only the crossings of vertical stretches (D541).
 
     v0.1.463 -- out of :func:`_slice_boundaries`, unchanged, so that
     Sarma's wedges (``ogr_slip2d.sarma.wedges``) cut at the material
@@ -1134,7 +1173,8 @@ def _crossing_cuts(project: Project, surface: SurfaceProtocol, x_l: float,
         bx0, by0, bx1, by1 = b.bounding_box()
         if bx1 < x_l or bx0 > x_r or by1 < s_lo or by0 > s_hi:
             continue
-        for x in _surface_crossings(surface, b.polyline, x_l, x_r):
+        for x in (() if verticals_only
+                  else _surface_crossings(surface, b.polyline, x_l, x_r)):
             # Ignore a crossing that merely grazes an end: it would make a
             # sliver slice without separating anything.
             #
@@ -1175,6 +1215,21 @@ def _crossing_cuts(project: Project, surface: SurfaceProtocol, x_l: float,
 #: tension crack also reads, so the crack keeps its own rule. A module
 #: switch, read at call time, for the A/B.
 VERTICAL_CONTACT_CUTS = True
+
+
+#: v0.1.578 (D545) -- a crossing of the water table (not a vertical stretch
+#: of it, which stays mandatory with D541) is a cut the slicer drops when the
+#: mandatory cuts do not fit in the number of slices, instead of refusing the
+#: surface. Measured on the verification bank, over the reference's own
+#: critical surfaces: it puts a slice boundary on 39 of 95 crossings of the
+#: water table and on 535 of 541 of a material boundary, and it always uses
+#: exactly the slices asked for; the crossing is not, for it, a mandatory
+#: cut. Problem 96 (12 slices, eleven vertical contacts, rapid drawdown) was
+#: refused at the drawn-down level, where that level adds two crossings, and
+#: gets a factor now (Bishop 1.3846 against the reference's 1.4434; the rest
+#: is D544's). Only surfaces refused until this version change. A module
+#: switch, read at call time, for the A/B.
+WATER_TABLE_CUTS_YIELD = True
 
 
 def _vertical_contact_crossings(surface, polyline, x_l: float, x_r: float,
