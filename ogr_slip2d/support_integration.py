@@ -1071,6 +1071,78 @@ def _chord_slope(s) -> float:
     return (s.base_y_right - s.base_y_left) / dx
 
 
+#: v0.1.580 (D547) -- a support that crosses the slip surface EXACTLY on a
+#: boundary between two slices (a vertex of a non-circular surface, or a
+#: boundary the slicer put where the surface crosses a contact) is a point
+#: two bases share, and the method of slices still needs ONE slice to carry
+#: it: a support force is a line load applied at the crossing, to the base
+#: of a single slice (the reference's help, "Overview of support
+#: implementation", says so in those words). It goes to
+#: the slice whose column holds the bar on the sliding mass's side of the
+#: crossing: the bar delivers its force to the mass through the length of it
+#: that lies inside the mass, and that length ends in that column. A bar
+#: whose end on the mass's side lies to the LEFT of the crossing loads the
+#: slice on the left, one to the right the slice on the right.
+#:
+#: Why this and not the reference's choice: the reference has no rule here,
+#: its round-off decides. On bank 030 (a geosynthetic, head on the left,
+#: crossing a circle where a contact put a boundary; its vertex at
+#: y = 4.99999999999999) it loads the slice on the LEFT, and OGR reproduces
+#: its 1.65875 to 4e-5; on bank 111 (a helical anchor, head on the left,
+#: crossing a non-circular surface at its vertex (11, 7.5), exact) it loads
+#: the slice on the RIGHT and reports 2.74601, which OGR reproduces with
+#: that slice (2.7443). The two are the same configuration. With the slice
+#: on the right, 111 leaves a base normal of N = -193 kN on a slice 0.1 m
+#: wide (Bishop simplified carries no inter-slice force to share the 69.8 kN
+#: vertical part), and the methods stop agreeing with each other: Bishop
+#: 2.744, Spencer 2.036, GLE 2.029, corrected Janbu 3.335, Corps #1 1.601.
+#: With the slice on the left they agree within 4 %: Bishop 1.651, Spencer
+#: 1.701, GLE 1.702, Lowe-Karafiath 1.719, Corps #1 1.719. A force that the
+#: complete-equilibrium methods barely notice should not double Bishop's
+#: factor, and the rule that keeps them together is the physical one.
+#: Until v0.1.579 the lookup took the first slice of a closed interval, the
+#: left one, which is what this rule gives on both cases of the bank; it
+#: differs only for a bar whose mass end lies to the right of a crossing on
+#: a boundary. A module switch, read at call time, for the A/B.
+SUPPORT_TIE_TO_MASS_SIDE = True
+
+
+def _slice_index_at_x(s_list, x: float,
+                      mass_end_x: Optional[float] = None) -> Optional[int]:
+    """Index of the slice whose base contains ``x``, or None.
+
+    The tolerance on both outer ends is the 1e-9 the lookups have used since
+    v0.1.214 (D151). A crossing on an interior boundary -- within 1e-9 of
+    the model's width of it -- belongs to the slice on the side of
+    ``mass_end_x``, the end of the bar on the sliding mass's side, when
+    ``SUPPORT_TIE_TO_MASS_SIDE`` (v0.1.580, D547); to the slice on the left
+    when that end is not known or lies at the crossing's own x.
+    """
+    n = len(s_list)
+    for i, s in enumerate(s_list):
+        if s.base_x_left - 1e-9 <= x <= s.base_x_right + 1e-9:
+            if (SUPPORT_TIE_TO_MASS_SIDE and mass_end_x is not None
+                    and i + 1 < n):
+                width = max(s_list[-1].base_x_right - s_list[0].base_x_left,
+                            1.0)
+                tol = 1e-9 * width
+                if (abs(x - s.base_x_right) <= tol
+                        and mass_end_x > x + tol):
+                    return i + 1
+            return i
+    return None
+
+
+def _mass_end_x(support, ix: float, iy: float, slope: float) -> Optional[float]:
+    """The x of the end of ``support`` on the sliding mass's side of the
+    slip surface at the crossing ``(ix, iy)``, read with ``slope`` (see
+    :func:`_side_of_slip`); None if neither end, or both, is on that side."""
+    ends = [e for e in (getattr(support, "head", None),
+                        getattr(support, "tail", None)) if e is not None]
+    on_mass = [e for e in ends if _side_of_slip(e.x, e.y, ix, iy, slope) > 0]
+    return on_mass[0].x if len(on_mass) == 1 else None
+
+
 def _slip_tangent_at_x(slices, x: float) -> Optional[float]:
     """Return the slope (dy/dx) of the slip surface at x: the chord of the
     slice whose base contains x. None if x is outside the surface range.
@@ -1084,10 +1156,11 @@ def _slip_tangent_at_x(slices, x: float) -> Optional[float]:
     ``reversed_support_notes``.
     """
     s_list = slices.slices if hasattr(slices, "slices") else slices
-    for s in s_list:
-        if s.base_x_left - 1e-9 <= x <= s.base_x_right + 1e-9:
-            return _chord_slope(s)
-    return None
+    # v0.1.580 (D547) -- on a boundary, the slice on its left, as before:
+    # the slope only says which side of the surface a bar's end is on, and
+    # either chord says it for a bar that crosses the surface.
+    i = _slice_index_at_x(s_list, x)
+    return None if i is None else _chord_slope(s_list[i])
 
 
 def _side_of_slip(px: float, py: float,
@@ -1731,11 +1804,17 @@ def compute_support_effects(
                 continue
             ix, iy, d_from_head = hit
             # Find which slice this intersection falls into
-            slice_idx = None
-            for i, s in enumerate(s_list):
-                if s.base_x_left - 1e-9 <= ix <= s.base_x_right + 1e-9:
-                    slice_idx = i
-                    break
+            # v0.1.580 (D547) -- on a boundary between two slices, the one
+            # whose column holds the bar on the mass's side: see
+            # ``SUPPORT_TIE_TO_MASS_SIDE``. The side is read with the mean
+            # of the two chords, the surface's slope being undefined there.
+            slice_idx = _slice_index_at_x(s_list, ix)
+            if (slice_idx is not None and slice_idx + 1 < len(s_list)
+                    and SUPPORT_TIE_TO_MASS_SIDE):
+                slope = 0.5 * (_chord_slope(s_list[slice_idx])
+                               + _chord_slope(s_list[slice_idx + 1]))
+                slice_idx = _slice_index_at_x(
+                    s_list, ix, _mass_end_x(support, ix, iy, slope))
             if slice_idx is None:
                 if reasons is not None:
                     reasons.append((support.id, SUPPORT_NO_SLICE))
