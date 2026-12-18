@@ -410,9 +410,10 @@ def settings_from_project(settings) -> OptimizeSettings:
 # The geometry of the concave constraint
 # ======================================================================
 #: v0.1.579 (D495) -- the concave turn below which «Convex Surfaces Only» reads
-#: a vertex as straight. Surface Altering proposes surfaces that are convex in
-#: exact arithmetic, and in floating point some come out "concave" by 3e-15
-#: degrees: measured on the swarm of problem 103, 73 of the 179 concave
+#: a vertex as straight. Steps A and C of Surface Altering propose surfaces
+#: that are convex in exact arithmetic (and B under this box since v0.1.581,
+#: D557, which projects its output), and in floating point some come out
+#: "concave" by 3e-15 degrees: measured on the swarm of problem 103, 73 of the 179 concave
 #: proposals of a run were below 1e-6 degrees. With a ceiling of exactly 0
 #: the box refused them for rounding, which steered the optimisation (problem
 #: 105 UMO moved from +1.31 to +3.96 % of the reference in Bishop). A

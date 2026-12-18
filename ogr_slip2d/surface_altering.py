@@ -34,14 +34,22 @@ a polyline of n control points. One pass is:
 * **B — interior pairs.** A pair of interior points stays fixed and the two
   ends move, the points outside the pair in proportion about the nearer one
   of it; then the ends stay fixed and the pair slides along the line through
-  it, the interior points in proportion.
+  it, the interior points in proportion. The document bounds neither move
+  for convexity, and both bend the surface at the pair, concave as easily
+  as convex. Under «Convex Surfaces Only» the result is put through C's
+  dynamic bounds with no displacement (:func:`convex_projection`, v0.1.581,
+  D557); under a concave ceiling of some degrees, B's concave turns are
+  what that ceiling allows, and the concave check reads them.
 * **C — curvature.** The interior points move vertically, in sequence, left
   to right and then right to left. Each is bounded statically (inside the
   model, under the chord of the two ends, no further than 1.5 times their
   distance) and dynamically: never above the chord from the point before it
   to the last point, never below the line through the two points before it.
   The displacement asked for is rescaled from the static range onto the
-  dynamic one, ``d' = d D / S`` (Eq. 2), so every surface proposed is convex.
+  dynamic one, ``d' = d D / S`` (Eq. 2), so every surface C proposes is
+  convex, and so is every one A proposes (an affine map). B's and D's are
+  not: the concave ceiling reads them, and under «Convex Surfaces Only» B's
+  are projected (see above).
 * **D — weak layers.** After each C, every interior point is offered the
   elevation of each weak layer of the model at its abscissa, and the move is
   kept if it lowers the factor.
@@ -413,6 +421,52 @@ def curvature_map(pts, v, ls, us, reverse: bool = False) -> list:
     return out
 
 
+#: v0.1.581 (D557) -- step B's two moves are piecewise affine with their
+#: breaks at the pair ``j, k``, and nothing bounds the turn they put there.
+#: On a surface that came from a circle (many short chords, each turn a
+#: fraction of a degree) a tiny move of an end is enough to make the turn at
+#: ``j`` or ``k`` concave: in the swarm of bank problem 103, with a concave
+#: ceiling of 2 deg, 179 proposals had a concave turn, 106 of them real
+#: (median 0.017 deg, up to 3.1 deg); on problem 105 every proposal the
+#: concave check refused was B's (27 of 27, ``d540_escalones_105.log``),
+#: and B is the step that lowers the factor most. Under a ceiling of some
+#: degrees those turns are allowed and B needs them: projecting every B
+#: proposal onto a convex one was measured and rejected, it took bank 074
+#: from +1.6 % of the reference (Spencer) to +40 % and 109's Spencer from
+#: 1.7336 to 1.8049 (``_auditoria/P11d/d557_ab.*``). Under «Convex Surfaces
+#: Only» (a ceiling at ``optimize.CONVEX_NOISE_DEG``) the check refused
+#: them whole, and B, the step that lowers the factor most, did nothing;
+#: there the document's rule for a point outside its dynamic range ("the
+#: y-coordinate of point P_i will be changed such that upper dynamic bound
+#: is evaluated as zero", p. 5; the bounds of Cheng, Li and Chi 2007, Eq. 4)
+#: is applied to B's output, left to right and with no displacement: each
+#: interior point is put inside ``[LD, UD]`` of the points before it,
+#: already projected, and the last point. A convex result comes back
+#: unchanged. A module switch, read at call time.
+CONVEX_STEP_B = True
+
+
+def convex_projection(pts) -> list:
+    """``pts`` with every interior point put inside step C's dynamic range,
+    left to right, x untouched: :func:`curvature_map` with no displacement.
+    Convex at every interior vertex (see that function); a polyline that
+    already is convex comes back as it was."""
+    n = len(pts)
+    if n < 3:
+        return list(pts)
+    zero = [0.0] * n
+    return curvature_map(pts, zero[: n - 2], zero, zero)
+
+
+def _convex_b(pts, ceiling: float = 0.0) -> list:
+    """Step B's proposal, projected when the run admits only convex
+    surfaces (``ceiling`` at the noise level) and ``CONVEX_STEP_B``."""
+    from .optimize import CONVEX_NOISE_DEG
+    if CONVEX_STEP_B and ceiling <= CONVEX_NOISE_DEG:
+        return convex_projection(pts)
+    return pts
+
+
 def _pairs(n: int) -> list:
     """Step B's symmetric interior pairs ``(j, n-1-j)``: the outermost, a
     middle one and the innermost, without repeats."""
@@ -612,11 +666,13 @@ def _step_b(run: _Run, path: GroundPath, windows) -> None:
                                _END_REACH * (base[-1][0] - base[k][0]))
         s0 = left[0] if left else 0.0
         sn = right[0] if right else 0.0
+        ceiling = run.ctx.concave_ceiling
         run.solve(lambda v, base=base, j=j, k=k, s0=s0, sn=sn:
-                  stretch_about_pivots(
+                  _convex_b(stretch_about_pivots(
                       base, j, k,
                       _end_move(path, s0, float(v[0])) if left else (0, 0),
                       _end_move(path, sn, float(v[1])) if right else (0, 0)),
+                      ceiling),
                   [lo0, lon], [hi0, hin])
         # (ii) the ends fixed, the pair slid along its own line.
         base = list(run.best_pts)
@@ -631,8 +687,8 @@ def _step_b(run: _Run, path: GroundPath, windows) -> None:
               max(-cap, -_END_REACH * (xk - xj) / (2.0 * ux))]
         ub = [min(cap, _END_REACH * (xk - xj) / (2.0 * ux)),
               min(cap, _END_REACH * (xn - xk) / ux)]
-        run.solve(lambda v, base=base, j=j, k=k: slide_pair(
-            base, j, k, float(v[0]), float(v[1])), lb, ub)
+        run.solve(lambda v, base=base, j=j, k=k: _convex_b(slide_pair(
+            base, j, k, float(v[0]), float(v[1])), ceiling), lb, ub)
 
 
 def _envelopes(project):
