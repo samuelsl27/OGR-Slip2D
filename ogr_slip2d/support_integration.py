@@ -507,7 +507,9 @@ def _held_boundaries(project, s_list, effects, slide_sign) -> tuple:
     held: dict = {}
     for eff in effects:
         sup = by_id.get(eff.support_id)
-        if sup is None:
+        if sup is None or eff.at_head:
+            # v0.1.584 (D500) -- a force given at the head enters the mass
+            # there: no bar carries it across a boundary.
             continue
         # The head on the sliding mass's side of the slip surface, measured
         # at the crossing with the surface's own slope there, as
@@ -1021,6 +1023,9 @@ class SupportEffect:
     application_y: float = float("nan")
     tangent_h: float = 0.0
     tangent_v: float = 0.0
+    #: v0.1.584 (D500) -- the force was given to the slice under the head
+    #: (``FORCE_AT_HEAD_APPLIED``); ``slice_index`` is that slice.
+    at_head: bool = False
 
     def __post_init__(self) -> None:
         if self.application_x != self.application_x:      # NaN
@@ -1105,6 +1110,24 @@ def _chord_slope(s) -> float:
 #: differs only for a bar whose mass end lies to the right of a crossing on
 #: a boundary. A module switch, read at call time, for the A/B.
 SUPPORT_TIE_TO_MASS_SIDE = True
+
+#: v0.1.584 (D500) -- «force at the head» of an end-anchored support
+#: (``SupportInstance.force_at_head``, OGR-Core 0.2.32; only the types that
+#: declare ``SupportType.FORCE_AT_HEAD`` take it). The free length of a
+#: pretensioned anchor passes no force to the soil; its plate does, at the
+#: head. So the slice that receives the force is the one under the head
+#: (chosen by ``head.x``), and not the one the slip surface crosses the bar
+#: in: its base normal is the one the force presses. The force itself -- its
+#: magnitude, its direction, read at the crossing as before, and its line of
+#: action, through the crossing -- does not change, so neither does its
+#: moment about a centre. It is the convention of the other reference's
+#: verification manual (GEO5 VM03: the anchor's normal part on the base of
+#: slice 9, under the head; 1.534 by hand). With it, the bar holds no
+#: interslice boundary between the crossing and the head: the force enters
+#: the mass at the head, and the soil carries it from there
+#: (``_held_boundaries``). A module switch, so a test can demand that the
+#: option moves the number (rule 7).
+FORCE_AT_HEAD_APPLIED = True
 
 
 def _slice_index_at_x(s_list, x: float,
@@ -1968,6 +1991,18 @@ def compute_support_effects(
             from ogr_core.support import ForceApplication
             is_active = (support.force_application == ForceApplication.ACTIVE)
 
+            # v0.1.584 (D500) -- the slice under the head receives the
+            # force, with everything else as read at the crossing; see
+            # ``FORCE_AT_HEAD_APPLIED``. A head over no slice of this mass
+            # keeps the crossing's.
+            at_head = False
+            if (FORCE_AT_HEAD_APPLIED
+                    and getattr(support, "force_at_head", False) is True
+                    and getattr(stype, "FORCE_AT_HEAD", False)):
+                head_idx = _slice_index_at_x(s_list, support.head.x)
+                if head_idx is not None:
+                    slice_idx, at_head = head_idx, True
+
             # v0.1.122 -- where the resultant acts. Every type but a retaining
             # wall asked for the centroid acts at the cut, and then the two
             # points coincide and the couple below is exactly zero.
@@ -1997,6 +2032,7 @@ def compute_support_effects(
                 application_y=ay,
                 tangent_h=t_h,
                 tangent_v=t_v,
+                at_head=at_head,
             ))
         except SupportEvaluationError as exc:
             # The sixth reason, and the only one that is not a

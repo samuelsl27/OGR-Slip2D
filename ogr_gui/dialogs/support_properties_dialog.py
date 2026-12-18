@@ -13,6 +13,7 @@ Author: Samuel Sáez López — UPCT
 from __future__ import annotations
 
 from PySide6.QtWidgets import (
+    QCheckBox,
     QColorDialog,
     QComboBox,
     QDialog,
@@ -91,6 +92,23 @@ class SupportInstancePropertiesDialog(QDialog):
         self.spn_user_angle.setValue(support.user_angle_deg)
         form.addRow(tr("User Angle:"), self.spn_user_angle)
 
+        # v0.1.584 (D500, OGR-Core 0.2.32) -- the force of an end-anchored
+        # support given to the slice under its head. Offered only while the
+        # chosen type takes it (``SupportType.FORCE_AT_HEAD``): on any other
+        # it would change nothing (rule 7), and the core's rule refuses it.
+        self.chk_at_head = QCheckBox(tr("Apply the force at the head"))
+        self.chk_at_head.setChecked(
+            bool(getattr(support, "force_at_head", False)))
+        self.chk_at_head.setToolTip(tr(
+            "End-anchored supports only. The free length of a pretensioned "
+            "anchor passes no force to the soil; its plate does. On, the "
+            "force acts on the slice under the head, and not on the slice "
+            "where the slip surface crosses the support; its magnitude, "
+            "direction and line of action do not change."))
+        form.addRow("", self.chk_at_head)
+        self.cbo_type.currentIndexChanged.connect(self._refresh_at_head)
+        self._refresh_at_head()
+
         # Geometry: head, tail
         self.spn_head_x = QDoubleSpinBox()
         self.spn_head_x.setRange(-1e9, 1e9); self.spn_head_x.setDecimals(4)
@@ -140,6 +158,19 @@ class SupportInstancePropertiesDialog(QDialog):
         bb.rejected.connect(self.reject)
         form.addRow(bb)
 
+    def _chosen_type_takes_head(self) -> bool:
+        chosen = self.cbo_type.currentData()
+        for st in self.project.support_types:
+            if st.id == chosen:
+                return bool(getattr(type(st), "FORCE_AT_HEAD", False))
+        return False
+
+    def _refresh_at_head(self, *_args) -> None:
+        takes = self._chosen_type_takes_head()
+        self.chk_at_head.setEnabled(takes)
+        if not takes:
+            self.chk_at_head.setChecked(False)
+
     def _pick_color(self) -> None:
         c = QColorDialog.getColor(QColor(self._chosen_color), self)
         if c.isValid():
@@ -174,6 +205,9 @@ class SupportInstancePropertiesDialog(QDialog):
         self.support.force_application = self.cbo_app.currentData()
         self.support.orientation = self.cbo_ori.currentData()
         self.support.user_angle_deg = self.spn_user_angle.value()
+        # v0.1.584 (D500)
+        self.support.force_at_head = (self.chk_at_head.isChecked()
+                                      and self._chosen_type_takes_head())
         self.support.head = Vertex(*head)
         self.support.tail = Vertex(*tail)
         self.support.color = self._chosen_color

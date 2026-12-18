@@ -121,6 +121,30 @@ MOMENT_NORMAL_OWN = True
 # the straight envelope a lift costs friction like any other normal force.
 SIGNED_EFFECTIVE_NORMAL = True
 
+#: v0.1.584 (D500) -- the two forms of the pore-water force the method takes,
+#: the project's ``settings.advanced.ordinary_pore_force`` (OGR-Core 0.2.32,
+#: ``ORDINARY_PORE_FORCES``). The first is the default and what the method
+#: computed until now.
+#:
+#: ``"turnbull_hvorslev"``: N' = W cos a - u l cos^2 a (Turnbull & Hvorslev
+#: 1967; USACE EM 1110-2-1902, 2003, Eq. C-12), the forces on the sides of
+#: the slice neglected, the pond's and the crack's horizontal thrusts out of
+#: the normal (``POND_THRUST_OUT_OF_NORMAL``, ``CRACK_THRUST_OUT_OF_NORMAL``).
+#:
+#: ``"side_water_thrusts"``: the equilibrium normal to the base of every
+#: water force on the slice's boundary -- the pore force u l on the base,
+#: the thrusts U_L and U_R on its two vertical sides
+#: (``external_forces.interslice_water_thrust``), the water on its top and in
+#: a tension crack whole -- with only the EFFECTIVE interslice forces
+#: neglected: N' = W cos a - u l + (U_L - U_R) sin a. It is the form of the
+#: other reference's verification manual (GEO5 VM03, its Fellenius by hand,
+#: 1.424). Under a hydrostatic field the water forces on the closed boundary
+#: of a slice add up to its buoyancy, which makes (U_L - U_R) sin a equal to
+#: u l sin^2 a and the two forms identical; they part where the field is not
+#: hydrostatic (an inclined water table, Hu < 1), where the first is the
+#: approximation.
+ORDINARY_PORE_FORCES = ("turnbull_hvorslev", "side_water_thrusts")
+
 
 def _tension_strength(c: float, tan_phi: float, n_eff: float,
                       length: float, floor: bool) -> tuple[float, bool]:
@@ -145,6 +169,27 @@ class OrdinaryFellenius(LEMMethod):
     DISPLAY_NAME = "Ordinary / Fellenius"
     SATISFIES_FORCE = False
     SATISFIES_MOMENT = True
+
+    def __init__(self, *args, pore_force: str = ORDINARY_PORE_FORCES[0],
+                 **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        # v0.1.584 (D500) -- see ``ORDINARY_PORE_FORCES``. A value that is
+        # none of them is the core's refusal, asked by the analysis
+        # (``ordinary_pore_force_refusal``); here it raises, so that no door
+        # that skipped the rule computes another form in silence.
+        if pore_force not in ORDINARY_PORE_FORCES:
+            raise ValueError("unknown pore-water force of the Ordinary "
+                             "method: %r" % (pore_force,))
+        self.pore_force = pore_force
+
+    def _side_thrusts(self, project, slices):
+        """The net horizontal water thrust of the two sides of each slice,
+        +x, or None with the Turnbull-Hvorslev form (v0.1.584, D500)."""
+        if self.pore_force != "side_water_thrusts":
+            return None
+        from ..external_forces import interslice_water_thrust
+        ft = interslice_water_thrust(project, slices)
+        return [ft[i] - ft[i + 1] for i in range(len(ft) - 1)]
 
     # ------------------------------------------------------------------
     def _general_moment_fos(self, project, surface, slices, s_list,
@@ -182,6 +227,8 @@ class OrdinaryFellenius(LEMMethod):
         rot = rotation_sense(axis, s_list, weights)
 
         ox, oy = axis
+        # v0.1.584 (D500) -- the sides' water, with that form
+        sides = self._side_thrusts(project, slices)
         normals: list[float] = []
         resisting: list[float] = []
         driving_forces: list[float] = []
@@ -226,6 +273,10 @@ class OrdinaryFellenius(LEMMethod):
             # ``CRACK_THRUST_OUT_OF_NORMAL``.
             if CRACK_THRUST_OUT_OF_NORMAL:
                 N_str += f.h_crack * nx
+            if sides is not None:
+                # v0.1.584 (D500) -- every water force on the slice: the
+                # pond and the crack whole, and the sides' thrusts.
+                N_str = N - sides[i] * nx
             # The DOWNSLOPE tangent, for the reported driving force: the base
             # moves with the rotation, and the shear opposes that motion, so
             # downslope is the direction of the motion itself. Same rule as
@@ -240,7 +291,8 @@ class OrdinaryFellenius(LEMMethod):
             # u·l·cos²α — Turnbull & Hvorslev (1967). Same term as the
             # circular path; see the note there for what it cost to omit.
             cos_a = math.cos(s.base_angle)
-            N_eff = N_str - s.pore_pressure * s.base_length * cos_a * cos_a
+            N_eff = N_str - s.pore_pressure * s.base_length * (
+                1.0 if sides is not None else cos_a * cos_a)
             # v0.1.216 (D198) -- the support's normal force inside the
             # effective normal, before the clip and the linearisation; see
             # the circular path.
@@ -439,6 +491,8 @@ class OrdinaryFellenius(LEMMethod):
         # Ordinary/Fellenius is a moment method, so R cancels here too.
         circle_R = surface.radius
         circle_yc = surface.centre_y
+        # v0.1.584 (D500) -- the sides' water, with that form
+        sides = self._side_thrusts(project, slices)
 
         for i_s, s in enumerate(s_list):
             f = slice_forces(s, kh, kv)
@@ -467,6 +521,10 @@ class OrdinaryFellenius(LEMMethod):
             # stays: it acts on the slice's top, as C-14's water does.
             if CRACK_THRUST_OUT_OF_NORMAL:
                 Hw -= f.h_crack
+            if sides is not None:
+                # v0.1.584 (D500) -- every water force on the slice: the
+                # pond and the crack whole, and the sides' thrusts.
+                Hw = f.h_water + sides[i_s]
             # Base-normal effective stress
             N = (W * math.cos(s.base_angle)
                  - H * math.sin(s.base_angle)
@@ -487,7 +545,8 @@ class OrdinaryFellenius(LEMMethod):
             # AND an inclined base to exist at all. On that circle it cost
             # −24.7 % on the factor of safety.
             cos_a = math.cos(s.base_angle)
-            N_eff = N - s.pore_pressure * s.base_length * cos_a * cos_a
+            N_eff = N - s.pore_pressure * s.base_length * (
+                1.0 if sides is not None else cos_a * cos_a)
             # v0.1.62 — count the slices whose effective normal force comes
             # out negative.
             #

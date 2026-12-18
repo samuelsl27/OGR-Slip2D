@@ -62,6 +62,7 @@ Author: Samuel Sáez López (UPCT)
 from __future__ import annotations
 
 import math
+from typing import Optional
 
 from ogr_core.project import Project
 
@@ -171,6 +172,19 @@ THETA_AT_BOUNDARY = True
 # switch, so an A/B can rebuild the old line and a test can demand that it
 # moves.
 CHORD_TO_CRACK_TOP = True
+
+# v0.1.584 (D544) -- a user angle for the interslice forces of Corps of
+# Engineers #1 (``AdvancedSettings.corps1_interslice_angle_deg``, OGR-Core
+# 0.2.32), the same for every surface, in place of the chord. USACE EM
+# 1110-2-1902 (2003) puts the side forces of the method "parallel to the
+# average embankment slope" (C-4a), and its own worked example takes one
+# angle for the whole embankment: 19.4 degrees (2.84:1), Appendix G, p. G-9,
+# where F = 1.35. The value is the inclination of the embankment, positive,
+# and it is mirrored with the direction of failure as the chord is: a mass
+# sliding towards -x (``slide_sign`` +1, the embankment rising to the right)
+# takes +theta, one sliding towards +x takes -theta. A module switch, so a
+# test can demand that the setting moves the number (rule 7).
+USER_ANGLE_FOR_CORPS1 = True
 
 # v0.1.536 (D465) -- on an interior boundary, Lowe-Karafiath reads the ground
 # and the slip surface as the AVERAGE OF THE SLOPES (the tangents) of the two
@@ -319,6 +333,9 @@ class PrescribedInclinationMethod(LEMMethod):
             TOTAL_INTERSLICE if str(interslice_forces).strip().lower()
             == TOTAL_INTERSLICE else EFFECTIVE_INTERSLICE
         )
+        # v0.1.584 (D544) -- see ``compute_fos``; +1 until a surface is
+        # solved (the mass moving towards -x).
+        self._slide_sign = 1.0
 
     # ------------------------------------------------------------------
     def _theta_angles(self, slices: Slices) -> list[float]:
@@ -367,6 +384,11 @@ class PrescribedInclinationMethod(LEMMethod):
             for s in slices
         )
         slide_sign = 1.0 if driving_raw >= 0 else -1.0
+        # v0.1.584 (D544) -- the sense of this surface, for an angle that is
+        # not read from its geometry (the user angle of Corps of Engineers
+        # #1). Set here, before ``_force_balance`` and ``_boundary_ratios``
+        # ask ``_theta_angles``; a method solves one surface at a time.
+        self._slide_sign = slide_sign
 
         # v0.1.61 — a method that PRESCRIBES the inter-slice inclination
         # cannot be fed a total inter-slice force without saying so: the
@@ -1035,10 +1057,25 @@ class CorpsOfEngineers1(PrescribedInclinationMethod):
     METHOD_ID = "corps_engineers_1"
     DISPLAY_NAME = "Corps of Engineers #1"
 
+    def __init__(self, *args,
+                 interslice_angle_deg: Optional[float] = None,
+                 **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        # v0.1.584 (D544) -- the user angle, or None for the chord; see
+        # ``USER_ANGLE_FOR_CORPS1``. Validity is the core's rule
+        # (``corps1_interslice_angle_refusal``), asked by the analysis.
+        self.interslice_angle_deg = interslice_angle_deg
+
     def _theta_angles(self, slices: Slices) -> list[float]:
         slist = list(slices)
         if not slist:
             return []
+        if self.interslice_angle_deg is not None and USER_ANGLE_FOR_CORPS1:
+            # The sense of the surface being solved, which ``compute_fos``
+            # derived before it asked for the angles (``_slide_sign``).
+            sense = 1.0 if self._slide_sign >= 0.0 else -1.0
+            return ([sense * math.radians(float(self.interslice_angle_deg))]
+                    * len(slist))
         x0, y0 = slist[0].base_x_left, slist[0].base_y_left
         x1, y1 = slist[-1].base_x_right, slist[-1].base_y_right
         # v0.1.224 (D223) -- the end a tension crack closes is the top of

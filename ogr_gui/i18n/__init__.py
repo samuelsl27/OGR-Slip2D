@@ -3480,6 +3480,60 @@ _DICTS: dict[str, dict[str, str]] = {
         # OGR-Core 0.2.32 (D501)
         'Janbu Generalized':
             'Janbu generalizado',
+        # v0.1.584 (D544, D500, D501): la pagina de metodos y los soportes
+        'Corps of Engineers #1: user-defined interslice angle':
+            'Corps of Engineers #1: ángulo entre dovelas del usuario',
+        'Corps of Engineers #1 inclines the interslice forces at the chord '
+        'from the entry to the exit of each surface. With this on, at the '
+        'angle below for every surface instead: the average embankment slope '
+        'of USACE EM 1110-2-1902 (19.4 degrees in its Appendix G example). '
+        'Positive, mirrored with the direction of failure.':
+            'Corps of Engineers #1 inclina las fuerzas entre dovelas según la '
+            'cuerda que une la entrada y la salida de cada superficie. '
+            'Activado, según el ángulo de abajo para todas las superficies: '
+            'la pendiente media del terraplén de USACE EM 1110-2-1902 (19,4 '
+            'grados en el ejemplo de su apéndice G). Positivo; se refleja con '
+            'el sentido de la rotura.',
+        'Turnbull-Hvorslev (u·l·cos²α)':
+            'Turnbull y Hvorslev (u·l·cos²α)',
+        'Water thrusts on the slice sides':
+            'Empujes del agua en las caras de la dovela',
+        'How Ordinary / Fellenius takes the pore water. Turnbull-Hvorslev: '
+        'N′ = W cos α − u·l·cos²α, no force on the sides of the slice (the '
+        'default). Water thrusts on the sides: N′ = W cos α − u·l + (U_L − '
+        'U_R) sin α, the equilibrium normal to the base with every water '
+        'force on the slice and only the effective interslice forces '
+        'neglected. The two coincide under a horizontal water table.':
+            'Cómo toma el agua intersticial el método ordinario / Fellenius. '
+            'Turnbull-Hvorslev: N′ = W cos α − u·l·cos²α, sin fuerzas en las '
+            'caras de la dovela (por defecto). Empujes del agua en las caras: '
+            'N′ = W cos α − u·l + (U_L − U_R) sen α, el equilibrio normal a '
+            'la base con todas las fuerzas del agua sobre la dovela y solo '
+            'las fuerzas efectivas entre dovelas despreciadas. Las dos '
+            'coinciden con un nivel freático horizontal.',
+        'Ordinary / Fellenius pore water:':
+            'Agua intersticial en Ordinario / Fellenius:',
+        "Height of the line of thrust of Janbu's generalized procedure above "
+        "the base of each slice side, as a fraction of the side's height. "
+        "1/3 is the value of the sources.":
+            'Altura de la línea de empujes del procedimiento generalizado de '
+            'Janbu sobre la base de cada cara de dovela, como fracción de la '
+            'altura de la cara. 1/3 es el valor de las fuentes.',
+        'Janbu Generalized line of thrust:':
+            'Línea de empujes de Janbu generalizado:',
+        'Apply the force at the head':
+            'Aplicar la fuerza en la cabeza',
+        'End-anchored supports only. The free length of a pretensioned '
+        'anchor passes no force to the soil; its plate does. On, the force '
+        'acts on the slice under the head, and not on the slice where the '
+        'slip surface crosses the support; its magnitude, direction and line '
+        'of action do not change.':
+            'Solo soportes anclados en el extremo. La longitud libre de un '
+            'anclaje pretensado no transmite fuerza al terreno; su placa sí. '
+            'Activado, la fuerza actúa sobre la dovela que está bajo la '
+            'cabeza, y no sobre aquella en la que la superficie de '
+            'deslizamiento corta el soporte; su magnitud, su dirección y su '
+            'línea de acción no cambian.',
         'Ordinary / Fellenius':
             'Ordinario / Fellenius',
         'Ru Coefficient':
@@ -6976,9 +7030,8 @@ _DICTS: dict[str, dict[str, str]] = {
             'La altura del agua en la grieta de tracción, medida desde su '
             'contorno, tiene que ser un número finito no menor que 0; vale '
             '{value}.',
-        # OGR-Core 0.2.32 (D543, D544, D500 y D501 de Slip2D): las reglas de
-        # los cuatro campos nuevos; ya puestas para que la suite siga en
-        # verde contra el nucleo sin etiquetar
+        # OGR-Core 0.2.32 (D544, D500 y D501 de Slip2D): las reglas de los
+        # cuatro campos nuevos
         'The interslice force angle of Corps of Engineers #1 must be a '
         'finite number of degrees above -90 and below 90, or none to use '
         'the chord of the surface, got {value}.':

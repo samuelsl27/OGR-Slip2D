@@ -317,23 +317,25 @@ class _GeneralPage(QWidget):
         self.s.max_supports = self.spn_sups.value()
 
 
+def _kept(box, stored: float) -> float:
+    """What a spin box holds, or ``stored`` when the box still shows it
+    rounded to its decimals (v0.1.584): untouched, a value is not rewritten."""
+    if abs(box.value() - stored) <= 0.5 * 10.0 ** (-box.decimals()):
+        return stored
+    return box.value()
+
+
 # ----------------------------------------------------------------------
 class _MethodsPage(QWidget):
     #: The order of the check boxes. v0.1.321 (D300) — the names are no
     #: longer written here: ogr_gui.labels holds them, through tr().
     METHODS = [
         LEM.BISHOP_SIMPLIFIED, LEM.JANBU_SIMPLIFIED, LEM.JANBU_CORRECTED,
+        LEM.JANBU_GENERALIZED,          # v0.1.584 (D501)
         LEM.ORDINARY_FELLENIUS, LEM.SPENCER, LEM.GLE_MORGENSTERN_PRICE,
         LEM.CORPS_OF_ENGINEERS_1, LEM.CORPS_OF_ENGINEERS_2,
         LEM.LOWE_KARAFIATH, LEM.SARMA,
     ]
-    # OGR-Core 0.2.32 (D501): Janbu's generalized procedure, after the other
-    # two Janbu, only where the imported core declares it. Until the engine
-    # registers it the box is greyed out with its tooltip, by the registry
-    # rule below. The condition goes when the pin moves to 0.2.32.
-    if hasattr(LEM, "JANBU_GENERALIZED"):
-        METHODS.insert(METHODS.index(LEM.JANBU_CORRECTED) + 1,
-                       LEM.JANBU_GENERALIZED)
 
     #: The methods that read ``interslice_forces``. Same three ids as
     #: ``analysis_runner._PRESCRIBED_THETA_METHODS``.
@@ -477,6 +479,7 @@ class _MethodsPage(QWidget):
             "depend on the depth of the water. Read by Lowe-Karafiath and "
             "Corps of Engineers #1 and #2."))
         form.addRow(tr("Interslice forces:"), self.cbo_zf)
+        self._p11d_rows(form, s)
         root.addWidget(conv)
         # v0.1.566 (D536) -- the floor of a base in tension. The setting
         # lives in ``settings.advanced`` (OGR-Core 0.2.27: the core reads
@@ -516,6 +519,87 @@ class _MethodsPage(QWidget):
             if mid != LEM.SARMA.value:
                 cb.toggled.connect(self._refresh_tension_floor)
         self._refresh_tension_floor()
+
+    def _p11d_rows(self, form, s: ProjectSettings) -> None:
+        """v0.1.584 (D544, D500, D501; OGR-Core 0.2.32) -- three settings of
+        single methods, each greyed out while its method is not ticked, as
+        the interslice function is (rule 7). A value from a file outside the
+        range the core's rule accepts is shown as it is, never clamped: the
+        analysis refuses it with the core's reason (D473, D546)."""
+        adv = s.advanced
+        # Corps of Engineers #1: the chord, or one angle for every surface
+        angle = getattr(adv, "corps1_interslice_angle_deg", None)
+        self.chk_corps1_angle = QCheckBox(
+            tr("Corps of Engineers #1: user-defined interslice angle"))
+        self.chk_corps1_angle.setChecked(angle is not None)
+        self.chk_corps1_angle.setToolTip(tr(
+            "Corps of Engineers #1 inclines the interslice forces at the "
+            "chord from the entry to the exit of each surface. With this "
+            "on, at the angle below for every surface instead: the average "
+            "embankment slope of USACE EM 1110-2-1902 (19.4 degrees in its "
+            "Appendix G example). Positive, mirrored with the direction of "
+            "failure."))
+        self.dsp_corps1_angle = QDoubleSpinBox()
+        self.dsp_corps1_angle.setDecimals(2)
+        shown = 0.0 if angle is None else float(angle)
+        self.dsp_corps1_angle.setRange(min(-89.99, shown), max(89.99, shown))
+        self.dsp_corps1_angle.setSuffix(" °")
+        self.dsp_corps1_angle.setValue(shown)
+        self._corps1_angle_shown = shown
+        form.addRow(self.chk_corps1_angle, self.dsp_corps1_angle)
+        # Ordinary / Fellenius: the form of the pore-water force
+        self.cbo_ordinary_water = QComboBox()
+        for label, value in (
+            (tr("Turnbull-Hvorslev (u·l·cos²α)"), "turnbull_hvorslev"),
+            (tr("Water thrusts on the slice sides"), "side_water_thrusts"),
+        ):
+            self.cbo_ordinary_water.addItem(label, value)
+        select_stored_value(self.cbo_ordinary_water, getattr(
+            adv, "ordinary_pore_force", "turnbull_hvorslev"))
+        self.cbo_ordinary_water.setToolTip(tr(
+            "How Ordinary / Fellenius takes the pore water. "
+            "Turnbull-Hvorslev: N′ = W cos α − u·l·cos²α, no force on the "
+            "sides of the slice (the default). Water thrusts on the sides: "
+            "N′ = W cos α − u·l + (U_L − U_R) sin α, the equilibrium normal "
+            "to the base with every water force on the slice and only the "
+            "effective interslice forces neglected. The two coincide under "
+            "a horizontal water table."))
+        form.addRow(tr("Ordinary / Fellenius pore water:"),
+                    self.cbo_ordinary_water)
+        # Janbu Generalized: the line of thrust
+        ratio = float(getattr(adv, "janbu_gps_thrust_ratio", 1.0 / 3.0))
+        self.dsp_janbu_ratio = QDoubleSpinBox()
+        self.dsp_janbu_ratio.setDecimals(3)
+        self.dsp_janbu_ratio.setSingleStep(0.05)
+        self.dsp_janbu_ratio.setRange(min(0.001, ratio), max(0.999, ratio))
+        self.dsp_janbu_ratio.setValue(ratio)
+        self._janbu_ratio_shown = ratio
+        self.dsp_janbu_ratio.setToolTip(tr(
+            "Height of the line of thrust of Janbu's generalized procedure "
+            "above the base of each slice side, as a fraction of the side's "
+            "height. 1/3 is the value of the sources."))
+        form.addRow(tr("Janbu Generalized line of thrust:"),
+                    self.dsp_janbu_ratio)
+        for mid in (LEM.CORPS_OF_ENGINEERS_1.value,
+                    LEM.ORDINARY_FELLENIUS.value,
+                    LEM.JANBU_GENERALIZED.value):
+            cb = self.checkboxes.get(mid)
+            if cb is not None:
+                cb.toggled.connect(self._refresh_p11d)
+        self.chk_corps1_angle.toggled.connect(self._refresh_p11d)
+        self._refresh_p11d()
+
+    def _refresh_p11d(self, *_args) -> None:
+        def ticked(mid):
+            cb = self.checkboxes.get(mid)
+            return bool(cb is not None and cb.isChecked() and cb.isEnabled())
+        corps1 = ticked(LEM.CORPS_OF_ENGINEERS_1.value)
+        self.chk_corps1_angle.setEnabled(corps1)
+        self.dsp_corps1_angle.setEnabled(
+            corps1 and self.chk_corps1_angle.isChecked())
+        self.cbo_ordinary_water.setEnabled(
+            ticked(LEM.ORDINARY_FELLENIUS.value))
+        self.dsp_janbu_ratio.setEnabled(ticked(LEM.JANBU_GENERALIZED.value))
 
     def _sarma_group(self, s: ProjectSettings) -> QWidget:
         sa = s.sarma
@@ -738,6 +822,17 @@ class _MethodsPage(QWidget):
         # v0.1.566 (D536) -- in ``advanced``; see where the box is built.
         self.s.advanced.zero_strength_in_tension = (
             self.chk_tension_floor.isChecked())
+        # v0.1.584 (D544, D500, D501) -- see ``_p11d_rows``
+        # A box rounds what it shows (1/3 is 0.333): a value left untouched
+        # keeps the stored one, so opening and accepting the dialog does not
+        # rewrite the file nor make the results stale.
+        self.s.advanced.corps1_interslice_angle_deg = (
+            _kept(self.dsp_corps1_angle, self._corps1_angle_shown)
+            if self.chk_corps1_angle.isChecked() else None)
+        self.s.advanced.ordinary_pore_force = (
+            self.cbo_ordinary_water.currentData())
+        self.s.advanced.janbu_gps_thrust_ratio = _kept(
+            self.dsp_janbu_ratio, self._janbu_ratio_shown)
         # v0.1.464 (D357)
         sa = self.s.sarma
         sa.num_slices = self.spn_sarma_n.value()

@@ -318,6 +318,28 @@ def check_analysis_settings(project) -> list[str]:
     if _lambda is not None:
         problems.append(_lambda.message)
 
+    # v0.1.584 (D544, D500, D501) -- the four settings of OGR-Core 0.2.32:
+    # the user angle of Corps of Engineers #1, the form of the Ordinary
+    # method's pore-water force, the line of thrust of Janbu's generalized
+    # procedure, and the force of an end-anchored support at its head. The
+    # core's rules, which the API and the dialogs ask too. Asked always, as
+    # the lambda floor is: a file keeps its value (no migration, D182) and a
+    # value no method can honour is refused where it is read.
+    from ogr_core.project.rules import (
+        corps1_interslice_angle_refusal, janbu_gps_thrust_ratio_refusal,
+        ordinary_pore_force_refusal, support_force_at_head_refusal,
+    )
+    for _rule in (corps1_interslice_angle_refusal,
+                  ordinary_pore_force_refusal,
+                  janbu_gps_thrust_ratio_refusal):
+        _why = _rule(project.settings.advanced)
+        if _why is not None:
+            problems.append(_why.message)
+    for _support in getattr(project, "supports", None) or []:
+        _why = support_force_at_head_refusal(_support)
+        if _why is not None:
+            problems.append(_why.message)
+
     # v0.1.261 (D262) — a grid with two overlapping Slope Limit windows,
     # whose radius rule is measured on separate windows only.
     from ogr_core.project.rules import slope_limit_windows_refusal
@@ -2048,6 +2070,16 @@ def build_method(project, method_id: str, num_slices: Optional[int] = None):
         # analysis from every other route into the same method.
         kwargs["interslice_forces"] = getattr(
             s.methods, "interslice_forces", "total")
+    if method_id == "ordinary_fellenius":
+        # v0.1.584 (D500) -- the form of the pore-water force (OGR-Core
+        # 0.2.32); the core's rule refuses an unknown one before this.
+        kwargs["pore_force"] = getattr(
+            s.advanced, "ordinary_pore_force", "turnbull_hvorslev")
+    if method_id == "corps_engineers_1":
+        # v0.1.584 (D544) -- the user angle of the side forces, or None for
+        # the chord (OGR-Core 0.2.32).
+        kwargs["interslice_angle_deg"] = getattr(
+            s.advanced, "corps1_interslice_angle_deg", None)
 
     if getattr(cls, "NON_VERTICAL", False):
         # v0.1.464 (D357) -- Sarma's method takes its own settings

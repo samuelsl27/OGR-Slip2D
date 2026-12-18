@@ -1060,14 +1060,18 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
                     name: Annotated[Optional[str], Field(
                         description="Label.")] = None,
                     color: Annotated[Optional[str], Field(
-                        description="Hex colour.")] = None
+                        description="Hex colour.")] = None,
+                    force_at_head: Annotated[Optional[bool], Field(
+                        description="End-anchored only: its force goes to "
+                                    "the slice under its head, not where "
+                                    "the slip surface crosses it.")] = None
                     ) -> dict[str, Any]:
         """Place a support, or move, stretch or edit one."""
         return run("support_set", project_id=project_id, support=support,
                    support_type=support_type, head=head, tail=tail, dx=dx,
                    dy=dy, force_application=force_application,
                    orientation=orientation, user_angle_deg=user_angle_deg,
-                   name=name, color=color)
+                   name=name, color=color, force_at_head=force_at_head)
 
     @tool("support_pattern_add", _EDIT)
     def support_pattern_add(start: Annotated[list[float], Field(
@@ -1094,7 +1098,10 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
                 "active", "passive"]], Field(
                 description="Default: the type's.")] = None,
             orientation: Annotated[Optional[str], Field(
-                description="Force direction; default the type's.")] = None
+                description="Force direction; default the type's.")] = None,
+            force_at_head: Annotated[bool, Field(
+                description="End-anchored only: each force goes to the "
+                            "slice under its head.")] = False
             ) -> dict[str, Any]:
         """A row of supports along a segment (a pattern, ungroupable)."""
         return run("support_pattern_add", start=start, end=end,
@@ -1102,7 +1109,7 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
                    support_type=support_type,
                    orientation_mode=orientation_mode, angle_deg=angle_deg,
                    flip_180=flip_180, force_application=force_application,
-                   orientation=orientation)
+                   orientation=orientation, force_at_head=force_at_head)
 
     @tool("support_delete", _DESTRUCTIVE)
     def support_delete(supports: Annotated[Any, Field(

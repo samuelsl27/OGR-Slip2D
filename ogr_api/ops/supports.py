@@ -73,7 +73,18 @@ def support_info(s) -> dict:
             "force_application": s.force_application.value,
             "orientation": s.orientation.value,
             "user_angle_deg": s.user_angle_deg,
+            # v0.1.584 (D500, OGR-Core 0.2.32)
+            "force_at_head": bool(getattr(s, "force_at_head", False)),
             "pattern_id": getattr(s, "pattern_id", None)}
+
+
+def _check_force_at_head(support) -> None:
+    """The core's rule on «force at the head» (v0.1.584, D500): only an
+    end-anchored support takes it, and with true or false."""
+    from ogr_core.project.rules import support_force_at_head_refusal
+    why = support_force_at_head_refusal(support)
+    if why is not None:
+        raise Conflict(why.message)
 
 
 def find_type(project, ref):
@@ -323,9 +334,11 @@ def support_set(ws, project_id: Optional[str] = None,
                 orientation: Optional[str] = None,
                 user_angle_deg: Optional[float] = None,
                 name: Optional[str] = None,
-                color: Optional[str] = None) -> dict:
+                color: Optional[str] = None,
+                force_at_head: Optional[bool] = None) -> dict:
     """Place a support (head at the slope face, tail inside), or move,
-    stretch, retype or edit one (support=...)."""
+    stretch, retype or edit one (support=...). ``force_at_head``: an
+    end-anchored support gives its force to the slice under its head."""
     from ogr_core.geometry import Vertex
     from ogr_core.project.rules import support_has_no_length
     from ogr_core.support.support import (ForceApplication,
@@ -386,6 +399,12 @@ def support_set(ws, project_id: Optional[str] = None,
                                "orientation 'user_defined'.")
             s.user_angle_deg = coerce_value(user_angle_deg, float,
                                             "user_angle_deg")
+        if force_at_head is not None:
+            s.force_at_head = coerce_value(force_at_head, bool,
+                                           "force_at_head")
+        # v0.1.584 (D500) -- asked also when only the type changed: an
+        # end-anchored support retyped to another class cannot keep it.
+        _check_force_at_head(s)
         project._notify("supports_changed")
         return {"support": support_info(s), "created": creating,
                 "notes": _placement_notes(project, (s.head.x, s.head.y),
@@ -401,8 +420,11 @@ def support_pattern_add(ws, start: list, end: list, length: float,
                         orientation_mode: str = "angle",
                         angle_deg: float = -15.0, flip_180: bool = False,
                         force_application: Optional[str] = None,
-                        orientation: Optional[str] = None) -> dict:
-    """A row of supports along the segment start→end (heads on it)."""
+                        orientation: Optional[str] = None,
+                        force_at_head: bool = False) -> dict:
+    """A row of supports along the segment start→end (heads on it).
+    ``force_at_head``: end-anchored supports give their force to the slice
+    under their head."""
     from ogr_core.support.support import (ForceApplication,
                                           ForceOrientation, SupportPattern)
 
@@ -432,9 +454,14 @@ def support_pattern_add(ws, start: list, end: list, length: float,
                                      "orientation")
                          if orientation is not None else
                          getattr(st, "_orientation", None)),
-            user_angle_deg=getattr(st, "_user_angle_deg", 0.0))
+            user_angle_deg=getattr(st, "_user_angle_deg", 0.0),
+            force_at_head=coerce_value(force_at_head, bool,
+                                       "force_at_head"))
         made = pat.generate_along_segment(point(start, "start"),
                                           point(end, "end"))
+        for s in made[:1]:
+            # v0.1.584 (D500) -- one asks for all: they share type and flag
+            _check_force_at_head(s)
         if not made:
             raise InvalidArgument("No support fits: the segment is shorter "
                                   "than the spacing allows.")

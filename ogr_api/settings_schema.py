@@ -122,6 +122,11 @@ def _sarma_strengths() -> list[str]:
     return list(INTERSLICE_STRENGTHS)
 
 
+def _ordinary_pore_forces() -> list[str]:
+    from ogr_core.project.settings import ORDINARY_PORE_FORCES
+    return list(ORDINARY_PORE_FORCES)
+
+
 def _sarma_senses() -> list[str]:
     from ogr_slip2d.sarma.solver import SHEAR_SENSES
     return list(SHEAR_SENSES)
@@ -157,26 +162,11 @@ CHOICES: dict[str, Callable[[], list[str]]] = {
     "sarma.slice_angles": _sarma_policies,
     "sarma.interslice_strength": _sarma_strengths,
     "sarma.shear_sense": _sarma_senses,
+    # v0.1.584 (D500, OGR-Core 0.2.32) -- the form of the pore-water force
+    # of the Ordinary method
+    "advanced.ordinary_pore_force": _ordinary_pore_forces,
 }
 
-
-def _ordinary_pore_forces() -> list[str]:
-    from ogr_core.project.settings import ORDINARY_PORE_FORCES
-    return list(ORDINARY_PORE_FORCES)
-
-
-def _core_has_ordinary_pore_force() -> bool:
-    from ogr_core.project import settings as core_settings
-    return hasattr(core_settings, "ORDINARY_PORE_FORCES")
-
-
-#: OGR-Core 0.2.32 (D500 of the bank): the form of the pore-water force of
-#: the Ordinary method. Only where the imported core has the field: the
-#: pinned core (0.2.31) does not yet, and ``--dev-core`` runs against the
-#: one that does. The condition goes when the pin moves to 0.2.32, with the
-#: engine reading the setting and the API asking its rule.
-if _core_has_ordinary_pore_force():
-    CHOICES["advanced.ordinary_pore_force"] = _ordinary_pore_forces
 
 #: Choices that depend on the model rather than on a registry.
 DYNAMIC_CHOICES: dict[str, Callable] = {
@@ -279,6 +269,20 @@ def _min_lambda_rule(value):
     return lambda_range_refusal(SimpleNamespace(min_lambda=value))
 
 
+def _corps1_angle_rule(value):
+    from types import SimpleNamespace
+    from ogr_core.project.rules import corps1_interslice_angle_refusal
+    return corps1_interslice_angle_refusal(
+        SimpleNamespace(corps1_interslice_angle_deg=value))
+
+
+def _janbu_thrust_ratio_rule(value):
+    from types import SimpleNamespace
+    from ogr_core.project.rules import janbu_gps_thrust_ratio_refusal
+    return janbu_gps_thrust_ratio_refusal(
+        SimpleNamespace(janbu_gps_thrust_ratio=value))
+
+
 #: v0.1.531 (D261) -- a setting whose rule lives in the core
 #: (``ogr_core.project.rules``), asked here on the value alone, so the API
 #: and ``check_analysis_settings`` cannot say two things: 0.1.527 gave the
@@ -295,7 +299,13 @@ _RULES = {"search.optimize_tolerance": (_optimize_tolerance_rule,
           "search.pso_max_minima": (_pso_max_minima_rule,
                                     "a whole number of at least 1, or null"),
           "search.pso_max_minima_fos": (_pso_max_minima_fos_rule,
-                                        "finite and above 0, or null")}
+                                        "finite and above 0, or null"),
+          # v0.1.584 (D544, D501) -- OGR-Core 0.2.32
+          "advanced.corps1_interslice_angle_deg": (
+              _corps1_angle_rule,
+              "null (the chord), or finite, above -90 and below 90"),
+          "advanced.janbu_gps_thrust_ratio": (
+              _janbu_thrust_ratio_rule, "finite, above 0 and below 1")}
 
 
 def section_names(settings) -> list[str]:
