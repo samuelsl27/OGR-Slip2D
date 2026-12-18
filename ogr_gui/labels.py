@@ -46,6 +46,26 @@ METHOD_NAMES = {
     LEMMethod.SARMA.value: "Sarma (non-vertical)",
 }
 
+
+#: OGR-Core 0.2.32 (D501 of the bank): Janbu's generalized procedure, with
+#: its line of thrust. Only where the imported core has the member: the
+#: pinned core (0.2.31) does not yet, and ``--dev-core`` runs against the
+#: one that does. The engine does not have the method yet, so the Methods
+#: page offers it greyed out, as it does any method missing from the
+#: registry. The condition goes when the pin moves to 0.2.32.
+def _with_janbu_generalized(names: dict) -> dict:
+    """``names`` with Janbu's generalized procedure after Janbu Corrected."""
+    out = {}
+    for method_id, label in names.items():
+        out[method_id] = label
+        if method_id == LEMMethod.JANBU_CORRECTED.value:
+            out[LEMMethod.JANBU_GENERALIZED.value] = "Janbu Generalized"
+    return out
+
+
+if hasattr(LEMMethod, "JANBU_GENERALIZED"):
+    METHOD_NAMES = _with_janbu_generalized(METHOD_NAMES)
+
 PORE_PRESSURE = {
     PorePressureType.NONE: "None",
     PorePressureType.WATER_TABLE: "Water Table",

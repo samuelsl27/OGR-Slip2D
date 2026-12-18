@@ -102,14 +102,32 @@ class TestTheMethodsPageAsksTheRegistry:
             assert not cb.toolTip(), (
                 f"{m.value} is implemented; no 'not implemented' tooltip")
 
+    #: Declared by the core and not yet in the engine, on purpose and named.
+    #: OGR-Core 0.2.32 declares Janbu's generalized procedure (D501 of the
+    #: bank) before this program implements it: until then its box is grey
+    #: with its tooltip. The entry goes when the method is registered, with
+    #: the pin to 0.2.32.
+    _PENDING = frozenset({"janbu_generalized"})
+
     def test_nothing_in_the_enum_is_unimplemented_any_more(self):
-        """The state of the gap itself, named. Nine declared, nine
-        registered — so today no checkbox on that page is grey, and the
-        day one is, the set comparison above says which and why."""
+        """The state of the gap itself, named. Every method declared is
+        registered but those in ``_PENDING`` -- so no other checkbox on that
+        page is grey, and the day one is, the set comparison above says
+        which and why."""
         from ogr_core.project.settings import LEMMethod as LEM
         from ogr_slip2d.methods import method_registry
         missing = {m.value for m in LEM} - set(method_registry())
-        assert not missing, sorted(missing)
+        assert not missing - self._PENDING, sorted(missing)
+
+    def test_a_pending_method_is_offered_greyed_out(self):
+        """Rule 7 while a method is pending: offered, it would be a box the
+        analysis ignores, so it is shown and cannot be ticked."""
+        from ogr_core.project.settings import LEMMethod as LEM
+        page = _methods_page()
+        for mid in self._PENDING & {m.value for m in LEM}:
+            cb = page.checkboxes[mid]
+            assert not cb.isEnabled(), mid
+            assert cb.toolTip(), mid
 
     def test_every_enum_member_has_a_checkbox(self):
         """A method the engine knows about but the page never lists is

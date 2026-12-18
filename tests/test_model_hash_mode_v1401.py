@@ -26,7 +26,14 @@ of a result. The window and the API both ask ``model_hash``, so both agree.
    both are in ``to_dict``.
 2. **Every other setting of ``advanced`` moves ``model_hash``.** A census
    over the fields, so that a new setting cannot slip out of the fingerprint
-   unnoticed.
+   unnoticed. Since OGR-Core 0.2.32 a field may be saved only away from its
+   default (``corps1_interslice_angle_deg``, ``ordinary_pore_force``,
+   ``janbu_gps_thrust_ratio``: written always, saving a project of before
+   would change its file and its fingerprint, and its results would turn
+   stale with nothing changed). So the census asks that each field is saved
+   once it differs from its default, and that the difference moves the
+   fingerprint; a field that is ``None`` by default takes a number, and a
+   text takes another of its choices in the API.
 3. **In the window,** after a Compute, toggling either keeps the result
    current, and another setting of ``advanced`` marks it stale.
 """
@@ -40,7 +47,15 @@ sys.path.insert(0, str(Path(__file__).parent))
 _MODE = ("parallel_search", "parallel_cpu_percent")
 
 
-def _changed(value):
+def _changed(value, path=None):
+    if value is None:
+        # Optional[float] today (``corps1_interslice_angle_deg``)
+        return 1.0
+    if isinstance(value, str) and path is not None:
+        from ogr_api.settings_schema import CHOICES
+        others = [v for v in CHOICES[path]() if v != value]
+        assert others, "%s has no other choice" % path
+        return others[0]
     if isinstance(value, bool):
         return not value
     if isinstance(value, int):
@@ -75,15 +90,16 @@ class TestTheFingerprintOfAResult:
         from ogr_core.project import Project
         p = Project()
         adv = p.settings.advanced
-        saved = p.to_dict()["settings"]["advanced"]
         others = [f.name for f in fields(adv) if f.name not in _MODE]
         assert others
         for name in others:
-            assert name in saved, "%s is not saved" % name
             before = model_hash(p)
             value = getattr(adv, name)
-            setattr(adv, name, _changed(value))
+            setattr(adv, name, _changed(value, "advanced." + name))
             try:
+                saved = p.to_dict()["settings"]["advanced"]
+                assert name in saved, (
+                    "%s is not saved away from its default" % name)
                 assert model_hash(p) != before, (
                     "%s does not make a result stale" % name)
             finally:

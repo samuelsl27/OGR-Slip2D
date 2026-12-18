@@ -370,6 +370,48 @@ _SINCE.append(
      'args': {'value': -1.0}})
 
 
+def _core_has(code):
+    from ogr_core.project.messages import REFUSALS
+    return code in REFUSALS
+
+
+#: OGR-Core 0.2.32 (D544, D500 and D501 of this program): the rules of the
+#: four new settings -- the user angle of Corps of Engineers #1, the form of
+#: the Ordinary method's pore-water force, the force of an end-anchored
+#: support in the slice of its head and the line of thrust of Janbu's
+#: generalized procedure. Count only where the imported core has the codes:
+#: the pinned core (0.2.31) does not yet, and ``--dev-core`` runs against
+#: the one that does. The condition goes when the pin moves to 0.2.32.
+_V0232 = [
+    {'cat': 'core',
+     'code': 'rule.corps1_interslice_angle_invalid',
+     'english': 'The interslice force angle of Corps of Engineers #1 must '
+                'be a finite number of degrees above -90 and below 90, or '
+                'none to use the chord of the surface, got 90.0.',
+     'args': {'value': 90.0}},
+    {'cat': 'core',
+     'code': 'rule.ordinary_pore_force_unknown',
+     'english': "Unknown form of the pore-water force of the Ordinary "
+                "method 'x': it has to be one of turnbull_hvorslev, "
+                "side_water_thrusts.",
+     'args': {'value': 'x',
+              'allowed': 'turnbull_hvorslev, side_water_thrusts'}},
+    {'cat': 'core',
+     'code': 'rule.support_force_at_head_invalid',
+     'english': "The force of support 'A1' can be applied in the slice of "
+                "its head only for an end-anchored support, with true or "
+                "false; the support is 'grouted_tieback' and got True.",
+     'args': {'name': 'A1', 'type_id': 'grouted_tieback', 'value': True}},
+    {'cat': 'core',
+     'code': 'rule.janbu_gps_thrust_ratio_invalid',
+     'english': "The line of thrust of Janbu's generalized procedure must "
+                "be a finite fraction of the height of the side above 0 and "
+                "below 1, got 1.5.",
+     'args': {'value': 1.5}},
+]
+_SINCE.extend(case for case in _V0232 if _core_has(case['code']))
+
+
 def _cat(name):
     from ogr_core.project.messages import REFUSALS, RULES
     from ogr_slip2d.setting_messages import SETTING_NOTES

@@ -3477,6 +3477,9 @@ _DICTS: dict[str, dict[str, str]] = {
             'Janbu simplificado',
         'Janbu Corrected':
             'Janbu corregido',
+        # OGR-Core 0.2.32 (D501)
+        'Janbu Generalized':
+            'Janbu generalizado',
         'Ordinary / Fellenius':
             'Ordinario / Fellenius',
         'Ru Coefficient':
@@ -6973,6 +6976,32 @@ _DICTS: dict[str, dict[str, str]] = {
             'La altura del agua en la grieta de tracción, medida desde su '
             'contorno, tiene que ser un número finito no menor que 0; vale '
             '{value}.',
+        # OGR-Core 0.2.32 (D543, D544, D500 y D501 de Slip2D): las reglas de
+        # los cuatro campos nuevos; ya puestas para que la suite siga en
+        # verde contra el nucleo sin etiquetar
+        'The interslice force angle of Corps of Engineers #1 must be a '
+        'finite number of degrees above -90 and below 90, or none to use '
+        'the chord of the surface, got {value}.':
+            'El ángulo de las fuerzas entre dovelas de Corps of Engineers #1 '
+            'tiene que ser un número finito de grados mayor que -90 y menor '
+            'que 90, o ninguno para usar la cuerda de la superficie; vale '
+            '{value}.',
+        'Unknown form of the pore-water force of the Ordinary method '
+        '{value!r}: it has to be one of {allowed}.':
+            'Forma desconocida de la fuerza del agua intersticial del método '
+            'ordinario {value!r}: tiene que ser una de {allowed}.',
+        'The force of support {name!r} can be applied in the slice of its '
+        'head only for an end-anchored support, with true or false; the '
+        'support is {type_id!r} and got {value}.':
+            'La fuerza del soporte {name!r} solo se puede aplicar en la '
+            'dovela de su cabeza en un soporte anclado en el extremo, con '
+            'verdadero o falso; el soporte es {type_id!r} y vale {value}.',
+        "The line of thrust of Janbu's generalized procedure must be a "
+        "finite fraction of the height of the side above 0 and below 1, got "
+        "{value}.":
+            'La línea de empujes del procedimiento generalizado de Janbu '
+            'tiene que estar a una fracción finita de la altura de la cara '
+            'de la dovela mayor que 0 y menor que 1; vale {value}.',
         'kh must not be negative, got {value}. It is the magnitude of the '
         'horizontal seismic force, which always acts in the sliding '
         'direction of each surface, out of the slope; its sign does not '

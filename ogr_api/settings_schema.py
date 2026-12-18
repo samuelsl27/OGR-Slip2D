@@ -159,6 +159,25 @@ CHOICES: dict[str, Callable[[], list[str]]] = {
     "sarma.shear_sense": _sarma_senses,
 }
 
+
+def _ordinary_pore_forces() -> list[str]:
+    from ogr_core.project.settings import ORDINARY_PORE_FORCES
+    return list(ORDINARY_PORE_FORCES)
+
+
+def _core_has_ordinary_pore_force() -> bool:
+    from ogr_core.project import settings as core_settings
+    return hasattr(core_settings, "ORDINARY_PORE_FORCES")
+
+
+#: OGR-Core 0.2.32 (D500 of the bank): the form of the pore-water force of
+#: the Ordinary method. Only where the imported core has the field: the
+#: pinned core (0.2.31) does not yet, and ``--dev-core`` runs against the
+#: one that does. The condition goes when the pin moves to 0.2.32, with the
+#: engine reading the setting and the API asking its rule.
+if _core_has_ordinary_pore_force():
+    CHOICES["advanced.ordinary_pore_force"] = _ordinary_pore_forces
+
 #: Choices that depend on the model rather than on a registry.
 DYNAMIC_CHOICES: dict[str, Callable] = {
     "seismic.record_id": lambda project: [""] + [

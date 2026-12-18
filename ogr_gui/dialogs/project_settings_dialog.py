@@ -327,6 +327,13 @@ class _MethodsPage(QWidget):
         LEM.CORPS_OF_ENGINEERS_1, LEM.CORPS_OF_ENGINEERS_2,
         LEM.LOWE_KARAFIATH, LEM.SARMA,
     ]
+    # OGR-Core 0.2.32 (D501): Janbu's generalized procedure, after the other
+    # two Janbu, only where the imported core declares it. Until the engine
+    # registers it the box is greyed out with its tooltip, by the registry
+    # rule below. The condition goes when the pin moves to 0.2.32.
+    if hasattr(LEM, "JANBU_GENERALIZED"):
+        METHODS.insert(METHODS.index(LEM.JANBU_CORRECTED) + 1,
+                       LEM.JANBU_GENERALIZED)
 
     #: The methods that read ``interslice_forces``. Same three ids as
     #: ``analysis_runner._PRESCRIBED_THETA_METHODS``.
