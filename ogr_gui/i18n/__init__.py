@@ -2445,9 +2445,9 @@ _DICTS: dict[str, dict[str, str]] = {
         "convention the published values of these methods are in. "
         "Choose Effective for a slope with water standing over it, "
         "where the total-force assumption makes the factor of safety "
-        "depend on the depth of the water. Read by Lowe-Karafiath and "
-        "Corps of Engineers #1 and #2.":
-            'Si la resultante entre dovelas cuya inclinación se impone representa la fuerza efectiva entre dovelas, con la presión de agua sobre las caras verticales aplicada aparte, o la fuerza total que la incluye. La EM 1110-2-1902 del USACE da las dos por válidas y advierte de que el factor de seguridad difiere entre ellas. Totales es la opción por defecto y es el convenio en el que están publicados los valores de estos métodos. Elige Efectivas en un talud con agua embalsada encima, donde la hipótesis en fuerzas totales hace que el factor de seguridad dependa del calado. La leen Lowe-Karafiath y Corps of Engineers #1 y #2.',
+        "depend on the depth of the water. Read by Lowe-Karafiath, "
+        "Corps of Engineers #1 and #2 and Janbu Generalized.":
+            'Si la resultante entre dovelas cuya inclinación se impone representa la fuerza efectiva entre dovelas, con la presión de agua sobre las caras verticales aplicada aparte, o la fuerza total que la incluye. La EM 1110-2-1902 del USACE da las dos por válidas y advierte de que el factor de seguridad difiere entre ellas. Totales es la opción por defecto y es el convenio en el que están publicados los valores de estos métodos. Elige Efectivas en un talud con agua embalsada encima, donde la hipótesis en fuerzas totales hace que el factor de seguridad dependa del calado. La leen Lowe-Karafiath, Corps of Engineers #1 y #2 y Janbu generalizado.',
         "Transient groundwater": "Filtración transitoria",
         "Staged transient seepage. Its solver options are on the "
         "Transient page, which this switch enables.":
@@ -3491,7 +3491,7 @@ _DICTS: dict[str, dict[str, str]] = {
             'Corps of Engineers #1 inclina las fuerzas entre dovelas según la '
             'cuerda que une la entrada y la salida de cada superficie. '
             'Activado, según el ángulo de abajo para todas las superficies: '
-            'la pendiente media del terraplén de USACE EM 1110-2-1902 (19,4 '
+            'la pendiente media del terraplén de USACE EM 1110-2-1902 (19.4 '
             'grados en el ejemplo de su apéndice G). Positivo; se refleja con '
             'el sentido de la rotura.',
         'Turnbull-Hvorslev (u·l·cos²α)':
@@ -3521,6 +3521,23 @@ _DICTS: dict[str, dict[str, str]] = {
             'altura de la cara. 1/3 es el valor de las fuentes.',
         'Janbu Generalized line of thrust:':
             'Línea de empujes de Janbu generalizado:',
+        # v0.1.586 (D501)
+        'Janbu Generalized: the iterations of its line of thrust, at least '
+        '50; each one solves the force balance as Lowe-Karafiath does.':
+            'Janbu generalizado: las iteraciones de su línea de empujes, al '
+            'menos 50; cada una resuelve el equilibrio de fuerzas como lo '
+            'hace Lowe-Karafiath.',
+        'Janbu Generalized: no. Each pass of its line of thrust solves the '
+        'force balance as Lowe-Karafiath does.':
+            'Janbu generalizado: no. Cada pasada de su línea de empujes '
+            'resuelve el equilibrio de fuerzas como lo hace Lowe-Karafiath.',
+        # v0.1.586 (D501): Janbu generalizado que no converge
+        '{method}: the interslice shear of the line of thrust did not '
+        'settle; the factor of safety still changed by {change:.3g} after '
+        '{iterations} iterations':
+            '{method}: la fuerza tangencial entre dovelas de la línea de '
+            'empujes no se estabilizó; el factor de seguridad aún cambiaba '
+            '{change:.3g} tras {iterations} iteraciones',
         # v0.1.584 (D543): la malla de presiones con el nivel freatico
         'Water table as data of zero pressure':
             'Nivel freático como dato de presión nula',
@@ -3547,9 +3564,9 @@ _DICTS: dict[str, dict[str, str]] = {
             'Solo soportes anclados en el extremo. La longitud libre de un '
             'anclaje pretensado no transmite fuerza al terreno; su placa sí. '
             'Activado, la fuerza actúa sobre la dovela que está bajo la '
-            'cabeza, y no sobre aquella en la que la superficie de '
-            'deslizamiento corta el soporte; su magnitud, su dirección y su '
-            'línea de acción no cambian.',
+            'cabeza, y no sobre aquella en la que la superficie de rotura '
+            'corta el soporte; su magnitud, su dirección y su línea de acción '
+            'no cambian.',
         'Ordinary / Fellenius':
             'Ordinario / Fellenius',
         'Ru Coefficient':

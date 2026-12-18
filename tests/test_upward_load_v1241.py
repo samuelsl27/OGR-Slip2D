@@ -119,11 +119,17 @@ class TestAnUpwardLoadTakesWeightOff:
         names = sorted(method_registry())
         # v0.1.464 (D357): ten with Sarma's method; the test's name keeps
         # the count it was written with
-        assert len(names) == 10, names
+        # v0.1.586 (D501): eleven with Janbu Generalized
+        assert len(names) == 11, names
         for name in names:
-            m = get_method(name)(tolerance=1e-10)
+            # v0.1.586 (D501): the outer iteration of Janbu Generalized
+            # converges linearly, and 1e-10 is beyond its iterations; 1e-8
+            # is reached (163 passes), and the identity is bit for bit at
+            # either tolerance
+            tol = 1e-8 if name == "janbu_generalized" else 1e-10
+            m = get_method(name)(tolerance=tol)
             fa = m.compute_fos(p, c, up)
-            fb = get_method(name)(tolerance=1e-10).compute_fos(p, c, reduced)
+            fb = get_method(name)(tolerance=tol).compute_fos(p, c, reduced)
             assert fa.is_valid and fb.is_valid, name
             assert _close(fa.fos, fb.fos), (name, fa.fos, fb.fos)
 

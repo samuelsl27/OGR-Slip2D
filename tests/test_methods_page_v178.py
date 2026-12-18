@@ -103,11 +103,9 @@ class TestTheMethodsPageAsksTheRegistry:
                 f"{m.value} is implemented; no 'not implemented' tooltip")
 
     #: Declared by the core and not yet in the engine, on purpose and named.
-    #: OGR-Core 0.2.32 declares Janbu's generalized procedure (D501 of the
-    #: bank) before this program implements it: until then its box is grey
-    #: with its tooltip. The entry goes when the method is registered, with
-    #: the pin to 0.2.32.
-    _PENDING = frozenset({"janbu_generalized"})
+    #: Empty since v0.1.586, when Janbu's generalized procedure (D501), which
+    #: OGR-Core 0.2.32 declared first, was registered.
+    _PENDING: frozenset = frozenset()
 
     def test_nothing_in_the_enum_is_unimplemented_any_more(self):
         """The state of the gap itself, named. Every method declared is

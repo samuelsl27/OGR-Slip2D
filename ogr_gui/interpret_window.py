@@ -1561,6 +1561,7 @@ class InterpretWindow(QMainWindow):
     _THRUST_METHODS = frozenset({
         "spencer", "gle_morgenstern_price", "lowe_karafiath",
         "corps_engineers_1", "corps_engineers_2",
+        "janbu_generalized",                # v0.1.586 (D501)
     })
 
     def _refresh_algorithm_label(self) -> None:

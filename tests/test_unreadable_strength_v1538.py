@@ -126,7 +126,8 @@ def _solve(mid, kind):
 def _ten():
     from ogr_slip2d.methods.base import method_registry
     ids = sorted(method_registry())
-    assert len(ids) == 10 and "sarma" in ids, ids
+    # v0.1.586 (D501): eleven with Janbu Generalized
+    assert len(ids) == 11 and "sarma" in ids, ids
     return ids
 
 

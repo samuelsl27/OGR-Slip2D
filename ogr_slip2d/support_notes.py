@@ -59,6 +59,9 @@ MOMENT_METHODS = frozenset((
 FORCE_METHODS = frozenset((
     "janbu_simplified", "janbu_corrected", "corps_engineers_1",
     "corps_engineers_2", "lowe_karafiath",
+    # v0.1.586 (D501) -- its moments are those of the line of thrust, with
+    # no couple of a load in them
+    "janbu_generalized",
 ))
 
 

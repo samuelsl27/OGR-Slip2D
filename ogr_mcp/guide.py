@@ -206,8 +206,9 @@ water surface when use_sat_unit_weight is true.
 * failure_direction: 'left_to_right' when the slope goes down to the right
   (crest on the left), 'right_to_left' otherwise. A wrong value produces a
   warning in project_validate.
-* methods: bishop_simplified, janbu_simplified, janbu_corrected, spencer,
-  gle_morgenstern_price, ordinary_fellenius, lowe_karafiath,
+* methods: bishop_simplified, janbu_simplified, janbu_corrected,
+  janbu_generalized (line of thrust: advanced.janbu_gps_thrust_ratio),
+  spencer, gle_morgenstern_price, ordinary_fellenius, lowe_karafiath,
   corps_engineers_1, corps_engineers_2, sarma (non-vertical slices: its own
   settings in the 'sarma' section; not computed under a rapid drawdown or
   the excess pore pressure of loading; no supports).

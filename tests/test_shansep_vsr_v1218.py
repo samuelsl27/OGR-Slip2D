@@ -125,7 +125,8 @@ def _nine():
     ids = sorted(method_registry())
     # v0.1.464 (D357): ten with Sarma's method; the test's name keeps
     # the count it was written with
-    assert len(ids) == 10, ids
+    # v0.1.586 (D501): eleven with Janbu Generalized
+    assert len(ids) == 11, ids
     return ids
 
 

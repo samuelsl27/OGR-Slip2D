@@ -278,7 +278,8 @@ class TestIdentities:
         mids = sorted(method_registry())
         # v0.1.464 (D357): ten with Sarma's method; the test's name keeps
         # the count it was written with
-        assert len(mids) == 10
+        # v0.1.586 (D501): eleven with Janbu Generalized
+        assert len(mids) == 11
         for mid in mids:
             ra, rb = _result(al, mid), _result(sn, mid)
             # Sarma's faces refuse these models: see tests/_sarma_registry.py

@@ -128,6 +128,10 @@ REASON_UNREADABLE_STRENGTH = "unreadable_strength"
 #: v0.1.582 (D555) -- a solved surface that slides against the declared
 #: Failure Direction, discarded by the search (the reference's -107).
 REASON_AGAINST_FAILURE_DIRECTION = "against_failure_direction"
+#: v0.1.586 (D501) -- Janbu's generalized procedure: the interslice shear
+#: of its line of thrust, and with it the factor of safety, did not settle
+#: within the maximum number of outer iterations.
+REASON_THRUST_LINE_NOT_CONVERGED = "thrust_line_not_converged"
 
 #: Every reason a method may give. A membership test against this set is
 #: what keeps the next reason from being born as a loose string.
@@ -151,6 +155,7 @@ ALL_REASONS = frozenset({
     REASON_ENVELOPE_NOT_CONVERGED,
     REASON_UNREADABLE_STRENGTH,
     REASON_AGAINST_FAILURE_DIRECTION,
+    REASON_THRUST_LINE_NOT_CONVERGED,
 })
 
 # v0.1.192 (D177) — the machine-readable half of ``admissibility_note``,

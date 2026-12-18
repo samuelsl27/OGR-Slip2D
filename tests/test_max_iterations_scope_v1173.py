@@ -99,7 +99,10 @@ _REPO = Path(__file__).resolve().parent.parent
 #: which group it belongs to turns this file red.
 FIXED_POINT_ON_F = ("bishop_simplified", "janbu_simplified",
                     "janbu_corrected", "corps_engineers_1",
-                    "corps_engineers_2", "lowe_karafiath")
+                    "corps_engineers_2", "lowe_karafiath",
+                    # v0.1.586 (D501): the outer iteration of its line of
+                    # thrust too, with a floor of its own
+                    "janbu_generalized")
 LAMBDA_SEARCH = ("spencer", "gle_morgenstern_price")
 NO_ITERATION = ("ordinary_fellenius",)
 #: v0.1.464 (D357): a fourth group, the methods whose iterations have
@@ -113,7 +116,7 @@ OWN_ITERATION_SETTINGS = ("sarma",)
 #: The three of FIXED_POINT_ON_F that raise a small value to a floor of
 #: their own, which is why the shipped default does not reach them.
 HAVE_THEIR_OWN_FLOOR = ("corps_engineers_1", "corps_engineers_2",
-                        "lowe_karafiath")
+                        "lowe_karafiath", "janbu_generalized")
 
 #: A fragment of the note, chosen so it cannot match any other warning.
 NOTE_MARK = "Maximum iterations is set to"

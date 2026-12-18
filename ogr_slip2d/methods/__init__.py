@@ -7,6 +7,7 @@ from .base import LEMMethod, LEMResult, get_method, method_registry, register_me
 from .bishop import BishopSimplified
 from .gle import GLEMorgensternPrice, constant, half_sine, trapezoidal
 from .janbu import JanbuCorrected, JanbuSimplified
+from .janbu_generalized import JanbuGeneralized  # v0.1.586 (D501)
 from .lowe_karafiath import LoweKarafiath
 from .modified_swedish import (
     CorpsOfEngineers1,
@@ -23,6 +24,7 @@ __all__ = [
     "BishopSimplified",
     "JanbuSimplified",
     "JanbuCorrected",
+    "JanbuGeneralized",
     "OrdinaryFellenius",
     "Spencer",
     "SarmaNonVertical",

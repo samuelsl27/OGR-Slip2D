@@ -87,7 +87,10 @@ _INTERSLICE_METHODS = ("gle_morgenstern_price",)
 # force?" is a question at all. Spencer and GLE solve for the inclination
 # and are insensitive to the split; Bishop and Janbu assume it horizontal.
 _PRESCRIBED_THETA_METHODS = (
-    "lowe_karafiath", "corps_engineers_1", "corps_engineers_2")
+    "lowe_karafiath", "corps_engineers_1", "corps_engineers_2",
+    # v0.1.586 (D501) -- its recursion is the family's: whether E is the
+    # effective or the total interslice force is a question for it too
+    "janbu_generalized")
 
 # v0.1.174 — the methods whose iteration on the factor of safety passes
 # through the Aitken extrapolator, and so are the only ones the Steffensen
@@ -2075,6 +2078,11 @@ def build_method(project, method_id: str, num_slices: Optional[int] = None):
         # 0.2.32); the core's rule refuses an unknown one before this.
         kwargs["pore_force"] = getattr(
             s.advanced, "ordinary_pore_force", "turnbull_hvorslev")
+    if method_id == "janbu_generalized":
+        # v0.1.586 (D501) -- the line of thrust (OGR-Core 0.2.32); the
+        # core's rule refuses one outside (0, 1) before this.
+        kwargs["thrust_ratio"] = getattr(
+            s.advanced, "janbu_gps_thrust_ratio", 1.0 / 3.0)
     if method_id == "corps_engineers_1":
         # v0.1.584 (D544) -- the user angle of the side forces, or None for
         # the chord (OGR-Core 0.2.32).

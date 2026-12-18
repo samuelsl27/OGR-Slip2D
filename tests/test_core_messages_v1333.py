@@ -198,6 +198,13 @@ def _samples() -> dict:
         m.AGAINST_FAILURE_DIRECTION: (
             {}, "The surface slides against the declared Failure Direction: "
                 "its driving moment or force is negative in that direction"),
+        # v0.1.586 (D501) -- new, so the sentence is the one it was born with
+        m.THRUST_LINE_NOT_CONVERGED: (
+            {"method": "Janbu Generalized", "change": 0.0123,
+             "iterations": 75},
+            "Janbu Generalized: the interslice shear of the line of thrust "
+            "did not settle; the factor of safety still changed by 0.0123 "
+            "after 75 iterations"),
         m.SCREEN_TENSILE_STRESS: (
             {"count": 3}, f"tensile stress on {3} slice base(s) "
                           f"(error -120)"),

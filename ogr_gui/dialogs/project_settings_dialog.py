@@ -343,6 +343,7 @@ class _MethodsPage(QWidget):
         LEM.LOWE_KARAFIATH.value,
         LEM.CORPS_OF_ENGINEERS_1.value,
         LEM.CORPS_OF_ENGINEERS_2.value,
+        LEM.JANBU_GENERALIZED.value,        # v0.1.586 (D501)
     )
 
     def __init__(self, s: ProjectSettings) -> None:
@@ -417,7 +418,11 @@ class _MethodsPage(QWidget):
             # v0.1.464 (D357) -- a sentence of its own, so the one above
             # keeps its translation
             + "\n" + tr("Sarma (non-vertical slices): nothing; it has its own "
-                        "iterations, in its group below."))
+                        "iterations, in its group below.")
+            # v0.1.586 (D501)
+            + "\n" + tr("Janbu Generalized: the iterations of its line of "
+                        "thrust, at least 50; each one solves the force "
+                        "balance as Lowe-Karafiath does."))
         form.addRow(tr("Number of slices:"), self.spn_slices)
         form.addRow(tr("Tolerance:"), self.dsp_tol)
         form.addRow(tr("Maximum iterations (scope differs by method):"),
@@ -476,8 +481,8 @@ class _MethodsPage(QWidget):
             "convention the published values of these methods are in. "
             "Choose Effective for a slope with water standing over it, "
             "where the total-force assumption makes the factor of safety "
-            "depend on the depth of the water. Read by Lowe-Karafiath and "
-            "Corps of Engineers #1 and #2."))
+            "depend on the depth of the water. Read by Lowe-Karafiath, "
+            "Corps of Engineers #1 and #2 and Janbu Generalized."))
         form.addRow(tr("Interslice forces:"), self.cbo_zf)
         self._p11d_rows(form, s)
         root.addWidget(conv)
@@ -1840,7 +1845,11 @@ class _AdvancedPage(QWidget):
             # v0.1.464 (D357) -- a sentence of its own
             + "\n\n" + tr("Sarma (non-vertical slices): no. It brackets the "
                           "factor of safety and closes on it by Brent's "
-                          "method, which has no iteration to extrapolate."))
+                          "method, which has no iteration to extrapolate.")
+            # v0.1.586 (D501)
+            + "\n" + tr("Janbu Generalized: no. Each pass of its line of "
+                        "thrust solves the force balance as Lowe-Karafiath "
+                        "does."))
         form.addRow("", self.chk_steffensen)
 
         # v0.1.97 — parallel search. Two controls and not one, because

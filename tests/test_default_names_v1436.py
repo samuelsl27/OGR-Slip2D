@@ -565,9 +565,14 @@ def _agent() -> dict:
         j("type_set_2", call(ws, "support_type_set", project_id=pid,
                              type_class="user_defined"))
         proj = ws.get(pid).project
-        j("support_set", call(ws, "support_set", project_id=pid,
-                              support_type=proj.support_types[0].id,
-                              head=[30, 20], tail=[20, 15]))
+        placed = call(ws, "support_set", project_id=pid,
+                      support_type=proj.support_types[0].id,
+                      head=[30, 20], tail=[20, 15])
+        # v0.1.584 (D500): the answer carries a field the 0.1.435 answer had
+        # not, ``force_at_head`` (False here); a field and not a text, so it
+        # is taken out before the comparison with that tree's words.
+        assert placed["support"].pop("force_at_head") is False
+        j("support_set", placed)
         j("record_set", call(ws, "seismic_record_set", project_id=pid,
                              text="0 0.1\n0.02 0.2\n0.04 0.0\n"))
         j("load_dist", call(ws, "load_set", project_id=pid,

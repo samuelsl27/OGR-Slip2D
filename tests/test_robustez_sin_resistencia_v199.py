@@ -168,7 +168,8 @@ class TestEveryMethodAgrees:
         ids = _all_method_ids()
         # v0.1.464 (D357): ten with Sarma's method; the test's name keeps
         # the count it was written with
-        assert len(ids) == 10, ids          # a new method must join this test
+        # v0.1.586 (D501): eleven with Janbu Generalized
+        assert len(ids) == 11, ids          # a new method must join this test
         for method_id in ids:
             res = _evaluate(project, method_id)
             assert res is not None, method_id

@@ -157,7 +157,8 @@ class TestTheAnalysisTakesTheMaterial:
         b = _evaluate(_asf_project(), mids)
         # v0.1.464 (D357): ten with Sarma's method; the test's name keeps
         # the count it was written with
-        assert len(mids) == 10, mids
+        # v0.1.586 (D501): eleven with Janbu Generalized
+        assert len(mids) == 11, mids
         for mid in mids:
             assert a[mid] is not None and b[mid] is not None, (mid, a, b)
             if isinstance(a[mid], str) or isinstance(b[mid], str):

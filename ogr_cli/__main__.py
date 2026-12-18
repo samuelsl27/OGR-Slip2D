@@ -87,6 +87,9 @@ METHOD_ALIASES = {
     "gle": "gle_morgenstern_price",
     "morgenstern_price": "gle_morgenstern_price",
     "lowe": "lowe_karafiath",
+    # v0.1.586 (D501)
+    "janbu_gps": "janbu_generalized",
+    "gps": "janbu_generalized",
     "corps1": "corps_engineers_1",
     "corps2": "corps_engineers_2",
     "coe1": "corps_engineers_1",

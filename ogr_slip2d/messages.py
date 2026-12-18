@@ -39,6 +39,8 @@ UNREADABLE_STRENGTH = "lem.unreadable_strength"
 # v0.1.582 (D555): the surface slides against the declared Failure
 # Direction (``failure_direction.AGAINST_DIRECTION_INVALID``)
 AGAINST_FAILURE_DIRECTION = "lem.against_failure_direction"
+#: v0.1.586 (D501)
+THRUST_LINE_NOT_CONVERGED = "lem.thrust_line_not_converged"
 # -- Bishop, Janbu and the Ordinary Method -----------------------------
 M_ALPHA_COLLAPSED = "lem.m_alpha_collapsed"
 N_ALPHA_COLLAPSED = "lem.n_alpha_collapsed"
@@ -117,6 +119,11 @@ for _spec in (
     MessageSpec(AGAINST_FAILURE_DIRECTION,
                 "The surface slides against the declared Failure Direction: "
                 "its driving moment or force is negative in that direction"),
+    MessageSpec(THRUST_LINE_NOT_CONVERGED,
+                "{method}: the interslice shear of the line of thrust did "
+                "not settle; the factor of safety still changed by "
+                "{change:.3g} after {iterations} iterations",
+                group_by=_LAMBDA, kinds=_NAME),
     MessageSpec(UNREADABLE_STRENGTH,
                 "The strength of material '{material}' ({model}) cannot be "
                 "read on the base of slices {slices}: at an effective normal "

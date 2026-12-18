@@ -838,14 +838,7 @@ class TestEveryIdentifierHasItsLabel:
         from ogr_gui.labels import METHOD_NAMES
         from ogr_slip2d.methods import method_registry
         reg = method_registry()
-        # OGR-Core 0.2.32 (D501): the core declares Janbu's generalized
-        # procedure before the engine has it; the page offers it greyed out
-        # (``test_methods_page_v178._PENDING``). Its engine class will have
-        # to say this same name. The exception goes with the pin to 0.2.32.
-        pending = {"janbu_generalized"}
-        assert set(METHOD_NAMES) - set(reg) <= pending
-        named = {k: v for k, v in METHOD_NAMES.items() if k in reg}
-        assert {k: reg[k].DISPLAY_NAME for k in named} == named
+        assert {k: reg[k].DISPLAY_NAME for k in METHOD_NAMES} == METHOD_NAMES
 
 
 def _menu_texts(open_menu):

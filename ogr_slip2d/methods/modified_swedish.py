@@ -336,6 +336,20 @@ class PrescribedInclinationMethod(LEMMethod):
         # v0.1.584 (D544) -- see ``compute_fos``; +1 until a surface is
         # solved (the mass moving towards -x).
         self._slide_sign = 1.0
+        # v0.1.586 (D501) -- the marching context that solved the last
+        # surface, ``(fos, ctx)``, kept by ``_force_balance`` for a subclass
+        # that reads the interslice forces of its own solution (Janbu's
+        # generalized procedure).
+        self._solved_ctx = None
+
+    # ------------------------------------------------------------------
+    def _known_vertical_loads(self, n: int):
+        """Known UPWARD forces on each of the ``n`` slices besides their
+        loads and supports, or None. None here, which leaves the family bit
+        for bit; Janbu's generalized procedure gives the net vertical
+        interslice force of each slice, X_left - X_right (v0.1.586, D501).
+        Vertical, so the mirror of the march (in x) does not touch them."""
+        return None
 
     # ------------------------------------------------------------------
     def _theta_angles(self, slices: Slices) -> list[float]:
@@ -952,6 +966,10 @@ class PrescribedInclinationMethod(LEMMethod):
             ]
             v_sup = [(sup.nf_v[i] if has_sup else 0.0)
                      for i in range(len(slist))]
+            # v0.1.586 (D501) -- see ``_known_vertical_loads``
+            known = self._known_vertical_loads(len(slist))
+            if known is not None:
+                v_sup = [v_sup[i] + known[i] for i in range(len(slist))]
             # ACTIVE at face value, PASSIVE divided by the factor of safety.
             # The two are the reference's Eqn. 2 and Eqn. 4: ``F = R/(D − T)``
             # is ``D − T = R/F``, and ``F = (R+T)/D`` is ``D = R/F + T/F``,
@@ -982,7 +1000,7 @@ class PrescribedInclinationMethod(LEMMethod):
             # Track a global fallback (smallest |residual|).
             F_b, r_b = min(samples, key=lambda t: abs(t[1]))
             if best_fallback is None or abs(r_b) < best_fallback[0]:
-                best_fallback = (abs(r_b), F_b, ctx)
+                best_fallback = (abs(r_b), F_b, ctx, orient)
 
             bracket = None
             for i in range(len(samples) - 1):
@@ -1014,10 +1032,13 @@ class PrescribedInclinationMethod(LEMMethod):
                     F_hi, r_hi = F_mid, r_mid
                 else:
                     F_lo, r_lo = F_mid, r_mid
+            self._solved_ctx = (F_mid, ctx, orient)    # v0.1.586 (D501)
             return F_mid, converged, total_iters, ctx
 
         # No bracket in either orientation — return nearest-residual F.
         if best_fallback is not None:
+            self._solved_ctx = (best_fallback[1], best_fallback[2],
+                                best_fallback[3])
             return best_fallback[1], False, total_iters, best_fallback[2]
         return math.nan, False, total_iters, None
 
