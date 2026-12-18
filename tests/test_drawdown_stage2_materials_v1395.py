@@ -252,18 +252,29 @@ class TestADrawdownIsV0_1_394s:
     """Invariant 1."""
 
     def _compare(self, p):
+        # v0.1.583 (D544) -- v0.1.394 weighed stage 2 at the drawn-down
+        # level; the stage-2 weights at the initial level are a later,
+        # deliberate change of the numbers, so the refactor is compared
+        # with that switch off (and put back: the runner has no teardown).
+        from ogr_slip2d import rapid_drawdown as rd
         from ogr_slip2d.methods.bishop import BishopSimplified
         from ogr_slip2d.rapid_drawdown import rapid_drawdown_fos
         old_fos, _old_us = _old()
         passes = []
-        for procedure in ("duncan_wright", "corps_2", "lowe_karafiath"):
-            for c in _circles():
-                new = rapid_drawdown_fos(p, c, BishopSimplified(),
-                                         num_slices=25, procedure=procedure)
-                old = old_fos(p, c, BishopSimplified(), num_slices=25,
-                              procedure=procedure)
-                assert _drawdown_fields(new) == _drawdown_fields(old)
-                passes.append(new.n_cap_passes)
+        saved = rd.STAGE2_SATURATED_WEIGHTS
+        rd.STAGE2_SATURATED_WEIGHTS = False
+        try:
+            for procedure in ("duncan_wright", "corps_2", "lowe_karafiath"):
+                for c in _circles():
+                    new = rapid_drawdown_fos(p, c, BishopSimplified(),
+                                             num_slices=25,
+                                             procedure=procedure)
+                    old = old_fos(p, c, BishopSimplified(), num_slices=25,
+                                  procedure=procedure)
+                    assert _drawdown_fields(new) == _drawdown_fields(old)
+                    passes.append(new.n_cap_passes)
+        finally:
+            rd.STAGE2_SATURATED_WEIGHTS = saved
         return passes
 
     def test_three_procedures_two_circles(self):

@@ -617,6 +617,54 @@ _NEW_MATERIAL_ID = next(f.default_factory for f in fields(Material)
                         if f.name == "id")
 
 
+#: v0.1.583 (D544) -- after a rapid drawdown the soil between the two
+#: levels is still SATURATED: the drawdown is rapid precisely because it
+#: leaves the soil no time to drain, and it does not dry it either. So the
+#: slices weigh, in stage 2 and in the drained cap, what they weighed at the
+#: full reservoir. USACE EM 1110-2-1902 (2003), Appendix G, step 3(a) of the
+#: Corps' worked example (p. G-13): "the slice weight is calculated using
+#: the total unit weights after drawdown. In this example, the soil is
+#: assumed to be saturated before and after drawdown. Thus the total unit
+#: weights and the weights of the slices are the same as for the first
+#: stage." The reference does exactly that: the slice weights of its final
+#: stage are, slice by slice, OGR's stage-1 weights (bank 099_1 and 099_3,
+#: ``_auditoria/P11d/d544_dovelas.log``). Until v0.1.582 stage 2 sliced the
+#: drawn-down project, whose water table had moved down, and weighed the
+#: soil between the levels with its natural unit weight: 4.5 and 4.9 %
+#: lighter there. The pore pressures, the ponded load and the mandatory cuts
+#: are still those of the drawn-down level; only the weight is the initial
+#: one. Measured on the reference's circles: see the changelog of v0.1.583.
+#: A module switch, read at call time.
+STAGE2_SATURATED_WEIGHTS = True
+
+
+def _weights_at_initial_level(p1, p2, slices) -> None:
+    """Give the drawn-down ``slices`` the weight their columns have at the
+    INITIAL level (``p1``), in place: the column of each slice is weighed
+    with both water tables (``_column_weight``, the slicer's own) and the
+    difference added to ``weight`` and ``soil_weight``. Surcharges and line
+    loads, already in ``weight``, do not depend on the level."""
+    from ogr_core.loads.overburden import _column_weight
+    from .slicer import _ground_surface_from_external, _mean_polyline_y
+
+    ext = p2.external_boundary()
+    ground = _ground_surface_from_external(ext) if ext is not None else None
+    for s in slices.slices:
+        xl, xr = s.base_x_left, s.base_x_right
+        dx = xr - xl
+        if dx <= 0.0:
+            continue
+        top = _mean_polyline_y(ground, xl, xr) if ground is not None else None
+        if top is None:
+            top = s.top_y_mid
+        w1, _ = _column_weight(p1, s.x_centre, s.base_y_mid, top, dx)
+        w2, _ = _column_weight(p2, s.x_centre, s.base_y_mid, top, dx)
+        d = w1 - w2
+        if d:
+            s.weight += d
+            if s.soil_weight is not None:
+                s.soil_weight += d
+
 def _undrained_slices(slices, tau_by_index: dict):
     """Copy of the slices with the undrained ones in total stresses.
 
@@ -859,6 +907,9 @@ def rapid_drawdown_fos(
                         base_on_contact="above")   # as stage 1 (D447)
     if sl2 is None:
         raise _refusal(msg.DRAWDOWN_UNSLICEABLE_DRAWN_DOWN)
+    if STAGE2_SATURATED_WEIGHTS:
+        # v0.1.583 (D544) -- still saturated: see the switch.
+        _weights_at_initial_level(p1, p2, sl2)
 
     tau_by_index: dict = {}
     # v0.1.395 (V16 of the compute audit) -- the c', phi' of each undrained
