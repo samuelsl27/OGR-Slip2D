@@ -52,6 +52,10 @@ ERROR_LEAVES_EXTERNAL = -103
 #: cuts the ground nowhere is refused before as ``misses_ground``. Counted on
 #: the result (``SearchResult.outside_slope_limits``).
 ERROR_SLOPE_LIMITS = -113
+#: v0.1.582 (D555) -- a surface that slides against the declared Failure
+#: Direction: the reference's -107 («the total driving moment or driving
+#: force is negative in the declared direction»).
+ERROR_AGAINST_DIRECTION = -107
 ERROR_OTHER = -101
 #: v0.1.495 (D434) — a circle of a grid centre with no valid radius, which
 #: the grid emits so that its population stays (nx+1)(ny+1)(rinc+1): the
@@ -68,6 +72,8 @@ ERROR_CODES = {
                            "slicing, so no surface carries it)",
     ERROR_SLOPE_LIMITS: "an end daylights outside the Slope Limits (counted "
                         "before slicing, so no surface carries it)",
+    ERROR_AGAINST_DIRECTION: "the surface slides against the declared "
+                             "Failure Direction",
     ERROR_OTHER: "any other rejection",
     ERROR_NO_SURFACE: "a circle of a grid centre with no valid radius: no "
                       "valid slip surface is generated there (counted "
@@ -98,7 +104,8 @@ def error_code(res) -> Optional[int]:
     too, and not -111: nothing failed to converge, there was nothing to
     iterate on.
     """
-    from .methods.base import (REASON_UNREADABLE_STRENGTH, SCREEN_ERROR,
+    from .methods.base import (REASON_AGAINST_FAILURE_DIRECTION,
+                               REASON_UNREADABLE_STRENGTH, SCREEN_ERROR,
                                SCREEN_M_ALPHA, SCREEN_TENSILE_STRESS)
 
     if res.is_valid and getattr(res, "admissible", True):
@@ -114,6 +121,8 @@ def error_code(res) -> Optional[int]:
         return ERROR_M_ALPHA
     if getattr(res, "reason", "") == REASON_UNREADABLE_STRENGTH:
         return ERROR_OTHER
+    if getattr(res, "reason", "") == REASON_AGAINST_FAILURE_DIRECTION:
+        return ERROR_AGAINST_DIRECTION
     if not res.converged:
         return ERROR_NOT_CONVERGED
     return ERROR_OTHER

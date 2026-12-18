@@ -351,14 +351,16 @@ _V1346 = [('model.seismic_statistics',
   'the right, but the ground surface is higher on the left (y = 30 at the '
   'left end against y = 10 at the right end). Tension-crack water thrust, '
   'support force direction and the Path Search starting face all read this '
-  'setting.'),
+  'setting, and the surfaces that slide against it are NOT discarded while '
+  'it contradicts the ground.'),
  ('model.failure_direction_l2r',
   {'y_left': 10.0, 'y_right': 30.5},
   'The Failure Direction is set to Left to Right, which puts the crest on '
   'the left, but the ground surface is higher on the right (y = 10 at the '
   'left end against y = 30.5 at the right end). Tension-crack water thrust, '
   'support force direction and the Path Search starting face all read this '
-  'setting.'),
+  'setting, and the surfaces that slide against it are NOT discarded while '
+  'it contradicts the ground.'),
  ('model.weak_layer_no_material',
   {'name': 'ab12cd34'},
   'Weak layer ab12cd34 has no material assigned, so it carries no strength '

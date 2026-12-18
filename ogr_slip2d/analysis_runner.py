@@ -1290,7 +1290,10 @@ def _optimize_notes(s_search) -> list[str]:
 #: gap behaves identically there, so this is a judgement — biased towards
 #: speaking up, since a spurious note costs a glance and a missed
 #: contradiction costs what the nineteen cost.
-_FAILURE_DIRECTION_REL_TOL = 0.01
+#: v0.1.582 (D555) -- the value lives in ``failure_direction`` since the
+#: search asks the same question before discarding a surface against the
+#: declaration; this name is kept for whoever reads the measurement above.
+from .failure_direction import GROUND_END_REL_TOL as _FAILURE_DIRECTION_REL_TOL  # noqa: E402,E501
 
 
 def _failure_direction_note(project) -> list[str]:
@@ -1324,24 +1327,17 @@ def _failure_direction_note(project) -> list[str]:
     Abstains on a tie. A symmetric embankment has no geometric answer,
     and a check that guesses is worse than one that keeps quiet.
     """
-    from ogr_core.geometry import ground_surface
+    # v0.1.582 (D555) -- the test is ``declared_contradicts_ground``, which
+    # the search also asks before it discards a surface that slides against
+    # the declaration: one rule, so the note says exactly when it is not
+    # applied.
+    from .failure_direction import (declared_contradicts_ground,
+                                    ground_end_elevations)
 
-    from .failure_direction import crest_is_on_the_right
-
-    external = project.external_boundary()
-    if external is None:
+    if not declared_contradicts_ground(project):
         return []
-    vertices = list(ground_surface(external).vertices)
-    if len(vertices) < 2:
-        return []
-    y_left, y_right = vertices[0].y, vertices[-1].y
-    relief = max(v.y for v in vertices) - min(v.y for v in vertices)
-    if abs(y_left - y_right) <= _FAILURE_DIRECTION_REL_TOL * relief:
-        return []
-
+    y_left, y_right, _relief = ground_end_elevations(project)
     crest_right = y_right > y_left
-    if crest_right == crest_is_on_the_right(project):
-        return []
 
     # Only reached when the two disagree, so the declaration is whatever
     # the ground is not.

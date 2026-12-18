@@ -125,6 +125,9 @@ REASON_SARMA_REFUSED = "sarma_refused"
 #: read it as rigid rock, (1e12, 0), and Bishop published 2.787e10 as valid.
 #: +inf is still Infinite Strength and never comes here.
 REASON_UNREADABLE_STRENGTH = "unreadable_strength"
+#: v0.1.582 (D555) -- a solved surface that slides against the declared
+#: Failure Direction, discarded by the search (the reference's -107).
+REASON_AGAINST_FAILURE_DIRECTION = "against_failure_direction"
 
 #: Every reason a method may give. A membership test against this set is
 #: what keeps the next reason from being born as a loose string.
@@ -147,6 +150,7 @@ ALL_REASONS = frozenset({
     REASON_UNSLICEABLE_AT_DRAWDOWN,
     REASON_ENVELOPE_NOT_CONVERGED,
     REASON_UNREADABLE_STRENGTH,
+    REASON_AGAINST_FAILURE_DIRECTION,
 })
 
 # v0.1.192 (D177) — the machine-readable half of ``admissibility_note``,

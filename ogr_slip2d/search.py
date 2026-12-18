@@ -1367,9 +1367,36 @@ class BaseSearch(ABC):
                 **msg.failure(msg.ARITHMETIC_FAILURE, error=str(exc)),
                 reason=REASON_NON_PHYSICAL_FOS,
             )
+        self._against_direction(project, res)   # v0.1.582 (D555)
         self._is_admissible(res)     # marks res.admissible in place
         self._solve_ky(project, surface, slices, res)
         return res
+
+    # ------------------------------------------------------------------
+    def _against_direction(self, project: Project, res) -> None:
+        """v0.1.582 (D555) -- a solved surface that slides against the
+        declared Failure Direction is invalid, the reference's -107: see
+        ``failure_direction.AGAINST_DIRECTION_INVALID``. Its factor is kept
+        on the result, beside the sentence that says why it does not count.
+        Here, in the single door, so that no search, Optimize Surfaces or
+        the probabilistic sampler can walk around it. Not where the model's
+        declaration contradicts its own ground (asked once per project):
+        the run's note says so."""
+        from . import failure_direction as fd
+        if (not fd.AGAINST_DIRECTION_INVALID or res is None
+                or not res.is_valid):
+            return
+        cache = self.__dict__.setdefault("_direction_rule_cache", {})
+        key = id(project)
+        applies = cache.get(key)
+        if applies is None:
+            applies = not fd.declared_contradicts_ground(project)
+            cache[key] = applies
+        if not applies or not fd.slides_against_declared(project, res):
+            return
+        from .methods.base import REASON_AGAINST_FAILURE_DIRECTION
+        res.set_error(msg.AGAINST_FAILURE_DIRECTION,
+                      REASON_AGAINST_FAILURE_DIRECTION)
 
     # ------------------------------------------------------------------
     def _solve_ky(self, project, surface, slices, res) -> None:

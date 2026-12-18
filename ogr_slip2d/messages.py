@@ -36,6 +36,9 @@ ARITHMETIC_FAILURE = "lem.arithmetic_failure"
 # v0.1.538 (D235): a model gave tau = NaN or -inf (``methods.base.
 # readable_strength``)
 UNREADABLE_STRENGTH = "lem.unreadable_strength"
+# v0.1.582 (D555): the surface slides against the declared Failure
+# Direction (``failure_direction.AGAINST_DIRECTION_INVALID``)
+AGAINST_FAILURE_DIRECTION = "lem.against_failure_direction"
 # -- Bishop, Janbu and the Ordinary Method -----------------------------
 M_ALPHA_COLLAPSED = "lem.m_alpha_collapsed"
 N_ALPHA_COLLAPSED = "lem.n_alpha_collapsed"
@@ -111,6 +114,9 @@ for _spec in (
                 "method resolved within the maximum number of passes"),
     MessageSpec(NO_SLICES, "No slices"),
     MessageSpec(ARITHMETIC_FAILURE, "Arithmetic failure: {error}"),
+    MessageSpec(AGAINST_FAILURE_DIRECTION,
+                "The surface slides against the declared Failure Direction: "
+                "its driving moment or force is negative in that direction"),
     MessageSpec(UNREADABLE_STRENGTH,
                 "The strength of material '{material}' ({model}) cannot be "
                 "read on the base of slices {slices}: at an effective normal "

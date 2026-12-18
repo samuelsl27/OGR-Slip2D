@@ -119,7 +119,8 @@ _FAILURE_DIRECTION = (
     "{lower}, but the ground surface is higher on the {higher} (y = "
     "{y_left:g} at the left end against y = {y_right:g} at the right end). "
     "Tension-crack water thrust, support force direction and the Path Search "
-    "starting face all read this setting.")
+    "starting face all read this setting, and the surfaces that slide against "
+    "it are NOT discarded while it contradicts the ground.")
 
 # --- weak layers and supports (the helper modules of settings_warnings) -------
 WEAK_LAYER_NO_MATERIAL = "model.weak_layer_no_material"

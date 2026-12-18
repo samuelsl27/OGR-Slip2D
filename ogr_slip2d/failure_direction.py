@@ -25,6 +25,18 @@ lower end of the slope face rather than from this setting — the reference
 is explicit that its surfaces always start at the toe *regardless of the
 failure direction*.
 
+**And what it does since v0.1.582 (D555): it discards a surface that
+slides AGAINST it.** The orientation of each surface is still its own; but
+a surface whose own sense of sliding -- the sign of its driving moment or
+force, ``slide_sign`` -- is opposite to the declared one is invalid, the
+reference's error -107 ("the total driving moment or driving force is
+negative in the declared direction", which its help says happens when the
+failure direction is wrongly specified, or under large loads against the
+expected direction). Except in a model whose declaration contradicts its
+own ground (:func:`declared_contradicts_ground`): there the run already
+says so in a note, and discarding would leave a one-faced slope with no
+surface at all. See ``AGAINST_DIRECTION_INVALID``.
+
 What is left, and what this module exists for, is the handful of places
 where the geometry is genuinely **ambiguous** and something has to break
 the tie. Those places are few on purpose: a setting wired into a decision
@@ -302,3 +314,69 @@ def slope_face(top, project, limits=None) -> tuple:
     while hi < len(top) - 1 and _same_line(top[lo], top[hi], top[hi + 1]):
         hi += 1
     return lo, hi
+
+
+# ======================================================================
+#: v0.1.582 (D555) -- a surface that slides against the declared Failure
+#: Direction is invalid, the reference's -107. Until v0.1.581 the
+#: declaration only broke ties, so a two-faced slope reported the critical
+#: surface of the face the user had not asked about: bank 005 (a dam, the
+#: reference's face on the left) gave 1.670 on the right face, -14 % of the
+#: reference's 1.94753, and 1.977 (+1.5 %) with the rule; 028 ej5, 1.0419
+#: against the published 1.16, and 1.1633 (+0.28 %) with it; 074, symmetric,
+#: the same factor on the face of the published surface. In the reference's
+#: 289 original models of the bank its critical surface NEVER slides against
+#: the declared direction (``_auditoria/P11c/censo_d555.*``). The sense read
+#: is the method's own ``slide_sign`` (the sign of its driving moment or
+#: force, as the reference's code is defined), not the crest end of the
+#: surface. Decided by the owner (2026-12-17 and 2026-12-18), with the
+#: exception of :func:`declared_contradicts_ground`. A module switch, read
+#: at call time, for the A/B.
+AGAINST_DIRECTION_INVALID = True
+
+#: How much the two ends of the ground envelope may differ, relative to the
+#: model's relief, before a declaration can contradict them; the value of
+#: ``analysis_runner._FAILURE_DIRECTION_REL_TOL``, which measured it (a tie
+#: is not a contradiction: a symmetric embankment has no geometric answer).
+GROUND_END_REL_TOL = 0.01
+
+
+def ground_end_elevations(project):
+    """``(y_left, y_right, relief)`` of the upper envelope of the External
+    Boundary, or None when there is none to read."""
+    from ogr_core.geometry import ground_surface
+
+    external = project.external_boundary()
+    if external is None:
+        return None
+    vertices = list(ground_surface(external).vertices)
+    if len(vertices) < 2:
+        return None
+    relief = max(v.y for v in vertices) - min(v.y for v in vertices)
+    return vertices[0].y, vertices[-1].y, relief
+
+
+def declared_contradicts_ground(project) -> bool:
+    """True when the declared Failure Direction puts the crest on the end of
+    the ground that is clearly LOWER (the run's failure-direction note).
+    Compares only the two ends of the ground envelope; a tie within
+    ``GROUND_END_REL_TOL`` of the relief is not a contradiction."""
+    ends = ground_end_elevations(project)
+    if ends is None:
+        return False
+    y_left, y_right, relief = ends
+    if abs(y_left - y_right) <= GROUND_END_REL_TOL * relief:
+        return False
+    return (y_right > y_left) != crest_is_on_the_right(project)
+
+
+def slides_against_declared(project, result) -> bool:
+    """True when ``result`` slides against the declared Failure Direction:
+    its ``slide_sign`` (+1 is a mass moving towards -x) is the opposite of
+    the declared sense. False when the result carries no sense."""
+    det = getattr(result, "details", None) or {}
+    sign = det.get("slide_sign")
+    if sign is None or sign == 0:
+        return False
+    moves_left = float(sign) > 0.0
+    return moves_left == is_left_to_right(project)

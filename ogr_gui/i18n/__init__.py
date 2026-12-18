@@ -4302,6 +4302,11 @@ _DICTS: dict[str, dict[str, str]] = {
             "dentro del número máximo de pasadas",
         "No slices":
             "Sin dovelas",
+        "The surface slides against the declared Failure Direction: its "
+        "driving moment or force is negative in that direction":
+            "La superficie desliza en contra de la dirección de rotura "
+            "declarada: su momento o su fuerza motriz es negativo en esa "
+            "dirección",
         "Arithmetic failure: {error}":
             "Fallo aritmético: {error}",
         # v0.1.538 (D235) -- a strength model gave tau = NaN or -inf: the
@@ -4973,24 +4978,32 @@ _DICTS: dict[str, dict[str, str]] = {
         'on the left, but the ground surface is higher on the right (y = '
         '{y_left:g} at the left end against y = {y_right:g} at the right '
         'end). Tension-crack water thrust, support force direction and the '
-        'Path Search starting face all read this setting.':
+        'Path Search starting face all read this setting, and the surfaces '
+        'that slide against it are NOT discarded while it contradicts the '
+        'ground.':
             'La dirección de rotura es de izquierda a derecha, lo que pone '
             'la coronación a la izquierda, pero el terreno está más alto a '
             'la derecha (y = {y_left:g} en el extremo izquierdo frente a y = '
             '{y_right:g} en el derecho). El empuje del agua en la grieta de '
             'tracción, el sentido de la fuerza de los soportes y la cara de '
-            'partida de la búsqueda por caminos leen este ajuste.',
+            'partida de la búsqueda por caminos leen este ajuste, y mientras '
+            'contradiga al terreno NO se descartan las superficies que '
+            'deslizan en contra de él.',
         'The Failure Direction is set to Right to Left, which puts the crest '
         'on the right, but the ground surface is higher on the left (y = '
         '{y_left:g} at the left end against y = {y_right:g} at the right '
         'end). Tension-crack water thrust, support force direction and the '
-        'Path Search starting face all read this setting.':
+        'Path Search starting face all read this setting, and the surfaces '
+        'that slide against it are NOT discarded while it contradicts the '
+        'ground.':
             'La dirección de rotura es de derecha a izquierda, lo que pone '
             'la coronación a la derecha, pero el terreno está más alto a la '
             'izquierda (y = {y_left:g} en el extremo izquierdo frente a y = '
             '{y_right:g} en el derecho). El empuje del agua en la grieta de '
             'tracción, el sentido de la fuerza de los soportes y la cara de '
-            'partida de la búsqueda por caminos leen este ajuste.',
+            'partida de la búsqueda por caminos leen este ajuste, y mientras '
+            'contradiga al terreno NO se descartan las superficies que '
+            'deslizan en contra de él.',
         'This search steers from one candidate surface to the next, so a '
         'focus object narrows the path it walks as well as the answer it '
         'returns. A narrow focus can leave it with NO surface at all even '

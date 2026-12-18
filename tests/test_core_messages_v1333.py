@@ -194,6 +194,10 @@ def _samples() -> dict:
             "The strength of material 'Lens' (power_curve) cannot be read "
             "on the base of slices 7–13: at an effective normal stress of "
             "25.4321 kPa its model gives a shear strength of nan"),
+        # v0.1.582 (D555) -- new, so the sentence is the one it was born with
+        m.AGAINST_FAILURE_DIRECTION: (
+            {}, "The surface slides against the declared Failure Direction: "
+                "its driving moment or force is negative in that direction"),
         m.SCREEN_TENSILE_STRESS: (
             {"count": 3}, f"tensile stress on {3} slice base(s) "
                           f"(error -120)"),
