@@ -700,6 +700,7 @@ class SurfaceOptionsDialog(QDialog):
                 self._pso_max_n_cb.setChecked(defaults.pso_max_minima is not None)
                 self._pso_max_fs_cb.setChecked(
                     defaults.pso_max_minima_fos is not None)
+                self._pso_convex.setChecked(bool(defaults.pso_convex_only))
                 self._sync_optimize_boxes(_optimize_default_for(m))
             elif m == SM.PATH_SEARCH:
                 self._p_num.setValue(int(defaults.path_num_surfaces))
@@ -1105,6 +1106,18 @@ class SurfaceOptionsDialog(QDialog):
         self._pso_max_n_cb.toggled.connect(lambda _on: _sync_caps())
         self._pso_max_fs_cb.toggled.connect(lambda _on: _sync_caps())
         _sync_caps()
+        # v0.1.579 (D495, OGR-Core 0.2.31): the particles are circles, so
+        # what the box limits is the optimisation of the swarm's surfaces
+        # (``analysis_runner.build_search``), and the tooltip says so
+        self._pso_convex = QCheckBox(tr("Convex Surfaces Only"))
+        self._pso_convex.setChecked(bool(getattr(s, "pso_convex_only", False)))
+        self._pso_convex.setToolTip(tr(
+            "The particles are circles, which are always convex. With this "
+            "box, and 'Use checks for depth, elevation, concave surface' "
+            "ticked in the optimisation settings, the optimisation of the "
+            "swarm's surfaces may not create a concave vertex, even with a "
+            "Maximum Concave Angle ticked."))
+        f.addRow("", self._pso_convex)
         self._pso_optimize, pso_row = self._optimize_row(s)
         f.addRow("", pso_row)
         return w
@@ -1403,6 +1416,7 @@ class SurfaceOptionsDialog(QDialog):
                             if self._pso_max_n_cb.isChecked() else None)
         s.pso_max_minima_fos = (float(self._pso_max_fs.value())
                                 if self._pso_max_fs_cb.isChecked() else None)
+        s.pso_convex_only = self._pso_convex.isChecked()
 
         # ----- Path Search -----
         s.path_num_surfaces = int(self._p_num.value())

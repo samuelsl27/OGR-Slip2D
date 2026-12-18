@@ -298,6 +298,15 @@ def check_analysis_settings(project) -> list[str]:
         if _cap is not None:
             problems.append(_cap.message)
 
+    # v0.1.579 (D546) -- the height of the water in the tension crack over
+    # its own boundary (OGR-Core v0.2.31): finite and at least 0. The core's
+    # rule, which the API asks too and whose range the dialog keeps. Asked
+    # always, as the core's rule reads the height whatever the mode.
+    from ogr_core.project.rules import tension_crack_height_refusal
+    _tc_height = tension_crack_height_refusal(project.tension_crack_properties)
+    if _tc_height is not None:
+        problems.append(_tc_height.message)
+
     # v0.1.543 (D473) -- a minimum λ below the floor of the calibrated grid
     # (``MIN_LAMBDA_FLOOR``, -1.5) gave exactly what the floor gives: the λ
     # search of Spencer and GLE never went lower. The core's rule, which the
@@ -2357,6 +2366,20 @@ def build_search(project, method_id: str, progress_cb: Optional[Callable] = None
 
     if search_method == "particle_swarm":
         from .particle_swarm import ParticleSwarmSearch
+        # v0.1.579 (D495, OGR-Core 0.2.31) -- «convex surfaces only». The
+        # reference's box discards the non-convex surfaces a search GENERATES
+        # (its Block Search help, which the others refer to), and the
+        # optimisation takes it with «Use checks for depth, elevation, concave
+        # surfaces» on (its Optimize Surfaces help). The particles here are
+        # circles, convex by construction, so what the box can limit is the
+        # optimisation of the swarm's surfaces, with the checks on
+        # (``OptimizeSettings.convex_only``). Owner's decision, 2026-12-18.
+        pso_opt = _optimize_kw()
+        if (getattr(s_search, "pso_convex_only", False)
+                and pso_opt.get("optimize") is not None):
+            import dataclasses
+            pso_opt["optimize"] = dataclasses.replace(
+                pso_opt["optimize"], convex_only=True)
         return ParticleSwarmSearch(
             num_particles=s_search.pso_num_particles,
             num_iterations=s_search.pso_num_iterations,
@@ -2378,7 +2401,7 @@ def build_search(project, method_id: str, progress_cb: Optional[Callable] = None
             **({"initial_angle_upper_deg":
                 s_search.initial_angle_at_toe_upper_deg}
                if s_search.initial_angle_at_toe_upper_enabled else {}),
-            **_optimize_kw(),
+            **pso_opt,
             **common,
         )
 

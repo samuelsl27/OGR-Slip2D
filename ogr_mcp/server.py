@@ -1128,7 +1128,8 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
     @tool("tension_crack_set", _EDIT)
     def tension_crack_set(mode: Annotated[Literal[
             "dry", "filled", "percent_filled", "filled_below_elevation",
-            "filled_to_depth", "use_water_table", "use_piezometric"], Field(
+            "filled_to_depth", "filled_height_above_boundary",
+            "use_water_table", "use_piezometric"], Field(
                 description="Water in the tension crack.")],
             project_id: ProjectId = None,
             percent_filled: Annotated[Optional[float], Field(
@@ -1138,13 +1139,18 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
             depth: Annotated[Optional[float], Field(
                 description="filled_to_depth: m.")] = None,
             piezometric_line: Annotated[Optional[str], Field(
-                description="use_piezometric: which line.")] = None
+                description="use_piezometric: which line.")] = None,
+            height: Annotated[Optional[float], Field(
+                description="filled_height_above_boundary: m above the "
+                            "tension crack boundary, at each surface's "
+                            "wall.")] = None
             ) -> dict[str, Any]:
         """How much water stands in the tension crack (needs a
         tension_crack boundary)."""
         return run("tension_crack_set", mode=mode, project_id=project_id,
                    percent_filled=percent_filled, elevation=elevation,
-                   depth=depth, piezometric_line=piezometric_line)
+                   depth=depth, piezometric_line=piezometric_line,
+                   height=height)
 
     @tool("focus_set", _EDIT)
     def focus_set(project_id: ProjectId = None,

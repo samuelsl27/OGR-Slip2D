@@ -585,27 +585,12 @@ WATER_LEVEL_MODE = {
     WaterLevelMode.FILLED_BELOW_ELEVATION:
         "Filled below Elevation (absolute Y)",
     WaterLevelMode.FILLED_TO_DEPTH: "Filled to Depth (relative to crack top)",
+    # v0.1.579 (D546, OGR-Core 0.2.31): measured from the crack's own boundary
+    WaterLevelMode.FILLED_HEIGHT_ABOVE_BOUNDARY:
+        "Filled to Height (above crack boundary)",
     WaterLevelMode.USE_WATER_TABLE: "Use Water Table",
     WaterLevelMode.USE_PIEZOMETRIC: "Use Piezometric Line",
 }
-#: OGR-Core 0.2.31 (D546 of the bank): the water measured from the crack's own
-#: boundary. Only where the imported core has the member: the pinned core
-#: (0.2.30) does not yet, and ``--dev-core`` runs against the one that does.
-#: The condition goes when the pin moves to 0.2.31; until then the tension
-#: crack dialog does not offer the mode (``TensionCrackDialog._MODES``).
-def _with_height_mode(modes: dict) -> dict:
-    """``modes`` with the height mode right after Filled to Depth."""
-    out = {}
-    for mode, label in modes.items():
-        out[mode] = label
-        if mode == WaterLevelMode.FILLED_TO_DEPTH:
-            out[WaterLevelMode.FILLED_HEIGHT_ABOVE_BOUNDARY] = (
-                "Filled to Height (above crack boundary)")
-    return out
-
-
-if hasattr(WaterLevelMode, "FILLED_HEIGHT_ABOVE_BOUNDARY"):
-    WATER_LEVEL_MODE = _with_height_mode(WATER_LEVEL_MODE)
 
 
 def water_level_mode_label(mode) -> str:

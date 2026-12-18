@@ -3634,6 +3634,23 @@ _DICTS: dict[str, dict[str, str]] = {
         # OGR-Core 0.2.31 (D546)
         'Filled to Height (above crack boundary)':
             'Llena hasta una altura (desde el contorno de la grieta)',
+        'The particles are circles, which are always convex. With this '
+        "box, and 'Use checks for depth, elevation, concave surface' "
+        'ticked in the optimisation settings, the optimisation of the '
+        "swarm's surfaces may not create a concave vertex, even with a "
+        'Maximum Concave Angle ticked.':
+            'Las partículas son círculos, que siempre son convexos. Con esta '
+            'casilla, y con «Usar las comprobaciones de profundidad, cota y '
+            'superficie cóncava» marcada en los ajustes de la optimización, '
+            'la optimización de las superficies del enjambre no puede crear '
+            'un vértice cóncavo, aunque esté marcado un ángulo cóncavo '
+            'máximo.',
+        'Height above crack boundary:':
+            'Altura sobre el contorno de la grieta:',
+        'Height of the water above the Tension Crack boundary, measured '
+        'at the wall of each slip surface.':
+            'Altura del agua sobre el contorno de la grieta de tracción, '
+            'medida en la pared de cada superficie de rotura.',
         'Use Water Table':
             'Usar el nivel freático',
         'Use Piezometric Line':

@@ -40,12 +40,7 @@ class DefineTensionCrackDialog(QDialog):
     # v0.1.321 (D300) — English here, through tr() where shown.
     #: v0.1.432 (D399) -- the names live in ``ogr_gui.labels``, where the
     #: window's status bar reads them too (it printed the identifier)
-    # OGR-Core 0.2.31 (D546): the height above the crack's boundary is not
-    # offered until this program wires its field (with the pin to 0.2.31);
-    # offered now, it would be a mode whose height nobody can type, and with
-    # the default 0 a dry crack -- a setting that does nothing (rule 7).
-    _MODES = [(m, l) for m, l in WATER_LEVEL_MODE.items()
-              if m.value != "filled_height_above_boundary"]
+    _MODES = list(WATER_LEVEL_MODE.items())
 
     def __init__(self, project, parent=None) -> None:
         super().__init__(parent)
@@ -56,6 +51,7 @@ class DefineTensionCrackDialog(QDialog):
             percent_filled=project.tension_crack_properties.percent_filled,
             elevation=project.tension_crack_properties.elevation,
             depth=project.tension_crack_properties.depth,
+            height=project.tension_crack_properties.height,
             piezo_id=project.tension_crack_properties.piezo_id,
         )
 
@@ -127,6 +123,23 @@ class DefineTensionCrackDialog(QDialog):
         self.sb_depth.setValue(self._props.depth)
         form.addRow(tr("Depth from crack top:"), self.sb_depth)
 
+        # 4b. Height above the crack's own boundary -- v0.1.579 (D546,
+        # OGR-Core 0.2.31). The water stands this high over the Tension Crack
+        # boundary at the wall of each surface, so on an inclined boundary
+        # its elevation follows the boundary. A value from a file below 0 is
+        # shown as it is, not clipped, and the analysis refuses it with the
+        # core's reason (``tension_crack_height_refusal``), as D473 does with
+        # the lambda floor.
+        self.sb_height = QDoubleSpinBox()
+        self.sb_height.setRange(min(0.0, self._props.height), 1e6)
+        self.sb_height.setDecimals(3)
+        self.sb_height.setSuffix(" m")
+        self.sb_height.setValue(self._props.height)
+        self.sb_height.setToolTip(tr(
+            "Height of the water above the Tension Crack boundary, measured "
+            "at the wall of each slip surface."))
+        form.addRow(tr("Height above crack boundary:"), self.sb_height)
+
         # 5. Piezometric line selector
         self.cb_piezo = QComboBox()
         # v0.1.432 (D399) -- named as the material dialog names it («Línea
@@ -177,6 +190,7 @@ class DefineTensionCrackDialog(QDialog):
             self.sb_percent: False,
             self.sb_elevation: False,
             self.sb_depth: False,
+            self.sb_height: False,
             self.cb_piezo: False,
         }
         if mode == WaterLevelMode.PERCENT_FILLED:
@@ -185,6 +199,8 @@ class DefineTensionCrackDialog(QDialog):
             widgets[self.sb_elevation] = True
         elif mode == WaterLevelMode.FILLED_TO_DEPTH:
             widgets[self.sb_depth] = True
+        elif mode == WaterLevelMode.FILLED_HEIGHT_ABOVE_BOUNDARY:
+            widgets[self.sb_height] = True
         elif mode == WaterLevelMode.USE_PIEZOMETRIC:
             widgets[self.cb_piezo] = True
         for w, enabled in widgets.items():
@@ -202,5 +218,6 @@ class DefineTensionCrackDialog(QDialog):
             percent_filled=self.sb_percent.value(),
             elevation=self.sb_elevation.value(),
             depth=self.sb_depth.value(),
+            height=self.sb_height.value(),
             piezo_id=self.cb_piezo.currentData(),
         )

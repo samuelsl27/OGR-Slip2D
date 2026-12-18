@@ -37,7 +37,9 @@ _TOLERANCE_KINDS = ("point", "tangent")
 #: Which extra value each tension-crack water mode reads.
 _TC_FIELD = {"percent_filled": "percent_filled",
              "filled_below_elevation": "elevation",
-             "filled_to_depth": "depth"}
+             "filled_to_depth": "depth",
+             # v0.1.579 (D546, OGR-Core 0.2.31)
+             "filled_height_above_boundary": "height"}
 
 
 @operation("tension_crack_set", toolset="search", mutates=True)
@@ -45,7 +47,8 @@ def tension_crack_set(ws, mode: str, project_id: Optional[str] = None,
                       percent_filled: Optional[float] = None,
                       elevation: Optional[float] = None,
                       depth: Optional[float] = None,
-                      piezometric_line: Optional[str] = None) -> dict:
+                      piezometric_line: Optional[str] = None,
+                      height: Optional[float] = None) -> dict:
     """How much water stands in the tension crack."""
     from ogr_core.geometry import BoundaryType
     from ogr_core.geometry.tension_crack import (TensionCrackProperties,
@@ -53,7 +56,7 @@ def tension_crack_set(ws, mode: str, project_id: Optional[str] = None,
 
     m = coerce_enum(mode, WaterLevelMode, "mode")
     given = {"percent_filled": percent_filled, "elevation": elevation,
-             "depth": depth}
+             "depth": depth, "height": height}
     wanted = _TC_FIELD.get(m.value)
     for key, val in given.items():
         if val is not None and key != wanted:
@@ -83,6 +86,13 @@ def tension_crack_set(ws, mode: str, project_id: Optional[str] = None,
             if v < 0:
                 raise InvalidArgument("depth must be ≥ 0.")
             props.depth = v
+        elif wanted == "height":
+            # v0.1.579 (D546): the core's rule, not a copy of it
+            from ogr_core.project.rules import tension_crack_height_refusal
+            props.height = coerce_value(height, float, "height")
+            refusal = tension_crack_height_refusal(props)
+            if refusal is not None:
+                raise InvalidArgument(refusal.message)
         if m.value == "use_water_table" and not project.boundaries_of(
                 BoundaryType.WATER_TABLE):
             raise Conflict("Mode 'use_water_table' needs a water table.")

@@ -229,6 +229,13 @@ class OptimizeSettings:
     #: Altering itself, not an option of it.
     technique: str = TECHNIQUE_MONTE_CARLO
 
+    #: v0.1.579 (D495, OGR-Core 0.2.31) -- «Convex Surfaces Only» of the
+    #: search that hands the surface over (the Particle Swarm's
+    #: ``pso_convex_only``): with the surface checks on, no concave vertex
+    #: whatever the Maximum Concave Angle, except one the start already has
+    #: (see ``optimize_surface``). Off, as before.
+    convex_only: bool = False
+
     def to_dict(self) -> dict:
         return {"enabled": self.enabled,
                 "target": self.target,
@@ -245,7 +252,9 @@ class OptimizeSettings:
                 "min_step_fraction": self.min_step_fraction,
                 "seed": self.seed, "densify_to": self.densify_to,
                 "move_endpoints": self.move_endpoints,
-                "technique": self.technique}
+                "technique": self.technique,
+                # only when set, so a dictionary without it reads the same
+                **({"convex_only": True} if self.convex_only else {})}
 
     @classmethod
     def from_dict(cls, d: dict) -> "OptimizeSettings":
@@ -279,7 +288,8 @@ class OptimizeSettings:
                    # and bool(None) would have read it as fixed ends
                    move_endpoints=(None if d.get("move_endpoints") is None
                                    else bool(d["move_endpoints"])),
-                   technique=str(d.get("technique", base.technique)))
+                   technique=str(d.get("technique", base.technique)),
+                   convex_only=bool(d.get("convex_only", False)))
 
 
 @dataclass
@@ -399,6 +409,16 @@ def settings_from_project(settings) -> OptimizeSettings:
 # ======================================================================
 # The geometry of the concave constraint
 # ======================================================================
+#: v0.1.579 (D495) -- the concave turn below which «Convex Surfaces Only» reads
+#: a vertex as straight. Surface Altering proposes surfaces that are convex in
+#: exact arithmetic, and in floating point some come out "concave" by 3e-15
+#: degrees: measured on the swarm of problem 103, 73 of the 179 concave
+#: proposals of a run were below 1e-6 degrees. With a ceiling of exactly 0
+#: the box refused them for rounding, which steered the optimisation (problem
+#: 105 UMO moved from +1.31 to +3.96 % of the reference in Bishop). A
+#: millionth of a degree is no geometry anyone draws.
+CONVEX_NOISE_DEG = 1e-6
+
 def max_concave_angle_deg(points) -> float:
     """Largest CONCAVE turn of a left-to-right polyline, in degrees.
 
@@ -856,6 +876,16 @@ def _walk(project, search, evaluator, surface, opts, rep, rng, pts,
     if opts.use_surface_checks:
         concave_ceiling = max(float(opts.max_concave_angle_deg),
                               max_concave_angle_deg(pts))
+    # v0.1.579 (D495) -- «Convex Surfaces Only» of the search that handed
+    # the surface over: no concave turn beyond the one the start already
+    # has, by the same reasoning as above (0 for a convex start, which is
+    # every surface of the Particle Swarm, whose particles are circles).
+    # Only with the surface checks on, as the reference documents under
+    # Optimize Surfaces: «Use checks for depth, elevation, concave surfaces»
+    # makes the optimisation use the Surface Options of the search method.
+    if opts.use_surface_checks and getattr(opts, "convex_only", False):
+        concave_ceiling = min(concave_ceiling, max(max_concave_angle_deg(pts),
+                                                   CONVEX_NOISE_DEG))
 
     def _finish(best_pts, best_fos, best_res, best_score):
         """The epilogue both techniques share: Snap Shallow Surfaces to
