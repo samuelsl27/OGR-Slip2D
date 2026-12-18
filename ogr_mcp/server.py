@@ -1607,14 +1607,22 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
                            description="Points IDW averages.")] = None,
                        allow_suction: Annotated[Optional[bool], Field(
                            description="Keep negative pore pressure.")
-                       ] = None) -> dict[str, Any]:
+                       ] = None,
+                       water_table_as_data: Annotated[Optional[bool], Field(
+                           description="The water table joins the fit as "
+                                       "points of pressure 0 (pore "
+                                       "pressure or pressure head grids). "
+                                       "On in a new grid; kept when "
+                                       "editing.")] = None
+                       ) -> dict[str, Any]:
         """Define the water pressure grid, or change its options. It is read
         with a grid_* groundwater method (settings_set)."""
         return run("water_grid_set", project_id=project_id, points=points,
                    csv_path=csv_path, value_type=value_type,
                    interpolation=interpolation,
                    idw_neighbours=idw_neighbours,
-                   allow_suction=allow_suction)
+                   allow_suction=allow_suction,
+                   water_table_as_data=water_table_as_data)
 
     @tool("water_grid_delete", _DESTRUCTIVE)
     def water_grid_delete(project_id: ProjectId = None) -> dict[str, Any]:

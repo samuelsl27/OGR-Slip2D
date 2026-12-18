@@ -637,6 +637,19 @@ def _grid_rows(raw) -> list:
     return out
 
 
+#: v0.1.584 (D543) -- a water pressure grid the user creates takes the
+#: water table as data of pressure 0 (``WaterPressureGrid.
+#: water_table_as_data``, OGR-Core 0.2.32), in this API and in the window's
+#: dialog alike. The core leaves it off when a grid is built, so that a
+#: grid of a file of before, rebuilt on an edit, does not turn it on without
+#: a word; a grid being edited keeps its own value. Measured by the core
+#: against the reference's result file of verification problem 12: with the
+#: water table as data, the pressure at the bases of the critical circle
+#: within 0.084 kPa of the reference's; without it, off by up to 24 kPa
+#: just below the water table, where the grid alone has no value of 0.
+NEW_GRID_TAKES_WATER_TABLE = True
+
+
 @operation("water_grid_set", toolset="groundwater", mutates=True)
 def water_grid_set(ws, project_id: Optional[str] = None,
                    points: Optional[list] = None,
@@ -644,9 +657,12 @@ def water_grid_set(ws, project_id: Optional[str] = None,
                    value_type: Optional[str] = None,
                    interpolation: Optional[str] = None,
                    idw_neighbours: Optional[int] = None,
-                   allow_suction: Optional[bool] = None) -> dict:
+                   allow_suction: Optional[bool] = None,
+                   water_table_as_data: Optional[bool] = None) -> dict:
     """Define the water pressure grid (points or a CSV file) or change its
-    options; ``value_type`` sets the groundwater method that reads it."""
+    options; ``value_type`` sets the groundwater method that reads it.
+    ``water_table_as_data``: the water table joins the fit as data of
+    pressure 0; on in a new grid, kept in one that is edited."""
     from ogr_core.hydraulic.water_pressure_grid import (
         GridValueType, WaterPressureGrid, method_for_value_type,
         parse_grid_csv_text, value_type_for_method)
@@ -674,6 +690,8 @@ def water_grid_set(ws, project_id: Optional[str] = None,
             raise InvalidArgument("idw_neighbours must be 1..100.")
     suction = None if allow_suction is None else coerce_value(
         allow_suction, bool, "allow_suction")
+    on_table = None if water_table_as_data is None else coerce_value(
+        water_table_as_data, bool, "water_table_as_data")
 
     def edit(project):
         old = project.water_pressure_grid
@@ -686,7 +704,14 @@ def water_grid_set(ws, project_id: Optional[str] = None,
                                             else "tps"),
             idw_neighbours=nb or (old.idw_neighbours if old else 8),
             allow_suction=(suction if suction is not None else
-                           (old.allow_suction if old else False)))
+                           (old.allow_suction if old else False)),
+            # v0.1.584 (D543, OGR-Core 0.2.32) -- on in a grid the user
+            # creates, the value of the grid being edited otherwise; see
+            # ``NEW_GRID_TAKES_WATER_TABLE``.
+            water_table_as_data=(
+                on_table if on_table is not None else
+                (old.water_table_as_data if old is not None
+                 else NEW_GRID_TAKES_WATER_TABLE)))
         project.water_pressure_grid = grid
         notes = []
         n = len(grid.points)
@@ -704,6 +729,11 @@ def water_grid_set(ws, project_id: Optional[str] = None,
             notes.append(f"The groundwater method is {gw.method!r}: the "
                          f"grid is only read with a grid method; pass "
                          f"value_type (or settings_set groundwater.method).")
+        if (grid.water_table_as_data and current is not None
+                and not grid.takes_water_table(current)):
+            notes.append("water_table_as_data is read only with a grid of "
+                         "pore pressure or pressure head: on a total head "
+                         "the water table is not a place of known value.")
         if grid.interpolation == "tps":
             if n > 300:
                 notes.append(f"{n} points: above 300 the grid is "
@@ -719,7 +749,9 @@ def water_grid_set(ws, project_id: Optional[str] = None,
                 "method": gw.method,
                 "interpolation": grid.interpolation,
                 "idw_neighbours": grid.idw_neighbours,
-                "allow_suction": grid.allow_suction, "notes": notes}
+                "allow_suction": grid.allow_suction,
+                "water_table_as_data": grid.water_table_as_data,
+                "notes": notes}
 
     return ws.mutate(project_id, "Water pressure grid", edit)
 

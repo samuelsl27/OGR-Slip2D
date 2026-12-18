@@ -3521,6 +3521,22 @@ _DICTS: dict[str, dict[str, str]] = {
             'altura de la cara. 1/3 es el valor de las fuentes.',
         'Janbu Generalized line of thrust:':
             'Línea de empujes de Janbu generalizado:',
+        # v0.1.584 (D543): la malla de presiones con el nivel freatico
+        'Water table as data of zero pressure':
+            'Nivel freático como dato de presión nula',
+        "Points of pressure 0 along the water table join the grid's own "
+        "points in the interpolation, so the pressure falls to 0 at the "
+        "water table instead of being cut there. Read with a grid of pore "
+        "pressure or pressure head.":
+            'Puntos de presión 0 a lo largo del nivel freático se suman a los '
+            'de la rejilla en la interpolación, de modo que la presión baja '
+            'a 0 en el nivel freático en vez de cortarse allí. Se lee con una '
+            'rejilla de presión intersticial o de altura de presión.',
+        'Read only with a grid of pore pressure or pressure head: on a total '
+        'head the water table is not a place of known value.':
+            'Solo se lee con una rejilla de presión intersticial o de altura '
+            'de presión: en una de altura total el nivel freático no es un '
+            'lugar de valor conocido.',
         'Apply the force at the head':
             'Aplicar la fuerza en la cabeza',
         'End-anchored supports only. The free length of a pretensioned '

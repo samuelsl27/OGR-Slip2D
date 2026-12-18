@@ -43,7 +43,8 @@ class WaterPressureGridDialog(QDialog):
         self.setWindowTitle(tr("Water Pressure Grid"))
         self.resize(520, 560)
 
-        grid = project.water_pressure_grid or WaterPressureGrid()
+        old = project.water_pressure_grid
+        grid = old or WaterPressureGrid()
 
         v = QVBoxLayout(self)
 
@@ -89,6 +90,31 @@ class WaterPressureGridDialog(QDialog):
         row2.addWidget(self.chk_suction)
         row2.addStretch(1)
         v.addLayout(row2)
+
+        # v0.1.584 (D543, OGR-Core 0.2.32) -- the water table as data of
+        # pressure 0: on in a grid the user creates, the grid's own value
+        # when it is edited (``groundwater.NEW_GRID_TAKES_WATER_TABLE``, the
+        # API's). Greyed out with a total head grid, where the water table
+        # is not a place of known value and the option does nothing (rule
+        # 7); its value is kept, not cleared.
+        from ogr_api.ops.groundwater import NEW_GRID_TAKES_WATER_TABLE
+        from ogr_core.hydraulic.water_pressure_grid import (
+            WATER_TABLE_AS_DATA_TYPES)
+        self.chk_water_table = QCheckBox(
+            tr("Water table as data of zero pressure"))
+        self.chk_water_table.setChecked(
+            old.water_table_as_data if old is not None
+            else NEW_GRID_TAKES_WATER_TABLE)
+        takes = vt in WATER_TABLE_AS_DATA_TYPES
+        self.chk_water_table.setEnabled(takes)
+        self.chk_water_table.setToolTip(tr(
+            "Points of pressure 0 along the water table join the grid's own "
+            "points in the interpolation, so the pressure falls to 0 at the "
+            "water table instead of being cut there. Read with a grid of "
+            "pore pressure or pressure head.") if takes else tr(
+            "Read only with a grid of pore pressure or pressure head: on a "
+            "total head the water table is not a place of known value."))
+        v.addWidget(self.chk_water_table)
 
         # --- points table ---------------------------------------------
         self.table = QTableWidget(0, 3)
@@ -178,6 +204,7 @@ class WaterPressureGridDialog(QDialog):
             interpolation=self.cbo_interp.currentData(),
             idw_neighbours=self.spn_nb.value(),
             allow_suction=self.chk_suction.isChecked(),
+            water_table_as_data=self.chk_water_table.isChecked(),
         ) if pts else None
         self.project.is_dirty = True
         self.accept()
