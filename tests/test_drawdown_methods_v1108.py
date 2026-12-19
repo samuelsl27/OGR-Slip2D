@@ -41,8 +41,9 @@ methods reach the same published answers, or merely return something.
 Why only four methods are compared against the published value
 --------------------------------------------------------------
 Bishop, Spencer, GLE and Lowe-Karafiath all satisfy moment equilibrium
-with a genuine normal-force distribution, and all four land within 1.3 %
-of both published values. Fellenius and Janbu Simplified do not, and
+with a genuine normal-force distribution, and all four land within 1 % of
+the published Duncan-Wright-Wong value. Fellenius and Janbu Simplified do
+not, and
 demanding that they should would be demanding that they stop being what
 they are:
 
@@ -59,6 +60,22 @@ So what is pinned for those is the ORDERING and the direction, both of
 which are statements about the methods rather than about this model. A
 test that demanded 1.35 from Fellenius would be a test that had to be
 "fixed" by breaking Fellenius.
+
+Which method each published value belongs to (v0.1.589, D544)
+---------------------------------------------------------------
+The 1.44 is the improved procedure with Simplified Bishop and with
+Spencer (G-8, examples 2 and 3). The 1.35 is the Corps' 1970 procedure
+with the Modified Swedish method and TOTAL side forces at the embankment's
+19.4 degrees (G-8, example 1), and only that method is asked for it. Until
+v0.1.588 the four methods above were asked for 1.35 too, and reached it
+because the Corps procedure read the R envelope alone and capped it with
+the drained strength after the drawdown, which is not the source's
+procedure (``rapid_drawdown.CORPS_1970_COMPOSITE``). With the source's
+composite envelope they give 1.21-1.23, below 1.35, which is what G-8
+says of the 1970 procedure: it "under-estimates undrained shear strength",
+and the Modified Swedish method with inclined total side forces
+"overestimates factor of safety as compared with ... Simplified Bishop or
+the Spencer Method".
 
 Where the consolidation state comes from
 ----------------------------------------
@@ -265,11 +282,22 @@ class TestThePublishedValuesReachEveryRigorousMethod:
     """
 
     def test_the_corps_two_stage(self):
-        for mid in RIGOROUS:
-            fos = _fos("corps_2", mid)
-            assert math.isclose(fos, PUBLISHED["corps_2"], rel_tol=0.03), (
-                f"{mid}: Corps 2-stage {fos:.4f} against the published "
-                f"{PUBLISHED['corps_2']}")
+        """With the published method: Corps #1 at 19.4 degrees and total
+        side forces (G-5a), 1.3347 against 1.35."""
+        from ogr_slip2d.methods import CorpsOfEngineers1
+        from ogr_slip2d.rapid_drawdown import rapid_drawdown_fos
+        fos = rapid_drawdown_fos(
+            _appendix_g("corps_2"), _circle(),
+            CorpsOfEngineers1(interslice_angle_deg=19.4,
+                              interslice_forces="total"),
+            num_slices=NUM_SLICES, procedure="corps_2").fos
+        assert math.isclose(fos, PUBLISHED["corps_2"], rel_tol=0.015), fos
+
+    def test_the_corps_two_stage_with_the_rigorous_methods(self):
+        """G-8: below 1.35, and the four within 2 % of one another."""
+        got = {mid: _fos("corps_2", mid) for mid in RIGOROUS}
+        assert all(f < 0.95 * PUBLISHED["corps_2"] for f in got.values()), got
+        assert max(got.values()) / min(got.values()) < 1.02, got
 
     def test_duncan_wright_wong(self):
         for mid in RIGOROUS:
@@ -280,19 +308,21 @@ class TestThePublishedValuesReachEveryRigorousMethod:
                 f"{PUBLISHED['duncan_wright']}")
 
     def test_the_gap_between_the_two_procedures_survives_the_method(self):
-        """1.35/1.44 is nearly a direct reading of ``min(R, drained)``.
+        """The ratio Corps / Duncan-Wright-Wong is a reading of the rules
+        that separate the procedures.
 
         Everything the two runs share — the slicing, the unit weights, the
-        ponded load — cancels in the ratio, so what is left is the rule
-        that separates the procedures. It has to come out the same
-        whichever method carries it.
+        ponded load — cancels in the ratio, so it has to come out the same
+        whichever rigorous method carries it. v0.1.589: it is no longer
+        compared with 1.35/1.44, the ratio of two different methods.
+        Measured: 0.853 Bishop, 0.857 Spencer, 0.854 GLE and 0.837
+        Lowe-Karafiath, whose inclinations are its own (2.4 % below
+        Spencer).
         """
-        published = PUBLISHED["corps_2"] / PUBLISHED["duncan_wright"]
-        for mid in RIGOROUS:
-            ratio = _fos("corps_2", mid) / _fos("duncan_wright", mid)
-            assert math.isclose(ratio, published, rel_tol=0.02), (
-                f"{mid}: ratio {ratio:.4f} against the published "
-                f"{published:.4f}")
+        ratios = {mid: _fos("corps_2", mid) / _fos("duncan_wright", mid)
+                  for mid in RIGOROUS}
+        assert max(ratios.values()) / min(ratios.values()) < 1.03, ratios
+        assert all(r < 1.0 for r in ratios.values()), ratios
 
 
 # ======================================================================
@@ -506,7 +536,11 @@ class TestNoDoorReturnsADrainedNumberInSilence:
             build_method(p, "spencer", NUM_SLICES)).evaluate_circle(
                 p, _circle())
         assert res is not None and res.is_valid
-        assert math.isclose(res.fos, PUBLISHED["corps_2"], rel_tol=0.03)
+        # v0.1.589 -- the procedure's own answer for Spencer, which is not
+        # the published 1.35 (that is the Modified Swedish method's)
+        # (0.04 % apart: the search slices through its own door)
+        assert math.isclose(res.fos, _fos("corps_2", "spencer"),
+                            rel_tol=0.002), (res.fos, _fos("corps_2", "spencer"))
         assert res.details.get("drawdown_procedure") == "corps_2"
 
     def test_a_project_without_a_drawdown_is_untouched(self):

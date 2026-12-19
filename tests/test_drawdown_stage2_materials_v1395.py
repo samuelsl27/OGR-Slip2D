@@ -256,13 +256,19 @@ class TestADrawdownIsV0_1_394s:
         # level; the stage-2 weights at the initial level are a later,
         # deliberate change of the numbers, so the refactor is compared
         # with that switch off (and put back: the runner has no teardown).
+        # The same for v0.1.588 (the drained cap at the effective stress)
+        # and v0.1.589 (the Corps' composite envelope at the consolidation
+        # stress, with no cap), both D544.
         from ogr_slip2d import rapid_drawdown as rd
         from ogr_slip2d.methods.bishop import BishopSimplified
         from ogr_slip2d.rapid_drawdown import rapid_drawdown_fos
         old_fos, _old_us = _old()
         passes = []
-        saved = rd.STAGE2_SATURATED_WEIGHTS
+        saved = (rd.STAGE2_SATURATED_WEIGHTS, rd.DRAINED_CAP_EFFECTIVE,
+                 rd.CORPS_1970_COMPOSITE)
         rd.STAGE2_SATURATED_WEIGHTS = False
+        rd.DRAINED_CAP_EFFECTIVE = False
+        rd.CORPS_1970_COMPOSITE = False
         try:
             for procedure in ("duncan_wright", "corps_2", "lowe_karafiath"):
                 for c in _circles():
@@ -274,7 +280,8 @@ class TestADrawdownIsV0_1_394s:
                     assert _drawdown_fields(new) == _drawdown_fields(old)
                     passes.append(new.n_cap_passes)
         finally:
-            rd.STAGE2_SATURATED_WEIGHTS = saved
+            (rd.STAGE2_SATURATED_WEIGHTS, rd.DRAINED_CAP_EFFECTIVE,
+             rd.CORPS_1970_COMPOSITE) = saved
         return passes
 
     def test_three_procedures_two_circles(self):

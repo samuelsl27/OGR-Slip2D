@@ -37,14 +37,28 @@ problems says the initial water level is at **elevation 110 ft**, while
 the figure labels the initial water table's two ends **(0, 103)** and
 **(380, 103)**. 110 is the crest elevation, so the prose looks like it
 picked up the wrong number from the drawing. The figure is taken as
-authoritative and ``test_the_prose_elevation_does_not_fit`` shows why:
+authoritative, as the appendix's own text (G-4) says, and
+``test_the_prose_elevation_is_not_the_appendixs`` shows why:
 at 110 the reservoir stands level with the crest and the answers move
-away from both published values.
+away from the Corps' published value (v0.1.589).
 
 A detail worth noticing, because it says the geometry was read right:
 the given circle is tangent to the foundation at x = 169.5 and daylights
 on the upstream face at exactly (72, 24) — the point where the final
 reservoir level meets the slope.
+
+v0.1.589 (D544) -- the two referee values belong to two different
+procedures of slices, and the file now asks each of its own. The 1.35 is
+the Corps' 1970 procedure with the Modified Swedish method and total side
+forces at the embankment's 19.4 degrees (EM 1110-2-1902, 2003, G-5 and
+G-8, example 1); the 1.44 is the improved procedure with Simplified Bishop
+(G-6, example 2). Until v0.1.588 both were asked of Bishop, which the Corps
+procedure only reached because it read the R envelope alone and capped it
+with the drained strength after the drawdown, which is not the source's
+procedure (see ``rapid_drawdown.CORPS_1970_COMPOSITE``). With the source's
+composite envelope Bishop gives 1.22, below 1.35, which is what G-8 says
+of the 1970 procedure: it "under-estimates undrained shear strength", and
+the Modified Swedish method with inclined total side forces compensates.
 
 References:
     Corps of Engineers (1970). *Engineering and Design — Stability of
@@ -114,12 +128,31 @@ def _circle(**kw):
     return SlipCircle(**{**CIRCLE, **kw})
 
 
-def _run(project, procedure, surface=None, n=50):
+def _run(project, procedure, surface=None, n=50, method=None):
     from ogr_slip2d.methods.bishop import BishopSimplified
     from ogr_slip2d.rapid_drawdown import rapid_drawdown_fos
     return rapid_drawdown_fos(project, surface or _circle(),
-                              BishopSimplified(), num_slices=n,
+                              method or BishopSimplified(), num_slices=n,
                               procedure=procedure)
+
+
+#: The interslice inclination of the appendix's first example (G-5): the
+#: average embankment slope, 2.84:1.
+EM_ANGLE = 19.4
+
+
+def _corps1():
+    """The method of the appendix's first example: the Modified Swedish
+    method with TOTAL side forces at 19.4 degrees (G-5a)."""
+    from ogr_slip2d.methods import CorpsOfEngineers1
+    return CorpsOfEngineers1(interslice_angle_deg=EM_ANGLE,
+                             interslice_forces="total")
+
+
+def _referee_run(project, procedure, **kw):
+    """Each referee value with the method it was published with."""
+    method = _corps1() if procedure == "corps_2" else None
+    return _run(project, procedure, method=method, **kw)
 
 
 # ======================================================================
@@ -127,9 +160,20 @@ class TestTheGivenCircle:
     """Rule 1, with the surface handed to us so the search cannot help."""
 
     def test_the_corps_two_stage_reproduces_its_referee_value(self):
-        r = _run(_appendix_g(), "corps_2")
-        assert math.isclose(r.fos, PUBLISHED["corps_2"], rel_tol=0.03), (
+        """With the Modified Swedish method at 19.4 degrees, as published:
+        1.3358 against 1.35."""
+        r = _referee_run(_appendix_g(), "corps_2")
+        assert math.isclose(r.fos, PUBLISHED["corps_2"], rel_tol=0.015), (
             f"Corps 2-stage: {r.fos:.4f} vs referee {PUBLISHED['corps_2']}")
+
+    def test_with_bishop_the_corps_procedure_falls_below_its_referee(self):
+        """G-8: the 1970 procedure under-estimates the undrained strength,
+        and only the Modified Swedish method's inclined total side forces,
+        which over-estimate the factor "as compared with ... Simplified
+        Bishop", bring it back to 1.35. Bishop with the same procedure:
+        1.2200."""
+        r = _run(_appendix_g(), "corps_2")
+        assert r.fos < 0.95 * PUBLISHED["corps_2"], r.fos
 
     def test_duncan_wright_wong_reproduces_its_referee_value(self):
         r = _run(_appendix_g(), "duncan_wright")
@@ -139,16 +183,16 @@ class TestTheGivenCircle:
             f"{PUBLISHED['duncan_wright']}")
 
     def test_the_gap_between_the_two_procedures_is_the_published_one(self):
-        """The ratio, which is where ``min(R, effective)`` shows up.
+        """The ratio of the two published examples, each with its method.
 
-        Nearly everything else about the model — the slicing, the unit
-        weights, the ponded load — is common to both runs and cancels
-        here. What does not cancel is that the Corps evaluates a
-        composite envelope where Duncan-Wright-Wong interpolate a K_c = 1
-        one, so 1.35/1.44 is close to a direct reading of that rule.
+        The slicing, the unit weights and the ponded load are common to
+        both runs and cancel here; what is left is the two procedures and
+        the two methods the appendix published them with. v0.1.589: until
+        then both runs were Bishop, which the source never paired with the
+        1970 procedure.
         """
-        corps = _run(_appendix_g(), "corps_2").fos
-        dww = _run(_appendix_g(), "duncan_wright").fos
+        corps = _referee_run(_appendix_g(), "corps_2").fos
+        dww = _referee_run(_appendix_g(), "duncan_wright").fos
         published = PUBLISHED["corps_2"] / PUBLISHED["duncan_wright"]
         assert math.isclose(corps / dww, published, rel_tol=0.02), (
             f"ratio {corps / dww:.4f} vs published {published:.4f}")
@@ -179,32 +223,26 @@ class TestTheGeometryIsTheOneOnTheDrawing:
         assert math.isclose(x, 72.0, abs_tol=0.05)
         assert math.isclose(x / 3.0, FINAL_Y, abs_tol=0.02)
 
-    def test_the_prose_elevation_would_not_have_changed_the_verdict(self):
+    def test_the_prose_elevation_is_not_the_appendixs(self):
         """Rule 6: the 103/110 discrepancy is reported AND measured.
 
-        The first version of this test assumed 110 ft would move the
-        answers away from the referee values and so prove the figure
-        right. It does not. Both procedures move by about 0.5 %, an
-        order of magnitude less than the agreement being claimed:
+        The appendix itself settles it: "Drawdown is from a maximum pool
+        level of 103 feet to a minimum pool of 24 feet" (EM 1110-2-1902,
+        2003, G-4). Until v0.1.588 the two levels gave the same verdict
+        within 0.5 %, because Bishop was asked for both referee values.
+        Each with its own method (v0.1.589), the improved procedure still
+        barely moves, but the Corps' example does, and only 103 ft
+        reproduces it:
 
-            Corps 2-stage ... 1.3335 at 103 ft, 1.3261 at 110 ft
-            DWW 3-stage ..... 1.4333 at 103 ft, 1.4258 at 110 ft
-
-        The reason is that the extra 7 ft of reservoir sits above the
-        top of the slip surface's daylight point on the upstream face,
-        where it adds ponded load and pore pressure in near-balance. So
-        the figure is still what the geometry is taken from, but nothing
-        here rests on that choice — which is worth knowing, because it
-        is the one place the source contradicts itself.
+            Corps 2-stage, Corps #1 at 19.4 ... 1.3358 at 103, 1.3004 at 110
+            DWW 3-stage, Bishop ............... 1.4301 at 103, 1.4210 at 110
         """
-        for procedure, published in PUBLISHED.items():
-            at_103 = _run(_appendix_g(initial_y=INITIAL_Y), procedure).fos
-            at_110 = _run(_appendix_g(initial_y=110.0), procedure).fos
-            assert abs(at_110 / at_103 - 1.0) < 0.015, (
-                f"{procedure}: {at_103:.4f} at 103 ft against "
-                f"{at_110:.4f} at 110 ft — the level now matters and the "
-                f"discrepancy in the source has to be resolved")
-            assert math.isclose(at_110, published, rel_tol=0.03)
+        published = PUBLISHED["corps_2"]
+        at_103 = _referee_run(_appendix_g(initial_y=INITIAL_Y),
+                              "corps_2").fos
+        at_110 = _referee_run(_appendix_g(initial_y=110.0), "corps_2").fos
+        assert abs(at_103 / published - 1.0) < 0.015, at_103
+        assert abs(at_110 / published - 1.0) > 0.03, at_110
 
 
 # ======================================================================

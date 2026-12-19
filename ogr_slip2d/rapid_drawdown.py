@@ -30,17 +30,23 @@ actually have afterwards — and differ only in how they get it.
               rerun. An undrained strength above the drained one can only
               be sustained by negative pore pressures, which cavitation or
               partial drainage may not allow. Duncan-Wright-Wong call this
-              their third stage; for the Corps it is the other half of
-              the composite envelope (v0.1.69). Lowe-Karafiath skip it.
+              their third stage; Lowe-Karafiath and the Corps skip it.
               Since v0.1.70 it is iterated to a fixed point rather than
               applied once, because the cap and the stresses it is read
-              at depend on each other — see ``CAP_RELAXATION``.
+              at depend on each other — see ``CAP_RELAXATION``. Since
+              v0.1.588 it reads the EFFECTIVE stress after the drawdown
+              (``DRAINED_CAP_EFFECTIVE``).
 
 So what actually separates the three is one thing each:
 
     Lowe-Karafiath ....... K_c = 1 envelope interpolated by K_c, no cap
     Duncan-Wright-Wong ... the same, capped
-    Corps of Engineers ... the R envelope directly, capped the same way
+    Corps of Engineers ... min(R, S) at the consolidation stress, no cap
+
+The Corps' composite envelope is read at the stage-1 stress since v0.1.589
+(``CORPS_1970_COMPOSITE``); from v0.1.69 to v0.1.588 its S half was the
+drained cap at the stresses after the drawdown, which is not the source's
+procedure.
 
 Because the cap can only ever lower a strength, ``FS_DWW ≤ FS_LK`` holds
 for every model by construction — which is why the two share one function
@@ -657,6 +663,43 @@ STAGE2_SATURATED_WEIGHTS = True
 DRAINED_CAP_EFFECTIVE = True
 
 
+#: v0.1.589 (D544) -- the Corps of Engineers' 1970 procedure as its source
+#: states it: the second-stage strength of an undrained slice is the
+#: COMPOSITE envelope, the lower of the R and S envelopes, read at the
+#: effective consolidation stress sigma'_fc of the first stage, and there is
+#: no third stage. USACE EM 1110-2-1902 (2003), Appendix G, G-2b(2): "Shear
+#: strengths are determined for the second-stage computations using the
+#: effective normal stress calculated for the first stage (from Equation
+#: G-1) and the composite envelope"; G-2 ("two complete sets of stability
+#: calculations"); worked example G-5(2)(c)-(d) and Figure G-8 (the two
+#: envelopes cross at sigma_i = 4.13 ksf; below it c' and phi' give the
+#: strength). The drained check after the drawdown is the improvement of
+#: Duncan, Wright & Wong (1990), G-3d, and belongs to that procedure only.
+#:
+#: From v0.1.69 to v0.1.588 the Corps read the R envelope alone at sigma'_fc
+#: and capped it with the drained strength after the drawdown. That was
+#: chosen so that Bishop on the given circle of Appendix G would reproduce
+#: the 1.35 the appendix publishes, but that 1.35 is the Modified Swedish
+#: method with total side forces at the embankment's 19.4 degrees (G-8,
+#: example 1), and the appendix itself explains why the two do not agree:
+#: the 1970 procedure "under-estimates undrained shear strength", and the
+#: Modified Swedish method with inclined total side forces "overestimates
+#: factor of safety as compared with ... Simplified Bishop or the Spencer
+#: Method"; "these effects nearly balance out for this particular
+#: embankment" (G-8). With the composite envelope:
+#:
+#:     Appendix G, given circle, 50 slices      v0.1.588   composite
+#:     Corps #1 at 19.4 deg, total forces        1.4403     1.3347 (pub. 1.35)
+#:     Bishop / Spencer / GLE                    ~1.350     1.219 / 1.229 / 1.223
+#:
+#: and on the reference's circles of the bank, slice by slice the strength
+#: of each base is the reference's (problem 095, the toe slice: 80.7 against
+#: 79.5 kPa, where the cap left 1.1): 095 +7.22 -> -0.31 %, 099_1 +1.84 ->
+#: +0.13 %, 097_1 +1.52 -> +1.13 %, 098_1 +0.56 -> +0.93 %. A module
+#: switch, read at call time; off, the v0.1.588 behaviour.
+CORPS_1970_COMPOSITE = True
+
+
 def _weights_at_initial_level(p1, p2, slices) -> None:
     """Give the drawn-down ``slices`` the weight their columns have at the
     INITIAL level (``p1``), in place: the column of each slice is weighed
@@ -752,12 +795,14 @@ def rapid_drawdown_fos(
     Duncan-Wright-Wong run the same code with ``drained_cap`` on or off,
     which is what makes ``FS_DWW ≤ FS_LK`` structural rather than hopeful.
 
-    The Corps takes that cap too (v0.1.69 — see ``composite_strength``),
-    so what actually separates the three is one thing each:
+    The Corps took that cap too from v0.1.69 to v0.1.588; since v0.1.589
+    it reads its composite envelope at the consolidation stress and has no
+    third stage (``CORPS_1970_COMPOSITE``), so what separates the three is
+    one thing each:
 
         Lowe-Karafiath ... K_c = 1 envelope interpolated by K_c, no cap
         Duncan-W-Wong .... the same, capped by the drained strength
-        Corps of Eng. .... the R envelope directly, capped the same way
+        Corps of Eng. .... min(R, S) at sigma'_fc, no cap
 
     v0.1.211 (D194) -- a pass of ANY stage whose method returns no factor
     (``fos=None``: m-alpha collapsed, an active support beyond the driving
@@ -885,7 +930,9 @@ def rapid_drawdown_fos(
     if procedure not in MULTISTAGE_METHODS:
         raise _refusal(msg.DRAWDOWN_UNKNOWN_PROCEDURE, procedure=procedure)
     corps = (procedure == CORPS_2)
-    drained_cap = procedure in (DWW, CORPS_2)
+    # v0.1.589 (D544) -- the Corps' 1970 procedure has two stages and no
+    # drained cap: see ``CORPS_1970_COMPOSITE``.
+    drained_cap = procedure == DWW or (corps and not CORPS_1970_COMPOSITE)
 
     # ---- Stage 1: full reservoir, effective stresses -----------------
     p1 = _level_project(project, use_drawdown=False)
@@ -947,11 +994,15 @@ def rapid_drawdown_fos(
         c_eff, phi_eff = _effective_c_phi(mat)
         c_phi_by_index[i] = (c_eff, phi_eff)
         if corps:
-            # Corps 1970: the R envelope read directly at the effective
-            # consolidation stress. The other half of the composite — the
-            # drained cap — is applied below, with the stresses that
-            # exist after the drawdown.
+            # Corps 1970: the R envelope read at the effective
+            # consolidation stress, and since v0.1.589 (D544) capped by
+            # the S envelope at that SAME stress, the composite envelope
+            # of the source (see ``CORPS_1970_COMPOSITE``). Before, the
+            # other half was the drained cap below, at the stresses after
+            # the drawdown.
             tau_ff = _r_of(mat, phi_eff).strength_at(sigma_fc)
+            if CORPS_1970_COMPOSITE:
+                tau_ff = composite_strength(tau_ff, sigma_fc, c_eff, phi_eff)
         else:
             tau_ff = undrained_strength_dww(
                 sigma_fc, tau_fc, c_eff, phi_eff,
