@@ -336,6 +336,11 @@ class PrescribedInclinationMethod(LEMMethod):
         # v0.1.584 (D544) -- see ``compute_fos``; +1 until a surface is
         # solved (the mass moving towards -x).
         self._slide_sign = 1.0
+        # v0.1.590 (D544) -- the project of the surface being solved, for a
+        # theta that reads the water standing on the slices (Corps of
+        # Engineers #2, ``CORPS2_PONDED_TOP``). None until a surface is
+        # solved.
+        self._solving_project = None
         # v0.1.586 (D501) -- the marching context that solved the last
         # surface, ``(fos, ctx)``, kept by ``_force_balance`` for a subclass
         # that reads the interslice forces of its own solution (Janbu's
@@ -403,6 +408,8 @@ class PrescribedInclinationMethod(LEMMethod):
         # #1). Set here, before ``_force_balance`` and ``_boundary_ratios``
         # ask ``_theta_angles``; a method solves one surface at a time.
         self._slide_sign = slide_sign
+        # v0.1.590 (D544) -- and its project, for the same reason.
+        self._solving_project = project
 
         # v0.1.61 — a method that PRESCRIBES the inter-slice inclination
         # cannot be fed a total inter-slice force without saying so: the
@@ -1049,6 +1056,45 @@ def _ground_angle(s) -> float:
     return math.atan2(s.top_y_right - s.top_y_left, max(s.width, 1e-9))
 
 
+#: v0.1.590 (D544, cause H2) -- the "ground surface at the top of the
+#: slice" of Corps of Engineers #2 is, where water stands on the slope, the
+#: free surface of that water: the top of each slice is max(ground, ponded
+#: level) at both of its sides. The side forces of this family are TOTAL by
+#: default, and under a reservoir the total force on a vertical side is
+#: mostly the water's, which is horizontal; inclining it with the
+#: submerged ground invents a vertical component that the base then has to
+#: carry (the same mechanism EM 1110-2-1902, 2003, G-8 names for the
+#: Modified Swedish method with inclined total side forces). The water
+#: surface makes the submerged boundaries horizontal and leaves every dry
+#: one bit for bit. The convention of the reference's results: on its
+#: circle of bank problem 099_3 (Duncan-Wright-Wong with this method, the
+#: reservoir at 285 ft on nearly the whole upstream face in stage 1) the
+#: undrained strength of every slice of stage 2 is the reference's to the
+#: tenth of a kPa, and its final inclinations on the two boundaries under
+#: the drawn-down level, 0.00 and 3.21 degrees, are reproduced (0.00 and
+#: 3.20; the ground gives 5.22 and 5.81). Stage 1 went from F = 3.61 to
+#: 2.44 (Spencer 2.66), and the factor from +3.12 to -0.47 % with the
+#: effective drained cap of v0.1.588. No scientific source states the rule
+#: either way: Krahn (2004) and Duncan, Wright & Brandon (2014, Fig. 6.14c)
+#: speak of the ground surface of a dry slope. A module switch, read at
+#: call time; off, the ground alone.
+CORPS2_PONDED_TOP = True
+
+
+def _top_angle(project, s) -> float:
+    """Inclination of the top of slice ``s`` with the ponded water on it:
+    max(ground, ponded level) at each side (``CORPS2_PONDED_TOP``)."""
+    from ogr_core.hydraulic.ponded_water import ponded_water_level_at
+    yl, yr = s.top_y_left, s.top_y_right
+    wl = ponded_water_level_at(project, s.base_x_left)
+    wr = ponded_water_level_at(project, s.base_x_right)
+    if wl is not None and wl > yl:
+        yl = wl
+    if wr is not None and wr > yr:
+        yr = wr
+    return math.atan2(yr - yl, max(s.width, 1e-9))
+
+
 # ======================================================================
 @register_method
 class CorpsOfEngineers1(PrescribedInclinationMethod):
@@ -1148,10 +1194,17 @@ class CorpsOfEngineers2(PrescribedInclinationMethod):
     it carried this method's boundaries towards the vertical (see
     ``THETA_FROM_SLOPE_AVERAGE``). Since v0.1.546 (D474) such a face is a
     slice boundary and no slice top holds it (``slicer.DRY_FACE_CUTS``).
+
+    Since v0.1.590 (D544) the top of a slice under ponded water is the
+    water's free surface (``CORPS2_PONDED_TOP``).
     """
 
     METHOD_ID = "corps_engineers_2"
     DISPLAY_NAME = "Corps of Engineers #2"
 
     def _theta_angles(self, slices: Slices) -> list[float]:
-        return [_ground_angle(s) for s in slices]
+        p = self._solving_project if CORPS2_PONDED_TOP else None
+        if p is None:
+            return [_ground_angle(s) for s in slices]
+        # v0.1.590 (D544) -- the water standing on the slice is its top.
+        return [_top_angle(p, s) for s in slices]

@@ -35,7 +35,8 @@ THE WITNESS IS NATURAL, AND ON A PUBLISHED SECTION. On the Appendix G slope
 of EM 1110-2-1902 (Corps of Engineers 1970, 2003), the fixture of
 ``test_drawdown_usace_v169``, the prescribed-inclination family cannot
 bracket the circle (69, 110, 89.159...) at the full reservoir. Corps of
-Engineers #1 and #2 hand back F1 = 5.0, the TOP of their own sampling grid
+Engineers #1 and #2 handed back F1 = 5.0 (#2 brackets it since v0.1.590,
+D544, with the water surface as its top), the TOP of their sampling grid
 (``REASON_NO_FORCE_BRACKET``), and with tau_fc = s / 5.0 the drawdown came
 back VALID at 1.7093, where Bishop (1955) and Spencer (1967), which converge
 on the same circle at F1 ~= 1.85, give 1.947. That error has no fixed
@@ -188,7 +189,13 @@ class TestTheWitnessIsReal:
         from ogr_slip2d.methods.modified_swedish import (CorpsOfEngineers1,
                                                          CorpsOfEngineers2)
         p, c = _appg(), _witness()
-        for cls in (CorpsOfEngineers1, CorpsOfEngineers2):
+        # v0.1.590 (D544) -- Corps #2 inclines its side forces with the
+        # water surface where the reservoir stands on the slope
+        # (``CORPS2_PONDED_TOP``), and at the full reservoir that brackets
+        # the circle: F1 = 1.79, converged. Corps #1 is the witness alone.
+        r2 = _stage1(CorpsOfEngineers2(), p, c, N_APPG)
+        assert r2.converged and 1.0 < r2.fos < GRID_TOP, r2.fos
+        for cls in (CorpsOfEngineers1,):
             r1 = _stage1(cls(), p, c, N_APPG)
             assert r1.fos is not None and not r1.converged, (
                 cls.__name__, r1.fos, r1.converged)
@@ -215,7 +222,9 @@ class TestAnUnconvergedStageOneInvalidatesTheSurface:
         from ogr_slip2d.methods.modified_swedish import (CorpsOfEngineers1,
                                                          CorpsOfEngineers2)
         p, c = _appg(), _witness()
-        for cls in (CorpsOfEngineers1, CorpsOfEngineers2):
+        # v0.1.590: Corps #2 brackets the witness (see the test above)
+        assert _wrapped(CorpsOfEngineers2(), p, c, N_APPG).is_valid
+        for cls in (CorpsOfEngineers1,):
             w = _wrapped(cls(), p, c, N_APPG)
             assert w.fos is None and not w.is_valid, (cls.__name__, w.fos)
             assert w.reason == REASON_NO_FORCE_BRACKET, w.reason
