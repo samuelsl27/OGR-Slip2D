@@ -638,6 +638,25 @@ _NEW_MATERIAL_ID = next(f.default_factory for f in fields(Material)
 STAGE2_SATURATED_WEIGHTS = True
 
 
+#: v0.1.588 (D544) -- the drained strength of the cap is read at the
+#: EFFECTIVE normal stress after the drawdown, sigma'_d = N/l - u, with N the
+#: normal of the last stage-2/3 pass and u the pore pressure of the
+#: drawn-down level once steady seepage is re-established: USACE EM
+#: 1110-2-1902 (2003), Appendix G, G-3d, Eqs. G-13 and G-14 ("an approximate
+#: value of the drained effective stress ... is computed by subtracting the
+#: pore water pressure from the total stress"); Duncan, Wright & Wong (1990).
+#: Until v0.1.587 the cap read N/l, the TOTAL stress (the undrained slices
+#: of stage 2 carry u = 0, so N is total), although ``composite_strength``
+#: was documented as taking the post-drawdown effective stress: the drained
+#: strength came out high wherever the drawn-down level stays above the base,
+#: and the cap bit too little. Measured on the reference's circles of the
+#: bank: problem 096 (Appendix G, Bishop) +1.55 -> -0.01 %, 097_3 -1.17 ->
+#: -1.36 %, 098_3 unchanged. ``sl2``'s own pore pressure is that level's:
+#: ``_undrained_slices`` zeroes it only on the copies it hands the method.
+#: A module switch, read at call time.
+DRAINED_CAP_EFFECTIVE = True
+
+
 def _weights_at_initial_level(p1, p2, slices) -> None:
     """Give the drawn-down ``slices`` the weight their columns have at the
     INITIAL level (``p1``), in place: the column of each slice is weighed
@@ -990,6 +1009,10 @@ def rapid_drawdown_fos(
         for i, tau_ff in tau_by_index.items():
             l = max(sl2.slices[i].base_length, 1e-9)
             sigma_d = max(0.0, normals2[i]) / l               # (9)
+            if DRAINED_CAP_EFFECTIVE:
+                # v0.1.588 (D544) -- minus the pore pressure AFTER the
+                # drawdown: see the switch.
+                sigma_d -= sl2.slices[i].pore_pressure
             c_eff, phi_eff = c_phi_by_index[i]
             # The cap is always taken against the ORIGINAL undrained
             # strength, never against the already-capped value: feeding
