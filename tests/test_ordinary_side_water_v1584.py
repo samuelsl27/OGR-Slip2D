@@ -18,8 +18,16 @@ WHAT INVARIANT THIS PROTECTS.
    water table: 1.424. With its own tables the side form gives 1.4216 and
    the Turnbull-Hvorslev form 1.4719 (``G5_Problema001.md`` of the bank).
    OGR on the published circle gives 1.4304 and 1.4797: each about 0.5 %
-   above the same form from the manual's tables, a residual of the slicing
-   and not of the form. So the test asks the side form for the manual's
+   above the same form from the manual's tables, and not by the form. It
+   is not the slicing either (v0.1.587: on the manual's own 1 m slices it
+   stays). Slice by slice against the manual's Tables 2 and 3, the manual's
+   blocks 19 and 20 weigh more than their chord bases hold (1.4192 m2
+   where the chord gives 1.3257, with the chord's own 69.33 deg and
+   2.834 m), and its pore pressures stand 0.07 to 0.7 kPa above OGR's,
+   as if the water table's height were taken to the arc and not to the
+   chord. With those weights and pressures in OGR's slices the residual
+   falls to +0.15 % and +0.21 %, the manual's own rounding (1.424 against
+   its tables' 1.4216). So the test asks the side form for the manual's
    1.424 to 0.5 %, and the RATIO of the two forms, which that residual
    cancels from, for the tables' ratio to 0.15 % (measured 0.09 %).
 3. **Rule 7.** With an inclined water table the option moves the number;

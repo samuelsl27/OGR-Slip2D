@@ -712,6 +712,13 @@ def water_grid_set(ws, project_id: Optional[str] = None,
                 on_table if on_table is not None else
                 (old.water_table_as_data if old is not None
                  else NEW_GRID_TAKES_WATER_TABLE)))
+        # v0.1.587 -- the type a script declared when it built the grid
+        # (``declared_type``, never in a file) stays with its points: a
+        # change of options only kept the points and dropped the claim, and
+        # with it the analysis's refusal of a method that contradicts it.
+        # New points take the groundwater method's type, as they always did.
+        if rows is None and old is not None:
+            grid.declared_type = old.declared_type
         project.water_pressure_grid = grid
         notes = []
         n = len(grid.points)

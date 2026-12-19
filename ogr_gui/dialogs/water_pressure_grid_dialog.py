@@ -44,6 +44,7 @@ class WaterPressureGridDialog(QDialog):
         self.resize(520, 560)
 
         old = project.water_pressure_grid
+        self._old_grid = old
         grid = old or WaterPressureGrid()
 
         v = QVBoxLayout(self)
@@ -206,6 +207,18 @@ class WaterPressureGridDialog(QDialog):
             allow_suction=self.chk_suction.isChecked(),
             water_table_as_data=self.chk_water_table.isChecked(),
         ) if pts else None
+        # v0.1.587 -- the type a script declared (``declared_type``, never in
+        # a file) stays while the points are those of the grid it declared
+        # it for, as in ``water_grid_set``; edited points are read as the
+        # groundwater method shown above says.
+        # The table shows each value with ``%g``, so the old points are
+        # compared as they were shown.
+        old = self._old_grid
+        shown = ([tuple(float(f"{v:g}") for v in q) for q in old.points]
+                 if old is not None else None)
+        if (self.project.water_pressure_grid is not None
+                and shown is not None and shown == pts):
+            self.project.water_pressure_grid.declared_type = old.declared_type
         self.project.is_dirty = True
         self.accept()
 
