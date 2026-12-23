@@ -64,6 +64,7 @@ from ogr_core.project.commands import (
     RemoveBoundaryCommand,
     ReplaceBoundaryCommand,
 )
+from ogr_gui.widgets.number_box import NumberBox
 
 #: v0.1.303 (D292) — what a step of the finite-element mesh or of the
 #: computed field captures: the model and the mesh and fields, as the API's
@@ -320,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.591"
+    VERSION = "0.1.592"
 
     def __init__(self) -> None:
         super().__init__()
@@ -2189,7 +2190,7 @@ class MainWindow(QMainWindow):
         D470, as ``_materials_dialog`` in D287). Its three fields are
         ``sp_fos``, ``sp_el`` and ``cbo_method``."""
         from PySide6.QtWidgets import (
-            QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
+            QDialog, QDialogButtonBox, QFormLayout,
             QComboBox, QVBoxLayout,
         )
         from ogr_slip2d.back_analysis import SUPPORTED_METHODS
@@ -2206,12 +2207,12 @@ class MainWindow(QMainWindow):
         dlg.setWindowTitle(tr("Back Analysis of Support Force"))
         v = QVBoxLayout(dlg)
         form = QFormLayout()
-        sp_fos = QDoubleSpinBox()
+        sp_fos = NumberBox()
         sp_fos.setDecimals(3)
         sp_fos.setRange(0.001, 100.0)
         sp_fos.setValue(last["target_fos"])
         form.addRow(tr("Target factor of safety:"), sp_fos)
-        sp_el = QDoubleSpinBox()
+        sp_el = NumberBox()
         sp_el.setDecimals(3)
         sp_el.setRange(-1e6, 1e6)
         sp_el.setValue(last["elevation"])

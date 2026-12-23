@@ -32,7 +32,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -62,6 +61,7 @@ from ogr_gui.dialogs.dxf_problems_panel import problem_title
 from ogr_gui.i18n import tr
 from PySide6.QtGui import QColor  # noqa: E402
 from ogr_gui.themes import theme_color  # noqa: E402
+from ogr_gui.widgets.number_box import NumberBox
 
 _KIND_LABELS = [
     (K.IGNORE, "(ignore)"),
@@ -132,7 +132,7 @@ class DxfImportDialog(QDialog):
         gb_tol = QGroupBox(tr("Geometry repair"))
         ft = QFormLayout(gb_tol)
         lo, hi = WELD_PCT_RANGE
-        self.sp_weld = QDoubleSpinBox()
+        self.sp_weld = NumberBox()
         self.sp_weld.setDecimals(4)
         self.sp_weld.setRange(0.0, 5.0)
         self.sp_weld.setSingleStep(0.01)
@@ -150,7 +150,7 @@ class DxfImportDialog(QDialog):
         self.chk_simplify.setChecked(True)
         self.chk_simplify.toggled.connect(self._on_simplify_toggled)
         ft.addRow("", self.chk_simplify)
-        self.sp_simplify = QDoubleSpinBox()
+        self.sp_simplify = NumberBox()
         self.sp_simplify.setDecimals(4)
         self.sp_simplify.setRange(0.0, 5.0)
         self.sp_simplify.setSingleStep(0.005)

@@ -31,7 +31,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -61,6 +60,7 @@ from ogr_core.geometry import (
 )
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_gui.widgets.number_box import NumberBox, number_columns
 
 
 # ======================================================================
@@ -87,6 +87,7 @@ class EditCoordinatesDialog(QDialog):
         root.addWidget(info)
 
         self.table = QTableWidget(len(boundary.vertices), 2)
+        number_columns(self.table, 0, 1)
         self.table.setHorizontalHeaderLabels(["X", "Y"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         for r, v in enumerate(boundary.vertices):
@@ -206,13 +207,13 @@ class ScaleDialog(QDialog):
 
         root = QVBoxLayout(self)
         form = QFormLayout()
-        self.spn_sx = QDoubleSpinBox()
+        self.spn_sx = NumberBox()
         self.spn_sx.setRange(0.01, 100.0)
         self.spn_sx.setDecimals(4)
         self.spn_sx.setSingleStep(0.1)
         self.spn_sx.setValue(1.0)
 
-        self.spn_sy = QDoubleSpinBox()
+        self.spn_sy = NumberBox()
         self.spn_sy.setRange(0.01, 100.0)
         self.spn_sy.setDecimals(4)
         self.spn_sy.setSingleStep(0.1)
@@ -222,12 +223,12 @@ class ScaleDialog(QDialog):
         self.chk_uniform.setChecked(True)
         self.chk_uniform.toggled.connect(self._on_uniform_toggled)
 
-        self.spn_px = QDoubleSpinBox()
+        self.spn_px = NumberBox()
         self.spn_px.setRange(-1e6, 1e6)
         self.spn_px.setDecimals(3)
         self.spn_px.setValue(0.0)
 
-        self.spn_py = QDoubleSpinBox()
+        self.spn_py = NumberBox()
         self.spn_py.setRange(-1e6, 1e6)
         self.spn_py.setDecimals(3)
         self.spn_py.setValue(0.0)
@@ -278,13 +279,13 @@ class RotateDialog(QDialog):
         hold_wrapped_height(self)
         root = QVBoxLayout(self)
         form = QFormLayout()
-        self.spn_angle = QDoubleSpinBox()
+        self.spn_angle = NumberBox()
         self.spn_angle.setRange(-360.0, 360.0)
         self.spn_angle.setDecimals(2)
         self.spn_angle.setSuffix(" °")
         self.spn_angle.setValue(0.0)
-        self.spn_px = QDoubleSpinBox(); self.spn_px.setRange(-1e6, 1e6); self.spn_px.setDecimals(3)
-        self.spn_py = QDoubleSpinBox(); self.spn_py.setRange(-1e6, 1e6); self.spn_py.setDecimals(3)
+        self.spn_px = NumberBox(); self.spn_px.setRange(-1e6, 1e6); self.spn_px.setDecimals(3)
+        self.spn_py = NumberBox(); self.spn_py.setRange(-1e6, 1e6); self.spn_py.setDecimals(3)
         if pivot is not None:
             self.spn_px.setValue(float(pivot[0]))
             self.spn_py.setValue(float(pivot[1]))
@@ -317,7 +318,7 @@ class ExpandShrinkDialog(QDialog):
         hold_wrapped_height(self)
         root = QVBoxLayout(self)
         form = QFormLayout()
-        self.spn_d = QDoubleSpinBox()
+        self.spn_d = NumberBox()
         self.spn_d.setRange(-10000.0, 10000.0)
         self.spn_d.setDecimals(3)
         self.spn_d.setSuffix(" m")
@@ -358,7 +359,7 @@ class ChangeSlopeAngleDialog(QDialog):
         self.lbl_current = QLabel(tr("Current overall angle: %.2f°")
                                   % self._current)
         form.addRow(self.lbl_current)
-        self.spn_change = QDoubleSpinBox()
+        self.spn_change = NumberBox()
         self.spn_change.setRange(0.01, 89.99)
         self.spn_change.setDecimals(2)
         self.spn_change.setSuffix(" °")
@@ -591,7 +592,7 @@ class SimplifyBoundaryDialog(QDialog):
         hold_wrapped_height(self)
         root = QVBoxLayout(self)
         form = QFormLayout()
-        self.spn_tol = QDoubleSpinBox()
+        self.spn_tol = NumberBox()
         self.spn_tol.setRange(1e-6, 1e4)
         self.spn_tol.setDecimals(4)
         self.spn_tol.setSingleStep(0.1)

@@ -50,7 +50,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
     QGroupBox,
@@ -78,10 +77,6 @@ from ogr_core.hydraulic.permeability_models import (library_source,
                                                      parse_user_curve_text)
 from ogr_core.project.rules import (retention_field_is_read,
                                     transient_storage_is_read)
-from ogr_gui.dialogs.material_properties_dialog import (
-    _exact_text,
-    _PreciseSpinBox,
-)
 from ogr_gui.dialog_size import VerticalScrollArea, open_at_content_size
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.themes import theme_color
@@ -89,6 +84,7 @@ from ogr_gui.themes import theme_color
 # v0.1.433 (D411) -- the names live in ogr_gui.labels (PERMEABILITY_MODEL),
 # where the Hydraulic Properties Table reads them too
 from ogr_gui.labels import PERMEABILITY_MODEL  # noqa: E402
+from ogr_gui.widgets.number_box import NumberBox, PreciseNumberBox, exact_text, number_columns
 
 _MODEL_LABELS = list(PERMEABILITY_MODEL.items())
 
@@ -102,7 +98,7 @@ _SOIL_LABELS = [
 
 
 def _spin(minimum, maximum, value, decimals=4, step=0.1):
-    s = QDoubleSpinBox()
+    s = NumberBox()
     s.setDecimals(decimals)
     s.setRange(minimum, maximum)
     s.setSingleStep(step)
@@ -114,7 +110,7 @@ def _precise(minimum, maximum, value, step):
     """A spin box that keeps every double it is given (v0.1.275, D271): a
     permeability or a kr floor of 1e-13 survives opening the dialog and
     pressing OK, which a fixed-decimal box does not."""
-    s = _PreciseSpinBox()
+    s = PreciseNumberBox()
     s.setRange(minimum, maximum)
     s.setSingleStep(step)
     s.setValue(value)
@@ -264,6 +260,7 @@ class HydraulicPropertiesDialog(QDialog):
         note.setWordWrap(True)
         v.addWidget(note)
         self.tbl_curve = QTableWidget(0, 2)
+        number_columns(self.tbl_curve, 0, 1)
         # D217: a table without units misleads; the suction of a user curve
         # is in kPa since v0.1.200 (D121)
         self.tbl_curve.setHorizontalHeaderLabels(
@@ -478,15 +475,15 @@ class HydraulicPropertiesDialog(QDialog):
 
     def _set_curve_rows(self, pts) -> None:
         """Fill the table with ``pts``, each value written so that it reads
-        back exactly (``_exact_text``)."""
+        back exactly (``exact_text``)."""
         self.tbl_curve.blockSignals(True)
         try:
             self.tbl_curve.setRowCount(0)
             for s, k in pts:
                 r = self.tbl_curve.rowCount()
                 self.tbl_curve.insertRow(r)
-                self.tbl_curve.setItem(r, 0, QTableWidgetItem(_exact_text(s)))
-                self.tbl_curve.setItem(r, 1, QTableWidgetItem(_exact_text(k)))
+                self.tbl_curve.setItem(r, 0, QTableWidgetItem(exact_text(s)))
+                self.tbl_curve.setItem(r, 1, QTableWidgetItem(exact_text(k)))
         finally:
             self.tbl_curve.blockSignals(False)
         self._on_curve_edited()

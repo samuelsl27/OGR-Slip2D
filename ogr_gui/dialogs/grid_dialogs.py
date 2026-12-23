@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QLabel,
@@ -31,6 +30,7 @@ from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.combo_values import select_stored_value
 from ogr_gui.dialog_size import hold_wrapped_height
 from ogr_gui.themes import theme_color
+from ogr_gui.widgets.number_box import NumberBox
 
 
 # ======================================================================
@@ -85,9 +85,9 @@ class AddGridDialog(QDialog):
         # X range
         gx = QGroupBox(tr("X range"))
         fx = QFormLayout(gx)
-        self.sb_xmin = QDoubleSpinBox()
+        self.sb_xmin = NumberBox()
         self.sb_xmin.setRange(-1e6, 1e6); self.sb_xmin.setDecimals(3)
-        self.sb_xmax = QDoubleSpinBox()
+        self.sb_xmax = NumberBox()
         self.sb_xmax.setRange(-1e6, 1e6); self.sb_xmax.setDecimals(3)
         fx.addRow(tr("X min:"), self.sb_xmin)
         fx.addRow(tr("X max:"), self.sb_xmax)
@@ -96,9 +96,9 @@ class AddGridDialog(QDialog):
         # Y range
         gy = QGroupBox(tr("Y range (above slope)"))
         fy = QFormLayout(gy)
-        self.sb_ymin = QDoubleSpinBox()
+        self.sb_ymin = NumberBox()
         self.sb_ymin.setRange(-1e6, 1e6); self.sb_ymin.setDecimals(3)
-        self.sb_ymax = QDoubleSpinBox()
+        self.sb_ymax = NumberBox()
         self.sb_ymax.setRange(-1e6, 1e6); self.sb_ymax.setDecimals(3)
         fy.addRow(tr("Y min:"), self.sb_ymin)
         fy.addRow(tr("Y max:"), self.sb_ymax)
@@ -265,7 +265,7 @@ class SurfaceOptionsDialog(QDialog):
         # this method), and the content scrolls up and down.
 
         from PySide6.QtWidgets import (
-            QButtonGroup, QCheckBox, QComboBox, QDoubleSpinBox,
+            QButtonGroup, QCheckBox, QComboBox,
             QFormLayout, QGroupBox, QHBoxLayout, QLabel, QPushButton,
             QRadioButton, QSpinBox, QStackedWidget, QVBoxLayout, QWidget,
         )
@@ -370,7 +370,7 @@ class SurfaceOptionsDialog(QDialog):
         def _filter_row(label_text, default_value, suffix, current_value, allow_negative=True):
             cb = QCheckBox()
             cb.setChecked(current_value is not None)
-            sb = QDoubleSpinBox()
+            sb = NumberBox()
             lo = -1e6 if allow_negative else 0.0
             sb.setRange(lo, 1e6); sb.setDecimals(3); sb.setSuffix(suffix)
             sb.setValue(current_value if current_value is not None else default_value)
@@ -860,7 +860,7 @@ class SurfaceOptionsDialog(QDialog):
 
     def _build_slope_panel(self, s):
         from PySide6.QtWidgets import (
-            QCheckBox, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout,
+            QCheckBox, QFormLayout, QGroupBox, QHBoxLayout,
             QSpinBox, QWidget,
         )
         w = QGroupBox(tr("Slope Search Options"))
@@ -876,7 +876,7 @@ class SurfaceOptionsDialog(QDialog):
         # Initial Angle at Toe — Upper / Lower with checkboxes, as the reference
         def _angle_row(enabled, value, default):
             cb = QCheckBox(); cb.setChecked(bool(enabled))
-            sb = QDoubleSpinBox(); sb.setRange(-180.0, 180.0)
+            sb = NumberBox(); sb.setRange(-180.0, 180.0)
             sb.setDecimals(1); sb.setSuffix(" °")
             sb.setValue(value if value is not None else default)
             sb.setEnabled(cb.isChecked())
@@ -911,7 +911,7 @@ class SurfaceOptionsDialog(QDialog):
 
     def _build_auto_refine_panel(self, s):
         from PySide6.QtWidgets import (
-            QCheckBox, QDoubleSpinBox, QFormLayout, QGroupBox, QLabel, QSpinBox,
+            QCheckBox, QFormLayout, QGroupBox, QLabel, QSpinBox,
         )
         w = QGroupBox(tr("Auto Refine Search Options"))
         f = QFormLayout(w)
@@ -927,7 +927,7 @@ class SurfaceOptionsDialog(QDialog):
         self._ar_num_iter.setRange(1, 50)
         self._ar_num_iter.setValue(int(s.auto_refine_num_iterations))
         f.addRow(tr("Number of Iterations:"), self._ar_num_iter)
-        self._ar_div_pct = QDoubleSpinBox()
+        self._ar_div_pct = NumberBox()
         self._ar_div_pct.setRange(1.0, 100.0); self._ar_div_pct.setDecimals(1)
         self._ar_div_pct.setSuffix(" %")
         self._ar_div_pct.setValue(s.auto_refine_divisions_to_use_pct)
@@ -984,7 +984,7 @@ class SurfaceOptionsDialog(QDialog):
 
     def _build_sa_panel(self, s):
         from PySide6.QtWidgets import (
-            QCheckBox, QDoubleSpinBox, QFormLayout, QGroupBox, QSpinBox,
+            QCheckBox, QFormLayout, QGroupBox, QSpinBox,
         )
         w = QGroupBox(tr("Simulated Annealing Search Options"))
         f = QFormLayout(w)
@@ -998,11 +998,11 @@ class SurfaceOptionsDialog(QDialog):
         self._sa_num_fos.setRange(2, 50)
         self._sa_num_fos.setValue(int(s.sa_num_fos_compared_before_stopping))
         f.addRow(tr("Number of factors of safety compared\nbefore stopping:"), self._sa_num_fos)
-        self._sa_tol = QDoubleSpinBox()
+        self._sa_tol = NumberBox()
         self._sa_tol.setRange(1e-9, 1.0); self._sa_tol.setDecimals(9)
         self._sa_tol.setSingleStep(1e-4); self._sa_tol.setValue(s.sa_tolerance)
         f.addRow(tr("Tolerance for stopping criterion:"), self._sa_tol)
-        self._sa_tcoef = QDoubleSpinBox()
+        self._sa_tcoef = NumberBox()
         self._sa_tcoef.setRange(0.5, 50.0); self._sa_tcoef.setDecimals(2)
         self._sa_tcoef.setSingleStep(0.5); self._sa_tcoef.setValue(s.sa_temperature_coefficient)
         self._sa_tcoef.setToolTip(tr(
@@ -1019,7 +1019,7 @@ class SurfaceOptionsDialog(QDialog):
 
     def _build_pso_panel(self, s):
         from PySide6.QtWidgets import (
-            QCheckBox, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout,
+            QCheckBox, QFormLayout, QGroupBox, QHBoxLayout,
             QSpinBox, QWidget,
         )
         w = QGroupBox(tr("Particle Swarm Search Options"))
@@ -1039,7 +1039,7 @@ class SurfaceOptionsDialog(QDialog):
             "search reports the most critical surface of each region "
             "instead of the single global minimum."))
         f.addRow(tr("Number of Mins:"), self._pso_multi)
-        self._pso_radius = QDoubleSpinBox()
+        self._pso_radius = NumberBox()
         self._pso_radius.setRange(0.1, 100.0)
         self._pso_radius.setDecimals(1)
         self._pso_radius.setSuffix(" %")
@@ -1082,7 +1082,7 @@ class SurfaceOptionsDialog(QDialog):
         f.addRow(tr("Maximum number of minima:"), n_row)
 
         fs_cap = s.pso_max_minima_fos
-        self._pso_max_fs = QDoubleSpinBox()
+        self._pso_max_fs = NumberBox()
         self._pso_max_fs.setDecimals(3)
         fs_low = 0.001
         if isinstance(fs_cap, (int, float)) and not isinstance(fs_cap, bool):
@@ -1124,7 +1124,7 @@ class SurfaceOptionsDialog(QDialog):
 
     def _build_path_panel(self, s):
         from PySide6.QtWidgets import (
-            QCheckBox, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout,
+            QCheckBox, QFormLayout, QGroupBox, QHBoxLayout,
             QSpinBox, QWidget,
         )
         w = QGroupBox(tr("Path Search Options"))
@@ -1137,7 +1137,7 @@ class SurfaceOptionsDialog(QDialog):
         # Initial Angle at Toe — Upper / Lower with checkboxes
         def _angle_row(enabled, value, default):
             cb = QCheckBox(); cb.setChecked(bool(enabled))
-            sb = QDoubleSpinBox(); sb.setRange(-180.0, 180.0)
+            sb = NumberBox(); sb.setRange(-180.0, 180.0)
             sb.setDecimals(1); sb.setSuffix(" °")
             sb.setValue(value if value is not None else default)
             sb.setEnabled(cb.isChecked())
@@ -1162,7 +1162,7 @@ class SurfaceOptionsDialog(QDialog):
         seg_h.setContentsMargins(0,0,0,0)
         self._p_seglen_cb = QCheckBox(tr("Manual:"))
         self._p_seglen_cb.setChecked(s.path_segment_length_manual)
-        self._p_seglen = QDoubleSpinBox()
+        self._p_seglen = NumberBox()
         self._p_seglen.setRange(0.1, 1000.0); self._p_seglen.setDecimals(4)
         self._p_seglen.setSuffix(" m")
         self._p_seglen.setValue(s.path_segment_length_value)
@@ -1180,7 +1180,7 @@ class SurfaceOptionsDialog(QDialog):
 
     def _build_block_panel(self, s):
         from PySide6.QtWidgets import (
-            QCheckBox, QDoubleSpinBox, QFormLayout, QGroupBox, QHBoxLayout,
+            QCheckBox, QFormLayout, QGroupBox, QHBoxLayout,
             QLabel, QSpinBox, QVBoxLayout, QWidget,
         )
         w = QGroupBox(tr("Block Search Options"))
@@ -1252,7 +1252,7 @@ class SurfaceOptionsDialog(QDialog):
 
         def _angle_box(field):
             value = float(getattr(s, field))
-            box = QDoubleSpinBox()
+            box = NumberBox()
             box.setRange(min(-360.0, value), max(360.0, value))
             box.setDecimals(1)
             box.setSuffix(" °")

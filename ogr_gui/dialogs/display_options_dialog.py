@@ -29,7 +29,6 @@ from PySide6.QtWidgets import (
     QColorDialog,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -42,6 +41,7 @@ from PySide6.QtWidgets import (
 
 from ogr_gui.canvas import DisplayOptions
 from ogr_gui.i18n import tr
+from ogr_gui.widgets.number_box import NumberBox
 
 
 # ----------------------------------------------------------------------
@@ -175,7 +175,7 @@ class DisplayOptionsDialog(QDialog):
         self.chk_vertices.setChecked(self._opts.show_boundary_vertices)
         form.addRow(self.chk_vertices)
 
-        self.spn_line_width = QDoubleSpinBox()
+        self.spn_line_width = NumberBox()
         self.spn_line_width.setRange(0.1, 10.0)
         self.spn_line_width.setSingleStep(0.1)
         self.spn_line_width.setValue(self._opts.line_width)

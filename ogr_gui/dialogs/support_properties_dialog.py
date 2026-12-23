@@ -18,7 +18,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -33,6 +32,7 @@ from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import (force_application_label,
                             force_orientation_label, support_type_label)  # noqa: E402
 from ogr_gui.themes import theme_color
+from ogr_gui.widgets.number_box import NumberBox
 
 
 class SupportInstancePropertiesDialog(QDialog):
@@ -86,7 +86,7 @@ class SupportInstancePropertiesDialog(QDialog):
         form.addRow(tr("Force Orientation:"), self.cbo_ori)
 
         # User angle
-        self.spn_user_angle = QDoubleSpinBox()
+        self.spn_user_angle = NumberBox()
         self.spn_user_angle.setRange(-360.0, 360.0)
         self.spn_user_angle.setSuffix(" °")
         self.spn_user_angle.setValue(support.user_angle_deg)
@@ -110,20 +110,20 @@ class SupportInstancePropertiesDialog(QDialog):
         self._refresh_at_head()
 
         # Geometry: head, tail
-        self.spn_head_x = QDoubleSpinBox()
+        self.spn_head_x = NumberBox()
         self.spn_head_x.setRange(-1e9, 1e9); self.spn_head_x.setDecimals(4)
         self.spn_head_x.setSuffix(" m"); self.spn_head_x.setValue(support.head.x)
-        self.spn_head_y = QDoubleSpinBox()
+        self.spn_head_y = NumberBox()
         self.spn_head_y.setRange(-1e9, 1e9); self.spn_head_y.setDecimals(4)
         self.spn_head_y.setSuffix(" m"); self.spn_head_y.setValue(support.head.y)
         head_row = QHBoxLayout()
         head_row.addWidget(self.spn_head_x); head_row.addWidget(self.spn_head_y)
         form.addRow(tr("Head (x, y):"), head_row)
 
-        self.spn_tail_x = QDoubleSpinBox()
+        self.spn_tail_x = NumberBox()
         self.spn_tail_x.setRange(-1e9, 1e9); self.spn_tail_x.setDecimals(4)
         self.spn_tail_x.setSuffix(" m"); self.spn_tail_x.setValue(support.tail.x)
-        self.spn_tail_y = QDoubleSpinBox()
+        self.spn_tail_y = NumberBox()
         self.spn_tail_y.setRange(-1e9, 1e9); self.spn_tail_y.setDecimals(4)
         self.spn_tail_y.setSuffix(" m"); self.spn_tail_y.setValue(support.tail.y)
         tail_row = QHBoxLayout()

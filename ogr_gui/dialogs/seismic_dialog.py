@@ -16,13 +16,13 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QLabel,
     QVBoxLayout,
 )
 from ogr_core.project.rules import SEISMIC_COEFFICIENT_LIMIT
 from ogr_gui.i18n import tr  # noqa: E402
+from ogr_gui.widgets.number_box import NumberBox
 
 #: Decimals of the two spin boxes, and the largest magnitude they can hold:
 #: one step inside the limit that ``rules.seismic_coefficient_refusal``
@@ -61,7 +61,7 @@ class SeismicLoadDialog(QDialog):
 
         form = QFormLayout()
 
-        self.sb_kh = QDoubleSpinBox()
+        self.sb_kh = NumberBox()
         self.sb_kh.setDecimals(_DECIMALS)
         # v0.1.219 (D206) — from zero: k_h is a magnitude.
         self.sb_kh.setRange(0.0, _K_MAX)
@@ -83,7 +83,7 @@ class SeismicLoadDialog(QDialog):
         )
         form.addRow(tr("k_h (horizontal):"), self.sb_kh)
 
-        self.sb_kv = QDoubleSpinBox()
+        self.sb_kv = NumberBox()
         self.sb_kv.setDecimals(_DECIMALS)
         self.sb_kv.setRange(-_K_MAX, _K_MAX)
         self.sb_kv.setSingleStep(0.01)

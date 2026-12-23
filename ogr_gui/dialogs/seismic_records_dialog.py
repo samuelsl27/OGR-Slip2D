@@ -21,7 +21,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
     QHBoxLayout,
@@ -38,6 +37,7 @@ from ogr_core.loads.seismic_record import (
     parse_record_text,
 )
 from ogr_gui.i18n import tr
+from ogr_gui.widgets.number_box import NumberBox
 
 _UNIT_CHOICES = (
     (AccelerationUnit.G, "g"),
@@ -86,7 +86,7 @@ class SeismicRecordsDialog(QDialog):
         self.ed_name.textEdited.connect(self._rename)
         form.addRow(tr("Name:"), self.ed_name)
 
-        self.sb_dt = QDoubleSpinBox()
+        self.sb_dt = NumberBox()
         self.sb_dt.setDecimals(5)
         self.sb_dt.setRange(0.00001, 10.0)
         self.sb_dt.setSingleStep(0.005)

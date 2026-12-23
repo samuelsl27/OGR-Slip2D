@@ -30,7 +30,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -53,6 +52,7 @@ from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.dialog_size import list_width
 from ogr_gui.disabled_reasons import gate
 from ogr_gui.labels import random_variable_label  # noqa: E402
+from ogr_gui.widgets.number_box import NumberBox
 
 _DIST_LABELS = [
     (DistributionType.NORMAL, "Normal"),
@@ -155,7 +155,7 @@ class RandomVariablesDialog(QDialog):
         self.cbo_dist.currentIndexChanged.connect(self._on_dist_changed)
         f.addRow(tr("Distribution:"), self.cbo_dist)
 
-        self.sp_mean = QDoubleSpinBox()
+        self.sp_mean = NumberBox()
         self.sp_mean.setDecimals(6)
         self.sp_mean.setRange(-1e12, 1e12)
         self.sp_mean.setReadOnly(True)
@@ -163,19 +163,19 @@ class RandomVariablesDialog(QDialog):
             tr("The mean is the deterministic value defined in the model."))
         f.addRow(tr("Mean (deterministic):"), self.sp_mean)
 
-        self.sp_std = QDoubleSpinBox()
+        self.sp_std = NumberBox()
         self.sp_std.setDecimals(6)
         self.sp_std.setRange(0.0, 1e12)
         f.addRow(tr("Standard deviation:"), self.sp_std)
 
-        self.sp_rmin = QDoubleSpinBox()
+        self.sp_rmin = NumberBox()
         self.sp_rmin.setDecimals(6)
         self.sp_rmin.setRange(0.0, 1e12)
         self.sp_rmin.setToolTip(
             tr("RELATIVE minimum: actual minimum = mean - this value."))
         f.addRow(tr("Relative minimum:"), self.sp_rmin)
 
-        self.sp_rmax = QDoubleSpinBox()
+        self.sp_rmax = NumberBox()
         self.sp_rmax.setDecimals(6)
         self.sp_rmax.setRange(0.0, 1e12)
         self.sp_rmax.setToolTip(
@@ -188,7 +188,7 @@ class RandomVariablesDialog(QDialog):
         self.cbo_corr_with = QComboBox()
         self.cbo_corr_with.addItem(tr("(none)"), None)
         f.addRow(tr("Correlated with:"), self.cbo_corr_with)
-        self.sp_corr = QDoubleSpinBox()
+        self.sp_corr = NumberBox()
         self.sp_corr.setDecimals(3)
         self.sp_corr.setRange(-1.0, 1.0)
         self.sp_corr.setSingleStep(0.05)

@@ -54,6 +54,7 @@ from .graphics_items import (
     VertexHandleItem,
 )
 from .snap_engine import SnapEngine, SnapSettings, nice_step
+from ogr_gui.widgets.number_box import number_columns
 from .tool_mode import ToolMode
 from ogr_gui.i18n import tr  # noqa: E402
 
@@ -2092,6 +2093,7 @@ class CanvasView(QGraphicsView):
         root = QVBoxLayout(dlg)
 
         table = QTableWidget(len(self._draw_points), 2)
+        number_columns(table, 0, 1)
         table.setHorizontalHeaderLabels(["X", "Y"])
         table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         for r, (x, y) in enumerate(self._draw_points):

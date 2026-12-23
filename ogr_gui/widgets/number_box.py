@@ -1,0 +1,209 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""
+The number box of every dialog (v0.1.592, D511), and the cell editor of the
+tables whose numbers are typed as text.
+
+A ``QDoubleSpinBox`` follows the locale of the MACHINE, not the language of
+the program: configured for Spain it took the point for a thousands
+separator, and a scale factor typed «1.2» scaled the slope by 12 with no
+warning; with an English locale «1,2» did the same.
+
+The rule is the one the owner set for the suite on 2026-11-28 (spec 005 of
+OGR-GUI, whose ``NumberBox`` this is a twin of while this program does not
+depend on ``ogr_ui``): the decimal mark is always the point, shown and typed,
+on any machine and in any language, and a comma does not go in.
+
+What this one adds (the owner's decision of 2026-12-23): it SAYS so. A comma
+that is swallowed leaves «12» of a typed «1,2», the very number of D511, so a
+refused comma shows a tip on the box naming the decimal mark.
+
+Author: Samuel Sáez López (UPCT)
+"""
+from __future__ import annotations
+
+import re
+
+from PySide6.QtCore import QLocale, QPoint, Signal
+from PySide6.QtGui import QValidator
+from PySide6.QtWidgets import (
+    QDoubleSpinBox,
+    QLineEdit,
+    QStyledItemDelegate,
+    QToolTip,
+)
+
+from ogr_gui.i18n import tr
+
+#: What a box takes while it is being written: a sign, figures, one point
+#: and an exponent, each perhaps not finished yet.
+_WRITING = re.compile(r"[-+]?\d*(?:\.\d*)?(?:[eE][-+]?\d*)?")
+#: A finished number. No comma, no thousands separator, no nan or inf.
+_NUMBER = re.compile(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?")
+
+
+def exact_text(value: float) -> str:
+    """The shortest text that reads back as exactly ``value``.
+
+    ``repr`` of a float is that text by definition; the trailing ``.0`` of a
+    whole number is dropped because it adds nothing a reader needs.
+    """
+    text = repr(float(value))
+    return text[:-2] if text.endswith(".0") else text
+
+
+def read_number(text: str) -> float:
+    """The number ``text`` writes with a decimal point, or ``ValueError``."""
+    body = str(text).strip()
+    if not _NUMBER.fullmatch(body):
+        raise ValueError(f"not a number written with a decimal point: {text!r}")
+    return float(body)
+
+
+def _c_locale() -> QLocale:
+    loc = QLocale.c()
+    loc.setNumberOptions(QLocale.NumberOption.OmitGroupSeparator
+                         | QLocale.NumberOption.RejectGroupSeparator)
+    return loc
+
+
+def say_decimal_point(widget) -> None:
+    """The tip of a refused comma, just under ``widget``."""
+    if widget.isVisible():
+        QToolTip.showText(
+            widget.mapToGlobal(QPoint(0, widget.height())),
+            tr("The decimal mark is the point: write 1.2, not 1,2."), widget)
+
+
+class NumberBox(QDoubleSpinBox):
+    """A ``QDoubleSpinBox`` that shows and takes a decimal point, and only a
+    point, and says so when a comma is typed or pasted."""
+
+    #: a comma was refused (typed or pasted)
+    comma_refused = Signal()
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        # its own locale, never the application's default one
+        self.setLocale(_c_locale())
+        self.setGroupSeparatorShown(False)
+        self.comma_refused.connect(lambda: say_decimal_point(self))
+
+    def _bare(self, text: str) -> str:
+        """``text`` without prefix, suffix and surrounding spaces."""
+        prefix, suffix = self.prefix(), self.suffix()
+        if prefix and text.startswith(prefix):
+            text = text[len(prefix):]
+        if suffix and text.endswith(suffix):
+            text = text[:-len(suffix)]
+        return text.strip()
+
+    def _is_special(self, text: str) -> bool:
+        special = self.specialValueText()
+        return bool(special) and text == special
+
+    def valueFromText(self, text: str) -> float:           # noqa: N802
+        if self._is_special(text):
+            return self.minimum()
+        try:
+            return read_number(self._bare(text))
+        except ValueError:
+            return self.value()
+
+    def validate(self, text: str, pos: int):
+        if self._is_special(text):
+            return QValidator.State.Acceptable, text, pos
+        body = self._bare(text)
+        if not _WRITING.fullmatch(body):
+            if "," in body:
+                self.comma_refused.emit()
+            return QValidator.State.Invalid, text, pos
+        try:
+            value = read_number(body)
+        except ValueError:
+            # "", "-", "1e", "1e-" ... are on the way to a number.
+            return QValidator.State.Intermediate, text, pos
+        if self.minimum() <= value <= self.maximum():
+            return QValidator.State.Acceptable, text, pos
+        return QValidator.State.Intermediate, text, pos
+
+    def fixup(self, text: str) -> str:
+        # Qt's own takes group separators out; there are none to take
+        return text
+
+
+class PreciseNumberBox(NumberBox):
+    """A number box that keeps the number it is given, to the last bit.
+
+    v0.1.192 (D181) — the strength-parameter editors were plain spin boxes
+    with four decimals, and ``QDoubleSpinBox.setValue`` ROUNDS to its
+    decimals. The dialog rebuilds the strength from its editors whenever a
+    material is stored, so opening it and pressing OK without touching
+    anything rewrote every parameter at four decimals: the Hoek-Brown ``s``
+    of a GSI-10 rock mass, 4.54e-5, came back 0.0 — and with it the tensile
+    strength s*sigci/mb that v0.1.191 grants rock (5.65 kPa -> 0). Every
+    GSI up to 13 was lost entirely, and GSI 20 lost 29 % of its ``s``.
+
+    The fix is not "more decimals": any fixed count loses the small values
+    of some parameter. The box stores at Qt's maximum precision, so
+    ``setValue`` no longer rounds anything a double can hold, and shows the
+    shortest text that reads back exactly (``exact_text``) — so even a box
+    that re-reads its own text on losing focus gets the same number back.
+    Typed input accepts scientific notation (``4.54e-5``), which a
+    fixed-decimal box cannot show at all.
+
+    v0.1.592 — moved here from the material dialog, on top of
+    :class:`NumberBox`.
+    """
+
+    def __init__(self, parent=None) -> None:
+        super().__init__(parent)
+        # Qt caps decimals at DBL_MAX_10_EXP + DBL_DIG = 323, which is
+        # enough for its internal round() to return every double as is.
+        self.setDecimals(323)
+
+    def textFromValue(self, value: float) -> str:          # noqa: N802
+        return exact_text(value)
+
+
+class _CellValidator(QValidator):
+    """The rule of :class:`NumberBox` for the text editor of a cell."""
+
+    def __init__(self, edit: QLineEdit) -> None:
+        super().__init__(edit)
+        self._edit = edit
+
+    def validate(self, text: str, pos: int):
+        body = text.strip()
+        if not _WRITING.fullmatch(body):
+            if "," in body:
+                say_decimal_point(self._edit)
+            return QValidator.State.Invalid, text, pos
+        return ((QValidator.State.Acceptable if _NUMBER.fullmatch(body)
+                 else QValidator.State.Intermediate), text, pos)
+
+
+class NumberCellDelegate(QStyledItemDelegate):
+    """Cell editor for a column of numbers kept as text.
+
+    The tables of coordinates read each row with ``float`` and skip the ones
+    that do not read: a vertex typed «2,5» VANISHED from the boundary on
+    accepting, with no word. With this delegate the comma does not go in.
+    """
+
+    def createEditor(self, parent, option, index):         # noqa: N802
+        edit = QLineEdit(parent)
+        edit.setValidator(_CellValidator(edit))
+        return edit
+
+
+def number_columns(table, *columns: int) -> None:
+    """Give ``columns`` of ``table`` the number editor (the table owns it)."""
+    delegate = NumberCellDelegate(table)
+    for col in columns:
+        table.setItemDelegateForColumn(col, delegate)
+
+
+__all__ = ["NumberBox", "PreciseNumberBox", "NumberCellDelegate",
+           "exact_text", "number_columns", "read_number",
+           "say_decimal_point"]

@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 from ogr_core.hydraulic import GridValueType, WaterPressureGrid
 from ogr_core.hydraulic.water_pressure_grid import value_type_for_method
 from ogr_gui.combo_values import select_stored_value  # noqa: E402
+from ogr_gui.widgets.number_box import number_columns
 from ogr_gui.i18n import tr  # noqa: E402
 
 
@@ -119,6 +120,7 @@ class WaterPressureGridDialog(QDialog):
 
         # --- points table ---------------------------------------------
         self.table = QTableWidget(0, 3)
+        number_columns(self.table, 0, 1, 2)
         self.table.setHorizontalHeaderLabels(["x", "y", tr("value")])
         self.table.horizontalHeader().setStretchLastSection(True)
         for (x, y, val) in grid.points:

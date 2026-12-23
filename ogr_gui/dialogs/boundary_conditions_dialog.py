@@ -35,7 +35,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -54,6 +53,7 @@ from ogr_core.fem.bc_targets import (
 )
 from ogr_core.fem.seepage import BCType, SeepageBoundaryConditions
 from ogr_gui.i18n import tr  # noqa: E402
+from ogr_gui.widgets.number_box import NumberBox
 
 _BC_LABELS = [
     (BCType.TOTAL_HEAD, "Total Head"),
@@ -102,7 +102,7 @@ class BoundaryConditionsDialog(QDialog):
         self.cbo_type.currentIndexChanged.connect(self._on_type_changed)
         f.addRow(tr("Type:"), self.cbo_type)
 
-        self.sp_value = QDoubleSpinBox()
+        self.sp_value = NumberBox()
         self.sp_value.setDecimals(6)
         self.sp_value.setRange(-1e9, 1e9)
         f.addRow(tr("Value:"), self.sp_value)

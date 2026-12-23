@@ -27,6 +27,7 @@ from ogr_core.loads import LoadAction, LoadDistribution, LoadOrientation
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import (load_distribution_label,  # noqa: E402
                             load_orientation_label)
+from ogr_gui.widgets.number_box import NumberBox
 
 
 # ======================================================================
@@ -54,7 +55,7 @@ class _BaseLoadDialog(QDialog):
         form = QFormLayout()
 
         # Magnitude 1
-        self.sb_mag1 = QDoubleSpinBox()
+        self.sb_mag1 = NumberBox()
         self.sb_mag1.setRange(0.0, 1e9)
         self.sb_mag1.setDecimals(3)
         self.sb_mag1.setSuffix(f" {magnitude_unit}")
@@ -69,7 +70,7 @@ class _BaseLoadDialog(QDialog):
                 self.cb_distribution.addItem(load_distribution_label(d), d)
             form.addRow(tr("Distribution:"), self.cb_distribution)
 
-            self.sb_mag2 = QDoubleSpinBox()
+            self.sb_mag2 = NumberBox()
             self.sb_mag2.setRange(0.0, 1e9)
             self.sb_mag2.setDecimals(3)
             self.sb_mag2.setSuffix(f" {magnitude_unit}")
@@ -90,7 +91,7 @@ class _BaseLoadDialog(QDialog):
         form.addRow(tr("Orientation:"), self.cb_orientation)
 
         # Angle (only for angle-based orientations)
-        self.sb_angle = QDoubleSpinBox()
+        self.sb_angle = NumberBox()
         self.sb_angle.setRange(-360.0, 360.0)
         self.sb_angle.setDecimals(2)
         self.sb_angle.setSuffix(" °")

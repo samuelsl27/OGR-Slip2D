@@ -27,7 +27,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QLabel,
@@ -37,6 +36,7 @@ from PySide6.QtWidgets import (
 from ogr_core.dxf import BOUNDARY_TO_LAYER, ExportOptions
 from ogr_gui.i18n import tr
 from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_gui.widgets.number_box import NumberBox
 
 
 class DxfExportDialog(QDialog):
@@ -98,7 +98,7 @@ class DxfExportDialog(QDialog):
             fc.addWidget(w)
         v.addWidget(gb_c)
 
-        self.sp_arrow = QDoubleSpinBox()
+        self.sp_arrow = NumberBox()
         self.sp_arrow.setDecimals(2)
         self.sp_arrow.setRange(0.1, 20.0)
         self.sp_arrow.setValue(2.0)

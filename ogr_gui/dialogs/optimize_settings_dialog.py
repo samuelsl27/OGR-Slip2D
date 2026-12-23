@@ -24,7 +24,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -36,6 +35,7 @@ from PySide6.QtWidgets import (
 
 from ogr_gui.combo_values import select_stored_value
 from ogr_gui.i18n import tr
+from ogr_gui.widgets.number_box import NumberBox
 
 
 class OptimizeSettingsDialog(QDialog):
@@ -67,7 +67,7 @@ class OptimizeSettingsDialog(QDialog):
         h = QHBoxLayout(row)
         h.setContentsMargins(0, 0, 0, 0)
         self.rb_threshold = QRadioButton(tr("Factor of Safety Less Than:"))
-        self.sb_threshold = QDoubleSpinBox()
+        self.sb_threshold = NumberBox()
         self.sb_threshold.setRange(0.001, 1000.0)
         self.sb_threshold.setDecimals(3)
         self.sb_threshold.setValue(float(s.optimize_fos_threshold))
@@ -110,7 +110,7 @@ class OptimizeSettingsDialog(QDialog):
                             getattr(s, "optimize_technique", "monte_carlo"))
         f.addRow(tr("Optimization Technique:"), self.cb_technique)
 
-        self.sb_tolerance = QDoubleSpinBox()
+        self.sb_tolerance = NumberBox()
         self.sb_tolerance.setDecimals(9)
         self.sb_tolerance.setRange(1e-9, 1.0)
         self.sb_tolerance.setSingleStep(1e-6)
@@ -126,7 +126,7 @@ class OptimizeSettingsDialog(QDialog):
         self.sb_iterations.setValue(int(s.optimize_max_iterations))
         f.addRow(tr("Maximum Iterations:"), self.sb_iterations)
 
-        self.sb_step = QDoubleSpinBox()
+        self.sb_step = NumberBox()
         self.sb_step.setRange(0.01, 0.99)
         self.sb_step.setDecimals(2)
         self.sb_step.setSingleStep(0.05)
@@ -142,7 +142,7 @@ class OptimizeSettingsDialog(QDialog):
         hc.setContentsMargins(0, 0, 0, 0)
         self.cb_concave = QCheckBox(tr("Maximum Concave Angle:"))
         self.cb_concave.setChecked(bool(s.optimize_max_concave_angle_enabled))
-        self.sb_concave = QDoubleSpinBox()
+        self.sb_concave = NumberBox()
         self.sb_concave.setRange(0.0, 180.0)
         self.sb_concave.setDecimals(1)
         self.sb_concave.setSuffix(" °")
@@ -177,7 +177,7 @@ class OptimizeSettingsDialog(QDialog):
         hd.setContentsMargins(0, 0, 0, 0)
         self.cb_distance = QCheckBox(tr("Specify Distance:"))
         self.cb_distance.setChecked(bool(s.optimize_snap_specify_distance))
-        self.sb_distance = QDoubleSpinBox()
+        self.sb_distance = NumberBox()
         self.sb_distance.setRange(0.0, 1e6)
         self.sb_distance.setDecimals(4)
         self.sb_distance.setValue(float(s.optimize_snap_distance))

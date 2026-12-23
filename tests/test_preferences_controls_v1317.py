@@ -33,7 +33,7 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 _SRC = (Path(__file__).resolve().parent.parent / "ogr_gui" / "dialogs"
         / "preferences_dialog.py")
-_VALUE_WIDGETS = ("QCheckBox", "QComboBox", "QSpinBox", "QDoubleSpinBox",
+_VALUE_WIDGETS = ("QCheckBox", "QComboBox", "QSpinBox", "NumberBox",
                   "QLineEdit", "QRadioButton", "QSlider")
 _GONE = ("Show Tabs for Multiple Windows",
          "Mark file as modified after importing",

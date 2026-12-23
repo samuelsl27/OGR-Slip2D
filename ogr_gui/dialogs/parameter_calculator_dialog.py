@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QLabel,
@@ -35,6 +34,7 @@ from ogr_core.materials import (
 from ogr_gui.core_messages import note_text
 from ogr_gui.i18n import tr
 from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_gui.widgets.number_box import NumberBox
 
 
 class ParameterCalculatorDialog(QDialog):
@@ -54,7 +54,7 @@ class ParameterCalculatorDialog(QDialog):
         gb_in = QGroupBox(tr("Input"))
         f = QFormLayout(gb_in)
 
-        self.sp_gsi = QDoubleSpinBox()
+        self.sp_gsi = NumberBox()
         self.sp_gsi.setRange(0.0, 100.0)
         self.sp_gsi.setDecimals(1)
         self.sp_gsi.setValue(50.0)
@@ -68,7 +68,7 @@ class ParameterCalculatorDialog(QDialog):
         self.cbo_gsi.currentIndexChanged.connect(self._pick_gsi)
         f.addRow("", self.cbo_gsi)
 
-        self.sp_mi = QDoubleSpinBox()
+        self.sp_mi = NumberBox()
         self.sp_mi.setRange(0.0, 100.0)
         self.sp_mi.setDecimals(2)
         self.sp_mi.setValue(10.0)
@@ -80,7 +80,7 @@ class ParameterCalculatorDialog(QDialog):
         self.cbo_mi.currentIndexChanged.connect(self._pick_mi)
         f.addRow("", self.cbo_mi)
 
-        self.sp_d = QDoubleSpinBox()
+        self.sp_d = NumberBox()
         self.sp_d.setRange(0.0, 2.0)
         self.sp_d.setDecimals(2)
         self.sp_d.setSingleStep(0.1)

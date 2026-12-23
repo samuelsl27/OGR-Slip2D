@@ -85,6 +85,7 @@ from ogr_gui.themes import theme_color
 # v0.1.433 (D411) -- the lists live in ogr_gui.labels (SUPPORT_CHOICES),
 # where the Support Properties Table reads them too
 from ogr_gui.labels import SUPPORT_CHOICES as _CHOICES  # noqa: E402
+from ogr_gui.widgets.number_box import NumberBox, number_columns
 
 
 # ----------------------------------------------------------------------
@@ -274,7 +275,7 @@ class _SupportParamPanel(QWidget):
             self._editors[name] = counter
             return counter
         # Numeric
-        spin = QDoubleSpinBox()
+        spin = NumberBox()
         spin.setRange(-1e9, 1e9)
         spin.setDecimals(4)
         if unit and unit != "-":
@@ -301,6 +302,7 @@ class _SupportParamPanel(QWidget):
         gb = QGroupBox(tr(title))
         v = QVBoxLayout(gb)
         tbl = QTableWidget(0, 2)
+        number_columns(tbl, 0, 1)
         tbl.setHorizontalHeaderLabels([tr(c[0]) for c in cols])
         tbl.horizontalHeader().setStretchLastSection(True)
         field = getattr(type_cls, "TABLE_FIELD", None) or "points"
@@ -481,7 +483,7 @@ class DefineSupportDialog(QDialog):
         self.cbo_ori.currentIndexChanged.connect(self._on_ori_changed)
         nrow.addRow(tr("Force Orientation:"), self.cbo_ori)
         # User angle (only enabled when orientation = USER_DEFINED)
-        self.spn_user_angle = QDoubleSpinBox()
+        self.spn_user_angle = NumberBox()
         self.spn_user_angle.setRange(-360.0, 360.0)
         self.spn_user_angle.setSuffix(" °")
         self.spn_user_angle.valueChanged.connect(self._on_user_angle_changed)

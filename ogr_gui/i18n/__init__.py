@@ -8964,6 +8964,8 @@ _DICTS: dict[str, dict[str, str]] = {
             'resiste con esa resistencia negativa, que tira de la masa talud '
             'abajo. La leen todos los métodos salvo el de Sarma; el programa '
             'de referencia aplica la resistencia nula por defecto.',
+        'The decimal mark is the point: write 1.2, not 1,2.':
+            'El separador decimal es el punto: escribe 1.2, no 1,2.',
     },
 }
 

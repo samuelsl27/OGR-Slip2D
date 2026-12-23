@@ -258,11 +258,9 @@ class TestOpeningAndAcceptingIsTheIdentity:
     def test_the_text_reads_back_as_the_same_number(self):
         """What makes the identity robust rather than lucky: a box that
         re-reads its own text (on focus-out, say) gets the same double."""
-        from ogr_gui.dialogs.material_properties_dialog import (
-            _PreciseSpinBox,
-        )
+        from ogr_gui.widgets.number_box import PreciseNumberBox
         QApplication.instance() or QApplication([])
-        box = _PreciseSpinBox()
+        box = PreciseNumberBox()
         box.setRange(-1e12, 1e12)
         box.setSuffix(" kPa")
         for v in (4.5399929762484854e-05, 0.1, 1.0 / 3.0, 1e-9, -2.5e7,
@@ -274,11 +272,9 @@ class TestOpeningAndAcceptingIsTheIdentity:
 
     def test_scientific_notation_can_be_typed(self):
         from PySide6.QtGui import QValidator
-        from ogr_gui.dialogs.material_properties_dialog import (
-            _PreciseSpinBox,
-        )
+        from ogr_gui.widgets.number_box import PreciseNumberBox
         QApplication.instance() or QApplication([])
-        box = _PreciseSpinBox()
+        box = PreciseNumberBox()
         box.setRange(-1e12, 1e12)
         state = box.validate("4.54e-5", 0)[0]
         assert state == QValidator.State.Acceptable

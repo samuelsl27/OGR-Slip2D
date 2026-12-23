@@ -29,7 +29,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QLabel,
@@ -39,6 +38,7 @@ from PySide6.QtWidgets import (
 from ogr_gui.data_tips import DataTipMode
 from ogr_gui.i18n import tr
 from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_gui.widgets.number_box import NumberBox
 
 _TIP_LABELS = [
     (DataTipMode.NONE, "None"),
@@ -48,7 +48,7 @@ _TIP_LABELS = [
 
 
 def _spin(value, lo=0.0, hi=1e6, decimals=3, step=1.0):
-    sp = QDoubleSpinBox()
+    sp = NumberBox()
     sp.setDecimals(decimals)
     sp.setRange(lo, hi)
     sp.setSingleStep(step)

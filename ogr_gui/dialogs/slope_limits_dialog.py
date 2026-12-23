@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from ogr_gui.i18n import tr
+from ogr_gui.widgets.number_box import NumberBox
 
 
 # ======================================================================
@@ -111,7 +112,7 @@ class SlopeLimitsDialog(QDialog):
     # ------------------------------------------------------------------
     @staticmethod
     def _spin(value: float) -> QDoubleSpinBox:
-        box = QDoubleSpinBox()
+        box = NumberBox()
         box.setDecimals(4)
         box.setRange(-1e9, 1e9)
         box.setValue(float(value))

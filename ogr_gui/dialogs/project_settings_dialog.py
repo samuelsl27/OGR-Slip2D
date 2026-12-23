@@ -23,7 +23,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -61,6 +60,7 @@ from ogr_gui.i18n import tr
 from ogr_gui.labels import (groundwater_method_label, permeability_unit_label,
                             time_unit_label)  # noqa: E402
 from ogr_gui.themes import theme_color
+from ogr_gui.widgets.number_box import NumberBox, number_columns
 
 # v0.1.127 — the separator the Seismic page prints between a
 # record's name and its peak acceleration.
@@ -387,7 +387,7 @@ class _MethodsPage(QWidget):
         conv = QGroupBox(tr("Convergence Options"))
         form = QFormLayout(conv)
         self.spn_slices = QSpinBox(); self.spn_slices.setRange(3, 500); self.spn_slices.setValue(s.methods.num_slices)
-        self.dsp_tol = QDoubleSpinBox(); self.dsp_tol.setDecimals(6); self.dsp_tol.setRange(1e-6, 1.0); self.dsp_tol.setValue(s.methods.tolerance)
+        self.dsp_tol = NumberBox(); self.dsp_tol.setDecimals(6); self.dsp_tol.setRange(1e-6, 1.0); self.dsp_tol.setValue(s.methods.tolerance)
         self.spn_iter = QSpinBox(); self.spn_iter.setRange(1, 500); self.spn_iter.setValue(s.methods.max_iterations)
         # v0.1.173 (D117) — this used to read a plain "Maximum iterations:",
         # which names one loop and governs a different one in each family of
@@ -544,7 +544,7 @@ class _MethodsPage(QWidget):
             "embankment slope of USACE EM 1110-2-1902 (19.4 degrees in its "
             "Appendix G example). Positive, mirrored with the direction of "
             "failure."))
-        self.dsp_corps1_angle = QDoubleSpinBox()
+        self.dsp_corps1_angle = NumberBox()
         self.dsp_corps1_angle.setDecimals(2)
         shown = 0.0 if angle is None else float(angle)
         self.dsp_corps1_angle.setRange(min(-89.99, shown), max(89.99, shown))
@@ -573,7 +573,7 @@ class _MethodsPage(QWidget):
                     self.cbo_ordinary_water)
         # Janbu Generalized: the line of thrust
         ratio = float(getattr(adv, "janbu_gps_thrust_ratio", 1.0 / 3.0))
-        self.dsp_janbu_ratio = QDoubleSpinBox()
+        self.dsp_janbu_ratio = NumberBox()
         self.dsp_janbu_ratio.setDecimals(3)
         self.dsp_janbu_ratio.setSingleStep(0.05)
         self.dsp_janbu_ratio.setRange(min(0.001, ratio), max(0.999, ratio))
@@ -615,7 +615,7 @@ class _MethodsPage(QWidget):
         self.spn_sarma_n.setValue(sa.num_slices)
         self.spn_sarma_n.setToolTip(tr('The number of wedges asked for. The boundaries are the vertices of the surface, its crossings with the water table and with the material contacts, and uniform divisions up to this number, so a surface can have more wedges than asked. A division whose face would cross a neighbour or not reach the ground is dropped on a straight stretch of one Mohr-Coulomb material, so a surface can also have fewer: there more wedges do not change the factor of safety (the wedges of a straight base add up to the one they split). Elsewhere, on the chords of a circle say, that face is made vertical and the count is kept. On a circle, whose bases are chords, and where the strength of a base depends on its stress, more wedges do change the factor.'))
         form.addRow(tr('Number of wedges asked for:'), self.spn_sarma_n)
-        self.dsp_sarma_tol = QDoubleSpinBox()
+        self.dsp_sarma_tol = NumberBox()
         self.dsp_sarma_tol.setDecimals(8)
         self.dsp_sarma_tol.setRange(1e-8, 1.0)
         self.dsp_sarma_tol.setValue(sa.tolerance)
@@ -649,13 +649,13 @@ class _MethodsPage(QWidget):
         select_stored_value(self.cbo_sarma_strength, sa.interslice_strength)
         self.cbo_sarma_strength.setToolTip(tr("The shear strength of the faces between wedges, which F divides as it divides the bases'. Materials: the mean of the Mohr-Coulomb materials each face crosses, by length; given: the cohesion and friction angle below, divided by the design standard's material factors; none: the faces carry no shear."))
         form.addRow(tr('Face strength:'), self.cbo_sarma_strength)
-        self.dsp_sarma_c = QDoubleSpinBox()
+        self.dsp_sarma_c = NumberBox()
         self.dsp_sarma_c.setDecimals(3)
         self.dsp_sarma_c.setRange(0.0, 1e6)
         self.dsp_sarma_c.setValue(sa.interslice_cohesion)
         self.dsp_sarma_c.setToolTip(tr('Used only with a given face strength.'))
         form.addRow(tr('Face cohesion [kPa]:'), self.dsp_sarma_c)
-        self.dsp_sarma_phi = QDoubleSpinBox()
+        self.dsp_sarma_phi = NumberBox()
         self.dsp_sarma_phi.setDecimals(3)
         self.dsp_sarma_phi.setRange(0.0, 89.9)
         self.dsp_sarma_phi.setValue(sa.interslice_phi)
@@ -715,6 +715,7 @@ class _MethodsPage(QWidget):
         lay = QVBoxLayout(box)
         lay.setContentsMargins(0, 0, 0, 0)
         self.tbl_f = QTableWidget(0, 2)
+        number_columns(self.tbl_f, 0, 1)
         self.tbl_f.setHorizontalHeaderLabels(
             [tr("x (0 = left end)"), tr("Value f(x)")])
         self.tbl_f.horizontalHeader().setStretchLastSection(True)
@@ -870,12 +871,12 @@ class _GroundwaterPage(QWidget):
             self.cbo_method.addItem(groundwater_method_label(m), m.value)
         select_stored_value(self.cbo_method, s.groundwater.method)
 
-        self.dsp_gamma = QDoubleSpinBox()
+        self.dsp_gamma = NumberBox()
         self.dsp_gamma.setRange(0.1, 50.0); self.dsp_gamma.setDecimals(3)
         self.dsp_gamma.setValue(s.groundwater.pore_fluid_unit_weight)
         self.dsp_gamma.setSuffix(" kN/m³")
 
-        self.dsp_hu = QDoubleSpinBox()
+        self.dsp_hu = NumberBox()
         self.dsp_hu.setRange(0.0, 1.0); self.dsp_hu.setDecimals(3)
         self.dsp_hu.setValue(s.groundwater.default_hu)
         self.dsp_hu.setToolTip(
@@ -908,7 +909,7 @@ class _GroundwaterPage(QWidget):
             "pore pressure itself. Only a material with both at zero is "
             "unaffected."
         ))
-        self.dsp_ucut = QDoubleSpinBox()
+        self.dsp_ucut = NumberBox()
         self.dsp_ucut.setRange(0.0, 1e6)
         self.dsp_ucut.setDecimals(3)
         self.dsp_ucut.setSuffix(" kPa")
@@ -1288,7 +1289,7 @@ class _TransientPage(QWidget):
         self._refresh_stage_label()
         form.addRow(tr("Stages defined:"), self.lbl_stages)
 
-        self.sp_tol = QDoubleSpinBox()
+        self.sp_tol = NumberBox()
         self.sp_tol.setDecimals(9)
         self.sp_tol.setRange(1e-9, 1.0)
         self.sp_tol.setValue(self.s.transient_tolerance)
@@ -1362,7 +1363,7 @@ class _SeismicPage(QWidget):
             "surfaces by it."))
         form.addRow(tr("Critical acceleration:"), self.cb_ky)
 
-        self.sp_target = QDoubleSpinBox()
+        self.sp_target = NumberBox()
         self.sp_target.setDecimals(3)
         self.sp_target.setRange(0.001, 100.0)
         self.sp_target.setSingleStep(0.05)
@@ -1402,7 +1403,7 @@ class _SeismicPage(QWidget):
             "downslope."))
         form.addRow(tr("Direction:"), self.cb_upslope)
 
-        self.sp_scale = QDoubleSpinBox()
+        self.sp_scale = NumberBox()
         self.sp_scale.setDecimals(4)
         self.sp_scale.setRange(0.0001, 1000.0)
         self.sp_scale.setSingleStep(0.1)
@@ -1664,7 +1665,7 @@ class _DesignStandardPage(QWidget):
             # v0.1.245 (D226d) — on kh and kv, 1 in every preset.
             ("factor_seismic", tr("Seismic coefficients:"), (lo, hi)),
         ):
-            sp = QDoubleSpinBox()
+            sp = NumberBox()
             sp.setDecimals(3)
             sp.setRange(a, b)
             sp.setSingleStep(0.05)
@@ -1785,7 +1786,7 @@ class _AdvancedPage(QWidget):
         # v0.1.74 — the companion the page never had. The engine has
         # accepted it since v0.1.32; without a control the 95 % default
         # was the only reachable value.
-        self.sp_tensile_pct = QDoubleSpinBox()
+        self.sp_tensile_pct = NumberBox()
         self.sp_tensile_pct.setDecimals(1)
         self.sp_tensile_pct.setRange(1.0, 100.0)
         self.sp_tensile_pct.setSuffix(" %")
@@ -1892,7 +1893,7 @@ class _AdvancedPage(QWidget):
         self.chk_parallel.toggled.connect(self._refresh)
         self.sp_cpu_pct.valueChanged.connect(self._refresh)
 
-        self.sp_initial = QDoubleSpinBox()
+        self.sp_initial = NumberBox()
         self.sp_initial.setDecimals(3)
         self.sp_initial.setRange(0.001, 100.0)
         self.sp_initial.setValue(self.s.initial_fos)
@@ -1901,7 +1902,7 @@ class _AdvancedPage(QWidget):
             "point, not a floor."))
         form.addRow(tr("Initial factor of safety:"), self.sp_initial)
 
-        self.sp_lmin = QDoubleSpinBox()
+        self.sp_lmin = NumberBox()
         self.sp_lmin.setDecimals(3)
         # v0.1.543 (D473) -- the λ search never goes below the floor of its
         # calibrated grid, so a lower minimum changed nothing; the core's
@@ -1918,7 +1919,7 @@ class _AdvancedPage(QWidget):
             "nothing and the analysis refuses it.").format(MIN_LAMBDA_FLOOR))
         form.addRow(tr("Minimum lambda:"), self.sp_lmin)
 
-        self.sp_lmax = QDoubleSpinBox()
+        self.sp_lmax = NumberBox()
         self.sp_lmax.setDecimals(3)
         self.sp_lmax.setRange(-10.0, 10.0)
         self.sp_lmax.setValue(self.s.max_lambda)
@@ -1934,7 +1935,7 @@ class _AdvancedPage(QWidget):
         # Offered here rather than left in the file because a setting with
         # no editor is the defect D08 was spent on: thirteen fields, twelve
         # of them unreachable, all of them saved.
-        self.sp_base_angle = QDoubleSpinBox()
+        self.sp_base_angle = NumberBox()
         self.sp_base_angle.setDecimals(1)
         self.sp_base_angle.setRange(1.0, 90.0)
         self.sp_base_angle.setSuffix(" °")

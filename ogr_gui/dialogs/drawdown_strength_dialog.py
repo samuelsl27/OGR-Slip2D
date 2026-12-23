@@ -28,7 +28,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QLabel,
     QVBoxLayout,
@@ -37,6 +36,7 @@ from PySide6.QtWidgets import (
 from ogr_core.materials.drawdown_envelopes import Kc1Envelope, REnvelope
 from ogr_gui.i18n import tr
 from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_gui.widgets.number_box import NumberBox
 
 
 def envelope_summary(envelope) -> str:
@@ -82,10 +82,10 @@ class DrawdownStrengthDialog(QDialog):
         self.cbo_kind.addItem(tr("Total Stress R Envelope"), "r")
         self.cbo_kind.addItem(tr("Kc = 1 Envelope"), "kc1")
 
-        self.dsp_a = QDoubleSpinBox()
+        self.dsp_a = NumberBox()
         self.dsp_a.setRange(0.0, 1e6)
         self.dsp_a.setDecimals(3)
-        self.dsp_b = QDoubleSpinBox()
+        self.dsp_b = NumberBox()
         self.dsp_b.setRange(0.0, 89.0)
         self.dsp_b.setDecimals(3)
         self.dsp_b.setSuffix(" °")

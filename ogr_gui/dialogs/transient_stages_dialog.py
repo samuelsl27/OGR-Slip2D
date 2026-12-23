@@ -30,7 +30,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -44,6 +43,7 @@ from PySide6.QtWidgets import (
 )
 from ogr_gui.dialog_size import open_at_content_size
 from ogr_gui.i18n import tr  # noqa: E402
+from ogr_gui.widgets.number_box import NumberBox, number_columns
 
 
 def stage_label(label: str, own_bcs: bool) -> str:
@@ -102,6 +102,7 @@ class TransientStagesDialog(QDialog):
         # conditions: the capture wrote « [BC]» into the stage's LABEL, which
         # the .ogr keeps and the agent reads, in English
         self.table = QTableWidget(0, 4)
+        number_columns(self.table, 0)
         self.table.setHorizontalHeaderLabels(
             [tr("Time"), tr("Calculate SF"), tr("Label"), tr("Conditions")])
         self.table.horizontalHeader().setStretchLastSection(True)
@@ -162,7 +163,7 @@ class TransientStagesDialog(QDialog):
 
         gb = QGroupBox(tr("Transient FEA options"))
         f = QFormLayout(gb)
-        self.sp_tol = QDoubleSpinBox()
+        self.sp_tol = NumberBox()
         self.sp_tol.setDecimals(9)
         self.sp_tol.setRange(1e-9, 1.0)
         self.sp_tol.setValue(settings.transient_tolerance)

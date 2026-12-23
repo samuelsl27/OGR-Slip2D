@@ -59,6 +59,7 @@ from ogr_slip2d.interpretation import (  # noqa: E402
     slip_centre as _slip_centre,
     surface_path as _surface_path,
 )
+from ogr_gui.widgets.number_box import NumberBox
 
 
 def _ring_distance(ring, x: float, y: float) -> float:
@@ -4247,7 +4248,7 @@ class InterpretWindow(QMainWindow):
             return
         from PySide6.QtWidgets import (
             QCheckBox, QComboBox, QDialog, QDialogButtonBox,
-            QDoubleSpinBox, QFormLayout, QLabel, QSpinBox, QVBoxLayout,
+            QFormLayout, QLabel, QSpinBox, QVBoxLayout,
         )
         lo_all = min(r.fos for r in valid)
         hi_all = max(r.fos for r in valid)
@@ -4259,10 +4260,10 @@ class InterpretWindow(QMainWindow):
         chk_range = QCheckBox(tr("By factor of safety"))
         chk_range.setChecked(True)
         form.addRow("", chk_range)
-        fos_lo = QDoubleSpinBox()
+        fos_lo = NumberBox()
         fos_lo.setRange(0.0, 1000.0); fos_lo.setDecimals(3)
         fos_lo.setValue(lo_all)
-        fos_hi = QDoubleSpinBox()
+        fos_hi = NumberBox()
         fos_hi.setRange(0.0, 1000.0); fos_hi.setDecimals(3)
         fos_hi.setValue(hi_all)
         form.addRow(tr("Minimum:"), fos_lo)
@@ -4620,7 +4621,7 @@ class InterpretWindow(QMainWindow):
         if not self.search_result:
             return
         from PySide6.QtWidgets import (
-            QDialog, QFormLayout, QDoubleSpinBox, QDialogButtonBox,
+            QDialog, QFormLayout, QDialogButtonBox,
             QVBoxLayout, QLabel,
         )
         dlg = QDialog(self)
@@ -4637,11 +4638,11 @@ class InterpretWindow(QMainWindow):
             "surface passes within the tolerance are counted, and the one "
             "with the lowest factor of safety is reported.")))
         form = QFormLayout()
-        spn_x = QDoubleSpinBox()
+        spn_x = NumberBox()
         spn_x.setRange(-1e9, 1e9); spn_x.setDecimals(3); spn_x.setSuffix(" m")
-        spn_y = QDoubleSpinBox()
+        spn_y = NumberBox()
         spn_y.setRange(-1e9, 1e9); spn_y.setDecimals(3); spn_y.setSuffix(" m")
-        spn_tol = QDoubleSpinBox()
+        spn_tol = NumberBox()
         spn_tol.setRange(0.001, 1e6); spn_tol.setValue(0.5); spn_tol.setSuffix(" m")
         form.addRow(tr("x:"), spn_x)
         form.addRow(tr("y:"), spn_y)

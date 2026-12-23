@@ -31,7 +31,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QLabel,
@@ -43,6 +42,7 @@ from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import (force_application_label,
                             force_orientation_label, support_type_label)  # noqa: E402
 from ogr_gui.themes import theme_color
+from ogr_gui.widgets.number_box import NumberBox
 
 
 def _detect_pattern_members(project, anchor_idx: int) -> list[int]:
@@ -123,7 +123,7 @@ class ModifySupportPatternDialog(QDialog):
         # ---- Geometry (length + spacing)
         g_geom = QGroupBox(tr("Geometry"))
         f_geom = QFormLayout(g_geom)
-        self.spn_length = QDoubleSpinBox()
+        self.spn_length = NumberBox()
         self.spn_length.setRange(0.01, 1e6)
         self.spn_length.setSuffix(" m")
         self.spn_length.setValue(anchor.length())
@@ -135,7 +135,7 @@ class ModifySupportPatternDialog(QDialog):
             avg_dx = (xs[-1] - xs[0]) / (len(xs) - 1)
         else:
             avg_dx = 0.0
-        self.spn_spacing = QDoubleSpinBox()
+        self.spn_spacing = NumberBox()
         self.spn_spacing.setRange(0.0, 1e6)
         self.spn_spacing.setSuffix(" m")
         self.spn_spacing.setValue(avg_dx)
@@ -143,7 +143,7 @@ class ModifySupportPatternDialog(QDialog):
         f_geom.addRow(tr("In-plane spacing:"), self.spn_spacing)
 
         # Angle
-        self.spn_angle = QDoubleSpinBox()
+        self.spn_angle = NumberBox()
         self.spn_angle.setRange(-180, 180)
         self.spn_angle.setSuffix(" °")
         self.spn_angle.setValue(anchor.axis_angle_deg())

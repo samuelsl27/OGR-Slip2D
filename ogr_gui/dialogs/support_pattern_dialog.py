@@ -18,7 +18,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -36,6 +35,7 @@ from ogr_core.support import (
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import (force_application_label,
                             force_orientation_label, support_type_label)  # noqa: E402
+from ogr_gui.widgets.number_box import NumberBox
 
 
 class AddSupportPatternDialog(QDialog):
@@ -92,13 +92,13 @@ class AddSupportPatternDialog(QDialog):
         # 2. Geometry
         ggeom = QGroupBox(tr("Geometry"))
         fgeom = QFormLayout(ggeom)
-        self.spn_length = QDoubleSpinBox()
+        self.spn_length = NumberBox()
         self.spn_length.setRange(0.01, 1e6)
         self.spn_length.setSuffix(" m")
         self.spn_length.setValue(6.0)
         fgeom.addRow(tr("Length:"), self.spn_length)
 
-        self.spn_spacing = QDoubleSpinBox()
+        self.spn_spacing = NumberBox()
         self.spn_spacing.setRange(0.01, 1e6)
         self.spn_spacing.setSuffix(" m")
         self.spn_spacing.setValue(1.5)
@@ -121,7 +121,7 @@ class AddSupportPatternDialog(QDialog):
         self.cbo_orientation.currentIndexChanged.connect(self._on_ori_changed)
         fori.addRow(tr("Mode:"), self.cbo_orientation)
 
-        self.spn_angle = QDoubleSpinBox()
+        self.spn_angle = NumberBox()
         self.spn_angle.setRange(-180, 180)
         self.spn_angle.setSuffix(" °")
         self.spn_angle.setValue(-15.0)

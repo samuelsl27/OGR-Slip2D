@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 
 from ogr_gui.i18n import tr
+from ogr_gui.widgets.number_box import number_columns
 
 
 class _NotANumber:
@@ -64,6 +65,7 @@ class SarmaVertexDialog(QDialog):
             "vertical); the cohesion and the friction angle go together.")))
         interior = list(polyline.points[1:-1])
         self.table = QTableWidget(len(interior), 5)
+        number_columns(self.table, 2, 3, 4)
         self.table.setHorizontalHeaderLabels([
             "X", "Y", tr("Angle [°]"),
             tr("Cohesion [%s]") % c_unit, tr("Friction angle [°]")])

@@ -19,7 +19,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QLabel,
     QVBoxLayout,
@@ -30,6 +29,7 @@ from ogr_core.geometry.tension_crack import TensionCrackProperties, WaterLevelMo
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import WATER_LEVEL_MODE, water_surface_label
 from ogr_gui.themes import theme_color
+from ogr_gui.widgets.number_box import NumberBox
 
 
 # ======================================================================
@@ -100,7 +100,7 @@ class DefineTensionCrackDialog(QDialog):
         form.addRow(tr("Water Level:"), self.cb_mode)
 
         # 2. Percent Filled
-        self.sb_percent = QDoubleSpinBox()
+        self.sb_percent = NumberBox()
         self.sb_percent.setRange(0.0, 100.0)
         self.sb_percent.setDecimals(1)
         self.sb_percent.setSuffix(" %")
@@ -108,7 +108,7 @@ class DefineTensionCrackDialog(QDialog):
         form.addRow(tr("Percent Filled:"), self.sb_percent)
 
         # 3. Elevation (absolute Y)
-        self.sb_elevation = QDoubleSpinBox()
+        self.sb_elevation = NumberBox()
         self.sb_elevation.setRange(-1e6, 1e6)
         self.sb_elevation.setDecimals(3)
         self.sb_elevation.setSuffix(" m")
@@ -116,7 +116,7 @@ class DefineTensionCrackDialog(QDialog):
         form.addRow(tr("Elevation (Y):"), self.sb_elevation)
 
         # 4. Depth (from crack top)
-        self.sb_depth = QDoubleSpinBox()
+        self.sb_depth = NumberBox()
         self.sb_depth.setRange(0.0, 1e6)
         self.sb_depth.setDecimals(3)
         self.sb_depth.setSuffix(" m")
@@ -130,7 +130,7 @@ class DefineTensionCrackDialog(QDialog):
         # shown as it is, not clipped, and the analysis refuses it with the
         # core's reason (``tension_crack_height_refusal``), as D473 does with
         # the lambda floor.
-        self.sb_height = QDoubleSpinBox()
+        self.sb_height = NumberBox()
         self.sb_height.setRange(min(0.0, self._props.height), 1e6)
         self.sb_height.setDecimals(3)
         self.sb_height.setSuffix(" m")

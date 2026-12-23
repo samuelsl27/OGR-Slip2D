@@ -1,0 +1,177 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+"""A number typed in a dialog is the number used, on any machine (v0.1.592,
+D511).
+
+Invariant: the decimal mark is the point whatever the locale of the machine,
+a comma never goes in, and a refused comma is SAID. ``QDoubleSpinBox`` reads
+with the machine's locale: with es_ES a scale factor typed «1.2» was 12, with
+en_US «1,2» was 12, and neither said a word.
+
+On 0.1.591 every test here fails: the box did not exist, the Scale dialog
+gave 12, and a vertex typed with a comma disappeared from its boundary.
+"""
+from __future__ import annotations
+
+import ast
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+
+import pytest  # noqa: E402
+from PySide6.QtCore import QLocale  # noqa: E402
+from PySide6.QtGui import QValidator  # noqa: E402
+from PySide6.QtTest import QTest  # noqa: E402
+from PySide6.QtWidgets import (QApplication, QLineEdit,  # noqa: E402
+                               QStyleOptionViewItem)
+
+_GUI = Path(__file__).resolve().parent.parent / "ogr_gui"
+
+
+def _on_machine(name, fn):
+    """``fn()`` with the machine's locale as ``name``, put back after."""
+    QApplication.instance() or QApplication([])
+    before = QLocale()
+    try:
+        QLocale.setDefault(QLocale(name))
+        return fn()
+    finally:
+        QLocale.setDefault(before)
+
+
+def _type(box, text):
+    box.lineEdit().selectAll()
+    QTest.keyClicks(box.lineEdit(), text)
+    box.interpretText()
+    return box.value()
+
+
+class TestTheBox:
+
+    def _box(self):
+        from ogr_gui.widgets.number_box import NumberBox
+        box = NumberBox()
+        box.setDecimals(4)
+        box.setRange(0.0, 1000.0)
+        box.said = []
+        box.comma_refused.connect(lambda: box.said.append(1))
+        return box
+
+    def test_a_point_is_the_decimal_mark(self):
+        for loc in ("es_ES", "en_US", "de_DE"):
+            def run():
+                box = self._box()
+                assert _type(box, "1.2") == 1.2, loc
+                assert box.text() == "1.2000", (loc, box.text())
+                assert _type(box, "1.000") == 1.0, loc
+                assert not box.said
+            _on_machine(loc, run)
+
+    def test_a_comma_does_not_go_in_and_is_said(self):
+        for loc in ("es_ES", "en_US"):
+            def run():
+                box = self._box()
+                _type(box, "1,2")
+                assert "," not in box.lineEdit().text()
+                assert box.said, loc
+                assert box.validate("1,2", 3)[0] == QValidator.State.Invalid
+            _on_machine(loc, run)
+
+    def test_the_tip_names_the_point_in_both_languages(self):
+        from ogr_gui import i18n
+        key = "The decimal mark is the point: write 1.2, not 1,2."
+        before = i18n.current_language()
+        try:
+            i18n.set_language("es")
+            assert "punto" in i18n.tr(key)
+        finally:
+            i18n.set_language(before)
+
+    def test_prefix_suffix_and_special_text(self):
+        box = self._box()
+        box.setSuffix(" kPa")
+        assert box.valueFromText("2.5 kPa") == 2.5
+        box.setSpecialValueText("auto")
+        assert box.valueFromText("auto") == box.minimum()
+
+    def test_the_locale_of_the_application_is_left_alone(self):
+        def run():
+            self._box()
+            assert QLocale().name() == "es_ES"
+        _on_machine("es_ES", run)
+
+    def test_the_precise_one_follows_the_same_rule(self):
+        def run():
+            from ogr_gui.widgets.number_box import PreciseNumberBox
+            box = PreciseNumberBox()
+            box.setRange(-1e12, 1e12)
+            assert _type(box, "4.54e-5") == 4.54e-5
+            assert box.validate("4,54", 4)[0] == QValidator.State.Invalid
+            assert box.text() == "4.54e-05", box.text()
+        _on_machine("es_ES", run)
+
+
+class TestTheScaleDialog:
+    """The case of the record: Scale Boundary with Sx = «1.2»."""
+
+    def test_it_scales_by_what_is_written(self):
+        def run():
+            from ogr_gui.dialogs.boundary_dialogs import ScaleDialog
+            from PySide6.QtWidgets import QDoubleSpinBox
+            dlg = ScaleDialog(None, pivot=(0.0, 0.0))
+            boxes = [b for b in dlg.findChildren(QDoubleSpinBox)
+                     if b.value() == 1.0]
+            assert boxes
+            for b in boxes:
+                assert _type(b, "1.2") == pytest.approx(1.2)
+        _on_machine("es_ES", run)
+
+
+class TestEveryDialog:
+
+    def test_no_dialog_builds_a_plain_double_spin_box(self):
+        """One rule in one place: a new field cannot bring the locale of
+        the machine back."""
+        found = []
+        for f in _GUI.rglob("*.py"):
+            for n in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
+                if (isinstance(n, ast.Call)
+                        and getattr(n.func, "id",
+                                    getattr(n.func, "attr", None))
+                        == "QDoubleSpinBox"):
+                    found.append("%s:%d" % (f.name, n.lineno))
+        assert not found, found
+
+
+class TestTheTablesOfNumbers:
+    """Their cells are text read with ``float``: a row with a comma was
+    skipped without a word, and the vertex was gone."""
+
+    def test_the_editor_of_a_cell_refuses_the_comma(self):
+        from PySide6.QtWidgets import QTableWidget, QTableWidgetItem
+        from ogr_gui.widgets.number_box import number_columns
+        QApplication.instance() or QApplication([])
+        t = QTableWidget(1, 2)
+        t.setItem(0, 0, QTableWidgetItem("0"))
+        number_columns(t, 0)
+        d = t.itemDelegateForColumn(0)
+        ed = d.createEditor(t, QStyleOptionViewItem(), t.model().index(0, 0))
+        assert isinstance(ed, QLineEdit)
+        QTest.keyClicks(ed, "2,5")
+        assert "," not in ed.text()
+        ed.clear()
+        QTest.keyClicks(ed, "-2.5e1")
+        assert ed.text() == "-2.5e1" and ed.hasAcceptableInput()
+
+    def test_the_vertex_table_has_it(self):
+        from ogr_core.geometry import Boundary, BoundaryType, Polyline, Vertex
+        from ogr_gui.dialogs.boundary_dialogs import EditCoordinatesDialog
+        from ogr_gui.widgets.number_box import NumberCellDelegate
+        QApplication.instance() or QApplication([])
+        b = Boundary(polyline=Polyline([Vertex(0, 0), Vertex(1, 0)]),
+                     btype=BoundaryType.MATERIAL)
+        dlg = EditCoordinatesDialog(b)
+        for col in (0, 1):
+            assert isinstance(dlg.table.itemDelegateForColumn(col),
+                              NumberCellDelegate)

@@ -59,76 +59,7 @@ from ogr_core.project.rules import (  # noqa: E402
     SURFACE_READING_MODEL_IDS as _ANISOTROPIC_MODEL_IDS,
 )
 from ogr_gui.themes import theme_color
-
-
-def _exact_text(value: float) -> str:
-    """The shortest text that reads back as exactly ``value``.
-
-    ``repr`` of a float is that text by definition; the trailing ``.0`` of a
-    whole number is dropped because it adds nothing a reader needs.
-    """
-    text = repr(float(value))
-    return text[:-2] if text.endswith(".0") else text
-
-
-class _PreciseSpinBox(QDoubleSpinBox):
-    """A spin box that keeps the number it is given, to the last bit.
-
-    v0.1.192 (D181) — the strength-parameter editors were plain spin boxes
-    with four decimals, and ``QDoubleSpinBox.setValue`` ROUNDS to its
-    decimals. The dialog rebuilds the strength from its editors whenever a
-    material is stored, so opening it and pressing OK without touching
-    anything rewrote every parameter at four decimals: the Hoek-Brown ``s``
-    of a GSI-10 rock mass, 4.54e-5, came back 0.0 — and with it the tensile
-    strength s*sigci/mb that v0.1.191 grants rock (5.65 kPa -> 0). Every
-    GSI up to 13 was lost entirely, and GSI 20 lost 29 % of its ``s``.
-
-    The fix is not "more decimals": any fixed count loses the small values
-    of some parameter. The box stores at Qt's maximum precision, so
-    ``setValue`` no longer rounds anything a double can hold, and shows the
-    shortest text that reads back exactly (``_exact_text``) — so even a box
-    that re-reads its own text on losing focus gets the same number back.
-    Typed input accepts scientific notation (``4.54e-5``), which a
-    fixed-decimal box cannot show at all.
-    """
-
-    def __init__(self, parent=None) -> None:
-        super().__init__(parent)
-        # Qt caps decimals at DBL_MAX_10_EXP + DBL_DIG = 323, which is
-        # enough for its internal round() to return every double as is.
-        self.setDecimals(323)
-
-    def _bare(self, text: str) -> str:
-        """``text`` without prefix, suffix and surrounding spaces."""
-        prefix, suffix = self.prefix(), self.suffix()
-        if prefix and text.startswith(prefix):
-            text = text[len(prefix):]
-        if suffix and text.endswith(suffix):
-            text = text[:-len(suffix)]
-        return text.strip()
-
-    def textFromValue(self, value: float) -> str:          # noqa: N802
-        return _exact_text(value).replace(".", self.locale().decimalPoint())
-
-    def valueFromText(self, text: str) -> float:           # noqa: N802
-        bare = self._bare(text).replace(self.locale().decimalPoint(), ".")
-        try:
-            return float(bare)
-        except ValueError:
-            return self.value()
-
-    def validate(self, text: str, pos: int):
-        from PySide6.QtGui import QValidator
-
-        bare = self._bare(text).replace(self.locale().decimalPoint(), ".")
-        try:
-            value = float(bare)
-        except ValueError:
-            # "", "-", "1e", "1e-" ... are on the way to a number.
-            return QValidator.State.Intermediate, text, pos
-        if not (self.minimum() <= value <= self.maximum()):
-            return QValidator.State.Intermediate, text, pos
-        return QValidator.State.Acceptable, text, pos
+from ogr_gui.widgets.number_box import PreciseNumberBox, exact_text, number_columns
 
 
 class _StrengthParamPanel(QWidget):
@@ -426,8 +357,8 @@ class _StrengthParamPanel(QWidget):
                                           else "")
 
             # v0.1.192 (D181) — was a QDoubleSpinBox with 4 decimals, which
-            # rounded every value it was given; see ``_PreciseSpinBox``.
-            ed = _PreciseSpinBox()
+            # rounded every value it was given; see ``PreciseNumberBox``.
+            ed = PreciseNumberBox()
             ed.setRange(-1e12, 1e12)
             ed.setSuffix(f" {user_label}" if user_label else "")
             ed.setValue(user_value)
@@ -909,6 +840,7 @@ class _StrengthParamPanel(QWidget):
                 header = header % self._unit_label(quantity_id, "kPa")
             headers.append(header)
         tbl = QTableWidget(len(pts), ncol)
+        number_columns(tbl, *range(ncol))
         tbl.setHorizontalHeaderLabels(headers)
         shown = []
         for r, row in enumerate(pts):
@@ -945,7 +877,7 @@ class _StrengthParamPanel(QWidget):
                 try:
                     user = self._si_to_user(float(cells[c]), columns[c][1],
                                             sys_obj)
-                    text = _exact_text(user)
+                    text = exact_text(user)
                 except (TypeError, ValueError):
                     text = ""    # reported by ``unparsed_table_rows``
                 texts.append(text)
@@ -1492,10 +1424,10 @@ class MaterialPropertiesDialog(QDialog):
         self._si_shown: dict = {}
         self._pressure_label, self._pressure_factor = \
             self._quantity_label_factor("pressure", "kPa")
-        self.dsp_gamma = _PreciseSpinBox()
+        self.dsp_gamma = PreciseNumberBox()
         self.dsp_gamma.setRange(0.0, 1e6)
         self.dsp_gamma.setSuffix(f" {gamma_label}")
-        self.dsp_gamma_sat = _PreciseSpinBox()
+        self.dsp_gamma_sat = PreciseNumberBox()
         self.dsp_gamma_sat.setRange(0.0, 1e6)
         self.dsp_gamma_sat.setSuffix(f" {gamma_label}")
         # v0.1.60 — the saturated unit weight is opt-in, and the option is
@@ -1534,7 +1466,7 @@ class MaterialPropertiesDialog(QDialog):
         # a finite-element analysis, because only then can the pore
         # pressures be negative. Both default to 0, so matric suction
         # contributes nothing unless the user opts in.
-        self.dsp_phi_b = _PreciseSpinBox()
+        self.dsp_phi_b = PreciseNumberBox()
         self.dsp_phi_b.setRange(0.0, 89.0)
         self.dsp_phi_b.setSingleStep(1.0)
         self.dsp_phi_b.setSuffix(" °")
@@ -1542,7 +1474,7 @@ class MaterialPropertiesDialog(QDialog):
             "Unsaturated shear strength angle. 0 means matric suction "
             "does not contribute to strength (conservative default)."))
         # v0.1.227 (D217) — a suction is a pressure, in the project's unit.
-        self.dsp_aev = _PreciseSpinBox()
+        self.dsp_aev = PreciseNumberBox()
         self.dsp_aev.setRange(0.0, 1e7)
         self.dsp_aev.setSingleStep(5.0)
         self.dsp_aev.setSuffix(f" {self._pressure_label}")
@@ -1636,10 +1568,10 @@ class MaterialPropertiesDialog(QDialog):
             # v0.1.321 (D300) — the identifier (``water_table``) was the
             # text, in every language; the data keeps the enum.
             self.cbo_pp.addItem(pore_pressure_label(t), t)
-        self.dsp_ru = _PreciseSpinBox(); self.dsp_ru.setRange(0.0, 1.0)
+        self.dsp_ru = PreciseNumberBox(); self.dsp_ru.setRange(0.0, 1.0)
         # v0.1.227 (D217) — a pressure, in the project's unit; it was kPa
         # under a fixed " kPa" whatever the units.
-        self.dsp_u = _PreciseSpinBox(); self.dsp_u.setRange(0.0, 1e6)
+        self.dsp_u = PreciseNumberBox(); self.dsp_u.setRange(0.0, 1e6)
         self.dsp_u.setSuffix(f" {self._pressure_label}")
 
         # v0.1.62 — which water surface this material takes its pore
@@ -1659,7 +1591,7 @@ class MaterialPropertiesDialog(QDialog):
         # is a checkbox and not a spinbox with a magic value — the same
         # pattern the saturated unit weight above already uses.
         self.chk_hu = QCheckBox(tr("Hu coefficient") + ":")
-        self.dsp_hu = _PreciseSpinBox()
+        self.dsp_hu = PreciseNumberBox()
         self.dsp_hu.setRange(0.0, 1.0)
         self.dsp_hu.setValue(1.0)
         self.chk_hu.setToolTip(tr(
@@ -1702,7 +1634,7 @@ class MaterialPropertiesDialog(QDialog):
         rd_form = QFormLayout(rd_grp)
         self._drawdown_form = rd_form
         self.chk_undrained = QCheckBox(tr("Undrained Behaviour"))
-        self.dsp_b_bar = _PreciseSpinBox()
+        self.dsp_b_bar = PreciseNumberBox()
         self.dsp_b_bar.setRange(0.0, 5.0)
         self.dsp_b_bar.setToolTip(tr(
             "Skempton's B̄: Δu = B̄ · Δσv. Only a material that behaves "
@@ -1737,7 +1669,7 @@ class MaterialPropertiesDialog(QDialog):
         ex_grp = QGroupBox(tr("Excess Pore Pressure"))
         self.grp_excess = ex_grp
         ex_form = QFormLayout(ex_grp)
-        self.dsp_b_bar_excess = _PreciseSpinBox()
+        self.dsp_b_bar_excess = PreciseNumberBox()
         self.dsp_b_bar_excess.setRange(0.0, 5.0)
         self.dsp_b_bar_excess.setToolTip(tr(
             "Skempton's B̄: Δu = B̄ · Δσv. Use 0 for a free-draining "

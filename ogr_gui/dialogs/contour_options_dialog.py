@@ -43,7 +43,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QDoubleSpinBox,
     QFormLayout,
     QGroupBox,
     QLabel,
@@ -60,6 +59,7 @@ from ogr_gui.contours import (
     ContourSettings,
 )
 from ogr_gui.i18n import tr
+from ogr_gui.widgets.number_box import NumberBox
 
 _MODE_LABELS = [
     (ContourMode.FILLED, "Filled"),
@@ -139,12 +139,12 @@ class ContourOptionsDialog(QDialog):
             "cannot squash everything else into one band."))
         self.chk_auto.toggled.connect(self._on_auto_toggled)
         fr.addRow("", self.chk_auto)
-        self.sp_min = QDoubleSpinBox()
+        self.sp_min = NumberBox()
         self.sp_min.setDecimals(4)
         self.sp_min.setRange(-1e9, 1e9)
         self.sp_min.setValue(self.settings.vmin)
         fr.addRow(tr("Minimum:"), self.sp_min)
-        self.sp_max = QDoubleSpinBox()
+        self.sp_max = NumberBox()
         self.sp_max.setDecimals(4)
         self.sp_max.setRange(-1e9, 1e9)
         self.sp_max.setValue(self.settings.vmax)
