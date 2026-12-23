@@ -2930,6 +2930,8 @@ _DICTS: dict[str, dict[str, str]] = {
         "Nothing to redo.": "No hay nada que rehacer.",
         "Undone: {0}": "Deshecho: {0}",
         "Redone: {0}": "Rehecho: {0}",
+        "{0}: what it had to take away was not in the model.":
+            "{0}: lo que había que quitar no estaba en el modelo.",
         "(kept, changed since: {0})": "(se conserva lo cambiado después: {0})",
         "Finish the edit in progress first.": "Termina antes la edición en curso.",
         "Remove Boundary": "Eliminar contorno",

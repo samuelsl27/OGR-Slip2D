@@ -321,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.599"
+    VERSION = "0.1.600"
 
     def __init__(self) -> None:
         super().__init__()
@@ -1728,6 +1728,11 @@ class MainWindow(QMainWindow):
     def _report_history_step(self, cmd, template: str) -> None:
         if cmd is None:
             return
+        # v0.1.600 (D510) -- the step left the stack, but the core did not
+        # find what it had to take away: it was said as «Undone»
+        if getattr(cmd, "missing", False):
+            template = tr("{0}: what it had to take away was not in the "
+                          "model.")
         msg = template.format(self._step_label(cmd))
         # SnapshotCommand._restore_where: what another hand changed after
         # this step is left as it is, and said. v0.1.434 (D412) -- by the
