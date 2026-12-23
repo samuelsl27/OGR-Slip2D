@@ -175,3 +175,39 @@ class TestTheTablesOfNumbers:
         for col in (0, 1):
             assert isinstance(dlg.table.itemDelegateForColumn(col),
                               NumberCellDelegate)
+
+
+class TestTheNumberPrompts:
+    """v0.1.594 — ``QInputDialog.getDouble`` builds its own spin box, with
+    the machine's locale: thirteen prompts of the two windows."""
+
+    def test_the_prompt_is_built_with_the_point(self):
+        from PySide6.QtWidgets import QDoubleSpinBox, QInputDialog
+        from ogr_gui.widgets.number_box import ask_number
+        raw = QInputDialog.__dict__.get("getDouble")
+        seen = []
+
+        def fake(*_a):
+            box = QDoubleSpinBox()
+            seen.append((box.valueFromText("1.2"),
+                         box.validate("1,2", 3)[0]))
+            return 1.2, True
+
+        def run():
+            QInputDialog.getDouble = staticmethod(fake)
+            try:
+                assert ask_number(None, "t", "l", 1.0, 0.0, 9.0, 3) \
+                    == (1.2, True)
+            finally:
+                if raw is None:
+                    del QInputDialog.getDouble
+                else:
+                    QInputDialog.getDouble = raw
+            assert QLocale().name() == "es_ES"
+        _on_machine("es_ES", run)
+        assert seen == [(1.2, QValidator.State.Invalid)], seen
+
+    def test_no_window_asks_past_it(self):
+        found = [f.name for f in _GUI.rglob("*.py")
+                 if ".getDouble(" in f.read_text(encoding="utf-8")]
+        assert found == ["number_box.py"], found

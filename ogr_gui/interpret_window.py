@@ -59,7 +59,7 @@ from ogr_slip2d.interpretation import (  # noqa: E402
     slip_centre as _slip_centre,
     surface_path as _surface_path,
 )
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_gui.widgets.number_box import NumberBox, ask_number
 
 
 def _ring_distance(ring, x: float, y: float) -> float:
@@ -581,6 +581,14 @@ def _fingerprint_of(project) -> Optional[str]:
 
 
 # ======================================================================
+def _stale_text(newer: bool) -> str:
+    """What a window on an earlier run says: that the model was computed
+    again since (D505), or that it has to be (D419)."""
+    return (tr("There is a more recent result of this model: load it with "
+               "Data > Load Latest Results.") if newer
+            else tr("Results of an earlier model: compute again."))
+
+
 class _SummaryDock(QDockWidget):
     """Header summary: method, number of valid surfaces, critical FoS."""
 
@@ -600,6 +608,11 @@ class _SummaryDock(QDockWidget):
             "border-radius: 2px;")
         self.stale_label.setVisible(False)
         vbox.addWidget(self.stale_label)
+        # v0.1.594 (D505) — beside the notice when there IS a newer run
+        from PySide6.QtWidgets import QPushButton
+        self.btn_load_latest = QPushButton(tr("Load Latest Results"))
+        self.btn_load_latest.setVisible(False)
+        vbox.addWidget(self.btn_load_latest)
         self.label = QLabel(tr("<i>No results to display.</i>"))
         self.label.setWordWrap(True)
         self.label.setStyleSheet("padding: 8px; font-size: 10.5pt;")
@@ -607,8 +620,12 @@ class _SummaryDock(QDockWidget):
         vbox.addStretch(1)
         self.setWidget(container)
 
-    def set_stale(self, stale: bool) -> None:
+    def set_stale(self, stale: bool, newer: bool = False) -> None:
+        """Show, or take away, the notice; with ``newer`` it says that the
+        model was computed again since, and offers that run (D505)."""
+        self.stale_label.setText(_stale_text(newer))
         self.stale_label.setVisible(bool(stale))
+        self.btn_load_latest.setVisible(bool(stale and newer))
 
     def show_result(self, result, project=None, factor_report=None) -> None:
         self.project = project if project is not None else getattr(
@@ -851,6 +868,9 @@ class InterpretWindow(QMainWindow):
             self._set_geometry_hidden)
         self._geometry_hidden = False
         self._saved_display_options = None
+
+        self.summary_dock.btn_load_latest.clicked.connect(
+            lambda _=False: self.load_latest_run())
 
         # Menus + toolbar
         self._build_menus()
@@ -1221,6 +1241,10 @@ class InterpretWindow(QMainWindow):
             self._surface_mode_group.addAction(a)
             m_data.addAction(a)
         m_data.addSeparator()
+        # v0.1.594 (D505)
+        self._act_load_latest = QAction(tr("Load Latest Results"), self,
+                                        triggered=self.load_latest_run)
+        m_data.addAction(self._act_load_latest)
         m_data.addAction(QAction(tr("Filter Surfaces..."), self,
                                  triggered=self._filter_surfaces))
         m_data.addAction(QAction(tr("Graph SF Along Slope..."), self,
@@ -1597,6 +1621,15 @@ class InterpretWindow(QMainWindow):
         mid = self.cb_method.itemData(index)
         if mid is None or mid not in self.results_by_method:
             return
+        self._show_method(mid)
+
+    def _show_method(self, mid) -> None:
+        """Put the result of method ``mid`` on every part of the window."""
+        cb = getattr(self, "cb_method", None)
+        if cb is not None and cb.itemData(cb.currentIndex()) != mid:
+            cb.blockSignals(True)
+            cb.setCurrentIndex(cb.findData(mid))
+            cb.blockSignals(False)
         result = self.results_by_method[mid]
         self._current_method_id = mid
         self.search_result = result
@@ -2052,13 +2085,94 @@ class InterpretWindow(QMainWindow):
         earlier model, and gate what computes anew against the project
         (v0.1.440, D419): the main window calls it once the edits pause,
         as it marks its own results panel; undoing the edit takes both
-        away. The other entries read the run and stay as they are."""
+        away. The other entries read the run and stay as they are.
+
+        v0.1.594 (D505) — the notice asked for a Compute just after one: a
+        window keeps the run it was opened on (D419), and said «compute
+        again» of a model that had been. With a newer run in the main window
+        it says so and offers it; it is never loaded by itself, because a
+        window left on an earlier run is how two runs are compared."""
         stale = not self.results_are_current(model_now)
-        self.summary_dock.set_stale(stale)
+        newer = self._newer_run() is not None
+        self.summary_dock.set_stale(stale, newer)
         # The sentence of D304 as the reason, on the status bar while the
         # entry is disabled (``disabled_reasons.gate``, D324)
-        gate(self._act_back_analysis, not stale,
-             tr("Results of an earlier model: compute again."))
+        gate(self._act_back_analysis, not stale, _stale_text(newer))
+        gate(self._act_load_latest, newer,
+             tr("There is no more recent result to load."))
+
+    def _newer_run(self):
+        """``(results, factor_report, fingerprint)`` of the main window's
+        last run of this window's project, or None when it is the one shown
+        here (v0.1.594, D505). Asked of the parent each time, as the
+        statistics are (``_stat_results``): a run kept here could itself
+        have been replaced."""
+        ask = getattr(self.parent(), "latest_run_of", None)
+        run = ask(self.project) if ask is not None else None
+        if run is None:
+            return None
+        mine = self.results_by_method
+        same = (run[0].keys() == mine.keys()
+                and all(run[0][k] is mine[k] for k in mine))
+        return None if same else run
+
+    def load_latest_run(self) -> None:
+        """Show the main window's last run in this window (v0.1.594, D505).
+
+        The view stays: zoom, layers, filters, contour options, and the
+        method when the new run has it. What was of a SURFACE of the
+        earlier run goes: the selection, the queries, the slice panel, and
+        the charts, which would pass for charts of the run now shown."""
+        run = self._newer_run()
+        if run is None:
+            return
+        results, report, fingerprint = run
+        self._leave_query_modes()
+        for chart in (list(getattr(self, "_chart_windows", None) or [])
+                      + [getattr(self, "_pick_minima_dialog", None)]):
+            try:
+                if chart is not None:
+                    chart.close()
+            except RuntimeError:            # closed, its C++ side gone
+                pass
+        self._pick_minima_dialog = None
+        self._query_points = []
+        self._selected_result = None
+        self._selected_surface_id = None
+        self._query_slice_target = None
+        self._hover_grid_idx = None
+        self._centre_tol_cache = None
+
+        self.results_by_method = dict(results)
+        self.factor_report = report
+        self._model_fingerprint = fingerprint
+        mid = getattr(self, "_current_method_id", None)
+        if mid not in self.results_by_method:
+            mid = next(iter(self.results_by_method))
+        self._rebuild_method_selector()
+        self._show_method(mid)
+        # what the model has now may not be what it had when the menus were
+        # built; each entry's tooltip is its reason
+        supports = getattr(self.project, "supports", [])
+        for act, have in (
+                (self._act_sf_time,
+                 getattr(self.project, "transient_results", None)),
+                (self._act_support_force, supports),
+                (self._act_support_diagram, supports)):
+            gate(act, have, act.toolTip())
+        self.refresh_stale()
+        self.statusBar().showMessage(tr("Latest results loaded."), 5000)
+
+    def _rebuild_method_selector(self) -> None:
+        """The method toolbar for the run now shown: other methods, other
+        values, or one method and no selector."""
+        old = self.findChild(QToolBar, "MethodSelectorToolbar")
+        if old is not None:
+            self.removeToolBar(old)
+            old.setObjectName("")
+            old.deleteLater()
+        self.cb_method = None
+        self._build_method_selector()
 
     def _factored_view(self) -> bool:
         """Whether the deterministic run on screen was factored by a design
@@ -2193,7 +2307,7 @@ class InterpretWindow(QMainWindow):
         # changed this priced the run's slices against the supports and the
         # earthquake of now: 36.42 kN/m for 145.99 after adding a nail.
         if not self.results_are_current():
-            self._info(tr("Results of an earlier model: compute again."))
+            self._info(_stale_text(self._newer_run() is not None))
             return
         # v0.1.201 — prefilled from the project's back-analysis settings
         # (1.3 and 0.0 were typed in here).
@@ -2209,14 +2323,14 @@ class InterpretWindow(QMainWindow):
         # the target is (review of 0.1.435)
         from ogr_core.project import prepare_analysis_project
         odf = self._factored_view()
-        target, ok = QInputDialog.getDouble(
+        target, ok = ask_number(
             self, tr("Back Analysis"),
             tr("Target over-design factor:") if odf
             else tr("Target factor of safety:"),
             float(cfg.target_fos), 0.01, 100.0, 3)
         if not ok:
             return
-        elevation, ok = QInputDialog.getDouble(
+        elevation, ok = ask_number(
             self, tr("Back Analysis"), tr("Elevation of the force:"),
             float(cfg.elevation), -1e6, 1e6, 3)
         if not ok:
@@ -2228,7 +2342,7 @@ class InterpretWindow(QMainWindow):
         # run was computed on is rebuilt only now, from a model known to be
         # the run's.
         if not self.results_are_current():
-            self._info(tr("Results of an earlier model: compute again."))
+            self._info(_stale_text(self._newer_run() is not None))
             return
         factored, _report = prepare_analysis_project(self.project)
         # v0.1.440 (D419) — the coefficients the method APPLIED, read off

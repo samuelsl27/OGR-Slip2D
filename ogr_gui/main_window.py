@@ -64,7 +64,7 @@ from ogr_core.project.commands import (
     RemoveBoundaryCommand,
     ReplaceBoundaryCommand,
 )
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_gui.widgets.number_box import NumberBox, ask_number
 
 #: v0.1.303 (D292) — what a step of the finite-element mesh or of the
 #: computed field captures: the model and the mesh and fields, as the API's
@@ -321,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.593"
+    VERSION = "0.1.594"
 
     def __init__(self) -> None:
         super().__init__()
@@ -3054,7 +3054,7 @@ class MainWindow(QMainWindow):
             # These two match on a DISTANCE, so without a tolerance they
             # would accept nothing: an exact tangency never occurs in a
             # discretised search.
-            tol, ok = QInputDialog.getDouble(
+            tol, ok = ask_number(
                 self, tr("Focus Search"), tr("Capture tolerance:"),
                 0.5, 0.0001, 1e6, 4)
             if not ok:
@@ -3245,7 +3245,7 @@ class MainWindow(QMainWindow):
         # the stored angle as the face that rises: the table and the API take
         # any value (-60 is the face of 120), and the box of 0 to 360 showed
         # -60 as 0, which OK then refused (the review of v0.1.469)
-        value, ok = QInputDialog.getDouble(
+        value, ok = ask_number(
             self, tr("Set Sarma Face Angle"),
             tr("Face angle at ({0:.3f}, {1:.3f}), degrees counter-clockwise "
                "from +x (0 to 360):").format(x, y),
@@ -3576,7 +3576,7 @@ class MainWindow(QMainWindow):
             if pts is None:
                 return
             centre = pts[0]
-        radius, ok = QInputDialog.getDouble(
+        radius, ok = ask_number(
             self, tr("Add Surface"), tr("Radius:"), 20.0, 0.001, 1e6, 4)
         if not ok:
             return
@@ -3746,12 +3746,12 @@ class MainWindow(QMainWindow):
         """
         from PySide6.QtWidgets import QInputDialog
         s = self.project.settings.search
-        x, ok = QInputDialog.getDouble(
+        x, ok = ask_number(
             self, tr("Define Moment Axis"), tr("Axis x:"),
             float(getattr(s, "axis_x", 0.0) or 0.0), -1e9, 1e9, 4)
         if not ok:
             return
-        y, ok = QInputDialog.getDouble(
+        y, ok = ask_number(
             self, tr("Define Moment Axis"), tr("Axis y:"),
             float(getattr(s, "axis_y", 0.0) or 0.0), -1e9, 1e9, 4)
         if not ok:
@@ -4161,7 +4161,7 @@ class MainWindow(QMainWindow):
         load = dist[idx] if idx < len(dist) else line[idx - len(dist)]
         attr = ("magnitude_1" if hasattr(load, "magnitude_1")
                 else "magnitude")
-        value, ok = QInputDialog.getDouble(
+        value, ok = ask_number(
             self, tr("Modify Load"), tr("Magnitude:"),
             float(getattr(load, attr, 0.0) or 0.0), -1e9, 1e9, 4)
         if not ok:
@@ -4169,7 +4169,7 @@ class MainWindow(QMainWindow):
         setattr(load, attr, value)
         if hasattr(load, "magnitude_2") and \
                 getattr(load, "magnitude_2", None) is not None:
-            second, ok = QInputDialog.getDouble(
+            second, ok = ask_number(
                 self, tr("Modify Load"), tr("Magnitude at the far end:"),
                 float(load.magnitude_2), -1e9, 1e9, 4)
             # v0.1.304 (D292) — Cancel cancels the edit: the magnitude
@@ -4258,12 +4258,12 @@ class MainWindow(QMainWindow):
         if not ok:
             return
         support = sups[labels.index(choice)]
-        dx, ok = QInputDialog.getDouble(
+        dx, ok = ask_number(
             self, tr("Move Support"), tr("Displacement in x:"), 0.0,
             -1e9, 1e9, 4)
         if not ok:
             return
-        dy, ok = QInputDialog.getDouble(
+        dy, ok = ask_number(
             self, tr("Move Support"), tr("Displacement in y:"), 0.0,
             -1e9, 1e9, 4)
         if not ok:
@@ -5663,9 +5663,22 @@ class MainWindow(QMainWindow):
         got in while it ran the result reads as stale instead of current."""
         if fingerprint is not None:
             self._results_model_hash = fingerprint
-            return
-        from ogr_api.snapshot import model_hash
-        self._results_model_hash = model_hash(self.project)
+        else:
+            from ogr_api.snapshot import model_hash
+            self._results_model_hash = model_hash(self.project)
+        # v0.1.594 (D505) — an open Interpret hears of the new run, whoever
+        # computed it: until the next edit it kept saying «compute again»
+        self._schedule_stale_check()
+
+    def latest_run_of(self, project):
+        """``(results by method, factor report, fingerprint)`` of the last
+        run, for an Interpret on ``project``; None when there is none, or
+        when this window holds another project (v0.1.594, D505)."""
+        results = getattr(self, "last_search_results", None)
+        if (project is not self.project or not results
+                or self._results_model_hash is None):
+            return None
+        return dict(results), self.last_factor_report, self._results_model_hash
 
     def _results_are_current(self) -> bool:
         """Whether the result in the results panel is of the model as it is
@@ -6775,12 +6788,12 @@ class MainWindow(QMainWindow):
         elif mode == ToolMode.MOVE_BOUNDARY:
             # Move by dx/dy input (simple for now)
             from PySide6.QtWidgets import QInputDialog
-            dx, ok = QInputDialog.getDouble(
+            dx, ok = ask_number(
                 self, tr("Move Boundary"), "ΔX (m):", 0.0, -1e6, 1e6, 3
             )
             if not ok:
                 return
-            dy, ok = QInputDialog.getDouble(
+            dy, ok = ask_number(
                 self, tr("Move Boundary"), "ΔY (m):", 0.0, -1e6, 1e6, 3
             )
             if not ok:

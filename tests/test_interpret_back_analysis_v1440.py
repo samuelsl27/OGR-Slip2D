@@ -749,7 +749,11 @@ class TestTheNoticeAndTheGate:
                 new = w.interpret_windows[-1]
                 w._check_results_stale()
                 assert not w.results_dock.is_stale()
-                assert _marked(old) == (True, False, _STALE)
+                # v0.1.594 (D505) — marked and gated as before; what it
+                # asks for is the newer run, not another Compute
+                assert _marked(old) == (
+                    True, False, "There is a more recent result of this "
+                    "model: load it with Data > Load Latest Results.")
                 assert _marked(new) == (False, True, "")
             finally:
                 _done(w)

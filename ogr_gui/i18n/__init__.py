@@ -8966,6 +8966,14 @@ _DICTS: dict[str, dict[str, str]] = {
             'de referencia aplica la resistencia nula por defecto.',
         'The decimal mark is the point: write 1.2, not 1,2.':
             'El separador decimal es el punto: escribe 1.2, no 1,2.',
+        'Load Latest Results':
+            'Cargar los últimos resultados',
+        'There is a more recent result of this model: load it with Data > Load Latest Results.':
+            'Hay un resultado más reciente de este modelo: cárgalo con Datos > Cargar los últimos resultados.',
+        'There is no more recent result to load.':
+            'No hay un resultado más reciente que cargar.',
+        'Latest results loaded.':
+            'Últimos resultados cargados.',
     },
 }
 

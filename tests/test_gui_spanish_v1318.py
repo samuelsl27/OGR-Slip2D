@@ -338,8 +338,11 @@ def loose_nodes(tree):
             # v0.1.432 (D399) -- an item's data in a role the user reads: two
             # tool tips of the tension crack's combo were in English
             flag(args[1])
-        elif name in _INPUTS and isinstance(node.func, ast.Attribute) \
-                and getattr(node.func.value, "id", None) == "QInputDialog":
+        # v0.1.594 -- ``ask_number`` is getDouble with the point as the
+        # decimal mark, and takes the same arguments
+        elif name == "ask_number" or (
+                name in _INPUTS and isinstance(node.func, ast.Attribute)
+                and getattr(node.func.value, "id", None) == "QInputDialog"):
             for a in args[1:3]:
                 flag(a)
         elif name in _BOXES and isinstance(node.func, ast.Attribute) \

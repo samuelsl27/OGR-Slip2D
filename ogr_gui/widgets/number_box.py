@@ -24,10 +24,12 @@ from __future__ import annotations
 
 import re
 
-from PySide6.QtCore import QLocale, QPoint, Signal
+from PySide6.QtCore import QEvent, QLocale, QObject, QPoint, Signal
 from PySide6.QtGui import QValidator
 from PySide6.QtWidgets import (
+    QApplication,
     QDoubleSpinBox,
+    QInputDialog,
     QLineEdit,
     QStyledItemDelegate,
     QToolTip,
@@ -166,6 +168,34 @@ class PreciseNumberBox(NumberBox):
         return exact_text(value)
 
 
+class _CommaWatch(QObject):
+    """Says a comma pressed in a Qt number box this module did not build."""
+
+    def eventFilter(self, obj, event) -> bool:             # noqa: N802
+        if (event.type() == QEvent.Type.KeyPress and event.text() == ","
+                and isinstance(obj, QLineEdit)
+                and isinstance(obj.parent(), QDoubleSpinBox)):
+            say_decimal_point(obj.parent())
+        return False
+
+
+def ask_number(parent, title, label, *args):
+    """``QInputDialog.getDouble`` with the rule of :class:`NumberBox`
+    (v0.1.594): the box inside it is Qt's own, takes the default locale as
+    it is built, and read «1.2» as 12 like the others. The locale is put
+    back when the prompt closes."""
+    app, watch, before = QApplication.instance(), _CommaWatch(), QLocale()
+    QLocale.setDefault(_c_locale())
+    if app is not None:
+        app.installEventFilter(watch)
+    try:
+        return QInputDialog.getDouble(parent, title, label, *args)
+    finally:
+        if app is not None:
+            app.removeEventFilter(watch)
+        QLocale.setDefault(before)
+
+
 def keep_value(box, stored, shown=None) -> None:
     """Load ``stored`` into a spin box (of numbers or of integers) so that
     :func:`kept_value` can give it back exactly (v0.1.593, D507).
@@ -232,7 +262,7 @@ def number_columns(table, *columns: int) -> None:
         table.setItemDelegateForColumn(col, delegate)
 
 
-__all__ = ["NumberBox", "PreciseNumberBox", "NumberCellDelegate",
+__all__ = ["NumberBox", "PreciseNumberBox", "NumberCellDelegate", "ask_number",
            "exact_text", "keep_value", "kept_value", "number_columns",
            "read_number",
            "say_decimal_point"]
