@@ -4463,14 +4463,16 @@ class InterpretWindow(QMainWindow):
 
     # v0.1.15 — additional queries the reference offers
     def _free_body_diagram(self) -> None:
-        """Show the free-body diagram of a selected slice with all force
-        vectors drawn to a common scale and labelled with values:
+        """The free body of a slice: the slice with every force on it, and
+        the polygon the forces make (``free_body_chart``, v0.1.595, D503).
 
-            W  — slice weight (at the centroid)
-            N  — base normal computed by the equilibrium march
+            W  — slice weight (at the centroid), with the vertical loads
+            kv·W, kh·W — the seismic forces the method applied
+            Pw, Hw — ponded water on the top; horizontal water forces
+            N  — total base normal computed by the equilibrium march
             S  — mobilised base shear (method-consistent, at FoS)
-            U  — pore-water resultant on the base (u·l)
-            E_L, X_L / E_R, X_R — interslice forces on each face, at the
+            U  — pore-water resultant on the base (u·l), part of N
+            Z_L, Z_R — resultants of E and X on each face, at the
                 line-of-thrust application heights
             T  — the support force the method applied to the slice
                 (v0.1.221, D212), on its line of action
@@ -4517,9 +4519,7 @@ class InterpretWindow(QMainWindow):
         try:
             import matplotlib
             matplotlib.use("QtAgg", force=False)
-            from matplotlib.figure import Figure
-            from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
-            from PySide6.QtWidgets import QDialog, QVBoxLayout
+            import matplotlib.backends.backend_qtagg  # noqa: F401
         except ImportError:
             self._info(tr("matplotlib not installed."))
             return
@@ -4534,193 +4534,69 @@ class InterpretWindow(QMainWindow):
                     "recovered, so there is no free body diagram to draw."),
                     6000)
                 return
-            return self._wedge_free_body_diagram(target, idx, forces[idx],
-                                                 Figure, FigureCanvasQTAgg,
-                                                 QDialog, QVBoxLayout)
+            return self._wedge_free_body_diagram(target, idx, forces[idx])
 
-        from ogr_slip2d.postprocess import compute_interslice_state
+        from ogr_gui.free_body_chart import free_body_figure, show_free_body
+        from ogr_slip2d.postprocess import (compute_interslice_state,
+                                            slice_forces_drawn)
         # v0.1.214 (D173) -- the earthquake the method APPLIED, which the
         # result carries (``details["kh"]``/``["kv"]``); the project's may
         # have changed since the run, and the slice-data panel, which has
         # no project, reads the same thing.
         st = compute_interslice_state(target)
-
-        slist = list(target.slices)
-        s = slist[idx]
-        b = max(s.width, 1e-9)
-
-        # ---- forces (kN/m) -------------------------------------------
-        W = s.weight
-        u = getattr(s, "pore_pressure", 0.0)
-        U = u * s.base_length
-        if st.ok:
-            N, S = st.N[idx], st.S[idx]
-            E_L, X_L = st.E[idx], st.X[idx]
-            E_R, X_R = st.E[idx + 1], st.X[idx + 1]
-            y_tL, y_tR = st.y_thrust[idx], st.y_thrust[idx + 1]
-        else:  # fallback: single-slice statics
-            N = W * math.cos(s.base_angle)
-            S = W * math.sin(s.base_angle)
-            E_L = X_L = E_R = X_R = 0.0
-            y_tL = s.base_y_left + (s.top_y_left - s.base_y_left) / 3
-            y_tR = s.base_y_right + (s.top_y_right - s.base_y_right) / 3
-
-        dlg = QDialog(self)
-        dlg.setWindowTitle(
-            tr('Free Body Diagram — slice {0} ({1})').format(idx + 1, method_name(target.method_id)))
-        dlg.resize(640, 560)
-        v = QVBoxLayout(dlg)
-        fig = Figure(figsize=(6.6, 5.4), tight_layout=True)
-        ax = fig.add_subplot(111)
-
-        # ---- slice outline -------------------------------------------
-        xs = [s.base_x_left, s.base_x_right, s.base_x_right, s.base_x_left]
-        ys = [s.base_y_left, s.base_y_right, s.top_y_right, s.top_y_left]
-        ax.fill(xs + [xs[0]], ys + [ys[0]], color="#d9d9d9",
-                edgecolor="black", lw=1.2, alpha=0.5, zorder=1)
-
-        # v0.1.221 (D212) -- the reinforcement the march applied to this
-        # slice, as the method published it; (0, 0) without one.
-        T_x = T_y = T_m = 0.0
-        if st.ok and st.support_force:
-            T_x, T_y = st.support_force[idx]
-            T_m = st.support_moment[idx] if st.support_moment else 0.0
-
-        # Common force→length scale: largest arrow ≈ 60 % of slice height
-        h_slice = max(0.5 * ((s.top_y_left - s.base_y_left)
-                             + (s.top_y_right - s.base_y_right)), 1e-6)
-        f_max = max(abs(W), abs(N), abs(S), abs(U),
-                    abs(E_L), abs(E_R), abs(X_L), abs(X_R),
-                    math.hypot(T_x, T_y), 1e-9)
-        scale = 0.6 * max(h_slice, b) / f_max
-
-        def arrow(x0, y0, fx, fy, color, label, lw=2.0, ls="-"):
-            if abs(fx) < 1e-9 and abs(fy) < 1e-9:
-                return
-            dx, dy = fx * scale, fy * scale
-            ax.annotate("", xy=(x0 + dx, y0 + dy), xytext=(x0, y0),
-                        arrowprops=dict(arrowstyle="-|>", color=color,
-                                        lw=lw, linestyle=ls), zorder=5)
-            mag = math.hypot(fx, fy)
-            ax.text(x0 + dx * 1.06, y0 + dy * 1.06,
-                    f"{label}={mag:.1f}", fontsize=8.5, color=color,
-                    ha="left" if dx >= 0 else "right", zorder=6)
-
-        # base geometry
-        x_cb = 0.5 * (s.base_x_left + s.base_x_right)
-        y_cb = 0.5 * (s.base_y_left + s.base_y_right)
-        tx, ty = math.cos(s.base_angle), math.sin(s.base_angle)
-        nx, ny = -ty, tx
-        from ogr_slip2d.postprocess import _quad_centroid_x, _quad_centroid_y
-        x_g, y_g = _quad_centroid_x(s), _quad_centroid_y(s)
-
-        # W (down, at centroid)
-        arrow(x_g, y_g, 0.0, -W, "black", "W")
-        # N (into the slice, at base midpoint)
-        arrow(x_cb, y_cb, N * nx, N * ny, "#1f77b4", "N")
-        # S (signed along t, method-consistent)
-        arrow(x_cb, y_cb, S * tx, S * ty, "#d62728", "S")
-        # U (pore resultant, opposing N direction)
-        if U > 0:
-            arrow(x_cb - 0.15 * b, y_cb, -U * nx, -U * ny, "#2ca02c", "U")
-        # v0.1.221 (D212) -- the support, drawn on its line of action where
-        # it meets the base: the point of the chord whose moment about the
-        # base midpoint is the published one (the midpoint itself when the
-        # force runs along the chord and only a couple is left).
-        if T_x or T_y:
-            cross = tx * T_y - ty * T_x
-            d = (T_m / cross
-                 if abs(cross) > 1e-9 * max(1.0, math.hypot(T_x, T_y))
-                 else 0.0)
-            arrow(x_cb + d * tx, y_cb + d * ty, T_x, T_y, "#ff7f0e",
-                  tr("T (support)"))
-        # Interslice: left face pushes right (+E_L,+X_L); right face
-        # reaction (−E_R,−X_R). Drawn at the thrust heights.
-        arrow(s.base_x_left, y_tL, E_L, X_L, "#9467bd", "Z_L")
-        arrow(s.base_x_right, y_tR, -E_R, -X_R, "#8c564b", "Z_R")
-        ax.plot([s.base_x_left, s.base_x_right], [y_tL, y_tR],
-                color="#9467bd", lw=1.0, ls="--", alpha=0.6, zorder=2)
-
+        s = list(target.slices)[idx]
+        ring = [(s.base_x_left, s.base_y_left), (s.base_x_right, s.base_y_right),
+                (s.base_x_right, s.top_y_right), (s.base_x_left, s.top_y_left)]
+        # Interslice forces are drawn at the heights of the line of thrust
+        thrust = ([(s.base_x_left, st.y_thrust[idx]),
+                   (s.base_x_right, st.y_thrust[idx + 1])] if st.ok else None)
+        # v0.1.595 (D503) -- the note on a line of its own: on the title's
+        # line both were cut
         note = ""
         if st.ok and st.e_max > 0 and st.relative_closure > 0.02:
-            note = (tr('   (closure |E_n|/max|E| = {0:.1f} % — expected for moment-only methods)').format(st.relative_closure * 100))
-        ax.set_aspect("equal", adjustable="box")
-        ax.grid(True, alpha=0.3)
-        ax.set_title(
-            (tr('Slice {0}: α={1:.1f}°, b={2:.2f} m, ODF={3:.4f}{4}')
+            note = tr("closure |E_n|/max|E| = {0:.1f} % — expected for "
+                      "moment-only methods").format(st.relative_closure * 100)
+        fig = free_body_figure(
+            ring, slice_forces_drawn(target, idx, st),
+            (tr('Slice {0}: α={1:.1f}°, b={2:.2f} m, ODF={3:.4f}')
              if self._factored_view() else
-             tr('Slice {0}: α={1:.1f}°, b={2:.2f} m, FoS={3:.4f}{4}')).format(idx + 1, math.degrees(s.base_angle), b, target.fos, note), fontsize=9)
-        ax.set_xlabel("x (m)")
-        ax.set_ylabel("y (m)")
-        canvas = FigureCanvasQTAgg(fig)
-        v.addWidget(canvas)
+             tr('Slice {0}: α={1:.1f}°, b={2:.2f} m, FoS={3:.4f}')).format(
+                idx + 1, math.degrees(s.base_angle), max(s.width, 1e-9),
+                target.fos),
+            note,
+            tr("N is the total normal: it includes U.")
+            if getattr(s, "pore_pressure", 0.0) > 0 else "",
+            thrust)
         # v0.1.435 (D413) -- non-modal, as every chart (the slice is asked
         # first, by ``getInt``, which is an input and stays modal)
-        from .xy_chart import keep_chart
-        return keep_chart(self, dlg)
+        return show_free_body(
+            self, tr('Free Body Diagram — slice {0} ({1})').format(
+                idx + 1, method_name(target.method_id)), fig)
 
-    def _wedge_free_body_diagram(self, target, idx, forces, Figure,
-                                 FigureCanvasQTAgg, QDialog, QVBoxLayout):
+    def _wedge_free_body_diagram(self, target, idx, forces):
         """The free body of wedge ``idx`` of a result of Sarma's method
         (v0.1.467, D357): its polygon and every force the method solved on
-        it (``postprocess.sarma_wedge_forces``), to one scale, with their
-        sum, which is zero when the wedge is in equilibrium. E and X are
-        drawn at the middle of their face, and the diagram says that the
-        method does not give where they act."""
+        it (``postprocess.sarma_wedge_forces``), with their sum, which is
+        zero when the wedge is in equilibrium. E and X are drawn at the
+        middle of their face, and the diagram says that the method does not
+        give where they act."""
+        from ogr_gui.free_body_chart import free_body_figure, show_free_body
         s = list(target.slices)[idx]
-        ring = list(s.polygon)
-        dlg = QDialog(self)
-        dlg.setWindowTitle(tr("Free Body Diagram — wedge {0} ({1})").format(
-            idx + 1, method_name(target.method_id)))
-        dlg.resize(640, 560)
-        v = QVBoxLayout(dlg)
-        fig = Figure(figsize=(6.6, 5.4), tight_layout=True)
-        ax = fig.add_subplot(111)
-        xs = [p[0] for p in ring]
-        ys = [p[1] for p in ring]
-        ax.fill(xs + [xs[0]], ys + [ys[0]], color="#d9d9d9",
-                edgecolor="black", lw=1.2, alpha=0.5, zorder=1)
-        live = [f for f in forces if math.hypot(f.fx, f.fy) > 1e-9]
-        f_max = max([math.hypot(f.fx, f.fy) for f in live] + [1e-9])
-        span = max(max(xs) - min(xs), max(ys) - min(ys), 1e-6)
-        scale = 0.6 * span / f_max
-        colours = {"Wv": "black", "kh·Ws": "#7f7f7f", "Px": "#7f7f7f",
-                   "N′": "#1f77b4", "U": "#2ca02c", "S": "#d62728",
-                   "E": "#9467bd", "X": "#8c564b"}
-        for f in live:
-            dx, dy = f.fx * scale, f.fy * scale
-            colour = colours.get(f.name, "black")
-            ax.annotate("", xy=(f.x + dx, f.y + dy), xytext=(f.x, f.y),
-                        arrowprops=dict(arrowstyle="-|>", color=colour,
-                                        lw=2.0), zorder=5)
-            label = (f.name if f.face is None
-                     else "%s%d" % (f.name, f.face + 1))
-            # with its sign (the review of v0.1.467): an effective normal
-            # in tension or an E pulling is what the reader looks for
-            ax.text(f.x + dx * 1.06, f.y + dy * 1.06,
-                    "%s=%.1f" % (label, f.value), fontsize=8.5,
-                    color=colour, ha="left" if dx >= 0 else "right", zorder=6)
         load = max(abs(sum(f.fy for f in forces if f.name == "Wv")), 1e-9)
         closure = math.hypot(sum(f.fx for f in forces),
                              sum(f.fy for f in forces))
-        ax.set_aspect("equal", adjustable="box")
-        ax.grid(True, alpha=0.3)
-        ax.set_title(
+        fig = free_body_figure(
+            list(s.polygon), forces,
             (tr("Wedge {0}: α={1:.1f}°, ODF={2:.4f}") if self._factored_view()
              else tr("Wedge {0}: α={1:.1f}°, FoS={2:.4f}")).format(
-                idx + 1, math.degrees(s.base_angle), target.fos), fontsize=9)
-        ax.text(0.01, 0.01, tr(
-            "Sum of the forces: {0:.2g} kN/m ({1:.1g} of Wv). E and X are "
-            "drawn at mid-face: Sarma's method does not give where they "
-            "act.").format(
-                closure, closure / load),
-            transform=ax.transAxes, fontsize=7.5, va="bottom")
-        ax.set_xlabel("x (m)")
-        ax.set_ylabel("y (m)")
-        canvas = FigureCanvasQTAgg(fig)
-        v.addWidget(canvas)
-        from .xy_chart import keep_chart
-        return keep_chart(self, dlg)
+                idx + 1, math.degrees(s.base_angle), target.fos),
+            foot=tr(
+                "Sum of the forces: {0:.2g} kN/m ({1:.1g} of Wv). E and X "
+                "are drawn at mid-face: Sarma's method does not give where "
+                "they act.").format(closure, closure / load))
+        return show_free_body(
+            self, tr("Free Body Diagram — wedge {0} ({1})").format(
+                idx + 1, method_name(target.method_id)), fig)
 
     def _surfaces_through_point(self) -> None:
         """Count the surfaces that pass within a tolerance of a point, and

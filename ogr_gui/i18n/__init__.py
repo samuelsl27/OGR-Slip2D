@@ -1252,8 +1252,8 @@ _DICTS: dict[str, dict[str, str]] = {
         'Required support force for ODF = %g': 'Fuerza de soporte requerida para FSD = %g',
         '   |   ODF = %s': '   |   FSD = %s',
         'Values along surface (ODF={0:.3f})': 'Valores a lo largo de la superficie (FSD={0:.3f})',
-        'Slice {0}: α={1:.1f}°, b={2:.2f} m, ODF={3:.4f}{4}':
-            'Dovela {0}: α={1:.1f}°, b={2:.2f} m, FSD={3:.4f}{4}',
+        'Slice {0}: α={1:.1f}°, b={2:.2f} m, ODF={3:.4f}':
+            'Dovela {0}: α={1:.1f}°, b={2:.2f} m, FSD={3:.4f}',
         'ODF = {0:.4f}{1}': 'FSD = {0:.4f}{1}',
         'Lowest over-design factor among them: ': 'Menor factor de sobredimensionamiento entre ellas: ',
         'ODF vs Radius — {0} surfaces': 'FSD frente al radio — {0} superficies',
@@ -3020,10 +3020,10 @@ _DICTS: dict[str, dict[str, str]] = {
         # v0.1.318 (D300, family a) — the interpretation windows, the
         # statistics window, the charts and the two dialogs whose messages
         # were the last ones outside tr()
-        "   (closure |E_n|/max|E| = {0:.1f} % — expected for moment-only "
-        "methods)":
-            "   (cierre |E_n|/max|E| = {0:.1f} % — esperable en los métodos "
-            "que solo equilibran momentos)",
+        "closure |E_n|/max|E| = {0:.1f} % — expected for moment-only "
+        "methods":
+            "cierre |E_n|/max|E| = {0:.1f} % — esperable en los métodos "
+            "que solo equilibran momentos",
         " (x {0:.2f} to {1:.2f})": " (x de {0:.2f} a {1:.2f})",
         "<b>Cumulative distribution (text fallback)</b><br>Surfaces with FoS "
         "&lt; 1.0 : {0} / {1}<br>P(FoS &lt; 1) ≈ {2:.3%}<br><i>Install "
@@ -3122,8 +3122,8 @@ _DICTS: dict[str, dict[str, str]] = {
         "Selected surface at ({0:.2f}, {1:.2f}) — FoS = {2:.3f}":
             "Superficie elegida en ({0:.2f}, {1:.2f}) — FS = {2:.3f}",
         "Sensitivity Plot...": "Gráfico de sensibilidad...",
-        "Slice {0}: α={1:.1f}°, b={2:.2f} m, FoS={3:.4f}{4}":
-            "Dovela {0}: α={1:.1f}°, b={2:.2f} m, FS={3:.4f}{4}",
+        "Slice {0}: α={1:.1f}°, b={2:.2f} m, FoS={3:.4f}":
+            "Dovela {0}: α={1:.1f}°, b={2:.2f} m, FS={3:.4f}",
         "Slices": "Dovelas",
         "Streamlines": "Líneas de corriente",
         "Values along surface (FoS={0:.3f})":
@@ -8974,6 +8974,16 @@ _DICTS: dict[str, dict[str, str]] = {
             'No hay un resultado más reciente que cargar.',
         'Latest results loaded.':
             'Últimos resultados cargados.',
+        'Force polygon: closed':
+            'Polígono de fuerzas: cierra',
+        'Force polygon: open by {0:.3g} kN/m':
+            'Polígono de fuerzas: quedan {0:.3g} kN/m sin cerrar',
+        'Horizontal force (kN/m)':
+            'Fuerza horizontal (kN/m)',
+        'Vertical force (kN/m)':
+            'Fuerza vertical (kN/m)',
+        'N is the total normal: it includes U.':
+            'N es la normal total: incluye U.',
     },
 }
 

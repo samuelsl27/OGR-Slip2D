@@ -91,6 +91,11 @@ class InterSliceState:
     # interpretation draws the force.
     support_force: list = field(default_factory=list)
     support_moment: list = field(default_factory=list)
+    # v0.1.595 (D503) -- per slice, the seismic force the march applied,
+    # signed in +x, and the coefficients it marched with
+    h_seismic: list = field(default_factory=list)
+    kh: float = 0.0
+    kv: float = 0.0
 
     @property
     def relative_closure(self) -> float:
@@ -228,6 +233,8 @@ def _march(slist, ratios, F, kh, kv,
     st.N = [0.0] * n
     st.S = [0.0] * n
     st.y_thrust = [0.0] * (n + 1)
+    st.h_seismic = [0.0] * n
+    st.kh, st.kv = kh, kv
 
     # Resisting direction: opposes the sliding the METHOD assumed.
     #
@@ -270,6 +277,7 @@ def _march(slist, ratios, F, kh, kv,
         fx = slice_forces(s, kh, kv)
         W_eff = fx.w_total
         H_seis = h_dir * fx.h_seismic
+        st.h_seismic[i] = H_seis
         H = H_seis + fx.h_water
         # v0.1.221 (D212) -- and the reinforcement it applied.
         sup_x = sup_y = sup_m = 0.0
@@ -421,10 +429,9 @@ def _thrust_from_both_ends(st: InterSliceState, slist, other) -> None:
 
 # ----------------------------------------------------------------------
 @dataclass
-class WedgeArrow:
-    """One force on a wedge of Sarma's, where Interpret draws it
-    (v0.1.467): the solver's :class:`~ogr_slip2d.sarma.solver.WedgeForce`
-    and a point in model coordinates."""
+class ForceArrow:
+    """One force on a slice or on a wedge of Sarma's, where Interpret draws
+    it, in model coordinates (v0.1.467, ``WedgeArrow`` until v0.1.595)."""
 
     name: str
     face: Optional[int]
@@ -432,8 +439,12 @@ class WedgeArrow:
     fy: float
     x: float
     y: float
-    #: the force with the sign of its convention (``WedgeForce.value``)
-    value: float = 0.0
+    #: the force with the sign of its convention (``WedgeForce.value``);
+    #: None for its magnitude
+    value: Optional[float] = None
+    #: whether the balance of forces has it as a term of its own: the water
+    #: on the base of a slice does not, being part of the total normal N
+    balance: bool = True
 
 
 def sarma_wedge_forces(result: LEMResult) -> Optional[list]:
@@ -495,9 +506,89 @@ def sarma_wedge_forces(result: LEMResult) -> Optional[list]:
                 x, y = xb, yb
             else:
                 x, y = c.x, c.y
-            arrows.append(WedgeArrow(f.name, f.face, f.fx, f.fy, x, y,
+            arrows.append(ForceArrow(f.name, f.face, f.fx, f.fy, x, y,
                                      f.value))
         out.append(arrows)
+    return out
+
+
+def slice_forces_drawn(result: LEMResult, idx: int,
+                       st: Optional[InterSliceState] = None) -> list:
+    """Every force on slice ``idx`` of a method of vertical slices, with the
+    point Interpret draws it at (v0.1.595, D503).
+
+    They are the ones the march of :func:`compute_interslice_state` balances,
+    so those with ``balance`` sum to zero: the weight with the vertical loads
+    folded into it, the vertical and horizontal seismic forces, the ponded
+    water on the top and the horizontal water forces, the reinforcement, the
+    two interslice resultants, the total base normal and the mobilised shear.
+    The seismic and water forces were in the balance and not in the drawing.
+
+    With no state (``st.ok`` False) the statics of the slice alone, whose
+    normal and shear carry the weight and nothing else.
+    """
+    if st is None:
+        st = compute_interslice_state(result)
+    s = list(result.slices)[idx]
+    tx, ty = math.cos(s.base_angle), math.sin(s.base_angle)
+    nx, ny = -ty, tx
+    x_cb = 0.5 * (s.base_x_left + s.base_x_right)
+    y_cb = 0.5 * (s.base_y_left + s.base_y_right)
+    x_g, y_g = _quad_centroid_x(s), _quad_centroid_y(s)
+    y_top = 0.5 * (s.top_y_left + s.top_y_right)
+    b = max(s.width, 1e-9)
+    U = getattr(s, "pore_pressure", 0.0) * s.base_length
+
+    # In the order that opens the polygon: the left face, the loads, the
+    # right face, the base. The two faces one after the other would lie on
+    # each other, being nearly opposite.
+    out = []
+    if st.ok:
+        # The left face pushes with (+E, +X), the right one with (-E, -X).
+        out.append(ForceArrow("Z_L", None, st.E[idx], st.X[idx],
+                              s.base_x_left, st.y_thrust[idx]))
+    out.append(ForceArrow("W", None, 0.0, -s.weight, x_g, y_g))
+    if st.ok:
+        fx = slice_forces(s, st.kh, st.kv)
+        out.append(ForceArrow("kv·W", None, 0.0, s.weight - fx.w_soil,
+                              x_g, y_g))
+        out.append(ForceArrow("kh·W", None, st.h_seismic[idx], 0.0,
+                              x_g, y_g))
+        out.append(ForceArrow("Pw", None, 0.0, fx.w_soil - fx.w_total,
+                              x_cb, y_top))
+        if fx.h_water:
+            # at the elevation of its moment, inside the slice: the net of
+            # two opposite forces can have it anywhere
+            y_h = fx.m_water_ref0 / fx.h_water
+            y_h = min(max(y_h, min(s.base_y_left, s.base_y_right)),
+                      max(s.top_y_left, s.top_y_right))
+            out.append(ForceArrow("Hw", None, fx.h_water, 0.0, x_cb, y_h))
+        if st.support_force:
+            T_x, T_y = st.support_force[idx]
+            T_m = st.support_moment[idx] if st.support_moment else 0.0
+            if T_x or T_y:
+                # v0.1.221 (D212) -- on its line of action where it meets
+                # the base: the point of the chord whose moment about the
+                # base midpoint is the published one (the midpoint itself
+                # when the force runs along the chord and only a couple is
+                # left).
+                cross = tx * T_y - ty * T_x
+                d = (T_m / cross
+                     if abs(cross) > 1e-9 * max(1.0, math.hypot(T_x, T_y))
+                     else 0.0)
+                out.append(ForceArrow("T", None, T_x, T_y, x_cb + d * tx,
+                                      y_cb + d * ty))
+        out.append(ForceArrow("Z_R", None, -st.E[idx + 1], -st.X[idx + 1],
+                              s.base_x_right, st.y_thrust[idx + 1]))
+        N, S = st.N[idx], st.S[idx]
+    else:
+        N = s.weight * math.cos(s.base_angle)
+        S = s.weight * math.sin(s.base_angle)
+    out.append(ForceArrow("N", None, N * nx, N * ny, x_cb, y_cb))
+    out.append(ForceArrow("S", None, S * tx, S * ty, x_cb, y_cb))
+    if U > 0:
+        out.append(ForceArrow("U", None, -U * nx, -U * ny, x_cb - 0.15 * b,
+                              y_cb, balance=False))
     return out
 
 

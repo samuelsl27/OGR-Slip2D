@@ -122,9 +122,9 @@ EXCEPTIONS: dict = {
     ("main_window.py", "OGR Slip2D v{} — {}"):
         "the product's name and the project's name",
     # v0.1.433 (D411) -- notation on a figure, the same in Spanish
-    ("interpret_window.py", "x (m)"):
+    ("free_body_chart.py", "x (m)"):
         "notation: a coordinate and its unit, on a plot's axis",
-    ("interpret_window.py", "y (m)"):
+    ("free_body_chart.py", "y (m)"):
         "notation: a coordinate and its unit, on a plot's axis",
     ("statistics_window.py", "FS = 1"):
         "notation: the line of factor 1, FS in Spanish too",
