@@ -321,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.592"
+    VERSION = "0.1.593"
 
     def __init__(self) -> None:
         super().__init__()

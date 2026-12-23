@@ -60,7 +60,8 @@ from ogr_gui.i18n import tr
 from ogr_gui.labels import (groundwater_method_label, permeability_unit_label,
                             time_unit_label)  # noqa: E402
 from ogr_gui.themes import theme_color
-from ogr_gui.widgets.number_box import NumberBox, number_columns
+from ogr_gui.widgets.number_box import (NumberBox, PreciseNumberBox, keep_value,
+                                        kept_value, number_columns)
 
 # v0.1.127 — the separator the Seismic page prints between a
 # record's name and its peak acceleration.
@@ -282,10 +283,10 @@ class _GeneralPage(QWidget):
 
         self.spn_mats = QSpinBox()
         self.spn_mats.setRange(1, 500)
-        self.spn_mats.setValue(s.max_materials)
+        keep_value(self.spn_mats, s.max_materials)
         self.spn_sups = QSpinBox()
         self.spn_sups.setRange(0, 500)
-        self.spn_sups.setValue(s.max_supports)
+        keep_value(self.spn_sups, s.max_supports)
 
         form.addRow(tr("Time Units:"), self.cbo_time)
         form.addRow(tr("Permeability Units:"), self.cbo_perm)
@@ -313,16 +314,8 @@ class _GeneralPage(QWidget):
         self.s.units.time = self.cbo_time.currentData()
         self.s.units.permeability = self.cbo_perm.currentData()
         self.s.units.failure_direction = self.sel_dir.value()
-        self.s.max_materials = self.spn_mats.value()
-        self.s.max_supports = self.spn_sups.value()
-
-
-def _kept(box, stored: float) -> float:
-    """What a spin box holds, or ``stored`` when the box still shows it
-    rounded to its decimals (v0.1.584): untouched, a value is not rewritten."""
-    if abs(box.value() - stored) <= 0.5 * 10.0 ** (-box.decimals()):
-        return stored
-    return box.value()
+        self.s.max_materials = kept_value(self.spn_mats)
+        self.s.max_supports = kept_value(self.spn_sups)
 
 
 # ----------------------------------------------------------------------
@@ -386,9 +379,9 @@ class _MethodsPage(QWidget):
 
         conv = QGroupBox(tr("Convergence Options"))
         form = QFormLayout(conv)
-        self.spn_slices = QSpinBox(); self.spn_slices.setRange(3, 500); self.spn_slices.setValue(s.methods.num_slices)
-        self.dsp_tol = NumberBox(); self.dsp_tol.setDecimals(6); self.dsp_tol.setRange(1e-6, 1.0); self.dsp_tol.setValue(s.methods.tolerance)
-        self.spn_iter = QSpinBox(); self.spn_iter.setRange(1, 500); self.spn_iter.setValue(s.methods.max_iterations)
+        self.spn_slices = QSpinBox(); self.spn_slices.setRange(3, 500); keep_value(self.spn_slices, s.methods.num_slices)
+        self.dsp_tol = PreciseNumberBox(); self.dsp_tol.setRange(1e-12, 1.0); keep_value(self.dsp_tol, s.methods.tolerance)
+        self.spn_iter = QSpinBox(); self.spn_iter.setRange(1, 500); keep_value(self.spn_iter, s.methods.max_iterations)
         # v0.1.173 (D117) — this used to read a plain "Maximum iterations:",
         # which names one loop and governs a different one in each family of
         # methods. The census goes in the tooltip because a form label
@@ -547,10 +540,9 @@ class _MethodsPage(QWidget):
         self.dsp_corps1_angle = NumberBox()
         self.dsp_corps1_angle.setDecimals(2)
         shown = 0.0 if angle is None else float(angle)
-        self.dsp_corps1_angle.setRange(min(-89.99, shown), max(89.99, shown))
+        self.dsp_corps1_angle.setRange(-89.99, 89.99)
         self.dsp_corps1_angle.setSuffix(" °")
-        self.dsp_corps1_angle.setValue(shown)
-        self._corps1_angle_shown = shown
+        keep_value(self.dsp_corps1_angle, shown)
         form.addRow(self.chk_corps1_angle, self.dsp_corps1_angle)
         # Ordinary / Fellenius: the form of the pore-water force
         self.cbo_ordinary_water = QComboBox()
@@ -576,9 +568,8 @@ class _MethodsPage(QWidget):
         self.dsp_janbu_ratio = NumberBox()
         self.dsp_janbu_ratio.setDecimals(3)
         self.dsp_janbu_ratio.setSingleStep(0.05)
-        self.dsp_janbu_ratio.setRange(min(0.001, ratio), max(0.999, ratio))
-        self.dsp_janbu_ratio.setValue(ratio)
-        self._janbu_ratio_shown = ratio
+        self.dsp_janbu_ratio.setRange(0.001, 0.999)
+        keep_value(self.dsp_janbu_ratio, ratio)
         self.dsp_janbu_ratio.setToolTip(tr(
             "Height of the line of thrust of Janbu's generalized procedure "
             "above the base of each slice side, as a fraction of the side's "
@@ -612,18 +603,19 @@ class _MethodsPage(QWidget):
         form = QFormLayout(grp)
         self.spn_sarma_n = QSpinBox()
         self.spn_sarma_n.setRange(1, 500)
-        self.spn_sarma_n.setValue(sa.num_slices)
+        keep_value(self.spn_sarma_n, sa.num_slices)
         self.spn_sarma_n.setToolTip(tr('The number of wedges asked for. The boundaries are the vertices of the surface, its crossings with the water table and with the material contacts, and uniform divisions up to this number, so a surface can have more wedges than asked. A division whose face would cross a neighbour or not reach the ground is dropped on a straight stretch of one Mohr-Coulomb material, so a surface can also have fewer: there more wedges do not change the factor of safety (the wedges of a straight base add up to the one they split). Elsewhere, on the chords of a circle say, that face is made vertical and the count is kept. On a circle, whose bases are chords, and where the strength of a base depends on its stress, more wedges do change the factor.'))
         form.addRow(tr('Number of wedges asked for:'), self.spn_sarma_n)
-        self.dsp_sarma_tol = NumberBox()
-        self.dsp_sarma_tol.setDecimals(8)
-        self.dsp_sarma_tol.setRange(1e-8, 1.0)
-        self.dsp_sarma_tol.setValue(sa.tolerance)
+        # v0.1.593 (D507) -- written as it is stored (1e-09): with 8 decimals
+        # and a floor of 1e-8, accepting the dialog rewrote 1e-9 as 1e-8
+        self.dsp_sarma_tol = PreciseNumberBox()
+        self.dsp_sarma_tol.setRange(1e-12, 1.0)
+        keep_value(self.dsp_sarma_tol, sa.tolerance)
         self.dsp_sarma_tol.setToolTip(tr("Tolerance of the root of Kc(F) = kh on the factor of safety. The global tolerance does not reach Sarma's method."))
         form.addRow(tr('Tolerance on F:'), self.dsp_sarma_tol)
         self.spn_sarma_iter = QSpinBox()
         self.spn_sarma_iter.setRange(1, 1000)
-        self.spn_sarma_iter.setValue(sa.max_iterations)
+        keep_value(self.spn_sarma_iter, sa.max_iterations)
         self.spn_sarma_iter.setToolTip(tr("Iterations of the root of Kc(F) = kh; past them, no factor. The global maximum does not reach Sarma's method."))
         form.addRow(tr('Iterations:'), self.spn_sarma_iter)
         self.cbo_sarma_angles = QComboBox()
@@ -652,13 +644,13 @@ class _MethodsPage(QWidget):
         self.dsp_sarma_c = NumberBox()
         self.dsp_sarma_c.setDecimals(3)
         self.dsp_sarma_c.setRange(0.0, 1e6)
-        self.dsp_sarma_c.setValue(sa.interslice_cohesion)
+        keep_value(self.dsp_sarma_c, sa.interslice_cohesion)
         self.dsp_sarma_c.setToolTip(tr('Used only with a given face strength.'))
         form.addRow(tr('Face cohesion [kPa]:'), self.dsp_sarma_c)
         self.dsp_sarma_phi = NumberBox()
         self.dsp_sarma_phi.setDecimals(3)
         self.dsp_sarma_phi.setRange(0.0, 89.9)
-        self.dsp_sarma_phi.setValue(sa.interslice_phi)
+        keep_value(self.dsp_sarma_phi, sa.interslice_phi)
         self.dsp_sarma_phi.setToolTip(tr('Used only with a given face strength.'))
         form.addRow(tr('Face friction angle [°]:'), self.dsp_sarma_phi)
         self.chk_sarma_contacts = QCheckBox(tr('Boundaries at material contacts'))
@@ -815,9 +807,9 @@ class _MethodsPage(QWidget):
         self.s.methods.enabled_methods = [
             k for k, cb in self.checkboxes.items() if cb.isChecked()
         ]
-        self.s.methods.num_slices = self.spn_slices.value()
-        self.s.methods.tolerance = self.dsp_tol.value()
-        self.s.methods.max_iterations = self.spn_iter.value()
+        self.s.methods.num_slices = kept_value(self.spn_slices)
+        self.s.methods.tolerance = kept_value(self.dsp_tol)
+        self.s.methods.max_iterations = kept_value(self.spn_iter)
         self.s.methods.interslice_function = self.cbo_f.currentData()
         # v0.1.571 (D481) -- the table is written when the function is the
         # one defined by points; with another, the stored points stay, so
@@ -833,21 +825,21 @@ class _MethodsPage(QWidget):
         # keeps the stored one, so opening and accepting the dialog does not
         # rewrite the file nor make the results stale.
         self.s.advanced.corps1_interslice_angle_deg = (
-            _kept(self.dsp_corps1_angle, self._corps1_angle_shown)
+            kept_value(self.dsp_corps1_angle)
             if self.chk_corps1_angle.isChecked() else None)
         self.s.advanced.ordinary_pore_force = (
             self.cbo_ordinary_water.currentData())
-        self.s.advanced.janbu_gps_thrust_ratio = _kept(
-            self.dsp_janbu_ratio, self._janbu_ratio_shown)
+        self.s.advanced.janbu_gps_thrust_ratio = kept_value(
+            self.dsp_janbu_ratio)
         # v0.1.464 (D357)
         sa = self.s.sarma
-        sa.num_slices = self.spn_sarma_n.value()
-        sa.tolerance = self.dsp_sarma_tol.value()
-        sa.max_iterations = self.spn_sarma_iter.value()
+        sa.num_slices = kept_value(self.spn_sarma_n)
+        sa.tolerance = kept_value(self.dsp_sarma_tol)
+        sa.max_iterations = kept_value(self.spn_sarma_iter)
         sa.slice_angles = self.cbo_sarma_angles.currentData()
         sa.interslice_strength = self.cbo_sarma_strength.currentData()
-        sa.interslice_cohesion = self.dsp_sarma_c.value()
-        sa.interslice_phi = self.dsp_sarma_phi.value()
+        sa.interslice_cohesion = kept_value(self.dsp_sarma_c)
+        sa.interslice_phi = kept_value(self.dsp_sarma_phi)
         sa.boundaries_at_materials = self.chk_sarma_contacts.isChecked()
         sa.shear_sense = self.cbo_sarma_sense.currentData()
 
@@ -873,12 +865,12 @@ class _GroundwaterPage(QWidget):
 
         self.dsp_gamma = NumberBox()
         self.dsp_gamma.setRange(0.1, 50.0); self.dsp_gamma.setDecimals(3)
-        self.dsp_gamma.setValue(s.groundwater.pore_fluid_unit_weight)
+        keep_value(self.dsp_gamma, s.groundwater.pore_fluid_unit_weight)
         self.dsp_gamma.setSuffix(" kN/m³")
 
         self.dsp_hu = NumberBox()
         self.dsp_hu.setRange(0.0, 1.0); self.dsp_hu.setDecimals(3)
-        self.dsp_hu.setValue(s.groundwater.default_hu)
+        keep_value(self.dsp_hu, s.groundwater.default_hu)
         self.dsp_hu.setToolTip(
             tr("Default Hu coefficient (0..1) — multiplies the vertical "
             "distance to a Water Surface to obtain the pressure head.")
@@ -913,7 +905,8 @@ class _GroundwaterPage(QWidget):
         self.dsp_ucut.setRange(0.0, 1e6)
         self.dsp_ucut.setDecimals(3)
         self.dsp_ucut.setSuffix(" kPa")
-        self.dsp_ucut.setValue(abs(cut) if cut is not None else 100.0)
+        keep_value(self.dsp_ucut, 100.0 if cut is None else cut,
+                   None if cut is None else abs(cut))
         self.dsp_ucut.setEnabled(cut is not None)
         self.cb_ucut.toggled.connect(self.dsp_ucut.setEnabled)
 
@@ -1008,11 +1001,11 @@ class _GroundwaterPage(QWidget):
 
     def apply(self) -> None:
         self.s.groundwater.method = self.cbo_method.currentData()
-        self.s.groundwater.pore_fluid_unit_weight = self.dsp_gamma.value()
-        self.s.groundwater.default_hu = self.dsp_hu.value()
+        self.s.groundwater.pore_fluid_unit_weight = kept_value(self.dsp_gamma)
+        self.s.groundwater.default_hu = kept_value(self.dsp_hu)
         self.s.groundwater.auto_hu = self.cb_auto_hu.isChecked()
         self.s.groundwater.negative_pore_pressure_cutoff = (
-            self.dsp_ucut.value() if self.cb_ucut.isChecked() else None)
+            kept_value(self.dsp_ucut) if self.cb_ucut.isChecked() else None)
         # v0.1.68 — go through set_advanced_option instead of writing the
         # three flags by hand. v0.1.74 — and read it from a radio group,
         # so "which of the three" has exactly one answer coming from
@@ -1292,17 +1285,17 @@ class _TransientPage(QWidget):
         self.sp_tol = NumberBox()
         self.sp_tol.setDecimals(9)
         self.sp_tol.setRange(1e-9, 1.0)
-        self.sp_tol.setValue(self.s.transient_tolerance)
+        keep_value(self.sp_tol, self.s.transient_tolerance)
         form.addRow(tr("Tolerance:"), self.sp_tol)
 
         self.sp_iter = QSpinBox()
         self.sp_iter.setRange(1, 1000)
-        self.sp_iter.setValue(self.s.transient_max_iterations)
+        keep_value(self.sp_iter, self.s.transient_max_iterations)
         form.addRow(tr("Maximum iterations:"), self.sp_iter)
 
         self.sp_steps = QSpinBox()
         self.sp_steps.setRange(0, 100000)
-        self.sp_steps.setValue(self.s.transient_time_steps)
+        keep_value(self.sp_steps, self.s.transient_time_steps)
         self.sp_steps.setSpecialValueText(tr("Auto"))
         self.sp_steps.setToolTip(tr(
             "Number of time steps per stage. Auto derives it from the "
@@ -1331,9 +1324,9 @@ class _TransientPage(QWidget):
 
     def apply(self) -> None:
         self._refresh_enabled_label()
-        self.s.transient_tolerance = self.sp_tol.value()
-        self.s.transient_max_iterations = self.sp_iter.value()
-        self.s.transient_time_steps = self.sp_steps.value()
+        self.s.transient_tolerance = kept_value(self.sp_tol)
+        self.s.transient_max_iterations = kept_value(self.sp_iter)
+        self.s.transient_time_steps = kept_value(self.sp_steps)
 
 
 class _SeismicPage(QWidget):
@@ -1367,7 +1360,7 @@ class _SeismicPage(QWidget):
         self.sp_target.setDecimals(3)
         self.sp_target.setRange(0.001, 100.0)
         self.sp_target.setSingleStep(0.05)
-        self.sp_target.setValue(self.s.ky_target_fos)
+        keep_value(self.sp_target, self.s.ky_target_fos)
         form.addRow(tr("Target factor of safety:"), self.sp_target)
 
         self.cb_newmark = QCheckBox(tr("Newmark displacements"))
@@ -1407,7 +1400,7 @@ class _SeismicPage(QWidget):
         self.sp_scale.setDecimals(4)
         self.sp_scale.setRange(0.0001, 1000.0)
         self.sp_scale.setSingleStep(0.1)
-        self.sp_scale.setValue(self.s.scale)
+        keep_value(self.sp_scale, self.s.scale)
         self.sp_scale.setToolTip(tr(
             "Multiplies the accelerations of the record. Leave it at 1 to "
             "use the record as it was measured."))
@@ -1460,7 +1453,7 @@ class _SeismicPage(QWidget):
 
     def apply(self) -> None:
         self.s.compute_ky = self.cb_ky.isChecked()
-        self.s.ky_target_fos = self.sp_target.value()
+        self.s.ky_target_fos = kept_value(self.sp_target)
         self.s.newmark = self.cb_newmark.isChecked()
         index = max(0, self.cmb_record.currentIndex())
         ids = getattr(self, "_record_ids", [""])
@@ -1468,7 +1461,7 @@ class _SeismicPage(QWidget):
         self.s.polarity = self._polarities[
             max(0, self.cmb_polarity.currentIndex())][0]
         self.s.allow_upslope = self.cb_upslope.isChecked()
-        self.s.scale = self.sp_scale.value()
+        self.s.scale = kept_value(self.sp_scale)
 
 
 class _StatisticsPage(QWidget):
@@ -1509,12 +1502,12 @@ class _StatisticsPage(QWidget):
 
         self.sp_samples = QSpinBox()
         self.sp_samples.setRange(1, 1000000)
-        self.sp_samples.setValue(self.s.num_samples)
+        keep_value(self.sp_samples, self.s.num_samples)
         form.addRow(tr("Number of samples:"), self.sp_samples)
 
         self.sp_intervals = QSpinBox()
         self.sp_intervals.setRange(2, 500)
-        self.sp_intervals.setValue(self.s.sensitivity_intervals)
+        keep_value(self.sp_intervals, self.s.sensitivity_intervals)
         self.sp_intervals.setToolTip(tr(
             "Number of equal intervals each variable range is divided "
             "into for the sensitivity sweep."))
@@ -1531,8 +1524,8 @@ class _StatisticsPage(QWidget):
         self.s.sensitivity_analysis = self.chk_sens.isChecked()
         self.s.analysis_type = self.cbo_type.currentData()
         self.s.sampling_method = self.cbo_sampling.currentData()
-        self.s.num_samples = self.sp_samples.value()
-        self.s.sensitivity_intervals = self.sp_intervals.value()
+        self.s.num_samples = kept_value(self.sp_samples)
+        self.s.sensitivity_intervals = kept_value(self.sp_intervals)
 
 
 class _RandomNumbersPage(QWidget):
@@ -1553,7 +1546,7 @@ class _RandomNumbersPage(QWidget):
 
         self.sp_seed = QSpinBox()
         self.sp_seed.setRange(0, 2147483647)
-        self.sp_seed.setValue(int(self.s.seed))
+        keep_value(self.sp_seed, int(self.s.seed))
         form.addRow(tr("Seed:"), self.sp_seed)
 
         # v0.1.74 — the Latin Hypercube stratification switch, which the
@@ -1599,7 +1592,7 @@ class _RandomNumbersPage(QWidget):
 
     def apply(self) -> None:
         self.s.method = self.cbo_method.currentData()
-        self.s.seed = self.sp_seed.value()
+        self.s.seed = kept_value(self.sp_seed)
         self.s.lhs_correlate = self.chk_lhs.isChecked()
 
 
@@ -1669,7 +1662,7 @@ class _DesignStandardPage(QWidget):
             sp.setDecimals(3)
             sp.setRange(a, b)
             sp.setSingleStep(0.05)
-            sp.setValue(float(getattr(self.s, attr, 1.0)))
+            keep_value(sp, float(getattr(self.s, attr, 1.0)))
             self.factors[attr] = sp
             form.addRow(label, sp)
 
@@ -1750,14 +1743,14 @@ class _DesignStandardPage(QWidget):
         probe = type(self.s)()
         if probe.apply_preset(name):
             for attr, sp in self.factors.items():
-                sp.setValue(float(getattr(probe, attr, 1.0)))
+                keep_value(sp, float(getattr(probe, attr, 1.0)))
         self._on_enabled(self.chk_enabled.isChecked())
 
     def apply(self) -> None:
         self.s.enabled = self.chk_enabled.isChecked()
         self.s.standard = self.cbo_std.currentData()
         for attr, sp in self.factors.items():
-            setattr(self.s, attr, sp.value())
+            setattr(self.s, attr, kept_value(sp))
         self.s.single_source_weight = self.chk_single_source.isChecked()
         self.s.anchor_permanent_factor = self.chk_anchor.isChecked()
 
@@ -1790,7 +1783,7 @@ class _AdvancedPage(QWidget):
         self.sp_tensile_pct.setDecimals(1)
         self.sp_tensile_pct.setRange(1.0, 100.0)
         self.sp_tensile_pct.setSuffix(" %")
-        self.sp_tensile_pct.setValue(self.s.tensile_percent)
+        keep_value(self.sp_tensile_pct, self.s.tensile_percent)
         self.sp_tensile_pct.setToolTip(tr(
             "Percentage of slices, counted from the toe, over which the "
             "tensile check applies."))
@@ -1876,7 +1869,7 @@ class _AdvancedPage(QWidget):
         self.sp_cpu_pct.setRange(1, 100)
         self.sp_cpu_pct.setSingleStep(5)
         self.sp_cpu_pct.setSuffix(" %")
-        self.sp_cpu_pct.setValue(int(
+        keep_value(self.sp_cpu_pct, int(
             getattr(self.s, "parallel_cpu_percent", 50)))
         self.sp_cpu_pct.setToolTip(tr(
             "Share of the processors a Grid Search may occupy. Measured on "
@@ -1896,7 +1889,7 @@ class _AdvancedPage(QWidget):
         self.sp_initial = NumberBox()
         self.sp_initial.setDecimals(3)
         self.sp_initial.setRange(0.001, 100.0)
-        self.sp_initial.setValue(self.s.initial_fos)
+        keep_value(self.sp_initial, self.s.initial_fos)
         self.sp_initial.setToolTip(tr(
             "First trial value of the factor of safety. A starting "
             "point, not a floor."))
@@ -1911,7 +1904,7 @@ class _AdvancedPage(QWidget):
         # analysis refuses it with the reason, and the user decides (a
         # clamp would rewrite a stored value in silence, D182 and D470).
         self.sp_lmin.setRange(min(MIN_LAMBDA_FLOOR, self.s.min_lambda), 10.0)
-        self.sp_lmin.setValue(self.s.min_lambda)
+        keep_value(self.sp_lmin, self.s.min_lambda)
         self.sp_lmin.setToolTip(tr(
             "Lower end of the lambda range of Spencer and GLE / "
             "Morgenstern-Price. Their search starts at {0:g}, the low end "
@@ -1922,7 +1915,7 @@ class _AdvancedPage(QWidget):
         self.sp_lmax = NumberBox()
         self.sp_lmax.setDecimals(3)
         self.sp_lmax.setRange(-10.0, 10.0)
-        self.sp_lmax.setValue(self.s.max_lambda)
+        keep_value(self.sp_lmax, self.s.max_lambda)
         self.sp_lmax.setToolTip(tr(
             "Search range for the interslice force scaling factor used by "
             "Spencer and GLE / Morgenstern-Price. It clips a calibrated "
@@ -1939,7 +1932,7 @@ class _AdvancedPage(QWidget):
         self.sp_base_angle.setDecimals(1)
         self.sp_base_angle.setRange(1.0, 90.0)
         self.sp_base_angle.setSuffix(" °")
-        self.sp_base_angle.setValue(
+        keep_value(self.sp_base_angle,
             float(getattr(self.s, "max_base_angle_deg", 80.0)))
         # v0.1.190, defect D110 — the label and the tooltip now say WHAT
         # THIS REACHES, because there are two ceilings on a base angle and
@@ -2055,13 +2048,13 @@ class _AdvancedPage(QWidget):
 
     def apply(self) -> None:
         self.s.parallel_search = self.chk_parallel.isChecked()
-        self.s.parallel_cpu_percent = int(self.sp_cpu_pct.value())
+        self.s.parallel_cpu_percent = int(kept_value(self.sp_cpu_pct))
         self.s.check_tensile_stresses = self.chk_tensile.isChecked()
-        self.s.tensile_percent = self.sp_tensile_pct.value()
+        self.s.tensile_percent = kept_value(self.sp_tensile_pct)
         self.s.check_m_alpha = self.chk_m_alpha.isChecked()
         self.s.iterate_steffensen = self.chk_steffensen.isChecked()
-        self.s.initial_fos = self.sp_initial.value()
-        self.s.min_lambda = self.sp_lmin.value()
-        self.s.max_lambda = self.sp_lmax.value()
-        self.s.max_base_angle_deg = self.sp_base_angle.value()
+        self.s.initial_fos = kept_value(self.sp_initial)
+        self.s.min_lambda = kept_value(self.sp_lmin)
+        self.s.max_lambda = kept_value(self.sp_lmax)
+        self.s.max_base_angle_deg = kept_value(self.sp_base_angle)
         self.s.pso_enhanced = self.chk_pso_enhanced.isChecked()

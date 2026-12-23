@@ -166,6 +166,34 @@ class PreciseNumberBox(NumberBox):
         return exact_text(value)
 
 
+def keep_value(box, stored, shown=None) -> None:
+    """Load ``stored`` into a spin box (of numbers or of integers) so that
+    :func:`kept_value` can give it back exactly (v0.1.593, D507).
+
+    A box rounds to its decimals and clips to its range, and a dialog writes
+    every box on OK: opening the project settings and accepting them rewrote
+    a tolerance of 1e-9 as 1e-8. The range is widened to take the value in,
+    so what the file says is what is shown (to the decimals of the box), and
+    never a clipped number nobody wrote. ``shown`` is for a box that shows
+    something else than what is stored (a magnitude).
+    """
+    v = stored if shown is None else shown
+    if v < box.minimum():
+        box.setMinimum(v)
+    if v > box.maximum():
+        box.setMaximum(v)
+    box.setValue(v)
+    box._kept_value = (box.value(), stored)
+
+
+def kept_value(box):
+    """What the box holds, or the value :func:`keep_value` loaded while the
+    box still shows it."""
+    as_shown, stored = getattr(box, "_kept_value", (None, None))
+    now = box.value()
+    return stored if as_shown is not None and now == as_shown else now
+
+
 class _CellValidator(QValidator):
     """The rule of :class:`NumberBox` for the text editor of a cell."""
 
@@ -205,5 +233,6 @@ def number_columns(table, *columns: int) -> None:
 
 
 __all__ = ["NumberBox", "PreciseNumberBox", "NumberCellDelegate",
-           "exact_text", "number_columns", "read_number",
+           "exact_text", "keep_value", "kept_value", "number_columns",
+           "read_number",
            "say_decimal_point"]
