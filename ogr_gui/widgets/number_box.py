@@ -146,20 +146,23 @@ class NumberBox(QDoubleSpinBox):
             return ((QValidator.State.Acceptable
                      if self._holds_the_decimals(value)
                      else QValidator.State.Invalid), text, pos)
-        if self._past_the_end(value):
+        if self._past_the_end(value, body):
             say_range(self)
             return QValidator.State.Invalid, text, pos
         return QValidator.State.Intermediate, text, pos
 
-    def _past_the_end(self, value: float) -> bool:
+    def _past_the_end(self, value: float, body: str) -> bool:
         """Whether no more figures can bring ``value`` into the range: they
-        only take it further from zero (Qt's own rule)."""
-        return (value > self.maximum() if value >= 0
-                else value < self.minimum())
+        only take it further from zero (Qt's own rule). The sign is the one
+        written: «-0» is on its way to -0.02 (v0.1.599)."""
+        return (value < self.minimum() if body.startswith("-")
+                else value > self.maximum())
 
     def _holds_the_decimals(self, value: float) -> bool:
-        return abs(round(value, self.decimals()) - value) <= 1e-12 * max(
-            1.0, abs(value))
+        # Exact: ``round`` gives the float that the shown text reads as. A
+        # tolerance relative to the value let decimals through in a large
+        # number (v0.1.599)
+        return round(value, self.decimals()) == value
 
     def fixup(self, text: str) -> str:
         # Qt's own takes group separators out; there are none to take
@@ -216,7 +219,7 @@ class PreciseNumberBox(NumberBox):
     def textFromValue(self, value: float) -> str:          # noqa: N802
         return exact_text(value)
 
-    def _past_the_end(self, value: float) -> bool:
+    def _past_the_end(self, value: float, body: str) -> bool:
         return False
 
     def _holds_the_decimals(self, value: float) -> bool:

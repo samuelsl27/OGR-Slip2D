@@ -141,6 +141,21 @@ class TestWhatIsShownIsWhatIsUsed:
         assert self._typed(self._box(), "1.23456") == ("1.234", 1.234)
         assert self._typed(self._box(), "0.0004") == ("0.000", 0.0)
 
+    def test_a_range_below_zero_can_be_typed(self):
+        """v0.1.599 -- «-0» is on its way to -0.02. The sign was read from
+        the value, and -0.0 >= 0: the 0 was refused and «-0.02» ended as
+        -0.2."""
+        box = self._box(lo=-0.5, hi=-0.01, decimals=2)
+        assert self._typed(box, "-0.02") == ("-0.02", -0.02)
+        box = self._box(lo=-0.5, hi=-0.01, decimals=2)
+        assert self._typed(box, "-0.7")[1] >= -0.5
+
+    def test_a_decimal_too_many_is_refused_in_a_large_number_too(self):
+        """v0.1.599 -- the tolerance was relative to the number."""
+        box = self._box(hi=1e12)
+        text, value = self._typed(box, "123456789.0001")
+        assert float(text) == value == 123456789.0
+
     def test_the_precise_box_takes_the_nearest_end(self):
         box = self._box("PreciseNumberBox", 0.0, 1.0)
         assert _type(box, "4.54e-5") == 4.54e-5
