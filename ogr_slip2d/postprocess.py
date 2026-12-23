@@ -659,8 +659,13 @@ def slice_forces_drawn(result: LEMResult, idx: int,
     out.append(ForceArrow("N", None, N * nx, N * ny, x_cb, y_cb))
     out.append(ForceArrow("S", None, S * tx, S * ty, x_cb, y_cb))
     if U > 0:
-        out.append(ForceArrow("U", None, -U * nx, -U * ny, x_cb - 0.15 * b,
-                              y_cb, balance=False))
+        # v0.1.598 -- INTO the slice, the way N goes and Sarma's diagram
+        # draws it: the pore water pushes on the base from below. It pointed
+        # out of the soil. Beside N, on the chord of the base.
+        d = 0.15 * b
+        out.append(ForceArrow("U", None, U * nx, U * ny, x_cb - d,
+                              y_cb - d * math.tan(s.base_angle),
+                              balance=False))
     return out
 
 

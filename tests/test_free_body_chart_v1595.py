@@ -157,6 +157,25 @@ class TestTheForcesDrawnAreTheBalance:
                 gap = math.hypot(sum(f.fx for f in fs), sum(f.fy for f in fs))
                 assert gap < 1e-9 * largest, (mid, i, gap)
 
+    def test_the_water_on_the_base_pushes_into_the_slice(self):
+        """v0.1.598 -- U = u*l along the inward normal of the base, from a
+        point of the base; it was drawn out of the soil. On the wedges of
+        Sarma's the solver's own U has the same sense."""
+        from ogr_slip2d.postprocess import slice_forces_drawn
+        r, seen = _result("spencer"), 0
+        for i, s in enumerate(r.slices):
+            for f in slice_forces_drawn(r, i, _state("spencer")):
+                if f.name != "U":
+                    continue
+                seen += 1
+                a = s.base_angle
+                u = s.pore_pressure * s.base_length
+                assert abs(f.fx + u * math.sin(a)) < 1e-9 * u
+                assert abs(f.fy - u * math.cos(a)) < 1e-9 * u and f.fy > 0
+                y = s.base_y_left + (f.x - s.base_x_left) * math.tan(a)
+                assert abs(f.y - y) < 1e-9
+        assert seen > 5
+
     def test_the_polygon_says_when_it_is_open(self):
         """A force taken out of the balance leaves it open by that force."""
         from ogr_gui.free_body_chart import free_body_figure
