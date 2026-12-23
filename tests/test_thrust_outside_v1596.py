@@ -122,26 +122,32 @@ class TestThePieces:
                            - st.y_thrust[j]) < 1e-9
 
 
+def _window(mid):
+    """An Interpret of its own on the one surface of ``_case``."""
+    from PySide6.QtWidgets import QApplication
+    from ogr_gui.interpret_window import InterpretWindow
+    from ogr_slip2d.search import SearchResult
+    QApplication.instance() or QApplication([])
+    sr = SearchResult(method_id=mid)
+    sr.evaluations = [_case(mid)[0]]
+    return InterpretWindow(_CACHE["project"], {mid: sr}, None)
+
+
 class TestInterpret:
 
     def _shown(self, mid):
         from PySide6.QtCore import Qt
         import test_interpret_charts_v1435 as C
-        iw = C._iw()
-        kept = iw._selected_result, getattr(iw, "_thrust_visible", False)
+        iw = _window(mid)
         try:
             with C._language("en"):
-                iw._selected_result = _case(mid)[0]
-                iw._query_target = lambda: _case(mid)[0]
                 iw._thrust_visible = True
                 iw._redraw_thrust_line()
                 styles = [it.pen().style() for it in iw._thrust_items]
                 return ([s == Qt.PenStyle.DotLine for s in styles],
                         iw.statusBar().currentMessage())
         finally:
-            del iw._query_target
-            iw._selected_result, iw._thrust_visible = kept
-            iw._redraw_thrust_line()
+            iw.close()
 
     def test_the_two_strokes_and_the_reason(self):
         from ogr_slip2d.postprocess import thrust_outside
@@ -162,10 +168,8 @@ class TestInterpret:
         both = next(i for i in range(len(sl)) if out[i] and out[i + 1])
         none = next(i for i in range(1, len(sl) - 1)
                     if not out[i] and not out[i + 1])
-        iw = C._iw()
-        kept = iw._selected_result
+        iw = _window("corps_engineers_2")
         try:
-            iw._selected_result = r
             for i, want in ((both, True), (none, False)):
                 with C._no_modals(), C._language("en"), C._swapped(
                         QInputDialog, "getInt",
@@ -175,4 +179,4 @@ class TestInterpret:
                 dlg.close()
                 assert ("Outside the slice: Z_L, Z_R;" in text) is want
         finally:
-            iw._selected_result = kept
+            iw.close()

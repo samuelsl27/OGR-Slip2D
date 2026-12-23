@@ -1373,8 +1373,6 @@ class InterpretWindow(QMainWindow):
         # the free surface of the finite-element result or, without one,
         # the model's water table; the model's piezometric lines; the
         # element velocities; and streamlines traced through them.
-        has_field = self._seepage_field() is not None
-        reason = tr("Requires a computed groundwater analysis.")
         self._act_gw_phreatic = QAction(tr("Phreatic Surface"), self,
                                         checkable=True, checked=True)
         self._act_gw_piezo = QAction(
@@ -1384,9 +1382,6 @@ class InterpretWindow(QMainWindow):
                                        checkable=True)
         self._act_gw_streams = QAction(tr("Streamlines"), self,
                                        checkable=True)
-        for act in (self._act_gw_vectors, self._act_gw_streams):
-            gate(act, has_field, reason)
-            act.setToolTip(reason if not has_field else "")
         for act in (self._act_gw_phreatic, self._act_gw_piezo,
                     self._act_gw_vectors, self._act_gw_streams):
             act.toggled.connect(lambda _on: self._refresh_overlays())
@@ -1412,12 +1407,9 @@ class InterpretWindow(QMainWindow):
                                     triggered=self._gw_iteration_history)
         self._act_gw_conv = QAction(tr("Convergence Plot..."), self,
                                     triggered=self._gw_convergence)
-        reason = tr("Requires a computed groundwater analysis.")
         for act in (self._act_gw_iter, self._act_gw_conv):
-            gate(act, getattr(self.project, "seepage_result", None)
-                 is not None, reason)
-            act.setToolTip(reason)
             m_gw.addAction(act)
+        self._gate_groundwater()
 
         # -- Statistics -----------------------------------------------
         m_stat = mb.addMenu(tr("Statistics"))
@@ -1634,7 +1626,15 @@ class InterpretWindow(QMainWindow):
         self._current_method_id = mid
         self.search_result = result
         self._follow_run_quantity()
+        # The slice shown is of the result that goes. v0.1.597 -- before the
+        # canvas is redrawn: it draws the highlight again from the panel, so
+        # emptying the panel afterwards left the forces of a slice of the
+        # earlier result over the new one
+        self.slice_dock.clear_slice()
+        self._clear_slice_highlight()
         self._refresh_canvas_with_highlights()
+        if getattr(self, "_slices_visible", False):
+            self._redraw_slices_for_selected()
         self.summary_dock.show_result(result, self.project,
                                       self.factor_report)
         self.results_dock.show_result(result, self.factor_report)
@@ -1643,8 +1643,6 @@ class InterpretWindow(QMainWindow):
         # own spread of factors, so both must follow the switch.
         self._refresh_legend()
         self._refresh_algorithm_label()
-        # Clear the slice detail (a previously-shown slip may not be in the new result)
-        self.slice_dock.show_slice(None)
         # v0.1.22 — the thrust line depends on the active method
         if getattr(self, "_thrust_visible", False):
             self._redraw_thrust_line()
@@ -1810,6 +1808,20 @@ class InterpretWindow(QMainWindow):
     # ------------------------------------------------------------------
     # v0.1.332 (D329b) — what this window draws over the model and does not
     # store: its dimensions (D329a) and the water layers.
+    def _gate_groundwater(self) -> None:
+        """The entries that need a computed groundwater field: when the menu
+        is built, and when a newer run is loaded, which can be the first one
+        with a field (v0.1.597)."""
+        reason = tr("Requires a computed groundwater analysis.")
+        has_field = self._seepage_field() is not None
+        for act in (self._act_gw_vectors, self._act_gw_streams):
+            gate(act, has_field, reason)
+            act.setToolTip(reason if not has_field else "")
+        for act in (self._act_gw_iter, self._act_gw_conv):
+            gate(act, getattr(self.project, "seepage_result", None)
+                 is not None, reason)
+            act.setToolTip(reason)
+
     def _seepage_field(self):
         """``(mesh, result)`` of the project's finite-element groundwater
         analysis, or None when it has none to draw."""
@@ -2093,8 +2105,13 @@ class InterpretWindow(QMainWindow):
         it says so and offers it; it is never loaded by itself, because a
         window left on an earlier run is how two runs are compared."""
         stale = not self.results_are_current(model_now)
-        newer = self._newer_run() is not None
-        self.summary_dock.set_stale(stale, newer)
+        run = self._newer_run()
+        newer = run is not None
+        # v0.1.597 -- a newer result of the SAME model too (Optimize Surfaces
+        # replaces it without an edit); not one of a model since undone,
+        # when the run shown here is the model's
+        same_model = newer and run[2] == self._model_fingerprint
+        self.summary_dock.set_stale(stale or same_model, newer)
         # The sentence of D304 as the reason, on the status bar while the
         # entry is disabled (``disabled_reasons.gate``, D324)
         gate(self._act_back_analysis, not stale, _stale_text(newer))
@@ -2151,6 +2168,9 @@ class InterpretWindow(QMainWindow):
             mid = next(iter(self.results_by_method))
         self._rebuild_method_selector()
         self._show_method(mid)
+        # the water layers are of the field the project has now
+        self._gate_groundwater()
+        self._refresh_overlays()
         # what the model has now may not be what it had when the menus were
         # built; each entry's tooltip is its reason
         supports = getattr(self.project, "supports", [])
@@ -3817,6 +3837,9 @@ class InterpretWindow(QMainWindow):
         (v0.1.596, D504; ``postprocess.thrust_outside`` has the sources)."""
         if mid in ("spencer", "gle_morgenstern_price"):
             return tr("a sign of tension there.")
+        if mid == "janbu_generalized":
+            return tr("it is the line its forces give, not the one the "
+                      "method assumes.")
         return tr("this method does not give where the interslice forces "
                   "act.")
 

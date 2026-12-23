@@ -112,6 +112,74 @@ class TestTheBox:
         _on_machine("es_ES", run)
 
 
+class TestWhatIsShownIsWhatIsUsed:
+    """v0.1.597 -- the review: the box let in what Qt refuses, and kept the
+    last text it had accepted under the one it showed."""
+
+    def _box(self, cls="NumberBox", lo=0.0, hi=100.0, decimals=3):
+        import ogr_gui.widgets.number_box as M
+        QApplication.instance() or QApplication([])
+        box = getattr(M, cls)()
+        if cls == "NumberBox":
+            box.setDecimals(decimals)
+        box.setRange(lo, hi)
+        return box
+
+    def _typed(self, box, text):
+        """The text and the value after the keys, before leaving the box."""
+        box.lineEdit().selectAll()
+        QTest.keyClicks(box.lineEdit(), text)
+        return box.lineEdit().text(), box.value()
+
+    def test_a_number_out_of_the_range_does_not_go_in(self):
+        assert self._typed(self._box(), "150") == ("15", 15.0)
+        assert self._typed(self._box(lo=-90, hi=90), "-120") == ("-12", -12.0)
+        # below the minimum it can still get there
+        assert self._typed(self._box(lo=5), "20") == ("20", 20.0)
+
+    def test_nor_a_decimal_it_does_not_show(self):
+        assert self._typed(self._box(), "1.23456") == ("1.234", 1.234)
+        assert self._typed(self._box(), "0.0004") == ("0.000", 0.0)
+
+    def test_the_precise_box_takes_the_nearest_end(self):
+        box = self._box("PreciseNumberBox", 0.0, 1.0)
+        assert _type(box, "4.54e-5") == 4.54e-5
+        box = self._box("PreciseNumberBox", 0.0, 90.0)
+        assert _type(box, "150") == 90.0 and box.text() == "90"
+
+    def test_enter_on_such_a_number_does_not_accept_the_dialog(self):
+        from PySide6.QtCore import Qt
+        from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout
+        dlg = QDialog()
+        box = self._box("PreciseNumberBox", 0.0, 90.0)
+        lay = QVBoxLayout(dlg)
+        lay.addWidget(box)
+        bb = QDialogButtonBox(QDialogButtonBox.Ok)
+        bb.accepted.connect(dlg.accept)
+        lay.addWidget(bb)
+        done = []
+        dlg.accepted.connect(lambda: done.append(box.value()))
+        dlg.show()
+        self._typed(box, "150")
+        QTest.keyClick(box, Qt.Key.Key_Return)
+        assert not done and box.text() == "90"
+        QTest.keyClick(box, Qt.Key.Key_Return)
+        assert done == [90.0]
+        dlg.close()
+
+    def test_a_cell_can_be_emptied(self):
+        from PySide6.QtWidgets import QTableWidget
+        from ogr_gui.widgets.number_box import number_columns
+        QApplication.instance() or QApplication([])
+        t = QTableWidget(1, 1)
+        number_columns(t, 0)
+        ed = t.itemDelegateForColumn(0).createEditor(
+            t, QStyleOptionViewItem(), t.model().index(0, 0))
+        ed.setText("80")
+        ed.clear()
+        assert ed.hasAcceptableInput()
+
+
 class TestTheScaleDialog:
     """The case of the record: Scale Boundary with Sx = «1.2»."""
 

@@ -79,6 +79,8 @@ _CONTAINER = re.compile(
 
 #: (reading file, memo file, name) -> why it is safe to share today.
 ALLOWED = {
+    ("test_free_body_chart_v1595", "test_sarma_interpret_v1467", "_sarma"):
+        "a result of Sarma's method, only read: its polygons and its forces are drawn",
     ("test_bishop_general_base_forces_v1213", "test_janbu_base_forces_v1107", "_slope"):
         "a dry slope and its slices, only read: the methods never write to a slice",
     ("test_envelope_own_stress_v1213", "test_janbu_base_forces_v1107", "_slope"):

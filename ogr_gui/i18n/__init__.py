@@ -8992,6 +8992,10 @@ _DICTS: dict[str, dict[str, str]] = {
             'este método no da dónde actúan las fuerzas entre dovelas.',
         'Outside the slice: {0}; {1}':
             'Fuera de la dovela: {0}; {1}',
+        'The value goes from {0} to {1}.':
+            'El valor va de {0} a {1}.',
+        'it is the line its forces give, not the one the method assumes.':
+            'es la línea que dan sus fuerzas, no la que supone el método.',
     },
 }
 

@@ -210,6 +210,49 @@ class TestLoading:
             assert win._query_target() is win.search_result.critical
             assert chart.isHidden()
 
+    def test_nothing_of_a_slice_of_the_earlier_run_stays(self):
+        """v0.1.597 -- its force arrows and its slice lines did."""
+        with _windows() as (w, win):
+            win._act_show_slices.setChecked(True)
+            old = win.search_result.critical
+            win.slice_dock.show_slice(old.slices[3], old)
+            win._highlight_slice(old.slices[3], old)
+            # a run that replaces the result with no edit, so that nothing
+            # rebuilds the scene (as Optimize Surfaces does)
+            _compute(w, ("bishop_simplified",))
+            new = w.last_search_results["bishop_simplified"]
+            other = max(new.valid(), key=lambda r: r.fos)
+            new.evaluations = [other]
+            w._check_results_stale()
+            # the same model: said all the same
+            assert "more recent" in _notice(win)
+            win.load_latest_run()
+            items = win.canvas.scene().items()
+            assert not [i for i in items
+                        if getattr(i, "_is_slice_highlight", False)]
+            assert win.slice_dock.current() == (None, None)
+            xs = {round(i.line().x1(), 6) for i in items
+                  if getattr(i, "_is_slice_line", False)}
+            want = win.search_result.critical
+            assert want is other
+            edges = {round(s.base_x_left, 6) for s in want.slices}
+            assert xs and edges <= xs, (sorted(edges)[:3], sorted(xs)[:3])
+
+    def test_the_groundwater_entries_follow_the_field(self):
+        with _windows() as (w, win):
+            assert not win._act_gw_iter.isEnabled()
+            _edit(w)
+            _compute(w, ("bishop_simplified",))
+            w.project.seepage_result = object()
+            try:
+                win._gate_groundwater()
+                assert win._act_gw_iter.isEnabled()
+                w.project.seepage_result = None
+                win.load_latest_run()
+                assert not win._act_gw_iter.isEnabled()
+            finally:
+                w.project.seepage_result = None
+
     def test_nothing_newer_is_nothing_done(self):
         with _windows() as (w, win):
             old = win.search_result

@@ -121,3 +121,25 @@ class TestTouched:
                  if not hasattr(b, "_kept_value")]
         assert d.findChildren(QDoubleSpinBox)
         assert not plain, [(b.toolTip()[:60], b.text()) for b in plain]
+
+
+class TestWhatTheUserWrites:
+    """v0.1.597 -- a number written over the one shown is the user's, also
+    when both read the same."""
+
+    def test_the_rounded_number_typed_is_taken(self):
+        from PySide6.QtTest import QTest
+        from PySide6.QtWidgets import QApplication
+        from ogr_gui.widgets.number_box import (NumberBox, keep_value,
+                                                kept_value)
+        QApplication.instance() or QApplication([])
+        box = NumberBox()
+        box.setDecimals(3)
+        box.setRange(0.0, 50.0)
+        keep_value(box, 9.80665)
+        assert kept_value(box) == 9.80665
+        box.lineEdit().selectAll()
+        QTest.keyClicks(box.lineEdit(), "9.807")
+        assert kept_value(box) == 9.807
+        keep_value(box, 9.80665)
+        assert kept_value(box) == 9.80665

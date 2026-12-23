@@ -23,8 +23,9 @@ Author: Samuel Sáez López (UPCT)
 from __future__ import annotations
 
 import re
+import weakref
 
-from PySide6.QtCore import QEvent, QLocale, QObject, QPoint, Signal
+from PySide6.QtCore import QEvent, QLocale, QObject, QPoint, Qt, Signal
 from PySide6.QtGui import QValidator
 from PySide6.QtWidgets import (
     QApplication,
@@ -77,9 +78,25 @@ def say_decimal_point(widget) -> None:
             tr("The decimal mark is the point: write 1.2, not 1,2."), widget)
 
 
+def say_range(box) -> None:
+    """The tip of a figure refused because the number would leave the range
+    of ``box`` (v0.1.597)."""
+    if box.isVisible():
+        QToolTip.showText(
+            box.mapToGlobal(QPoint(0, box.height())),
+            tr("The value goes from {0} to {1}.").format(
+                exact_text(box.minimum()), exact_text(box.maximum())), box)
+
+
 class NumberBox(QDoubleSpinBox):
     """A ``QDoubleSpinBox`` that shows and takes a decimal point, and only a
-    point, and says so when a comma is typed or pasted."""
+    point, and says so when a comma is typed or pasted.
+
+    v0.1.597 — what is shown is what is used. Qt refuses the figure that
+    takes a number out of the range or past the decimals; without that, a
+    box up to 100 showed «150» and held 15, the last text it had accepted,
+    and one of three decimals held a 0.0004 it showed as «0.000».
+    """
 
     #: a comma was refused (typed or pasted)
     comma_refused = Signal()
@@ -126,12 +143,39 @@ class NumberBox(QDoubleSpinBox):
             # "", "-", "1e", "1e-" ... are on the way to a number.
             return QValidator.State.Intermediate, text, pos
         if self.minimum() <= value <= self.maximum():
-            return QValidator.State.Acceptable, text, pos
+            return ((QValidator.State.Acceptable
+                     if self._holds_the_decimals(value)
+                     else QValidator.State.Invalid), text, pos)
+        if self._past_the_end(value):
+            say_range(self)
+            return QValidator.State.Invalid, text, pos
         return QValidator.State.Intermediate, text, pos
+
+    def _past_the_end(self, value: float) -> bool:
+        """Whether no more figures can bring ``value`` into the range: they
+        only take it further from zero (Qt's own rule)."""
+        return (value > self.maximum() if value >= 0
+                else value < self.minimum())
+
+    def _holds_the_decimals(self, value: float) -> bool:
+        return abs(round(value, self.decimals()) - value) <= 1e-12 * max(
+            1.0, abs(value))
 
     def fixup(self, text: str) -> str:
         # Qt's own takes group separators out; there are none to take
         return text
+
+    def keyPressEvent(self, event) -> None:                # noqa: N802
+        # Enter on a number that is not finished, or out of the range, puts
+        # it right and stays: the dialog was accepted with a number the user
+        # had not seen
+        if (event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+                and not self.lineEdit().hasAcceptableInput()):
+            self.interpretText()
+            self.selectAll()
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
 
 class PreciseNumberBox(NumberBox):
@@ -156,6 +200,11 @@ class PreciseNumberBox(NumberBox):
 
     v0.1.592 — moved here from the material dialog, on top of
     :class:`NumberBox`.
+
+    v0.1.597 — a number out of the range can still be on the way to one
+    inside it (the «4.54» of 4.54e-5, with a maximum of 1), so it goes in;
+    left like that, it becomes the nearest end of the range, and not the
+    last text that was inside it («15» of a typed «150»).
     """
 
     def __init__(self, parent=None) -> None:
@@ -166,6 +215,23 @@ class PreciseNumberBox(NumberBox):
 
     def textFromValue(self, value: float) -> str:          # noqa: N802
         return exact_text(value)
+
+    def _past_the_end(self, value: float) -> bool:
+        return False
+
+    def _holds_the_decimals(self, value: float) -> bool:
+        return True
+
+    def fixup(self, text: str) -> str:
+        try:
+            value = read_number(self._bare(text))
+        except ValueError:
+            return text
+        inside = min(max(value, self.minimum()), self.maximum())
+        if inside == value:
+            return text
+        say_range(self)
+        return self.prefix() + exact_text(inside) + self.suffix()
 
 
 class _CommaWatch(QObject):
@@ -214,6 +280,17 @@ def keep_value(box, stored, shown=None) -> None:
         box.setMaximum(v)
     box.setValue(v)
     box._kept_value = (box.value(), stored)
+    # v0.1.597 -- a number the user writes is the user's, also when it is the
+    # one shown: 9.807 typed over a stored 9.80665 was taken for untouched
+    if not getattr(box, "_kept_watched", False):
+        box._kept_watched = True
+        ref = weakref.ref(box)
+
+        def written(_text) -> None:
+            it = ref()
+            if it is not None:
+                it._kept_value = (None, None)
+        box.lineEdit().textEdited.connect(written)
 
 
 def kept_value(box):
@@ -225,7 +302,12 @@ def kept_value(box):
 
 
 class _CellValidator(QValidator):
-    """The rule of :class:`NumberBox` for the text editor of a cell."""
+    """The rule of :class:`NumberBox` for the text editor of a cell.
+
+    An empty cell is a finished one (v0.1.597): Qt does not commit an editor
+    whose text is not acceptable, so a cell could not be emptied any more,
+    and in the table of Sarma's faces empty is «no datum».
+    """
 
     def __init__(self, edit: QLineEdit) -> None:
         super().__init__(edit)
@@ -237,7 +319,8 @@ class _CellValidator(QValidator):
             if "," in body:
                 say_decimal_point(self._edit)
             return QValidator.State.Invalid, text, pos
-        return ((QValidator.State.Acceptable if _NUMBER.fullmatch(body)
+        return ((QValidator.State.Acceptable
+                 if not body or _NUMBER.fullmatch(body)
                  else QValidator.State.Intermediate), text, pos)
 
 
@@ -265,4 +348,4 @@ def number_columns(table, *columns: int) -> None:
 __all__ = ["NumberBox", "PreciseNumberBox", "NumberCellDelegate", "ask_number",
            "exact_text", "keep_value", "kept_value", "number_columns",
            "read_number",
-           "say_decimal_point"]
+           "say_decimal_point", "say_range"]
