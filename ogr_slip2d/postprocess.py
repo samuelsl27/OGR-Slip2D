@@ -428,6 +428,78 @@ def _thrust_from_both_ends(st: InterSliceState, slist, other) -> None:
 
 
 # ----------------------------------------------------------------------
+#: Below this the resultant of a face has no point of application to speak
+#: of: M/E with E -> 0 (kN/m).
+NO_THRUST = 1e-6
+
+
+def thrust_outside(slist, st: InterSliceState) -> list:
+    """Per face (``n + 1``), whether the line of thrust passes outside the
+    slice there: below its base or above its top (v0.1.596, D504). A face
+    with no thrust, as the two free ends, is not outside: it has no line.
+
+    WHY a face can be outside, checked in D504 on the example slope without
+    supports: the traversal is right (the height of each face is the one the
+    equilibrium of everything on its side of the mass gives, to rounding),
+    and the forces are those of the method. Two causes:
+
+    * tension on the face, which is one of the three ways it appears in a
+      limit equilibrium solution (Duncan, Wright & Brandon 2014, p. 235),
+      next to the crest where E goes through zero, with every method;
+    * a method that does not balance moments. The locations of the
+      interslice forces are unknowns of the complete procedures only (Table
+      6.2, pp. 106-107); a force equilibrium procedure computes the forces
+      "but not their locations" (p. 236), and the ones recovered here from
+      the moment balance of each slice take in what the mass lacks. On that
+      slope it lacks 0.04 of max(E) times the height of the mass with
+      Spencer, 0.27 with Lowe-Karafiath and 0.67 with Corps of Engineers #2,
+      whose line runs below the base of seven faces with a large E.
+    """
+    n = len(slist)
+    out = [False] * (n + 1)
+    for j in range(1, n):
+        if abs(st.E[j]) < NO_THRUST:
+            continue
+        a, b = slist[j - 1], slist[j]
+        lo = min(a.base_y_right, b.base_y_left)
+        hi = max(a.top_y_right, b.top_y_left)
+        tol = 1e-9 * max(hi - lo, 1e-9)
+        out[j] = not (lo - tol <= st.y_thrust[j] <= hi + tol)
+    return out
+
+
+def thrust_line_pieces(slist, st: InterSliceState) -> list:
+    """The line of thrust as ``(outside, [(x, y), (x, y)])``, slice by slice
+    and cut where it crosses the base or the top of the slice, so that each
+    piece is wholly inside the mass or wholly outside (v0.1.596, D504).
+    Slices with a face that has no thrust have no piece."""
+    pieces = []
+    for i, s in enumerate(slist):
+        if (abs(st.E[i]) < NO_THRUST or abs(st.E[i + 1]) < NO_THRUST):
+            continue
+        x0, x1 = s.base_x_left, s.base_x_right
+        y0, y1 = st.y_thrust[i], st.y_thrust[i + 1]
+        cuts = [0.0, 1.0]
+        for e0, e1 in ((s.base_y_left, s.base_y_right),
+                       (s.top_y_left, s.top_y_right)):
+            d0, d1 = y0 - e0, y1 - e1
+            if d0 * d1 < 0.0:
+                cuts.append(d0 / (d0 - d1))
+        cuts.sort()
+        for t0, t1 in zip(cuts[:-1], cuts[1:]):
+            if t1 <= t0:
+                continue
+            m = 0.5 * (t0 + t1)
+            y = y0 + (y1 - y0) * m
+            lo = s.base_y_left + (s.base_y_right - s.base_y_left) * m
+            hi = s.top_y_left + (s.top_y_right - s.top_y_left) * m
+            pieces.append((not (lo <= y <= hi),
+                           [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)
+                            for t in (t0, t1)]))
+    return pieces
+
+
+# ----------------------------------------------------------------------
 @dataclass
 class ForceArrow:
     """One force on a slice or on a wedge of Sarma's, where Interpret draws

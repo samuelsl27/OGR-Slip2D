@@ -8984,6 +8984,14 @@ _DICTS: dict[str, dict[str, str]] = {
             'Fuerza vertical (kN/m)',
         'N is the total normal: it includes U.':
             'N es la normal total: incluye U.',
+        'Dotted outside the mass ({0} of {1} faces): {2}':
+            'De puntos, fuera de la masa ({0} de {1} caras): {2}',
+        'a sign of tension there.':
+            'señal de tracción en esa zona.',
+        'this method does not give where the interslice forces act.':
+            'este método no da dónde actúan las fuerzas entre dovelas.',
+        'Outside the slice: {0}; {1}':
+            'Fuera de la dovela: {0}; {1}',
     },
 }
 

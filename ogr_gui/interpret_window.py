@@ -3771,36 +3771,54 @@ class InterpretWindow(QMainWindow):
                 tr("Line of thrust unavailable for this result"), 3000)
             return
 
+        # v0.1.596 (D504) -- in two strokes: dashed inside the mass, as it
+        # was, and dotted where it leaves it. The free ends, where E≈0 and
+        # the application point is undefined, have no piece.
+        from ogr_slip2d.postprocess import thrust_line_pieces, thrust_outside
         slist = list(target.slices)
-        xs = [slist[0].base_x_left] + [s.base_x_right for s in slist]
-        path = QPainterPath()
-        started = False
-        for x, y, e in zip(xs, st.y_thrust, st.E):
-            # Skip the free ends where E≈0 (application point undefined)
-            if abs(e) < 1e-6:
-                started = False
-                continue
-            if not started:
-                path.moveTo(x, y)
-                started = True
-            else:
-                path.lineTo(x, y)
-        item = QGraphicsPathItem(path)
+        pieces = thrust_line_pieces(slist, st)
         from PySide6.QtCore import Qt
-        pen = QPen(QColor("#9400d3"), 0)
-        pen.setCosmetic(True)
-        pen.setWidthF(2.0)
-        pen.setStyle(Qt.PenStyle.DashLine)
-        item.setPen(pen)
-        item.setZValue(60)
-        scene.addItem(item)
-        self._thrust_items.append(item)
+        for outside, style in ((False, Qt.PenStyle.DashLine),
+                               (True, Qt.PenStyle.DotLine)):
+            path, last = QPainterPath(), None
+            for out, (a, b) in pieces:
+                if out != outside:
+                    continue
+                if last != a:
+                    path.moveTo(*a)
+                path.lineTo(*b)
+                last = b
+            if path.isEmpty():
+                continue
+            item = QGraphicsPathItem(path)
+            pen = QPen(QColor("#9400d3"), 0)
+            pen.setCosmetic(True)
+            pen.setWidthF(2.0)
+            pen.setStyle(style)
+            item.setPen(pen)
+            item.setZValue(60)
+            scene.addItem(item)
+            self._thrust_items.append(item)
         from ogr_gui.labels import method_name
         msg = tr("Line of thrust — %s") % method_name(target.method_id)
         if st.e_max > 0 and st.relative_closure > 0.02:
             msg += tr("  (closure %.1f%%: moment-only method)") % (
                 st.relative_closure * 100)
-        self.statusBar().showMessage(msg, 4000)
+        faces = sum(thrust_outside(slist, st))
+        if faces:
+            msg += ". " + tr(
+                "Dotted outside the mass ({0} of {1} faces): {2}").format(faces, len(slist) - 1,
+                              self._why_thrust_outside(target.method_id))
+        self.statusBar().showMessage(msg, 10000 if faces else 4000)
+
+    @staticmethod
+    def _why_thrust_outside(mid) -> str:
+        """Why a line of thrust can leave the mass with this method
+        (v0.1.596, D504; ``postprocess.thrust_outside`` has the sources)."""
+        if mid in ("spencer", "gle_morgenstern_price"):
+            return tr("a sign of tension there.")
+        return tr("this method does not give where the interslice forces "
+                  "act.")
 
     def _set_surface_mode(self, mode: str) -> None:
         """Switch the surface display mode (Data menu) and redraw.
@@ -4538,7 +4556,8 @@ class InterpretWindow(QMainWindow):
 
         from ogr_gui.free_body_chart import free_body_figure, show_free_body
         from ogr_slip2d.postprocess import (compute_interslice_state,
-                                            slice_forces_drawn)
+                                            slice_forces_drawn,
+                                            thrust_outside)
         # v0.1.214 (D173) -- the earthquake the method APPLIED, which the
         # result carries (``details["kh"]``/``["kv"]``); the project's may
         # have changed since the run, and the slice-data panel, which has
@@ -4556,6 +4575,18 @@ class InterpretWindow(QMainWindow):
         if st.ok and st.e_max > 0 and st.relative_closure > 0.02:
             note = tr("closure |E_n|/max|E| = {0:.1f} % — expected for "
                       "moment-only methods").format(st.relative_closure * 100)
+        foot = []
+        if getattr(s, "pore_pressure", 0.0) > 0:
+            foot.append(tr("N is the total normal: it includes U."))
+        # v0.1.596 (D504) -- an interslice force drawn off the slice
+        if st.ok:
+            out = thrust_outside(list(target.slices), st)
+            names = [z for z, o in (("Z_L", out[idx]), ("Z_R", out[idx + 1]))
+                     if o]
+            if names:
+                foot.append(tr("Outside the slice: {0}; {1}").format(
+                    ", ".join(names),
+                    self._why_thrust_outside(target.method_id)))
         fig = free_body_figure(
             ring, slice_forces_drawn(target, idx, st),
             (tr('Slice {0}: α={1:.1f}°, b={2:.2f} m, ODF={3:.4f}')
@@ -4563,10 +4594,7 @@ class InterpretWindow(QMainWindow):
              tr('Slice {0}: α={1:.1f}°, b={2:.2f} m, FoS={3:.4f}')).format(
                 idx + 1, math.degrees(s.base_angle), max(s.width, 1e-9),
                 target.fos),
-            note,
-            tr("N is the total normal: it includes U.")
-            if getattr(s, "pore_pressure", 0.0) > 0 else "",
-            thrust)
+            note, " ".join(foot), thrust)
         # v0.1.435 (D413) -- non-modal, as every chart (the slice is asked
         # first, by ``getInt``, which is an input and stays modal)
         return show_free_body(
