@@ -321,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.606"
+    VERSION = "0.1.607"
     #: Resolution of the printed figure (``_paint_page``).
     _PRINT_DPI = 300
 
@@ -4918,7 +4918,8 @@ class MainWindow(QMainWindow):
         first_id = next(iter(results))
         first_result = results[first_id]
         self.last_search_result = first_result  # back-compat
-        self.results_dock.show_result(first_result, self.last_factor_report)
+        self.results_dock.show_result(
+            first_result, self.last_factor_report, results)
         self._remember_results_model(fingerprint)
         self.canvas.display_search_result(first_result)
         critical = first_result.critical
@@ -4940,10 +4941,23 @@ class MainWindow(QMainWindow):
                 f"{fos_label(self.last_factor_report)} ({method_name(first_id)}): "
                 f"{critical.fos:.3f}{extra}{warn}", 10000,
             )
-            if self.project.results_path:
-                self._write_results(self.project.results_path, first_result)
         else:
-            self.ogr_status.showMessage(tr("No valid failure surface found."), 6000)
+            # v0.1.607 (D508) — «none found» only when no method found one
+            from .reported_quantity import other_methods_line
+            others = other_methods_line(
+                results, first_result, self.last_factor_report)
+            if others:
+                self.ogr_status.showMessage(
+                    tr("{0}: no valid surface.").format(method_name(first_id))
+                    + " " + others, 10000)
+            else:
+                self.ogr_status.showMessage(
+                    tr("No valid failure surface found."), 6000)
+        # v0.1.607 (D508) — the file of the method shown, with or without a
+        # critical surface: written only with one, a run without it left on
+        # disk the file of the previous run beside the new model
+        if self.project.results_path:
+            self._write_results(self.project.results_path, first_result)
 
     def _write_results(self, path, result) -> None:
         """The results file of a Compute, written off this thread

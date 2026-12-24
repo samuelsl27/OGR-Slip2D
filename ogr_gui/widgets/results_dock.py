@@ -28,7 +28,8 @@ from ogr_gui.labels import circle_cells, method_name  # noqa: E402
 #: The critical row: a fixed pair that reads in both themes (D319).
 CRITICAL_ROW_BACKGROUND = "#fff1c2"
 CRITICAL_ROW_INK = "#5a3b00"
-from ogr_gui.reported_quantity import fos_label  # noqa: E402
+from ogr_gui.reported_quantity import (  # noqa: E402
+    fos_label, other_methods_line)
 
 
 def load_factor_lines(result) -> str:
@@ -71,6 +72,14 @@ class ResultsDock(QDockWidget):
         self.header_label = QLabel(tr("No results yet."))
         self.header_label.setStyleSheet("font-weight: 500; padding: 2px;")
         layout.addWidget(self.header_label)
+
+        # v0.1.607 (D508) — the methods of the run that do have a critical
+        # surface, when the one listed here has none; hidden otherwise
+        self.others_label = QLabel()
+        self.others_label.setWordWrap(True)
+        self.others_label.setStyleSheet("padding: 2px;")
+        self.others_label.setVisible(False)
+        layout.addWidget(self.others_label)
 
         # v0.1.297 (D304) — said when the model has changed since this
         # result was computed (the window compares the same fingerprint
@@ -117,7 +126,11 @@ class ResultsDock(QDockWidget):
     def is_stale(self) -> bool:
         return self._stale
 
-    def show_result(self, search_result, factor_report=None) -> None:
+    def show_result(self, search_result, factor_report=None,
+                    results=None) -> None:
+        """List ``search_result``. ``results`` is the whole run it is of,
+        ``{method: SearchResult}``: if this method has no critical surface
+        and others do, the panel says which (v0.1.607, D508)."""
         # a result just shown is of the model it was computed on
         self.set_stale(False)
         self.table.setRowCount(0)
@@ -126,7 +139,11 @@ class ResultsDock(QDockWidget):
         # rejects every surface) and a valid surface drawn by hand, the run
         # has a critical surface and this said «No results yet.»
         from ogr_slip2d.search import all_evaluations_of, is_user_surface_of
-        if search_result is None or not all_evaluations_of(search_result):
+        others = other_methods_line(results, search_result, factor_report)
+        self.others_label.setText(others)
+        self.others_label.setVisible(bool(others))
+        if search_result is None or not (
+                others or all_evaluations_of(search_result)):
             self.header_label.setText(tr("No results yet."))
             return
 

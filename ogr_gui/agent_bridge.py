@@ -139,7 +139,7 @@ class WindowHost:
                 factor_report, [r for r in results.values() if r is not None])
             + list(warnings))
         w._refresh_notes_panel()
-        w.results_dock.show_result(first, factor_report)
+        w.results_dock.show_result(first, factor_report, results)
         # v0.1.327 (D330) — the model this result is of, as a Compute in the
         # window remembers it: without it an edit after an agent's analysis
         # never marked the result stale (D304)

@@ -8499,6 +8499,10 @@ _DICTS: dict[str, dict[str, str]] = {
             "Rejilla de presiones de agua: {0} puntos",
         "No methods produced results.":
             "Ningún método dio resultados.",
+        "With a result ({0}): {1}; open Interpret.":
+            "Con resultado ({0}): {1}; abre Interpretar.",
+        "{0}: no valid surface.":
+            "{0}: ninguna superficie válida.",
         "No valid failure surface found.":
             "No se encontró ninguna superficie de rotura válida.",
         "Run Compute first (Ctrl+T).":

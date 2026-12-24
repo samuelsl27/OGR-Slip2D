@@ -123,6 +123,28 @@ def fos_label(factor_report=None) -> str:
     return tr("Critical FoS")
 
 
+def other_methods_line(results, shown, factor_report=None) -> str:
+    """The methods of a run that have a critical surface when the one on
+    screen has none, each with its number, or "" (v0.1.607, D508).
+
+    ``results`` is the run's ``{method: SearchResult}`` and ``shown`` the
+    result on screen. The window shows the FIRST method; with the slope of
+    a run where only Sarma's method solved, it said «no valid failure
+    surface found», which was true of Bishop's and read as true of the run.
+    The number is ``critical.fos``, so it takes :func:`fos_label`'s caption,
+    like the two widgets that print this line."""
+    if getattr(shown, "critical", None):
+        return ""
+    from .labels import method_name
+    found = [(mid, r.critical) for mid, r in (results or {}).items()
+             if r is not None and r is not shown and r.critical]
+    if not found:
+        return ""
+    return tr("With a result ({0}): {1}; open Interpret.").format(
+        fos_label(factor_report),
+        ", ".join("%s %.3f" % (method_name(mid), c.fos) for mid, c in found))
+
+
 def sample_label(factor_report=None) -> str:
     """The caption of the values a STATISTICAL run collects.
 
