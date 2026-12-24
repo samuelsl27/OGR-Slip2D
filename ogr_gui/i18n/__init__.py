@@ -8499,6 +8499,8 @@ _DICTS: dict[str, dict[str, str]] = {
             "Rejilla de presiones de agua: {0} puntos",
         "No methods produced results.":
             "Ningún método dio resultados.",
+        "Statistics of an earlier model: compute them again.":
+            "Estadística de un modelo anterior: vuelve a calcularla.",
         "With a result ({0}): {1}; open Interpret.":
             "Con resultado ({0}): {1}; abre Interpretar.",
         "{0}: no valid surface.":

@@ -2114,6 +2114,45 @@ class InterpretWindow(QMainWindow):
         gate(self._act_back_analysis, not stale, _stale_text(newer))
         gate(self._act_load_latest, newer,
              tr("There is no more recent result to load."))
+        # v0.1.608 (D517) -- and the statistics charts open, each against
+        # the model of its run
+        self._compare_statistics_charts(model_now)
+
+    def _compare_statistics_charts(self, model_now=None) -> None:
+        import shiboken6
+        labels = [chart.stale_label
+                  for chart in getattr(self, "_chart_windows", None) or []
+                  if shiboken6.isValid(chart) and not chart.isHidden()
+                  and getattr(chart, "stale_label", None) is not None]
+        if not labels:
+            return
+        if model_now is None:
+            model_now = _fingerprint_of(self.project)
+        for label in labels:
+            label.compare(model_now)
+
+    def _statistics_chart(self, chart):
+        """``chart``, drawn from the statistics, with the notice that they
+        are of an earlier model above it (v0.1.608, D517)."""
+        if chart is None or chart.layout() is None:
+            return chart
+        from .widgets.stale_label import StaleStatisticsLabel
+        chart.stale_label = StaleStatisticsLabel(
+            getattr(self.parent(), "_statistics_model_hash", None))
+        chart.layout().insertWidget(0, chart.stale_label)
+        chart.stale_label.compare(_fingerprint_of(self.project))
+        return chart
+
+    def _statistics_said(self, text: str) -> str:
+        """``text`` of the status bar, about the statistics, after the
+        notice when they are of an earlier model (v0.1.608, D517): before
+        it, because the bar cuts the end of what does not fit."""
+        run = getattr(self.parent(), "_statistics_model_hash", None)
+        now = None if run is None else _fingerprint_of(self.project)
+        if now is None or now == run:
+            return text
+        from .widgets.stale_label import stale_statistics_text
+        return stale_statistics_text() + " " + text
 
     def _newer_run(self):
         """``(results, factor_report, fingerprint)`` of the main window's
@@ -3233,10 +3272,11 @@ class InterpretWindow(QMainWindow):
         if not series:
             self._info(tr("No sensitivity result."))
             return
-        return self._plot_xy(tr("Sensitivity — {0}").format(method_name(mid)),
-                             series, tr("Percent of variable range (%)"),
-                             tr("Over-design factor") if self._stat_factored()
-                             else tr("Factor of safety"), marker="")
+        return self._statistics_chart(self._plot_xy(
+            tr("Sensitivity — {0}").format(method_name(mid)),
+            series, tr("Percent of variable range (%)"),
+            tr("Over-design factor") if self._stat_factored()
+            else tr("Factor of safety"), marker=""))
 
     def _sensitivity_method(self, sens):
         """The method the sensitivity charts draw: the one Interpret shows,
@@ -3269,8 +3309,8 @@ class InterpretWindow(QMainWindow):
                      "sweep (positive: larger at the variable's maximum)")
                   if self._stat_factored() else None)
         from .xy_chart import keep_chart
-        return keep_chart(self, SensitivityDialog(
-            effects, xlabel=xlabel, method=mid, parent=self))
+        return self._statistics_chart(keep_chart(self, SensitivityDialog(
+            effects, xlabel=xlabel, method=mid, parent=self)))
 
     def _convergence_plot(self) -> None:
         prob, _sens = self._stat_results()
@@ -3286,14 +3326,14 @@ class InterpretWindow(QMainWindow):
         if not conv:
             self._info(tr("No probabilistic result."))
             return
-        self._plot_xy(
+        self._statistics_chart(self._plot_xy(
             tr("Convergence"),
             [(tr("mean over-design factor") if self._stat_factored()
               else tr("mean FoS"), [c[0] for c in conv],
               [c[1] for c in conv]),
              (tr("probability of failure (%)"), [c[0] for c in conv],
               [100.0 * c[2] for c in conv])],
-            tr("Number of samples"), tr("Value"), marker="")
+            tr("Number of samples"), tr("Value"), marker=""))
 
     def _export_statistics(self) -> None:
         prob, _sens = self._stat_results()
@@ -3335,8 +3375,8 @@ class InterpretWindow(QMainWindow):
             from .core_messages import error_text
             self._info(tr("Could not write the file: %s") % error_text(exc))
             return
-        self.statusBar().showMessage(tr("Statistics exported to %s")
-                                    % path, 8000)
+        self.statusBar().showMessage(self._statistics_said(
+            tr("Statistics exported to %s") % path), 8000)
 
     def reported_minima(self) -> list:
         """Surface dicts of the several minima this result reports.
@@ -3385,8 +3425,12 @@ class InterpretWindow(QMainWindow):
         self._show_minima = bool(on)
         n = len(self.reported_minima()) if on else 0
         self._refresh_canvas_with_highlights()
-        self.statusBar().showMessage(
-            tr("%d distinct minimum surface(s)") % n if on else "", 8000)
+        said = tr("%d distinct minimum surface(s)") % n if on else ""
+        # a search's own minima are of the run shown here, not of the
+        # statistics (``reported_minima``)
+        if n and not getattr(self.search_result, "minima", None):
+            said = self._statistics_said(said)
+        self.statusBar().showMessage(said, 8000)
 
     def _pick_gm_surfaces(self) -> None:
         """Pick one reported minimum and select it on the canvas.
@@ -3504,9 +3548,9 @@ class InterpretWindow(QMainWindow):
                     if getattr(cp, "user_defined", False) else
                     tr("Critical probabilistic surface: PF = %.2f %%, "
                        "reliability index = %.3f"))
-            self.statusBar().showMessage(
+            self.statusBar().showMessage(self._statistics_said(
                 text % (cp.probability_of_failure * 100.0,
-                        cp.reliability_index), 12000)
+                        cp.reliability_index)), 12000)
         else:
             self.statusBar().clearMessage()
 

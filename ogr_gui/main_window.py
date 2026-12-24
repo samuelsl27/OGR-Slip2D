@@ -321,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.607"
+    VERSION = "0.1.608"
     #: Resolution of the printed figure (``_paint_page``).
     _PRINT_DPI = 300
 
@@ -390,6 +390,10 @@ class MainWindow(QMainWindow):
         # much for every event of a vertex drag, so it runs once the edits
         # pause.
         self._results_model_hash = None
+        # v0.1.608 (D517) — the same of the last Compute Statistics, and the
+        # statistics windows open, each with the fingerprint of its run
+        self._statistics_model_hash = None
+        self._stats_windows: list = []
         self._stale_timer = QTimer(self)
         self._stale_timer.setSingleShot(True)
         self._stale_timer.setInterval(300)
@@ -2579,7 +2583,10 @@ class MainWindow(QMainWindow):
                                                 run_configured_statistics)
 
         from .background import TaskCancelled, run_task
+        from ogr_api.snapshot import model_hash
         variables = list(getattr(self.project, "random_variables", None) or [])
+        # v0.1.608 (D517) — as the run STARTS, as Compute (D362)
+        fingerprint = model_hash(self.project)
         try:
             # v0.1.365 (D348) — off the window's thread, with its progress:
             # the deterministic run and every sample are searches, and
@@ -2606,6 +2613,7 @@ class MainWindow(QMainWindow):
 
         self._prob_result = None
         self._sens_result = None
+        self._statistics_model_hash = fingerprint
         # v0.1.236 (D93) — the report of THIS run, which factored every
         # sample. Until this version ``out.factor_report`` was read by
         # nobody: with a standard on, the window, the notes and the status
@@ -2701,9 +2709,17 @@ class MainWindow(QMainWindow):
                              getattr(self, "_prob_result", None),
                              getattr(self, "_sens_result", None), self,
                              factor_report=getattr(
-                                 self, "last_statistics_factor_report", None))
+                                 self, "last_statistics_factor_report", None),
+                             fingerprint=self._statistics_model_hash)
         w.show()
         self._stats_window = w
+        self._stats_windows = self._open_statistics_windows() + [w]
+
+    def _open_statistics_windows(self) -> list:
+        """The statistics windows still on screen (v0.1.608, D517)."""
+        import shiboken6
+        return [win for win in self._stats_windows
+                if shiboken6.isValid(win) and not win.isHidden()]
 
     # ==================================================================
     # Snap and data tips (phase M1)
@@ -5678,7 +5694,8 @@ class MainWindow(QMainWindow):
         ``agent_bridge.after_edit`` alone, and marked nothing until the
         next event of the project."""
         if (getattr(self, "_results_model_hash", None) is not None
-                or getattr(self, "interpret_windows", None)):
+                or getattr(self, "interpret_windows", None)
+                or getattr(self, "_stats_windows", None)):
             timer = getattr(self, "_stale_timer", None)
             if timer is not None:
                 timer.start()
@@ -5736,8 +5753,11 @@ class MainWindow(QMainWindow):
 
         v0.1.440 (D419) — and every open Interpret, each against the
         fingerprint of ITS run (one opened before the last Compute keeps
-        the earlier one): the hash is computed once for all of them."""
-        windows = list(getattr(self, "interpret_windows", []) or [])
+        the earlier one): the hash is computed once for all of them.
+
+        v0.1.608 (D517) — and every open statistics window, likewise."""
+        windows = (list(getattr(self, "interpret_windows", []) or [])
+                   + self._open_statistics_windows())
         if self._results_model_hash is None and not windows:
             return
         from ogr_api.snapshot import model_hash
@@ -5794,6 +5814,7 @@ class MainWindow(QMainWindow):
         self.last_statistics_factor_report = None
         self._prob_result = None
         self._sens_result = None
+        self._statistics_model_hash = None
         self._back_analysis_result = None
         self._back_analysis_last = None
         self._gw_solver = None

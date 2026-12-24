@@ -103,7 +103,7 @@ class StatisticsWindow(QMainWindow):
     """Read-only viewer for probabilistic / sensitivity results."""
 
     def __init__(self, project, prob_result=None, sens_result=None,
-                 parent=None, *, factor_report=None):
+                 parent=None, *, factor_report=None, fingerprint=None):
         super().__init__(parent)
         self.project = project
         # v0.1.434 (D412, review) -- what the notes are said against: the
@@ -127,6 +127,13 @@ class StatisticsWindow(QMainWindow):
         central = QWidget()
         self.setCentralWidget(central)
         v = QVBoxLayout(central)
+
+        # v0.1.608 (D517) — said while the model is not the one of this run,
+        # which an edit makes true and undoing it makes false again
+        from .widgets.stale_label import StaleStatisticsLabel
+        self.stale_label = StaleStatisticsLabel(fingerprint)
+        v.addWidget(self.stale_label)
+        self.refresh_stale()
 
         bar = QHBoxLayout()
         bar.addWidget(QLabel(tr("Method:")))
@@ -215,6 +222,17 @@ class StatisticsWindow(QMainWindow):
         self._redraw()
 
     # ------------------------------------------------------------------
+    def refresh_stale(self, model_now=None) -> None:
+        """Compare the run's model with the one of now (v0.1.608, D517).
+        ``model_now`` is its hash when the caller has it: the main window
+        computes it once for everything it marks."""
+        if self.stale_label.fingerprint is None:
+            return
+        if model_now is None:
+            from ogr_api.snapshot import model_hash
+            model_now = model_hash(self.project)
+        self.stale_label.compare(model_now)
+
     def _run_notes(self) -> list:
         """The lines the engines left, in order and without repeats.
 

@@ -19,8 +19,8 @@ tenerlo: quedaba en disco el de una corrida anterior, con el nombre del modelo.
 - El panel y la barra nombran los métodos que sí tienen resultado, con su
   valor: «Con resultado (FS crítico): Sarma 3.282; abre Interpretar.» La frase
   sale de `reported_quantity.other_methods_line`, la usa también el análisis
-  que lanza un agente sobre la ventana, y con una norma de diseño dice «factor
-  de sobrediseño», como el resto.
+  que lanza un agente sobre la ventana, y con una norma de diseño dice «Factor de
+  sobredimensionamiento», como el resto.
 - «No se encontró ninguna superficie de rotura válida» queda para cuando
   ningún método la tiene.
 - El archivo de resultados se escribe siempre que haya corrida, y sigue siendo
