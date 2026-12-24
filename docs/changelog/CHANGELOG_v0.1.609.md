@@ -32,7 +32,7 @@ Dos revisiones adversarias, sin contarles las conclusiones de la tanda. Todo lo 
   quitaba. Ahora las entradas quedan en gris.
 - El aviso de «modelo anterior» sigue a la vista mientras estén dibujadas la superficie crítica probabilística o las
   mínimas de la estadística. Antes iba en el mensaje de la barra, que dura segundos, y editar el modelo después de
-  marcar la entrada no decía nada. Lo lleva también la lista de *Elegir superficies GM*.
+  marcar la entrada no decía nada. Lo lleva también la lista de *Elegir superficies de mínimo global*.
 
 ## Tablas y resultados
 

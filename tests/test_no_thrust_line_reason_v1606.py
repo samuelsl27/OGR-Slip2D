@@ -22,7 +22,9 @@ import test_sarma_interpret_v1467 as I  # noqa: E402
 class TestTheReasonIsTheMethods:
 
     def test_sarma_says_its_own_reason_on_the_grey_entry(self):
-        p, r = I._sarma(True)
+        # its own run, not that file's memo of it
+        p, surface = I._p4(True)
+        r, _out = I.T66._door(p, surface)
         w = I._window(r, p)
         try:
             tip = w._act_thrust.toolTip()
