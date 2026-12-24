@@ -272,6 +272,104 @@ class VertexHandleItem(QGraphicsEllipseItem):
 
 
 # ======================================================================
+class FocusItem(QGraphicsPathItem):
+    """A focus object where it filters the search (v0.1.604, D514).
+
+    What is drawn is what ``FocusObject.accepts_circle`` measures: the
+    window's polygon; the line's segment; a point with the circle its
+    tolerance captures; a tangent with the band of its tolerance on either
+    side. One that is disabled filters nothing, and is drawn grey and
+    dashed. One item per object, whatever it takes to draw it."""
+
+    #: Apart from the purple of the user's surfaces, the green of the slope
+    #: limits, the red of the critical surface and the blue of the water.
+    COLOUR = "#c2185b"
+    DISABLED = "#8a8a8a"
+
+    def __init__(self, focus, pick: float = 0.0,
+                 parent: QGraphicsItem | None = None) -> None:
+        super().__init__(parent)
+        self.focus = focus
+        self._pick = pick
+        pts = [QPointF(float(x), float(y)) for x, y in focus.points]
+        #: The tolerance of a point or a tangent, drawn thinner.
+        self._zone = QPainterPath()
+        path = QPainterPath()
+        kind = focus.kind.value
+        if kind == "point":
+            path.addEllipse(pts[0], focus.tolerance, focus.tolerance)
+        elif kind == "window":
+            path.addPolygon(QPolygonF(pts))
+            path.closeSubpath()
+        else:
+            a, b = pts[0], pts[1]
+            path.moveTo(a)
+            path.lineTo(b)
+            length = math.hypot(b.x() - a.x(), b.y() - a.y())
+            if kind == "tangent" and length > 0.0:
+                k = focus.tolerance / length
+                off = QPointF(-(b.y() - a.y()) * k, (b.x() - a.x()) * k)
+                for side in (off, -off):
+                    self._zone.moveTo(a + side)
+                    self._zone.lineTo(b + side)
+        self.setPath(path)
+        pen = QPen(QColor(self.COLOUR if focus.enabled else self.DISABLED),
+                   2.0)
+        pen.setCosmetic(True)
+        if not focus.enabled:
+            pen.setStyle(Qt.DashLine)
+        self.setPen(pen)
+        self.setBrush(Qt.NoBrush)
+        self.setZValue(9.0)
+        self.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+
+        from ogr_gui.labels import focus_kind_label
+        tip = "<b>%s</b>" % focus_kind_label(focus.kind)
+        if kind in ("point", "tangent"):
+            tip += "<br>%s %.4g" % (tr("Capture tolerance:"),
+                                    focus.tolerance)
+        if not focus.enabled:
+            tip += "<br>" + tr("  [disabled]").strip()
+        self.setToolTip(tip)
+
+    def set_pick_tolerance(self, tolerance: float) -> None:
+        """How near the line the item takes the pointer, in MODEL units, as
+        the boundaries (D322): the canvas sets it on every zoom."""
+        self._pick = max(float(tolerance), 0.0)
+
+    def boundingRect(self) -> QRectF:  # noqa: D102
+        return super().boundingRect().united(self._zone.boundingRect())
+
+    def shape(self) -> QPainterPath:  # noqa: D102
+        """The line, not the inside of a window: that belongs to what is
+        under it, as with the external boundary (D322)."""
+        stroker = QPainterPathStroker()
+        stroker.setWidth(max(2.0 * self._pick, 1e-12))
+        return stroker.createStroke(self.path())
+
+    def paint(self, painter: QPainter, option, widget=None) -> None:  # noqa: N802
+        super().paint(painter, option, widget)
+        if not self._zone.isEmpty():
+            thin = QPen(self.pen())
+            thin.setWidthF(1.0)
+            thin.setStyle(Qt.DotLine)
+            painter.setPen(thin)
+            painter.drawPath(self._zone)
+        if self.focus.kind.value == "point":
+            # a cross of fixed size: the circle of a small tolerance is a
+            # dot at the zoom of the whole model
+            x, y = self.focus.points[0]
+            at = painter.worldTransform().map(QPointF(x, y))
+            painter.save()
+            painter.resetTransform()
+            painter.setPen(self.pen())
+            arm = 7.0
+            painter.drawLine(at - QPointF(arm, 0), at + QPointF(arm, 0))
+            painter.drawLine(at - QPointF(0, arm), at + QPointF(0, arm))
+            painter.restore()
+
+
+# ======================================================================
 def _magnitude_font() -> QFont:
     font = QFont()
     font.setPointSize(9)

@@ -47,6 +47,7 @@ from ogr_core.project import Project
 from .graphics_items import (
     BoundaryItem,
     DistributedLoadItem,
+    FocusItem,
     LineLoadItem,
     SlipRadiiItem,
     SlipSurfaceItem,
@@ -384,6 +385,7 @@ class CanvasView(QGraphicsView):
         # v0.1.327 (D322) — the boundary items of the scene, whose pointer
         # tolerance follows the zoom (``_view_scaled``)
         self._boundary_items: list = []
+        self._focus_items: list = []
         # v0.1.327 (D323) — the result last drawn, and with what, to draw
         # it again when the model is redrawn. ``result_is_current`` is the
         # owner's word on whether it is still of this model: the main
@@ -716,6 +718,7 @@ class CanvasView(QGraphicsView):
         scene.clear()
         self._result_items.clear()
         self._boundary_items.clear()
+        self._focus_items.clear()
         self._annotation_items.clear()
         # v0.1.312 (D307) — cleared with the scene; a drag in progress
         # draws it again on its next move
@@ -872,6 +875,9 @@ class CanvasView(QGraphicsView):
 
         # v0.1.157 — the slip surfaces the user defined by hand (defect D58)
         self._draw_user_surfaces(scene)
+
+        # v0.1.604 — the focus objects that narrow the search (defect D514)
+        self._draw_focus_objects(scene)
 
         # Loads
         for load in self.project.distributed_loads:
@@ -2791,7 +2797,8 @@ class CanvasView(QGraphicsView):
 
     def _view_scaled(self) -> None:
         # the constructor sets the y flip before this list exists
-        items = getattr(self, "_boundary_items", None)
+        items = (getattr(self, "_boundary_items", [])
+                 + getattr(self, "_focus_items", []))
         if not items:
             return
         tolerance = self._boundary_pick_tolerance()
@@ -2918,7 +2925,8 @@ class CanvasView(QGraphicsView):
             return ""
         for item in self.items(pos):
             if item.toolTip():
-                return "" if isinstance(item, BoundaryItem) else text
+                return ("" if isinstance(item, (BoundaryItem, FocusItem))
+                        else text)
         return text
 
     def wheelEvent(self, event: QWheelEvent) -> None:  # noqa: N802
@@ -3881,6 +3889,26 @@ class CanvasView(QGraphicsView):
                 mark.setPen(solid)
                 mark.setZValue(8.0)
                 scene.addItem(mark)
+
+    def _draw_focus_objects(self, scene) -> None:
+        """Draw each focus object of the search where it is.
+
+        v0.1.604 (D514) -- they were stored, listed and applied, and drawn
+        nowhere: the user could not see what was narrowing the search. One
+        the engine does not read (``valid``), or with a coordinate that is
+        not a finite number, has nothing to draw."""
+        pick = self._boundary_pick_tolerance()
+        for focus in getattr(self.project, "focus_objects", None) or ():
+            try:
+                drawable = focus.valid and all(
+                    math.isfinite(float(c)) for pt in focus.points
+                    for c in (*pt, focus.tolerance))
+            except (TypeError, ValueError):
+                drawable = False
+            if drawable:
+                item = FocusItem(focus, pick)
+                scene.addItem(item)
+                self._focus_items.append(item)
 
     def _draw_slope_limits(self, scene) -> None:
         """Draw the Slope Limit markers on the ground profile.
