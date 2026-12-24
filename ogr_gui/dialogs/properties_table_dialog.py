@@ -32,6 +32,11 @@ from ogr_gui.i18n import tr
 from ogr_gui.labels import (param_label, permeability_model_label,
                             pore_pressure_label, support_choice_label,
                             support_type_label)
+from ogr_gui.widgets.number_item import NumberItem
+
+
+def _is_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
 def _fmt(value) -> str:
@@ -77,14 +82,25 @@ class PropertiesTableDialog(QDialog):
         self.table = QTableWidget(len(rows), len(headers))
         self.table.setHorizontalHeaderLabels(headers)
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
-        self.table.setSortingEnabled(True)
+        # v0.1.605 (D522) -- a column with a number in it sorts by its
+        # numbers, its empty cells last
+        numeric = [any(_is_number(row[c]) for row in rows)
+                   and all(row[c] is None or _is_number(row[c])
+                           for row in rows) for c in range(len(headers))]
         for r, row in enumerate(rows):
             for c, value in enumerate(row):
-                item = QTableWidgetItem(_fmt(value))
-                if isinstance(value, (int, float)) and \
-                        not isinstance(value, bool):
+                item = (NumberItem(_fmt(value), value) if numeric[c]
+                        else QTableWidgetItem(_fmt(value)))
+                if _is_number(value):
                     item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 self.table.setItem(r, c, item)
+        # Sorting goes on AFTER the cells are in. On from the start, the
+        # name of a row moved it and the rest of its cells landed in the row
+        # that took its place: with four materials two rows came out empty
+        # and one showed the unit weight of another. Opened in the order of
+        # the model, until a header is clicked.
+        self.table.horizontalHeader().setSortIndicator(-1, Qt.AscendingOrder)
+        self.table.setSortingEnabled(True)
         self.table.resizeColumnsToContents()
         v.addWidget(self.table, 1)
 

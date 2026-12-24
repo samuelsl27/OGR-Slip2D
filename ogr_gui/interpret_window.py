@@ -4748,12 +4748,12 @@ class InterpretWindow(QMainWindow):
         # v0.1.201 — sorting switched on AFTER the rows are in: with it on,
         # each inserted row re-sorts and the next ``setItem`` lands in a
         # row that has moved.
+        from ogr_gui.widgets.number_item import NumberItem
         from ogr_slip2d.interpretation import surface_area
         for i, r in enumerate(valid):
-            tbl.setItem(i, 0, QTableWidgetItem(str(i)))
-            it_fos = QTableWidgetItem(f"{r.fos:.4f}")
-            it_fos.setData(Qt.UserRole, r.fos)
-            tbl.setItem(i, 1, it_fos)
+            # v0.1.605 (D522) -- by the number, not by its digits
+            tbl.setItem(i, 0, NumberItem(str(i), i))
+            tbl.setItem(i, 1, NumberItem(f"{r.fos:.4f}", r.fos))
             # v0.1.433 (D411) -- the serialised type by its label: the
             # column read «circle» (the owner's decision on the review)
             from ogr_gui.labels import surface_kind_label
@@ -4763,16 +4763,16 @@ class InterpretWindow(QMainWindow):
             # weight by a ``unit_weight`` the slice does not have, so the
             # exception made every row 0.0.
             area = surface_area(r)
-            it_area = QTableWidgetItem(f"{area:.1f}")
-            it_area.setData(Qt.UserRole, area)
-            tbl.setItem(i, 3, it_area)
-            tbl.setItem(i, 4, QTableWidgetItem(str(len(r.slices))))
+            tbl.setItem(i, 3, NumberItem(f"{area:.1f}", area))
+            tbl.setItem(i, 4, NumberItem(str(len(r.slices)), len(r.slices)))
             if marked:
                 from .core_messages import surface_note
                 text, tip = surface_note(self.search_result, r)
                 note = QTableWidgetItem(text)
                 note.setToolTip(tip)
                 tbl.setItem(i, 5, note)
+        # opened as numbered: Qt's own first order is the last one first
+        tbl.horizontalHeader().setSortIndicator(0, Qt.AscendingOrder)
         tbl.setSortingEnabled(True)
         v.addWidget(tbl)
         # v0.1.435 (D413) -- non-modal, as every chart
