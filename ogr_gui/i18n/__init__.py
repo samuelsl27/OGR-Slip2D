@@ -177,6 +177,7 @@ _DICTS: dict[str, dict[str, str]] = {
         'There are no supports to modify.': 'No hay soportes que modificar.',
         'There are no supports to move.': 'No hay soportes que mover.',
         'There is nothing to export.': 'No hay nada que exportar.',
+        'The page could not be drawn: {0}': 'No se ha podido dibujar la página: {0}',
         'This is OGR Suite %s.': 'Esto es OGR Suite %s.',
         'Ungroup Support Pattern': 'Desagrupar patrón de soportes',
         'Vector (SVG)': 'Vectorial (SVG)',

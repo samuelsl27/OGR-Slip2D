@@ -321,7 +321,9 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.602"
+    VERSION = "0.1.603"
+    #: Resolution of the printed figure (``_paint_page``).
+    _PRINT_DPI = 300
 
     def __init__(self) -> None:
         super().__init__()
@@ -4069,9 +4071,9 @@ class MainWindow(QMainWindow):
 
     def _export_image(self) -> None:
         """The model view as a PNG."""
-        from PySide6.QtCore import QRectF
-        from PySide6.QtGui import QImage, QPainter
         from PySide6.QtWidgets import QInputDialog
+
+        from .canvas.figure import figure_image
 
         path, _f = get_save_file_name(
             self, tr("Export Image..."),
@@ -4085,30 +4087,17 @@ class MainWindow(QMainWindow):
             1920, 200, 12000)
         if not ok:
             return
-        scene = self.canvas.scene()
-        rect = scene.itemsBoundingRect()
-        if rect.isEmpty():
+        # v0.1.603 (D512) -- the right way up (``canvas.figure``)
+        image = figure_image(self.canvas, width)
+        if image is None:
             self._info(tr("There is nothing to export."))
             return
-        height = max(1, int(width * rect.height() / max(rect.width(),
-                                                        1e-9)))
-        image = QImage(width, height, QImage.Format_ARGB32)
-        # White, not transparent: a transparent figure pasted into a
-        # report shows whatever is behind it, which is rarely wanted.
-        image.fill(0xFFFFFFFF)
-        painter = QPainter(image)
-        painter.setRenderHint(QPainter.Antialiasing, True)
-        # v0.1.413 (D350) — white paper: the annotations' stored colours,
-        # not the ink the dark theme gives the default one on the screen
-        with self.canvas.on_paper():
-            scene.render(painter, QRectF(0, 0, width, height), rect)
-        painter.end()
         if not image.save(path):
             self._info(tr("Could not write the image."))
             return
         self.statusBar().showMessage(
             tr("Image exported: %d × %d px to %s")
-            % (width, height, path), 10000)
+            % (image.width(), image.height(), path), 10000)
 
     def _page_setup(self) -> None:
         from PySide6.QtPrintSupport import QPageSetupDialog, QPrinter
@@ -4125,20 +4114,51 @@ class MainWindow(QMainWindow):
         dlg.exec()
 
     def _render_to_printer(self, printer) -> None:
-        """Draw the model view onto a printer or preview surface."""
-        from PySide6.QtCore import QRectF
+        """Draw the model view onto a printer or preview surface.
+
+        v0.1.603 (D513) -- it asked the printer for ``DevicePixel``, which
+        PySide6 keeps in ``QPrinter.Unit``; Qt calls this from a signal, so
+        the exception went nowhere and the page came out blank. One raised
+        now is said on the status bar, and written to the error output."""
+        import traceback
+        try:
+            self._paint_page(printer)
+        except Exception as exc:  # noqa: BLE001 - said, never silent
+            traceback.print_exc()
+            from .core_messages import error_text
+            self.ogr_status.showMessage(
+                tr("The page could not be drawn: {0}").format(
+                    f"{type(exc).__name__}: {error_text(exc)}"), 15000)
+
+    def _paint_page(self, printer) -> None:
+        """The figure of Export Image, centred on the page's width.
+
+        As an image of ``_PRINT_DPI``, laid out at the pixels of a screen:
+        painted on a 1200 dpi page as it is, a letter of 14 points and a
+        vertex of 8 pixels are too small to see."""
+        from PySide6.QtCore import QPointF, QRectF
         from PySide6.QtGui import QPainter
-        scene = self.canvas.scene()
-        rect = scene.itemsBoundingRect()
-        if rect.isEmpty():
+        from PySide6.QtPrintSupport import QPrinter
+
+        from .canvas.figure import SCREEN_DPI, figure_image
+        page = QRectF(printer.pageRect(QPrinter.Unit.DevicePixel))
+        dpi = min(self._PRINT_DPI, printer.resolution())
+        per_pixel = printer.resolution() / dpi
+        image = figure_image(self.canvas, int(page.width() / per_pixel),
+                             int(page.height() / per_pixel),
+                             ratio=dpi / SCREEN_DPI)
+        if image is None:
             return
+        width = image.width() * per_pixel
         painter = QPainter(printer)
-        painter.setRenderHint(QPainter.Antialiasing, True)
-        target = QRectF(printer.pageRect(printer.DevicePixel))
-        # v0.1.413 (D350) — on paper, as Export Image
-        with self.canvas.on_paper():
-            scene.render(painter, target, rect)
-        painter.end()
+        try:
+            painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
+            painter.drawImage(
+                QRectF(QPointF((page.width() - width) / 2.0, 0.0),
+                       QPointF((page.width() + width) / 2.0,
+                               image.height() * per_pixel)), image)
+        finally:
+            painter.end()
 
     @undo_step("Set load")
     def _modify_load(self) -> None:

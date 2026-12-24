@@ -16,8 +16,9 @@ from __future__ import annotations
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import (QBrush, QColor, QFont, QPainter, QPainterPath,
-                           QPainterPathStroker, QPen, QPolygonF)
+from PySide6.QtGui import (QBrush, QColor, QFont, QFontMetricsF, QPainter,
+                           QPainterPath, QPainterPathStroker, QPen, QPolygonF,
+                           QTransform)
 from PySide6.QtWidgets import (
     QGraphicsEllipseItem,
     QGraphicsItem,
@@ -271,6 +272,21 @@ class VertexHandleItem(QGraphicsEllipseItem):
 
 
 # ======================================================================
+def _magnitude_font() -> QFont:
+    font = QFont()
+    font.setPointSize(9)
+    return font
+
+
+def _magnitude_rect(to_screen: QTransform, at: QPointF, offset: QPointF,
+                    text: str) -> QRectF:
+    """Where :func:`_paint_magnitude` writes, in pixels, under the
+    transformation ``to_screen``: outside the item's own rectangle, so a
+    figure has to ask for it to leave it room (v0.1.603, D512)."""
+    return QRectF(QFontMetricsF(_magnitude_font()).boundingRect(text)
+                  ).translated(to_screen.map(at) + offset)
+
+
 def _paint_magnitude(painter: QPainter, at: QPointF, offset: QPointF,
                      text: str) -> None:
     """The magnitude of a load, at the model point ``at`` and ``offset``
@@ -283,9 +299,7 @@ def _paint_magnitude(painter: QPainter, at: QPointF, offset: QPointF,
     screen_pt = painter.worldTransform().map(at)
     painter.save()
     painter.resetTransform()
-    font = QFont()
-    font.setPointSize(9)
-    painter.setFont(font)
+    painter.setFont(_magnitude_font())
     painter.setPen(QColor("#d35400"))
     painter.drawText(screen_pt + offset, text)
     painter.restore()
@@ -360,7 +374,15 @@ class DistributedLoadItem(DomainItem):
     # ------------------------------------------------------------------
     def paint(self, painter: QPainter, option, widget=None) -> None:  # noqa: N802
         super().paint(painter, option, widget)
-        # Magnitude label at the midpoint
+        _paint_magnitude(painter, *self._magnitude())
+
+    def magnitude_rect(self, to_screen: QTransform) -> QRectF:
+        """Where the magnitude goes, in pixels (``_magnitude_rect``)."""
+        return _magnitude_rect(to_screen, *self._magnitude())
+
+    def _magnitude(self) -> tuple:
+        """Its model point, its offset in pixels and its text, by the
+        midpoint of the load."""
         p1 = self.load.start
         p2 = self.load.end
         mx = 0.5 * (p1.x + p2.x)
@@ -372,8 +394,7 @@ class DistributedLoadItem(DomainItem):
         # v0.1.602 (D518) -- off the tails of the arrows, not over them
         dx, dy = self.load.direction_vector()
         tail = QPointF(mx - self._arrow * dx, my - self._arrow * dy)
-        _paint_magnitude(painter, tail,
-                         QPointF(6, 16) if dy > 0 else QPointF(6, -6), label)
+        return (tail, QPointF(6, 16) if dy > 0 else QPointF(6, -6), label)
 
 
 # ======================================================================
@@ -418,9 +439,15 @@ class LineLoadItem(DomainItem):
 
     def paint(self, painter: QPainter, option, widget=None) -> None:  # noqa: N802
         super().paint(painter, option, widget)
-        _paint_magnitude(
-            painter, QPointF(self.load.point.x, self.load.point.y),
-            QPointF(8, -2), f"{self.load.magnitude:.1f} kN/m")
+        _paint_magnitude(painter, *self._magnitude())
+
+    def magnitude_rect(self, to_screen: QTransform) -> QRectF:
+        """Where the magnitude goes, in pixels (``_magnitude_rect``)."""
+        return _magnitude_rect(to_screen, *self._magnitude())
+
+    def _magnitude(self) -> tuple:
+        return (QPointF(self.load.point.x, self.load.point.y),
+                QPointF(8, -2), f"{self.load.magnitude:.1f} kN/m")
 
 
 # ======================================================================
