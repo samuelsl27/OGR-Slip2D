@@ -3718,16 +3718,15 @@ class CanvasView(QGraphicsView):
         )
         text.setFlag(QGraphicsItem.ItemIgnoresTransformations, True)
         text.setZValue(21.0)
-        # Place the text item at the midpoint and offset by -half its
-        # screen size so the glyph centres over the disc.
+        # v0.1.601 (D521) -- at the midpoint, and centred on it by the item's
+        # OWN transformation, which is in pixels because the item ignores
+        # the view's. The offset was added to the position, in metres, and
+        # divided by ``max(1, m22)`` with an ``m22`` the y flip makes
+        # negative: the letter went half its height in pixels down as metres.
         text.setPos(mx, my)
         br = text.boundingRect()
-        # Apply an additional centering offset using the
-        # transformOriginPoint, which combines with the position when
-        # ItemIgnoresTransformations is on
-        text.setTransformOriginPoint(br.center())
-        text.moveBy(-br.width() / 2 / max(1.0, self.transform().m11()),
-                     -br.height() / 2 / max(1.0, self.transform().m22()))
+        text.setTransform(QTransform.fromTranslate(
+            -br.center().x(), -br.center().y()))
         scene.addItem(text)
 
     # ==================================================================
