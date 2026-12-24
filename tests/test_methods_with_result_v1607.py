@@ -137,6 +137,22 @@ class TestNoMethodSolved:
             _done(w)
 
 
+    def test_a_run_of_no_method_leaves_no_earlier_result(self):
+        """v0.1.609 -- the panel kept the previous run's."""
+        bad = _run()
+        bad[_FIRST] = _without_critical(bad[_FIRST])
+        w = _window()
+        try:
+            w._on_compute_done(bad)
+            w._on_compute_done({})
+            dock = w.results_dock
+            assert dock.header_label.text() == "No results yet."
+            assert not dock.others_label.isVisibleTo(dock)
+            assert w._results_model_hash is None
+        finally:
+            _done(w)
+
+
 class TestTheResultsFile:
 
     def test_it_is_written_and_is_of_the_method_shown(self):

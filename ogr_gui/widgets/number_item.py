@@ -11,7 +11,7 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
-from typing import Optional
+from typing import Union
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QTableWidgetItem
@@ -19,18 +19,23 @@ from PySide6.QtWidgets import QTableWidgetItem
 
 def _rank(value) -> tuple:
     """The numbers in order, then what is not one: an empty cell, a NaN
-    (which compares false with everything and would leave no order)."""
+    (which compares false with everything and would leave no order). Plain
+    floats: NumPy's answer a comparison with a type Qt does not take. A
+    point (v0.1.609) goes by its x and then by its y."""
+    if isinstance(value, (list, tuple)):
+        return (0, *(float(v) for v in value))
     if (not isinstance(value, (int, float)) or isinstance(value, bool)
             or value != value):
         return (1, 0.0)
-    return (0, value)
+    return (0, float(value))
 
 
 class NumberItem(QTableWidgetItem):
-    """``text`` on the screen, ``value`` for the order; ``value`` None for
-    an empty cell of a column of numbers."""
+    """``text`` on the screen, ``value`` for the order: a number, a point,
+    or None for an empty cell of a column of them."""
 
-    def __init__(self, text: str, value: Optional[float]) -> None:
+    def __init__(self, text: str,
+                 value: Union[float, tuple, None]) -> None:
         super().__init__(text)
         self.setData(Qt.ItemDataRole.UserRole, value)
 

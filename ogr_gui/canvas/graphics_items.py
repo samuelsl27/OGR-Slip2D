@@ -335,10 +335,20 @@ class FocusItem(QGraphicsPathItem):
     def set_pick_tolerance(self, tolerance: float) -> None:
         """How near the line the item takes the pointer, in MODEL units, as
         the boundaries (D322): the canvas sets it on every zoom."""
-        self._pick = max(float(tolerance), 0.0)
+        tolerance = max(float(tolerance), 0.0)
+        if tolerance != self._pick:
+            self.prepareGeometryChange()
+            self._pick = tolerance
 
     def boundingRect(self) -> QRectF:  # noqa: D102
-        return super().boundingRect().united(self._zone.boundingRect())
+        # v0.1.609 -- with the reach of the pointer NOW: Qt's own rectangle
+        # is as wide as the pen, and a horizontal line outside it was found
+        # by nobody after zooming out
+        p = self._pick
+        rect = self.path().controlPointRect().adjusted(-p, -p, p, p)
+        if self._zone.isEmpty():
+            return rect
+        return rect.united(self._zone.controlPointRect())
 
     def shape(self) -> QPainterPath:  # noqa: D102
         """The line, not the inside of a window: that belongs to what is
@@ -381,7 +391,10 @@ def _magnitude_rect(to_screen: QTransform, at: QPointF, offset: QPointF,
     """Where :func:`_paint_magnitude` writes, in pixels, under the
     transformation ``to_screen``: outside the item's own rectangle, so a
     figure has to ask for it to leave it room (v0.1.603, D512)."""
-    return QRectF(QFontMetricsF(_magnitude_font()).boundingRect(text)
+    # by the advance and the height, not ``boundingRect``: without a font
+    # (a session with no screen) that one answers 100000 pixels to the right
+    m = QFontMetricsF(_magnitude_font())
+    return QRectF(0.0, -m.ascent(), m.horizontalAdvance(text), m.height()
                   ).translated(to_screen.map(at) + offset)
 
 
@@ -492,6 +505,11 @@ class DistributedLoadItem(DomainItem):
         # v0.1.602 (D518) -- off the tails of the arrows, not over them
         dx, dy = self.load.direction_vector()
         tail = QPointF(mx - self._arrow * dx, my - self._arrow * dy)
+        if dx > abs(dy):
+            # v0.1.609 -- pushing towards +x, the tail is on the left: the
+            # text ends there, or it is written over the arrows
+            wide = QFontMetricsF(_magnitude_font()).horizontalAdvance(label)
+            return (tail, QPointF(-6.0 - wide, 4.0), label)
         return (tail, QPointF(6, 16) if dy > 0 else QPointF(6, -6), label)
 
 

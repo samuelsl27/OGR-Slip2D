@@ -321,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.608"
+    VERSION = "0.1.609"
     #: Resolution of the printed figure (``_paint_page``).
     _PRINT_DPI = 300
 
@@ -4111,9 +4111,13 @@ class MainWindow(QMainWindow):
         if not image.save(path):
             self._info(tr("Could not write the image."))
             return
-        self.statusBar().showMessage(
-            tr("Image exported: %d × %d px to %s")
-            % (image.width(), image.height(), path), 10000)
+        said = tr("Image exported: %d × %d px to %s") % (
+            image.width(), image.height(), path)
+        if image.width() < width:
+            # v0.1.609 -- a model so tall that the width asked for is beyond
+            # what an image can be
+            said = tr("Narrower than asked for: the model is too tall. ") + said
+        self.statusBar().showMessage(said, 10000)
 
     def _page_setup(self) -> None:
         from PySide6.QtPrintSupport import QPageSetupDialog, QPrinter
@@ -4928,6 +4932,9 @@ class MainWindow(QMainWindow):
         self._refresh_notes_panel()
         if not results:
             self.last_search_result = None
+            # v0.1.609 -- and the panel too: it kept the previous run's
+            self.results_dock.show_result(None)
+            self._results_model_hash = None
             self.ogr_status.showMessage(tr("No methods produced results."), 6000)
             return
         # Pick the first enabled method's result for the main canvas
@@ -4964,7 +4971,7 @@ class MainWindow(QMainWindow):
                 results, first_result, self.last_factor_report)
             if others:
                 self.ogr_status.showMessage(
-                    tr("{0}: no valid surface.").format(method_name(first_id))
+                    tr("{0}: no critical surface.").format(method_name(first_id))
                     + " " + others, 10000)
             else:
                 self.ogr_status.showMessage(

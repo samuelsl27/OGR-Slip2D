@@ -3901,9 +3901,10 @@ class CanvasView(QGraphicsView):
         for focus in getattr(self.project, "focus_objects", None) or ():
             try:
                 drawable = focus.valid and all(
-                    math.isfinite(float(c)) for pt in focus.points
-                    for c in (*pt, focus.tolerance))
-            except (TypeError, ValueError):
+                    len(pt) == 2 and all(math.isfinite(float(c))
+                                         for c in (*pt, focus.tolerance))
+                    for pt in focus.points)
+            except (AttributeError, KeyError, TypeError, ValueError):
                 drawable = False
             if drawable:
                 item = FocusItem(focus, pick)

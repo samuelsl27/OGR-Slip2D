@@ -24,7 +24,7 @@ _SHARED: dict = {}
 
 
 def _computed():
-    if not _SHARED:
+    if "w" not in _SHARED:
         p = W._slope("d517")
         st = p.settings.statistics
         st.num_samples = 8
@@ -181,11 +181,58 @@ class TestInterpret:
             iw._toggle_critical_prob(True)
             said = iw.statusBar().currentMessage()
             assert said.startswith("Critical probabilistic surface"), said
+            notice = iw._statistics_overlay_label
+            assert not notice.isVisibleTo(iw)
+            # v0.1.609 -- the edit after ticking it, with no second click
             _edit(w, _weight(21.0))
+            assert notice.isVisibleTo(iw)
+            iw._toggle_critical_prob(False)
+            assert not notice.isVisibleTo(iw)
             iw._toggle_critical_prob(True)
-            said = iw.statusBar().currentMessage()
-            assert said.startswith("Statistics of an earlier model"), said
-            assert "25.00 %" in said, said
+            assert notice.isVisibleTo(iw)
         finally:
             _edit(w, _weight(19.0))
+        try:
+            assert not notice.isVisibleTo(iw)
+        finally:
+            self._close(w, iw)
+
+    def test_the_minima_of_the_statistics(self):
+        """v0.1.609 -- drawn, and in the list to pick one of them."""
+        from types import SimpleNamespace as NS
+        w = _computed()
+        iw = self._open(w)
+        circle = {"type": "circle", "id": "m", "centre_x": 35.0,
+                  "centre_y": 30.0, "radius": 16.0}
+        iw._stat_results = lambda: (
+            NS(ok=True, reported=NS(global_minima=[circle])), None)
+        iw._refresh_canvas_with_highlights = lambda *a, **k: None
+        try:
+            iw._toggle_gm_surfaces(True)
+            iw._pick_gm_surfaces()
+            dlg = iw._pick_minima_dialog
+            assert not _says(dlg)
+            _edit(w, _weight(21.0))
+            assert _says(dlg)
+            assert iw._statistics_overlay_label.isVisibleTo(iw)
+        finally:
+            _edit(w, _weight(19.0))
+            iw._pick_minima_dialog.close()
+            self._close(w, iw)
+
+    def test_another_projects_statistics_are_not_shown(self):
+        """v0.1.609 -- an Interpret left open over an Open."""
+        w = W._attached(W._slope("first"))
+        iw = self._open(w)
+        try:
+            w._prob_result = w._sens_result = object()
+            assert iw._stat_results()[0] is w._prob_result
+            w._attach_project(W._slope("second"))
+            w._prob_result = w._sens_result = object()
+            assert iw._stat_results() == (None, None)
+            iw.refresh_statistics_gates()
+            assert not iw._act_conv_plot.isEnabled()
+            assert not iw._act_sens_plot.isEnabled()
+        finally:
+            w._prob_result = w._sens_result = None
             self._close(w, iw)

@@ -51,6 +51,16 @@ def _fmt(value) -> str:
     return str(getattr(value, "value", value))
 
 
+class _Point(str):
+    """The text of a point, with its coordinates for the order of its column
+    (v0.1.609): as text, 100 came before 20."""
+
+    def __new__(cls, vertex):
+        new = super().__new__(cls, f"({vertex.x:.3f}, {vertex.y:.3f})")
+        new.at = (vertex.x, vertex.y)
+        return new
+
+
 class PropertiesTableDialog(QDialog):
     """Materials, supports or hydraulic properties as a grid."""
 
@@ -87,10 +97,13 @@ class PropertiesTableDialog(QDialog):
         numeric = [any(_is_number(row[c]) for row in rows)
                    and all(row[c] is None or _is_number(row[c])
                            for row in rows) for c in range(len(headers))]
+        points = [any(isinstance(row[c], _Point) for row in rows)
+                  for c in range(len(headers))]
         for r, row in enumerate(rows):
             for c, value in enumerate(row):
                 item = (NumberItem(_fmt(value), value) if numeric[c]
-                        else QTableWidgetItem(_fmt(value)))
+                        else NumberItem(value, getattr(value, "at", None))
+                        if points[c] else QTableWidgetItem(_fmt(value)))
                 if _is_number(value):
                     item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 self.table.setItem(r, c, item)
@@ -186,8 +199,8 @@ class PropertiesTableDialog(QDialog):
             tail = getattr(s, "tail", None)
             row = [i,
                    support_type_label(stype),
-                   f"({head.x:.3f}, {head.y:.3f})" if head else "—",
-                   f"({tail.x:.3f}, {tail.y:.3f})" if tail else "—"]
+                   _Point(head) if head else "—",
+                   _Point(tail) if tail else "—"]
             # v0.1.433 (D411) -- a choice by its label, as Define Support
             # offers it («Cortante», not «shear»)
             for p in params:

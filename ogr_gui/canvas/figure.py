@@ -21,6 +21,8 @@ from typing import Optional
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QImage, QPainter, QTransform
 
+from .graphics_items import FocusItem
+
 #: White border around the figure, in its own pixels.
 MARGIN_PX = 8.0
 
@@ -29,53 +31,139 @@ MARGIN_PX = 8.0
 SCREEN_DPI = 96.0
 
 
+#: The largest figure without a height of its own (v0.1.609): Qt paints no
+#: image of more than 32767 pixels a side, and 150 million pixels are 600 MB.
+#: A soil column of 1 x 100 m, 1920 pixels wide, asked for 132224 of height.
+MAX_SIDE = 32767
+MAX_PIXELS = 150_000_000
+
 #: A scale far beyond any drawing's, to tell the two kinds of item apart.
 _FAR = 1e6
 
 
-def _fixed_at(item) -> Optional[QPointF]:
-    """The model point an item of fixed size hangs from, or None when the
-    item is drawn in metres.
+def _fixed(item) -> Optional[tuple]:
+    """``(x, y, rectangle)`` of an item of fixed size: the model point it
+    hangs from and what it covers around it, in pixels with y downwards; or
+    None when the item is drawn in metres.
 
-    Asked of its device transformation, under a scale of a million: one that
-    ignores the view's (or hangs from one that does) does not grow with it,
-    and its own offset in pixels vanishes beside the position. NOT by
-    walking ``parentItem()``: with PySide6 6.12, asked of an item without a
-    parent, it hands the item to Python, and when the wrapper dies the item
-    leaves the scene -- the first version of this emptied the canvas it
-    exported."""
-    t = item.deviceTransform(QTransform.fromScale(_FAR, _FAR))
-    if abs(t.determinant()) > _FAR:
+    Asked of its device transformation under two scales, one a million times
+    the other: one that ignores the view's (or hangs from one that does) is
+    the same size under both. NOT by walking ``parentItem()``: with PySide6
+    6.12, asked of an item without a parent, it hands the item to Python,
+    and when the wrapper dies the item leaves the scene -- the first version
+    of this emptied the canvas it exported."""
+    near = item.deviceTransform(QTransform.fromScale(1.0, -1.0))
+    far = item.deviceTransform(QTransform.fromScale(_FAR, -_FAR))
+    if not abs(far.determinant()) < _FAR * abs(near.determinant()):
         return None
-    return QPointF(t.dx() / _FAR, t.dy() / _FAR)
+    x = (far.dx() - near.dx()) / (_FAR - 1.0)
+    y = -(far.dy() - near.dy()) / (_FAR - 1.0)
+    return x, y, near.mapRect(item.boundingRect()).translated(-x, y)
 
 
-def _model_rect(items) -> Optional[QRectF]:
-    """The rectangle of ``items`` in the model, the ones of fixed size
-    counted by their position alone; None when there is nothing."""
-    x0 = y0 = float("inf")
-    x1 = y1 = float("-inf")
-    for item in items:
-        at = _fixed_at(item)
-        r = item.sceneBoundingRect() if at is None else QRectF(at, at)
-        x0, x1 = min(x0, r.left()), max(x1, r.right())
-        y0, y1 = min(y0, r.top()), max(y1, r.bottom())
-    return None if x1 < x0 else QRectF(x0, y0, x1 - x0, y1 - y0)
+def _in_metres(item) -> QRectF:
+    """The rectangle of an item drawn in metres, by its geometry.
+
+    v0.1.609 -- Qt's own adds half the pen, and the pens here are cosmetic:
+    2 pixels read as 2 metres left the figure of a model of 1 m mostly
+    blank. The margin of the figure has room for them."""
+    pen = getattr(item, "pen", None)
+    if pen is not None and pen().isCosmetic():
+        if hasattr(item, "path"):
+            return item.sceneTransform().mapRect(
+                item.path().controlPointRect())
+        if hasattr(item, "line"):
+            line = item.line()
+            return item.sceneTransform().mapRect(
+                QRectF(line.p1(), line.p2()).normalized())
+        if hasattr(item, "polygon"):
+            return item.sceneTransform().mapRect(
+                item.polygon().boundingRect())
+        if hasattr(item, "rect"):
+            return item.sceneTransform().mapRect(item.rect())
+    return item.sceneBoundingRect()
 
 
-def _drawn_rect(items, model: QRectF, scale: float) -> QRectF:
-    """What ``items`` cover on the figure, in its pixels, at ``scale``
-    pixels per metre: the model and the fixed sizes that stick out of it."""
-    to_figure = QTransform.fromScale(scale, -scale)
-    rect = to_figure.mapRect(model)
-    for item in items:
-        if _fixed_at(item) is not None:
-            rect = rect.united(item.deviceTransform(to_figure).mapRect(
-                item.boundingRect()))
-        magnitude = getattr(item, "magnitude_rect", None)
-        if magnitude is not None:
-            rect = rect.united(magnitude(to_figure))
-    return rect
+class _Extent:
+    """What the figure has to hold: a rectangle in metres, and the marks of
+    fixed size, each a point in metres and a rectangle in pixels."""
+
+    def __init__(self, items) -> None:
+        self.marks: list = []
+        rects: list = []
+        for item in items:
+            # v0.1.609 -- a focus object is drawn, and cut at the edge: its
+            # line filters as if endless, and one typed from -1000 to 1000
+            # left a slope of 50 m 25 pixels wide. Zoom All leaves it out too
+            if isinstance(item, FocusItem):
+                continue
+            fixed = _fixed(item)
+            if fixed is None:
+                rects.append(_in_metres(item))
+            else:
+                self.marks.append(fixed)
+                rects.append(QRectF(fixed[0], fixed[1], 0.0, 0.0))
+            magnitude = getattr(item, "magnitude_rect", None)
+            if magnitude is not None:
+                # its point is a model one, and its size pixels
+                near = magnitude(QTransform.fromScale(1.0, -1.0))
+                far = magnitude(QTransform.fromScale(_FAR, -_FAR))
+                x = (far.x() - near.x()) / (_FAR - 1.0)
+                y = -(far.y() - near.y()) / (_FAR - 1.0)
+                self.marks.append((x, y, near.translated(-x, y)))
+        # by hand: QRectF.united drops a rectangle without area
+        self.empty = not rects
+        if rects:
+            self.x0 = min(r.left() for r in rects)
+            self.x1 = max(r.right() for r in rects)
+            self.y0 = min(r.top() for r in rects)
+            self.y1 = max(r.bottom() for r in rects)
+
+    def at(self, scale: float) -> QRectF:
+        """What is covered on the figure, in its pixels with y downwards, at
+        ``scale`` pixels per metre."""
+        x0, x1 = self.x0 * scale, self.x1 * scale
+        y0, y1 = -self.y1 * scale, -self.y0 * scale
+        for x, y, r in self.marks:
+            x0 = min(x0, x * scale + r.left())
+            x1 = max(x1, x * scale + r.right())
+            y0 = min(y0, -y * scale + r.top())
+            y1 = max(y1, -y * scale + r.bottom())
+        return QRectF(x0, y0, x1 - x0, y1 - y0)
+
+    def scale_for(self, room_w: float, room_h: Optional[float]) -> float:
+        """The largest scale at which everything fits the room, by halving:
+        what is covered never shrinks as the scale grows.
+
+        v0.1.609 -- it was four rounds of taking off what stuck out, which
+        settle at once for a text at the far end of the model and hardly for
+        one near the start: both sides of the figure came out cut. Never
+        less than a tenth of the room for the model, whatever its texts
+        ask: with more than that, the texts are cut."""
+        sides = [(room, size) for room, size in
+                 ((room_w, self.x1 - self.x0), (room_h, self.y1 - self.y0))
+                 if room is not None and size > 0.0]
+        if not sides:
+            return 1.0
+        high = min(room / size for room, size in sides)
+        low = 0.1 * high
+
+        def fits(scale: float) -> bool:
+            drawn = self.at(scale)
+            return drawn.width() <= room_w and (
+                room_h is None or drawn.height() <= room_h)
+
+        if fits(high):
+            return high
+        if not fits(low):
+            return low
+        for _ in range(50):
+            middle = 0.5 * (low + high)
+            if fits(middle):
+                low = middle
+            else:
+                high = middle
+        return low
 
 
 def figure_image(canvas, width: int, height: Optional[int] = None,
@@ -84,45 +172,39 @@ def figure_image(canvas, width: int, height: Optional[int] = None,
     when the canvas shows nothing.
 
     With ``height``, the figure fits inside ``width`` × ``height`` instead.
-    ``ratio`` is how many pixels of the image one of the figure takes: a
-    letter keeps its size on paper whatever the resolution."""
+    Without it, a model so tall that the image would pass ``MAX_SIDE`` or
+    ``MAX_PIXELS`` comes out narrower than ``width``. ``ratio`` is how many
+    pixels of the image one of the figure takes: a letter or a vertex keeps
+    its size on paper whatever the resolution. A line does not: its pen is
+    in pixels of the image, so 2 pixels at 300 dpi are 0.17 mm."""
     scene = canvas.scene()
     # v0.1.413 (D350) -- white paper: the annotations' stored colours, not
     # the ink the dark theme gives the default one on the screen. The block
     # draws them again, so the items are read inside it.
     with canvas.on_paper():
         items = [i for i in scene.items() if i.isVisible()]
-        model = _model_rect(items)
-        if model is None:
+        extent = _Extent(items)
+        if extent.empty:
             return None
-        room_w = max(width / ratio - 2.0 * MARGIN_PX, 1.0)
-        room_h = (None if height is None
-                  else max(height / ratio - 2.0 * MARGIN_PX, 1.0))
 
-        def fits(drawn: QRectF, scale: float) -> float:
-            """The scale at which the model and what sticks out of it, which
-            does not grow with the scale, fill the room."""
-            out = []
-            for room, size, total in ((room_w, model.width(), drawn.width()),
-                                      (room_h, model.height(),
-                                       drawn.height())):
-                if room is not None and size > 0.0:
-                    fixed = max(total - size * scale, 0.0)
-                    # never less than a tenth of the room for the model
-                    out.append(max(room - fixed, 0.1 * room) / size)
-            return min(out) if out else 1.0
+        def page(height):
+            """The scale, what is covered and the size of the page."""
+            scale = extent.scale_for(
+                max(width / ratio - 2.0 * MARGIN_PX, 1.0),
+                None if height is None
+                else max(height / ratio - 2.0 * MARGIN_PX, 1.0))
+            drawn = extent.at(scale)
+            page_w = drawn.width() + 2.0 * MARGIN_PX
+            page_h = drawn.height() + 2.0 * MARGIN_PX
+            if height is None:
+                return scale, drawn, width / ratio, page_h
+            return (scale, drawn, min(width / ratio, page_w),
+                    min(height / ratio, page_h))
 
-        scale = fits(QRectF(), 0.0)
-        # what sticks out depends on where it lands, which depends on the
-        # scale: a few rounds settle it to a fraction of a pixel
-        for _ in range(4):
-            scale = fits(_drawn_rect(items, model, scale), scale)
-        drawn = _drawn_rect(items, model, scale)
-        page_w = (width / ratio if height is None
-                  else min(width / ratio, drawn.width() + 2.0 * MARGIN_PX))
-        page_h = drawn.height() + 2.0 * MARGIN_PX
-        if height is not None:
-            page_h = min(page_h, height / ratio)
+        scale, drawn, page_w, page_h = page(height)
+        most = min(MAX_SIDE, MAX_PIXELS // max(width, 1))
+        if height is None and page_h * ratio > most:
+            scale, drawn, page_w, page_h = page(most)
 
         image = QImage(max(1, round(page_w * ratio)),
                        max(1, round(page_h * ratio)), QImage.Format_ARGB32)
@@ -130,11 +212,11 @@ def figure_image(canvas, width: int, height: Optional[int] = None,
         # White, not transparent: a transparent figure pasted into a report
         # shows whatever is behind it, which is rarely wanted.
         image.fill(Qt.GlobalColor.white)
-        # The page, in the pixels of ``_drawn_rect``, and back to the model
-        page = QRectF(drawn.center().x() - page_w / 2.0,
-                      drawn.center().y() - page_h / 2.0, page_w, page_h)
+        # The page, in the pixels of ``_Extent.at``, and back to the model
+        sheet = QRectF(drawn.center().x() - page_w / 2.0,
+                       drawn.center().y() - page_h / 2.0, page_w, page_h)
         back, _ok = QTransform.fromScale(scale, -scale).inverted()
-        source = back.mapRect(page)
+        source = back.mapRect(sheet)
         painter = QPainter(image)
         try:
             painter.setRenderHint(QPainter.Antialiasing, True)

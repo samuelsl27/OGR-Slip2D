@@ -127,7 +127,40 @@ class TestThePropertiesTable:
         assert _column(dlg.table, 3) == ["19", "21", "—", "—"]
 
 
+class TestTheSupportsTable:
+
+    def test_the_points_sort_by_their_coordinates(self):
+        """v0.1.609 -- as text, x = 100 came before 20 and before 5."""
+        from types import SimpleNamespace
+        from ogr_gui.dialogs.properties_table_dialog import (
+            PropertiesTableDialog)
+        QApplication.instance() or QApplication([])
+
+        def end(x):
+            return SimpleNamespace(x=x, y=20.0)
+        supports = [SimpleNamespace(head=end(x), tail=end(x + 1.0),
+                                    support_type=SimpleNamespace(TYPE_ID="x"))
+                    for x in (100.0, 5.0, 20.0)] + [SimpleNamespace(
+                        head=None, tail=None,
+                        support_type=SimpleNamespace(TYPE_ID="x"))]
+        dlg = PropertiesTableDialog(SimpleNamespace(supports=supports),
+                                    "supports")
+        dlg.table.sortItems(2, _UP)
+        assert _column(dlg.table, 2) == [
+            "(5.000, 20.000)", "(20.000, 20.000)", "(100.000, 20.000)", "—"]
+
+
 class TestTheCell:
+
+    def test_a_number_of_numpy(self):
+        import numpy as np
+        from ogr_gui.widgets.number_item import NumberItem
+        QApplication.instance() or QApplication([])
+        table = QTableWidget(3, 1)
+        for r, v in enumerate((100.0, 2.5, 12.0)):
+            table.setItem(r, 0, NumberItem(str(v), np.float64(v)))
+        table.sortItems(0, _UP)
+        assert _column(table, 0) == ["2.5", "12.0", "100.0"]
 
     def test_what_is_not_a_number_goes_last(self):
         from ogr_gui.widgets.number_item import NumberItem

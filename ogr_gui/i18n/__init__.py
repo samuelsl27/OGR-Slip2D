@@ -8501,10 +8501,12 @@ _DICTS: dict[str, dict[str, str]] = {
             "Ningún método dio resultados.",
         "Statistics of an earlier model: compute them again.":
             "Estadística de un modelo anterior: vuelve a calcularla.",
+        "Narrower than asked for: the model is too tall. ":
+            "Más estrecha de lo pedido: el modelo es demasiado alto. ",
         "With a result ({0}): {1}; open Interpret.":
             "Con resultado ({0}): {1}; abre Interpretar.",
-        "{0}: no valid surface.":
-            "{0}: ninguna superficie válida.",
+        "{0}: no critical surface.":
+            "{0}: sin superficie crítica.",
         "No valid failure surface found.":
             "No se encontró ninguna superficie de rotura válida.",
         "Run Compute first (Ctrl+T).":

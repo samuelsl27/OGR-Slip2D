@@ -2066,9 +2066,40 @@ class InterpretWindow(QMainWindow):
         for act in (self._act_show_gm, self._act_crit_prob):
             if not act.isEnabled() and act.isChecked():
                 act.setChecked(False)
+        self._compare_statistics_overlay()
+
+    def _compare_statistics_overlay(self, model_now=None) -> None:
+        """While the critical probabilistic surface, or the minima of the
+        statistics, are drawn: whether they are of an earlier model, said
+        beside the status bar (v0.1.609). In its message alone it lasted
+        seconds, and an edit made after ticking the entry said nothing."""
+        label = getattr(self, "_statistics_overlay_label", None)
+        run = getattr(self.parent(), "_statistics_model_hash", None)
+        if not (getattr(self, "_show_crit_prob", False)
+                or (getattr(self, "_show_minima", False)
+                    and not getattr(self.search_result, "minima", None)
+                    and self.reported_minima())):
+            run = None
+        if label is None:
+            if run is None:
+                return
+            from .widgets.stale_label import StaleStatisticsLabel
+            label = self._statistics_overlay_label = StaleStatisticsLabel()
+            label.setWordWrap(False)
+            self.statusBar().addPermanentWidget(label)
+            label.setVisible(False)
+        label.fingerprint = run
+        if run is not None and model_now is None:
+            model_now = _fingerprint_of(self.project)
+        label.compare(model_now)
 
     def _stat_results(self):
         parent = self.parent()
+        # v0.1.609 -- the statistics of ANOTHER project are not of this one:
+        # an Interpret left open over a New or an Open showed the new
+        # project's over its own surfaces (as ``latest_run_of``)
+        if getattr(parent, "project", self.project) is not self.project:
+            return None, None
         return (getattr(parent, "_prob_result", None),
                 getattr(parent, "_sens_result", None))
 
@@ -2120,9 +2151,12 @@ class InterpretWindow(QMainWindow):
 
     def _compare_statistics_charts(self, model_now=None) -> None:
         import shiboken6
-        labels = [chart.stale_label
-                  for chart in getattr(self, "_chart_windows", None) or []
-                  if shiboken6.isValid(chart) and not chart.isHidden()
+        self._compare_statistics_overlay(model_now)
+        charts = (list(getattr(self, "_chart_windows", None) or [])
+                  + [getattr(self, "_pick_minima_dialog", None)])
+        labels = [chart.stale_label for chart in charts
+                  if chart is not None and shiboken6.isValid(chart)
+                  and not chart.isHidden()
                   and getattr(chart, "stale_label", None) is not None]
         if not labels:
             return
@@ -3425,12 +3459,9 @@ class InterpretWindow(QMainWindow):
         self._show_minima = bool(on)
         n = len(self.reported_minima()) if on else 0
         self._refresh_canvas_with_highlights()
-        said = tr("%d distinct minimum surface(s)") % n if on else ""
-        # a search's own minima are of the run shown here, not of the
-        # statistics (``reported_minima``)
-        if n and not getattr(self.search_result, "minima", None):
-            said = self._statistics_said(said)
-        self.statusBar().showMessage(said, 8000)
+        self.statusBar().showMessage(
+            tr("%d distinct minimum surface(s)") % n if on else "", 8000)
+        self._compare_statistics_overlay()
 
     def _pick_gm_surfaces(self) -> None:
         """Pick one reported minimum and select it on the canvas.
@@ -3478,6 +3509,10 @@ class InterpretWindow(QMainWindow):
         # the moment this method returns.
         dlg.setModal(False)
         self._pick_minima_dialog = dlg
+        # a search's own minima are of the run shown here, not of the
+        # statistics (``reported_minima``)
+        if not getattr(self.search_result, "minima", None):
+            self._statistics_chart(dlg)
         dlg.show()
 
     def _critical_probabilistic(self):
@@ -3548,11 +3583,12 @@ class InterpretWindow(QMainWindow):
                     if getattr(cp, "user_defined", False) else
                     tr("Critical probabilistic surface: PF = %.2f %%, "
                        "reliability index = %.3f"))
-            self.statusBar().showMessage(self._statistics_said(
+            self.statusBar().showMessage(
                 text % (cp.probability_of_failure * 100.0,
-                        cp.reliability_index)), 12000)
+                        cp.reliability_index), 12000)
         else:
             self.statusBar().clearMessage()
+        self._compare_statistics_overlay()
 
     def _legend_options(self) -> None:
         """Number format and precision of the colour scale."""
