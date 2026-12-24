@@ -271,6 +271,27 @@ class VertexHandleItem(QGraphicsEllipseItem):
 
 
 # ======================================================================
+def _paint_magnitude(painter: QPainter, at: QPointF, offset: QPointF,
+                     text: str) -> None:
+    """The magnitude of a load, at the model point ``at`` and ``offset``
+    pixels from it, in a size the zoom does not change.
+
+    v0.1.602 (D518) -- the point is mapped to the screen BEFORE the
+    painter's transformation is reset. Both loads mapped it after, through
+    the identity, so a load at (12, 25) metres wrote its magnitude 12 and 25
+    pixels from the corner of the view and it stayed there on a pan."""
+    screen_pt = painter.worldTransform().map(at)
+    painter.save()
+    painter.resetTransform()
+    font = QFont()
+    font.setPointSize(9)
+    painter.setFont(font)
+    painter.setPen(QColor("#d35400"))
+    painter.drawText(screen_pt + offset, text)
+    painter.restore()
+
+
+# ======================================================================
 class DistributedLoadItem(DomainItem):
     """Distributed pressure load drawn as a row of arrows with the
     magnitude annotated midway along the segment."""
@@ -282,6 +303,8 @@ class DistributedLoadItem(DomainItem):
     ) -> None:
         super().__init__(parent)
         self.load = load
+        #: Length of the arrows, in model units (``refresh``).
+        self._arrow = 0.0
         self.setToolTip(distributed_load_tooltip(load))
         self.setZValue(8.0)
         pen = QPen(QColor("#d35400"), 1.8)
@@ -309,7 +332,7 @@ class DistributedLoadItem(DomainItem):
             return
 
         dx, dy = self.load.direction_vector()
-        L = max(0.08 * seg_len, 0.5)
+        L = self._arrow = max(0.08 * seg_len, 0.5)
         n_arrows = max(3, int(seg_len / max(0.15 * seg_len, 0.8)))
         for i in range(n_arrows + 1):
             t = i / n_arrows
@@ -346,16 +369,11 @@ class DistributedLoadItem(DomainItem):
         if self.load.magnitude_2 is not None and self.load.magnitude_2 != self.load.magnitude_1:
             label = f"{self.load.magnitude_1:.1f} → {self.load.magnitude_2:.1f} kN/m²"
 
-        painter.save()
-        painter.resetTransform()
-        # Convert scene point to viewport via painter world transform
-        view_pt = painter.worldTransform().map(QPointF(mx, my))
-        font = QFont()
-        font.setPointSize(9)
-        painter.setFont(font)
-        painter.setPen(QColor("#d35400"))
-        painter.drawText(view_pt + QPointF(6, -6), label)
-        painter.restore()
+        # v0.1.602 (D518) -- off the tails of the arrows, not over them
+        dx, dy = self.load.direction_vector()
+        tail = QPointF(mx - self._arrow * dx, my - self._arrow * dy)
+        _paint_magnitude(painter, tail,
+                         QPointF(6, 16) if dy > 0 else QPointF(6, -6), label)
 
 
 # ======================================================================
@@ -400,17 +418,9 @@ class LineLoadItem(DomainItem):
 
     def paint(self, painter: QPainter, option, widget=None) -> None:  # noqa: N802
         super().paint(painter, option, widget)
-        painter.save()
-        painter.resetTransform()
-        view_pt = painter.worldTransform().map(
-            QPointF(self.load.point.x, self.load.point.y)
-        )
-        font = QFont()
-        font.setPointSize(9)
-        painter.setFont(font)
-        painter.setPen(QColor("#d35400"))
-        painter.drawText(view_pt + QPointF(8, -2), f"{self.load.magnitude:.1f} kN/m")
-        painter.restore()
+        _paint_magnitude(
+            painter, QPointF(self.load.point.x, self.load.point.y),
+            QPointF(8, -2), f"{self.load.magnitude:.1f} kN/m")
 
 
 # ======================================================================
