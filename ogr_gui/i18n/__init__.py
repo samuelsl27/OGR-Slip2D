@@ -110,7 +110,7 @@ _DICTS: dict[str, dict[str, str]] = {
         'Support Force Analysis...': 'Análisis de la fuerza de soporte...',
         'Surfaces Crossing Point...': 'Superficies que pasan por un punto...',
         'Text during Query': 'Texto durante la consulta',
-        'The line of thrust is only defined for methods that resolve the interslice forces (Spencer, GLE/Morgenstern-Price, Lowe-Karafiath, Corps of Engineers).': 'La línea de empujes solo está definida para los métodos que resuelven las fuerzas entre dovelas (Spencer, GLE/Morgenstern-Price, Lowe-Karafiath, Corps of Engineers).',
+        'The line of thrust is only defined for methods that resolve the interslice forces (Spencer, GLE/Morgenstern-Price, Lowe-Karafiath, Corps of Engineers, generalized Janbu).': 'La línea de empujes solo está definida para los métodos que resuelven las fuerzas entre dovelas (Spencer, GLE/Morgenstern-Price, Lowe-Karafiath, Corps of Engineers, Janbu generalizado).',
         'The lowest factor of safety at each slip-centre grid point.': 'El menor factor de seguridad en cada punto de la rejilla de centros.',
         'The queried surface has no slice data.': 'La superficie consultada no tiene datos de dovelas.',
         'While picking a query, show the error code of centres where no valid surface could be computed.': 'Al seleccionar una consulta, mostrar el código de error de los centros donde no se ha podido calcular ninguna superficie válida.',

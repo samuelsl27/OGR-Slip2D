@@ -1599,10 +1599,7 @@ class InterpretWindow(QMainWindow):
         act = getattr(self, "_act_thrust", None)
         if act is not None:
             available = mid in self._THRUST_METHODS
-            reason = tr(
-                "The line of thrust is only defined for methods that "
-                "resolve the interslice forces (Spencer, GLE/"
-                "Morgenstern-Price, Lowe-Karafiath, Corps of Engineers).")
+            reason = self._why_no_thrust_line(mid)
             gate(act, available, reason)
             act.setToolTip("" if available else reason)
             if not available and act.isChecked():
@@ -3773,11 +3770,8 @@ class InterpretWindow(QMainWindow):
             return
         if _SliceDataDock._is_sarma(target):
             # v0.1.467 (D357) -- said with its reason
-            self.statusBar().showMessage(tr(
-                "The line of thrust is not computed for Sarma's method: it "
-                "balances the forces of each wedge, not their moments, so "
-                "where the forces act on a face is not part of its "
-                "solution."), 6000)
+            self.statusBar().showMessage(
+                self._why_no_thrust_line("sarma"), 6000)
             return
 
         from ogr_slip2d.postprocess import compute_interslice_state
@@ -3830,6 +3824,28 @@ class InterpretWindow(QMainWindow):
                 "Dotted outside the mass ({0} of {1} faces): {2}").format(faces, len(slist) - 1,
                               self._why_thrust_outside(target.method_id))
         self.statusBar().showMessage(msg, 10000 if faces else 4000)
+
+    @staticmethod
+    def _why_no_thrust_line(mid) -> str:
+        """Why method ``mid`` has no line of thrust, wherever it is said:
+        on the grey entry and on the status bar.
+
+        v0.1.606 (D509) -- the entry gave every method the reason of those
+        that assume the interslice forces away. Sarma's method solves them,
+        and the panel of the wedge shows them; what it does not give is
+        where they act. Its own reason, of v0.1.467, was only said by the
+        overlay, which the grey entry does not let anyone turn on."""
+        if mid == "sarma":
+            return tr(
+                "The line of thrust is not computed for Sarma's method: it "
+                "balances the forces of each wedge, not their moments, so "
+                "where the forces act on a face is not part of its "
+                "solution.")
+        return tr(
+            "The line of thrust is only defined for methods that "
+            "resolve the interslice forces (Spencer, GLE/"
+            "Morgenstern-Price, Lowe-Karafiath, Corps of Engineers, "
+            "generalized Janbu).")
 
     @staticmethod
     def _why_thrust_outside(mid) -> str:
