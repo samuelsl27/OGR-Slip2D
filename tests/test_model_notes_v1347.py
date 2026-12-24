@@ -695,10 +695,55 @@ _V0214 = [
   "region of its own. Move them apart, or end them on the same point."),
 ]
 
+#: OGR Core 0.2.35 (D520): the ends the region builder extends, with the
+#: sentences ``contacts_extended`` writes on real models (a contact that
+#: stops short in a box and beside a valley, with and without another one
+#: in its way). Like ``_V0214``, only when the core under test has them.
+_V0235 = [
+ ('rule.contacts_extended',
+  {'boundary': _label('Material Boundary', 1, 'Techo'),
+   'x': 20.0, 'y': 8.0, 'reach_x': 50.0, 'reach_y': 8.0},
+  "An end of 'Techo' (Material Boundary #1) is at (20.000, 8.000), inside "
+  "the model and on no other boundary: the regions are built with it "
+  "extended in a straight line to the external boundary, at "
+  "(50.000, 8.000). "
+  "End it on another boundary, or draw it as far as it should go."),
+ ('rule.contacts_extended_crossing',
+  {'boundary': _label('Material Boundary', 1, 'Techo'),
+   'x': 20.0, 'y': 8.0, 'reach_x': 50.0, 'reach_y': 8.0,
+   'crosses': [_label('Material Boundary', 2)]},
+  "An end of 'Techo' (Material Boundary #1) is at (20.000, 8.000), inside "
+  "the model and on no other boundary: the regions are built with it "
+  "extended in a straight line to the external boundary, at "
+  "(50.000, 8.000), across Material Boundary #2. "
+  "End it on another boundary, or draw it as far as it should go."),
+ ('rule.contacts_extended_reentering',
+  {'boundary': _label('Material Boundary', 1),
+   'x': 10.0, 'y': 12.0, 'reach_x': 17.666666666666668, 'reach_y': 12.0},
+  "An end of Material Boundary #1 is at (10.000, 12.000), inside "
+  "the model and on no other boundary: the regions are built with it "
+  "extended in a straight line to the external boundary, at "
+  "(17.667, 12.000), and beyond it, where the line enters "
+  "the model again. "
+  "End it on another boundary, or draw it as far as it should go."),
+ ('rule.contacts_extended_both',
+  {'boundary': _label('Material Boundary', 1),
+   'x': 10.0, 'y': 12.0, 'reach_x': 17.666666666666668, 'reach_y': 12.0,
+   'crosses': [_label('Material Boundary', 2),
+               _label('Material Boundary', 3)]},
+  "An end of Material Boundary #1 is at (10.000, 12.000), inside "
+  "the model and on no other boundary: the regions are built with it "
+  "extended in a straight line to the external boundary, at "
+  "(17.667, 12.000), and beyond it, where the line enters "
+  "the model again, across Material "
+  "Boundary #2, Material Boundary #3. "
+  "End it on another boundary, or draw it as far as it should go."),
+]
+
 
 def _samples():
     from ogr_core.project.messages import RULES
-    return _V1346 + [s for s in _V0214 if s[0] in RULES]
+    return _V1346 + [s for s in _V0214 + _V0235 if s[0] in RULES]
 
 
 def _wordless(t):

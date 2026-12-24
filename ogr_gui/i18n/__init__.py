@@ -1157,6 +1157,17 @@ _DICTS: dict[str, dict[str, str]] = {
         'fewer than two samples': 'menos de dos muestras',
         'non-increasing time column': 'la columna de tiempo no es creciente',
         'time step is not constant': 'el paso de tiempo no es constante',
+        # OGR Core 0.2.35 (D515) -- a record of irregular step is resampled.
+        # The entry above goes when that core is the pinned one
+        'The time step is not constant: resampled every {step:g} s by linear '
+        'interpolation ({read} samples read, {made} made, {duration:g} s).':
+            'El paso de tiempo no es constante: el registro se ha remuestreado '
+            'cada {step:g} s por interpolación lineal ({read} muestras leídas, '
+            '{made} generadas, {duration:g} s).',
+        'no reasonable common time step: every {step:g} s it would take '
+        '{made} samples, and the limit is {limit}':
+            'no hay un paso de tiempo común razonable: cada {step:g} s harían '
+            'falta {made} muestras, y el límite es {limit}',
         'single-column file needs a time interval':
             'un archivo de una sola columna necesita un intervalo de tiempo',
         # the undo step names built from values (ogr_core/project/step_names.py)
@@ -4890,6 +4901,14 @@ _DICTS: dict[str, dict[str, str]] = {
         "region will not close.":
             "Un extremo de un contorno de material no llega a ningún otro "
             "contorno, así que la región no se cerrará.",
+        # OGR Core 0.2.35 (D520) -- the region does close: the end is
+        # extended. The entry above goes when that core is the pinned one
+        "A material boundary end does not reach any other boundary: if it "
+        "is inside the model, it will be extended in a straight line to the "
+        "external boundary.":
+            "Un extremo de un contorno de material no llega a ningún otro "
+            "contorno: si está dentro del modelo, se prolongará en línea recta "
+            "hasta el contorno exterior.",
         "Regions could not be built: {error}":
             "No se pudieron construir las regiones: {error}",
         "The region areas ({regions:.2f}) do not add up to the external "
@@ -5814,6 +5833,50 @@ _DICTS: dict[str, dict[str, str]] = {
             'soldadura, y se han unido en ({x:.3f}, {y:.3f}): lo que hubiera '
             'entre esos dos extremos no es una región propia. Sepáralos, o '
             'haz que terminen en el mismo punto.',
+        # OGR Core 0.2.35 (D520) — the ends the region builder extends
+        "An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and "
+        "on no other boundary: the regions are built with it extended in a "
+        "straight line to the external boundary, at ({reach_x:.3f}, "
+        "{reach_y:.3f}). End it on another boundary, or draw it as "
+        "far as it should go.":
+            "Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del "
+            "modelo y sin tocar ningún otro contorno: las regiones se forman "
+            "prolongándolo en línea recta hasta el contorno exterior, en "
+            "({reach_x:.3f}, {reach_y:.3f}). Haz que termine en otro "
+            "contorno, o dibújalo hasta donde deba llegar.",
+        "An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and "
+        "on no other boundary: the regions are built with it extended in a "
+        "straight line to the external boundary, at ({reach_x:.3f}, "
+        "{reach_y:.3f}), across {crosses}. End it on another boundary, or "
+        "draw it as far as it should go.":
+            "Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del "
+            "modelo y sin tocar ningún otro contorno: las regiones se forman "
+            "prolongándolo en línea recta hasta el contorno exterior, en "
+            "({reach_x:.3f}, {reach_y:.3f}), a través de {crosses}. Haz que "
+            "termine en otro contorno, o dibújalo hasta donde deba llegar.",
+        "An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and "
+        "on no other boundary: the regions are built with it extended in a "
+        "straight line to the external boundary, at ({reach_x:.3f}, "
+        "{reach_y:.3f}), and beyond it, where the line enters the model "
+        "again. End it on another boundary, or draw it as far as it should go.":
+            "Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del "
+            "modelo y sin tocar ningún otro contorno: las regiones se forman "
+            "prolongándolo en línea recta hasta el contorno exterior, en "
+            "({reach_x:.3f}, {reach_y:.3f}), y más allá, donde la "
+            "línea vuelve a entrar en el modelo. Haz que termine en otro "
+            "contorno, o dibújalo hasta donde deba llegar.",
+        "An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and "
+        "on no other boundary: the regions are built with it extended in a "
+        "straight line to the external boundary, at ({reach_x:.3f}, "
+        "{reach_y:.3f}), and beyond it, where the line enters the model "
+        "again, across {crosses}. End it on another boundary, or draw it "
+        "as far as it should go.":
+            "Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del "
+            "modelo y sin tocar ningún otro contorno: las regiones se forman "
+            "prolongándolo en línea recta hasta el contorno exterior, en "
+            "({reach_x:.3f}, {reach_y:.3f}), y más allá, donde la "
+            "línea vuelve a entrar en el modelo, a través de {crosses}. Haz "
+            "que termine en otro contorno, o dibújalo hasta donde deba llegar.",
         # v0.1.348 (D335) — the notes about one method's surface
         'The critical surface daylights at {steepest:.1f} deg from the '
         'horizontal, which is too steep for a fixed number of slices to '

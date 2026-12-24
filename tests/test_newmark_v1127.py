@@ -391,11 +391,23 @@ class TestTheRecordItself:
         # And the unit conversion is the standard gravity, not 9.81.
         assert a[0] == pytest.approx(10.0 / STANDARD_GRAVITY_CM_S2)
 
-    def test_an_uneven_time_column_is_reported_not_resampled(self):
-        accel, _dt, note = parse_record_text(
+    def test_an_uneven_time_column_is_reported(self):
+        """The integrator assumes a constant step (Wilson and Keefer 1983).
+        Up to OGR Core 0.2.34 the first interval was used for all, and the
+        50 ms of this file lasted 20; from 0.2.35 on (D515, the owner's
+        decision) the record is resampled at the step common to its times,
+        and the values between two samples lie on their straight line."""
+        from ogr_core.loads.messages import SEISMIC_NOTES
+        accel, dt, note = parse_record_text(
             "0 1\n0.01 2\n0.05 3\n", AccelerationUnit.G)
-        assert accel == [1.0, 2.0, 3.0]
         assert "not constant" in note
+        assert dt == pytest.approx(0.01)
+        if "seismic.no_common_step" not in SEISMIC_NOTES:    # the pinned one
+            assert accel == [1.0, 2.0, 3.0]
+            return
+        assert len(accel) == 6
+        for got, want in zip(accel, (1.0, 2.0, 2.25, 2.5, 2.75, 3.0)):
+            assert got == pytest.approx(want)
 
     def test_a_single_column_without_an_interval_is_refused(self):
         accel, _dt, note = parse_record_text("1\n2\n3\n",

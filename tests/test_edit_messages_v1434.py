@@ -28,6 +28,12 @@ Invariants protected here:
   coded write no sentence without its code. Each census checks itself on
   sources of its own, and each rule removed makes its check fail.
 
+v0.1.610 -- OGR Core 0.2.35 resamples a record of irregular step (D515) and
+says so, so one of 0.1.433's sentences changed there on purpose and a new one
+came. ``_V0235`` holds the two, from that core's reader, and ``_samples()``
+takes them only when the core under test has them: the file holds against
+the pinned core and against the next one.
+
 One main window with the demo for the whole file; no search, no modal
 dialog.
 
@@ -233,6 +239,35 @@ def _raised(fn):
     raise AssertionError("nothing was raised")
 
 
+#: OGR Core 0.2.35 (D515): the notes of ``parse_record_text`` on the two
+#: files of ``test_the_notes_and_the_seismic_reader``. The first takes the
+#: place of 0.1.433's «time step is not constant».
+_V0235 = [
+    ("seismic.step_not_constant",
+     {"step": 0.1, "read": 3, "made": 4, "duration": 0.3},
+     "The time step is not constant: resampled every 0.1 s by linear "
+     "interpolation (3 samples read, 4 made, 0.3 s)."),
+    ("seismic.no_common_step",
+     {"step": 1e-05, "made": 4000001, "limit": 200000},
+     "no reasonable common time step: every 1e-05 s it would take 4000001 "
+     "samples, and the limit is 200000"),
+]
+
+
+def _core_resamples():
+    """Whether the core under test is 0.2.35 or later (D515)."""
+    from ogr_core.loads.messages import SEISMIC_NOTES
+    return "seismic.no_common_step" in SEISMIC_NOTES
+
+
+def _samples():
+    """0.1.433's rows, with the ones of the core under test."""
+    if not _core_resamples():
+        return _V1433
+    new = {c for c, _a, _t in _V0235}
+    return [r for r in _V1433 if r[0] not in new] + _V0235
+
+
 def _demo():
     from ogr_core.project.demo import build_demo_project
     return build_demo_project()
@@ -252,10 +287,10 @@ class TestTheEnglishIs0433s:
         from ogr_core.messages import english
         from ogr_core.project.step_names import STEP_NAMES
         cat = {**GEOMETRY_MESSAGES, **SEISMIC_NOTES, **STEP_NAMES}
-        for code, args, text in _V1433:
+        for code, args, text in _samples():
             assert english(cat, code, args) == text, code
         # every code of the three catalogues has its sample
-        assert {c for c, _a, _t in _V1433} == set(cat)
+        assert {c for c, _a, _t in _samples()} == set(cat)
 
     def test_the_core_raises_it(self):
         from ogr_core.geometry import Polyline, Vertex
@@ -350,17 +385,20 @@ class TestTheEnglishIs0433s:
                                  name="Pile")]
         notes = change_slope_angle(p, (35, 15), (25, 25),
                                    target_deg=30.0)["notes"]
-        old = {c: t for c, _a, t in _V1433}
+        old = {c: t for c, _a, t in _samples()}
         assert notes == [old["geometry.supports_not_moved"],
                          old["geometry.loads_not_moved"]]
         assert [n.code for n in notes] == ["geometry.supports_not_moved",
                                            "geometry.loads_not_moved"]
         unit = list(AccelerationUnit)[0]
-        for text, code in (("a b\n", "seismic.no_numeric_data"),
-                           ("0 1\n", "seismic.too_few_samples"),
-                           ("0 1\n0 2\n", "seismic.time_not_increasing"),
-                           ("0 1\n0.1 2\n0.3 3\n", "seismic.step_not_constant"),
-                           ("1\n2\n3\n", "seismic.needs_interval")):
+        files = [("a b\n", "seismic.no_numeric_data"),
+                 ("0 1\n", "seismic.too_few_samples"),
+                 ("0 1\n0 2\n", "seismic.time_not_increasing"),
+                 ("0 1\n0.1 2\n0.3 3\n", "seismic.step_not_constant"),
+                 ("1\n2\n3\n", "seismic.needs_interval")]
+        if _core_resamples():
+            files.append(("0 1\n0.00001 2\n40 3\n", "seismic.no_common_step"))
+        for text, code in files:
             note = parse_record_text(text, unit)[2]
             assert note == old[code] and note.code == code, code
         fine = parse_record_text("0 1\n0.1 2\n0.2 3\n", unit)[2]
@@ -466,7 +504,7 @@ class TestEveryCodeSaysItselfInSpanish:
         from ogr_gui.core_messages import _catalogue, note_text
         cat = _catalogue()
         with _language("es"):
-            for code, args, text in _V1433:
+            for code, args, text in _samples():
                 said = note_text(coded(cat, code, **args))
                 assert said != text and "{" not in said, (code, said)
             # the F1 samples are the args their templates take
@@ -1051,7 +1089,8 @@ class TestTheWindowSaysItInSpanish:
                 @staticmethod
                 def getOpenFileName(*a, **k):
                     return path, ""
-            for text in ("a b\nc d\n", "0 1\n0.1 2\n0.3 3\n"):
+            for text in ("a b\nc d\n", "0 1\n0.1 2\n0.3 3\n",
+                         "0 1\n0.00001 2\n40 3\n"):
                 with open(path, "w", encoding="utf-8") as fh:
                     fh.write(text)
                 with _language("es"), _swapped(SD, "QFileDialog", _Files):
@@ -1061,8 +1100,19 @@ class TestTheWindowSaysItInSpanish:
                     said.append((d.lbl_note.text(), len(d.records)))
         before = len(getattr(w.project, "seismic_records", []))
         assert said[0][0] == "No se importó nada: no hay datos numéricos", said
-        assert said[1] == ("el paso de tiempo no es constante", before + 1), \
-            said
+        if not _core_resamples():
+            irregular = "el paso de tiempo no es constante"
+            assert said[1:] == [(irregular, before + 1)] * 2, said
+            return
+        # OGR Core 0.2.35 (D515): one is resampled, the other refused
+        assert said[1] == (
+            "El paso de tiempo no es constante: el registro se ha "
+            "remuestreado cada 0.1 s por interpolación lineal (3 muestras "
+            "leídas, 4 generadas, 0.3 s).", before + 1), said
+        assert said[2] == (
+            "No se importó nada: no hay un paso de tiempo común razonable: "
+            "cada 1e-05 s harían falta 4000001 muestras, y el límite es "
+            "200000", before), said
 
 
 # ======================================================================
