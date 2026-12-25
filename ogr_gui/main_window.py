@@ -321,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.619"
+    VERSION = "0.1.620"
     #: Resolution of the printed figure (``_paint_page``).
     _PRINT_DPI = 300
 
