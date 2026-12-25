@@ -14,8 +14,10 @@ Author: Samuel Sáez López (UPCT)
 """
 from __future__ import annotations
 
+from html import escape
+
 from PySide6.QtCore import QEvent, QObject
-from PySide6.QtWidgets import QMenu
+from PySide6.QtWidgets import QMenu, QToolTip
 
 
 class DisabledReasonFilter(QObject):
@@ -27,6 +29,13 @@ class DisabledReasonFilter(QObject):
     a disabled one (``SH_Menu_AllowActiveAndDisabled`` is 0): the reason a
     groundwater entry is disabled would never be seen. Enabled entries are
     left to Qt.
+
+    v0.1.613 (D519) — and whole, in a tooltip beside the entry, once the
+    pointer rests on it: the bar cuts a long reason with «…» on a narrow
+    window, and its own tooltip goes away with the message as soon as the
+    pointer leaves the menu for it. Not ``QMenu.setToolTipsVisible``, which
+    would bring out the tooltips of the ENABLED entries too, and would need
+    the reason written a second time as each action's tooltip.
 
     v0.1.328 — it reaches its window as its Qt parent and keeps no Python
     reference to it: the window keeps the filter, and a cycle between the
@@ -43,6 +52,15 @@ class DisabledReasonFilter(QObject):
                 window = self.parent()
                 if window is not None:
                     window.statusBar().showMessage(act.statusTip(), 5000)
+        elif event.type() == QEvent.Type.ToolTip and isinstance(obj, QMenu):
+            act = obj.actionAt(event.pos())
+            if act is not None and not act.isEnabled() and act.statusTip():
+                # as rich text: Qt breaks the lines of no other tooltip, and
+                # a reason in one line does not fit a narrow screen either
+                QToolTip.showText(event.globalPos(),
+                                  "<qt>%s</qt>" % escape(act.statusTip()),
+                                  obj, obj.actionGeometry(act))
+                return True
         return False
 
 
