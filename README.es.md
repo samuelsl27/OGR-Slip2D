@@ -60,7 +60,7 @@ necesidad de Python.
 |---|---|---|
 | Windows 10/11 (x64) | `OGR-Slip2D-0.1.549-windows-x64-setup.exe` | Asistente en español o inglés (el idioma de Windows). «Solo para mí» no pide permisos de administrador. |
 | Windows, despliegue | `OGR-Slip2D-0.1.549-windows-x64.msi` | `msiexec /i … /qn` para todos los usuarios; con `MSIINSTALLPERUSER=1`, para el actual. Usa el `.exe` o el `.msi`, no los dos. |
-| macOS 12+ (Apple Silicon) | `OGR-Slip2D-0.1.549-macos-arm64.pkg` | El Instalador de macOS; la aplicación queda en Aplicaciones. |
+| macOS 14.4+ (Apple Silicon) | `OGR-Slip2D-0.1.549-macos-arm64.pkg` | El Instalador de macOS; la aplicación queda en Aplicaciones. |
 | Debian, Ubuntu (x86_64) | `ogr-slip2d_0.1.549_amd64.deb` | `sudo apt install ./ogr-slip2d_0.1.549_amd64.deb` |
 | Fedora, RHEL, openSUSE (x86_64) | `ogr-slip2d-0.1.549-1.x86_64.rpm` | `sudo dnf install ./ogr-slip2d-0.1.549-1.x86_64.rpm` |
 

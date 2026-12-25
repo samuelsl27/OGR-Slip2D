@@ -51,6 +51,7 @@ if sys.platform == "darwin":
         version=VERSION,
         info_plist={
             "CFBundleShortVersionString": VERSION,
+            "LSMinimumSystemVersion": ogr_build.MACOS_MINIMUM,
             "NSHighResolutionCapable": True,
             "NSHumanReadableCopyright": "© 2026 Samuel Sáez López — AGPL-3.0-or-later",
             # spec 011 RF-8: .ogr opens with the program, with its icon

@@ -22,7 +22,10 @@ one installation in several languages (Inno, WiX, freedesktop, a plist):
 * the tag check refuses a tag that is not the package's version (RF-2);
 * the file type, its program id and the fixed identifiers that let a new
   version replace the old one are the same in every file that names them
-  (RF-8, RF-11): a GUID typed twice is a GUID that can drift.
+  (RF-8, RF-11): a GUID typed twice is a GUID that can drift;
+* the macOS package asks for the macOS its libraries need, and the app is
+  signed after the last file goes in (2026-12-25: 0.1.549 promised macOS 12
+  with a Qt that needs 14.4, and its signature was broken).
 """
 from __future__ import annotations
 
@@ -30,6 +33,7 @@ import importlib.util
 import json
 import re
 from pathlib import Path
+from types import SimpleNamespace
 
 REPO = Path(__file__).resolve().parent.parent
 PACKAGING = REPO / "packaging"
@@ -180,6 +184,72 @@ class TestTheBuild:
         assert (PACKAGING / "macos" / "ogr-slip2d.icns").is_file()
         for size in build.HICOLOR_SIZES:  # the Linux icon theme takes these
             assert icon_file(size).is_file()
+
+
+def _checker():
+    spec = importlib.util.spec_from_file_location("ogr_slip2d_check_t", PACKAGING / "check_installers.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class TestTheMacOSPackage:
+
+    def test_the_app_is_signed_after_the_last_file_goes_in(self, tmp_path):
+        build = _build()
+        bundle = tmp_path / "dist" / "OGR Slip2D.app"
+        (bundle / "Contents" / "Resources").mkdir(parents=True)
+        calls = []
+
+        def run(command, check):
+            assert check is True
+            resources = Path(command[-1]) / "Contents" / "Resources"
+            calls.append((command[:-1], {p.name for p in resources.iterdir()}))
+
+        # the module is this test's own copy: nothing global changes
+        build.WORK = tmp_path / "work"
+        build._system = lambda platform=None: "darwin"
+        build.subprocess = SimpleNamespace(run=run)
+        out = build.stage(bundle)
+
+        files = {"LICENSE.txt", "THIRD-PARTY-NOTICES.md", "README.txt", "uninstall.sh"}
+        assert calls == [(["codesign", "--force", "--deep", "--sign", "-"], files),
+                         (["codesign", "--verify", "--deep", "--strict"], files)]
+        assert {p.name for p in (out / bundle.name / "Contents" / "Resources").iterdir()} == files
+
+    def test_one_minimum_macos_everywhere(self):
+        build = _build()
+        distribution = (PACKAGING / "macos" / "distribution.xml").read_text(encoding="utf-8")
+        assert '<os-version min="{minimum}"/>' in distribution
+        assert 'replace("{minimum}", MACOS_MINIMUM)' in (PACKAGING / "build.py").read_text(encoding="utf-8")
+        spec = (PACKAGING / "ogr-slip2d.spec").read_text(encoding="utf-8")
+        assert '"LSMinimumSystemVersion": ogr_build.MACOS_MINIMUM' in spec
+        oldest = build.MACOS_MINIMUM
+        for name in ("README.md", "README.es.md"):
+            assert f"| macOS {oldest}+ (Apple Silicon) |" in (REPO / name).read_text(encoding="utf-8")
+        readme = (PACKAGING / "README.txt").read_text(encoding="utf-8")
+        assert f"macOS {oldest} or later" in readme and f"macOS {oldest} o posterior" in readme
+
+    def test_the_checker_reads_the_newest_minimum_of_the_libraries(self):
+        # the two load commands that carry it, as `otool -l` prints them; "sdk" and other "version" lines do not count
+        newest = _checker().newest_minimum
+        old = "Load command 8\n      cmd LC_VERSION_MIN_MACOSX\n  cmdsize 16\n  version 10.13\n      sdk 15.5\n"
+        new = ("Load command 9\n      cmd LC_BUILD_VERSION\n  cmdsize 32\n platform 1\n    minos 14.0\n"
+               "      sdk 26.0\n   ntools 1\n     tool 3\n  version 1115.7.3\n"
+               "Load command 10\n      cmd LC_SOURCE_VERSION\n  cmdsize 16\n  version 99.0\n")
+        assert newest(old) == "10.13"
+        assert newest(old + new) == newest(new + old) == "14.0"
+        assert newest("") is None
+
+    def test_the_checker_leaves_out_the_bindings_and_not_qt(self):
+        # PySide6 6.12.1's own files declare macOS 26.0 and run on 15; Qt's frameworks are what counts
+        binding = _checker().is_qt_binding
+        for name in ("PySide6/QtCore.abi3.so", "PySide6/libpyside6.abi3.6.12.dylib",
+                     "shiboken6/Shiboken.abi3.so", "shiboken6/libshiboken6.abi3.6.12.dylib"):
+            assert binding(f"Contents/Frameworks/{name}")
+        for name in ("PySide6/Qt/lib/QtCore.framework/Versions/A/QtCore",
+                     "PySide6/Qt/plugins/platforms/libqcocoa.dylib", "numpy/_core/_x.cpython-314-darwin.so"):
+            assert not binding(f"Contents/Frameworks/{name}")
 
 
 class TestOneInstallationDescribedAlike:

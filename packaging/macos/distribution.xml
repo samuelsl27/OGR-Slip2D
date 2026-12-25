@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
 <!-- Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena -->
 <!-- The macOS Installer wizard of OGR Slip2D (spec 011 RF-6): welcome, licence,
-     destination, install. build.py puts the version in and runs productbuild. -->
+     destination, install. build.py puts in the version and the oldest macOS, and runs productbuild. -->
 <installer-gui-script minSpecVersion="2">
     <title>OGR Slip2D {version}</title>
     <welcome file="welcome.html" mime-type="text/html"/>
@@ -13,7 +13,7 @@
     <domains enable_localSystem="true" enable_anywhere="false" enable_currentUserHome="false"/>
     <volume-check>
         <allowed-os-versions>
-            <os-version min="12.0"/>
+            <os-version min="{minimum}"/>
         </allowed-os-versions>
     </volume-check>
     <choices-outline>
