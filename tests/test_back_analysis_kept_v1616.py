@@ -110,20 +110,21 @@ class TestTheResultIsKept:
 class TestInterpretSaysTheUnit:
 
     def _forces(self, system):
-        # the units are set before the window opens: changed under it, its
-        # results are of another model and it prices nothing
-        p, _outcome, _fp = IB._run("plain")
-        before = p.settings.units.system_id
+        # a run of its own: ``IB._run`` is that file's memo, and the units
+        # are set before computing (a change makes the results stale)
+        from ogr_gui.interpret_window import InterpretWindow
+        from ogr_slip2d.analysis_runner import run_analysis
+        IB._app()
+        p = IB._grid_project(("janbu_simplified",))
         p.settings.units.system_id = system
+        outcome = run_analysis(p)
+        w = InterpretWindow(p, dict(outcome.results), None,
+                            factor_report=outcome.factor_report)
         try:
-            w = IB._window("plain", "janbu_simplified")
-            try:
-                got = IB._ask(w, 1.5)
-            finally:
-                w.close()
-                w.deleteLater()
+            got = IB._ask(w, 1.5)
         finally:
-            p.settings.units.system_id = before
+            w.close()
+            w.deleteLater()
         r = got.calls[0].result
         lines = [re.fullmatch(r"(\w+): ([0-9.]+) (\S+)", line)
                  for line in got.said[0].split("\n")]
