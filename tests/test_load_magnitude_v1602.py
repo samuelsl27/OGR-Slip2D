@@ -9,6 +9,13 @@ and the text sat in the corner of the view.
 
 Read from a capture of the view: the orange of the loads, which nothing else
 on this canvas has, in a box beside the load and in the corner.
+
+The size is read as INK, how much orange there is, and not as a count of
+orange pixels: a zoom moves the text by a fraction of a pixel, the smoothing
+of its edges changes, and the pixels over a threshold went from 43 to 71 on
+the Linux of the CI with the same text at the same size (2026-12-24). On the
+Windows of the desk the offscreen platform has no fonts and Qt paints boxes,
+so the count never moved there.
 """
 from __future__ import annotations
 
@@ -54,6 +61,21 @@ def _orange(view, rect: QRectF) -> int:
             c = image.pixelColor(x, y)
             n += (c.red() > 180 and 50 < c.green() < 130 and c.blue() < 60)
     return n
+
+
+def _ink(view, rect: QRectF) -> float:
+    """How much of the colour of the loads (#d35400) ``rect`` has, in pixels:
+    a smoothed one counts for the part of it that is covered, so it does not
+    depend on where the text falls between pixels."""
+    image = view.viewport().grab().toImage()
+    r = rect.toAlignedRect()
+    assert image.rect().contains(r), r
+    total = 0.0
+    for x in range(r.left(), r.right() + 1):
+        for y in range(r.top(), r.bottom() + 1):
+            c = image.pixelColor(x, y)
+            total += min(1.0, max(0.0, (c.red() - c.blue()) / 211.0))
+    return total
 
 
 def _distributed(orientation=None, y=25.0, x0=2.0, x1=22.0):
@@ -115,14 +137,45 @@ class TestTheMagnitudeIsBesideItsLoad:
             assert _orange(view, box) > 20, box
             assert _orange(view, CORNER) == 0
 
+    #: The two zooms at which the size is read.
+    ZOOMS = (1.0, 1.6)
+
+    def _inks(self, view, load, font=None) -> list:
+        """The ink of the magnitude at each zoom; ``font(zoom)``, when given,
+        stands for the one of the program."""
+        from ogr_gui.canvas import graphics_items as items
+        original = items._magnitude_font
+        inks = []
+        try:
+            for factor in self.ZOOMS:
+                if font is not None:
+                    items._magnitude_font = lambda f=factor: font(original, f)
+                view.scale(factor, factor)
+                view.centerOn(12.0, 25.0)
+                QApplication.processEvents()
+                beside = _beside_distributed(view, load)
+                # as wide and as high as the text would be if it did grow
+                inks.append(_ink(view, QRectF(
+                    beside.x(), beside.bottom() - 34, 120, 34)))
+        finally:
+            items._magnitude_font = original
+        return inks
+
     def test_its_size_does_not_follow_the_zoom(self):
         """What the reset of the transformation is for."""
         load = _distributed()
-        view = _view(distributed=[load])
-        counts = []
-        for factor in (1.0, 1.6):
-            view.scale(factor, factor)
-            view.centerOn(12.0, 25.0)
-            QApplication.processEvents()
-            counts.append(_orange(view, _beside_distributed(view, load)))
-        assert abs(counts[0] - counts[1]) < 0.25 * counts[0], counts
+        small, large = self._inks(_view(distributed=[load]), load)
+        assert small > 40, small
+        assert abs(small - large) < 0.1 * small, (small, large)
+
+    def test_a_size_that_follows_it_is_seen(self):
+        """The control of the test above: with the text growing by the zoom,
+        the same reading says so, with fonts and without."""
+        def growing(original, factor):
+            font = original()
+            font.setPointSizeF(font.pointSizeF() * factor)
+            return font
+
+        load = _distributed()
+        small, large = self._inks(_view(distributed=[load]), load, growing)
+        assert large > 1.2 * small, (small, large)
