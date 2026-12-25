@@ -65,6 +65,7 @@ from __future__ import annotations
 
 import math
 import os
+import re
 from contextlib import contextmanager
 from types import SimpleNamespace as NS
 
@@ -612,7 +613,10 @@ class TestTheDoors:
             # v0.1.443 (D401) -- changed on purpose: a line more, after the
             # first, says which surface was priced (the owner's decision)
             said, _c = self._interpret(1.5, 20.0)
-            first, rest = _MESSAGE_1440.split("\n", 1)
+            # v0.1.616 (D527) -- and the two forces say their unit
+            first, rest = re.sub(
+                r"(active|passive): ([0-9.]+)", r"\1: \2 kN/m",
+                _MESSAGE_1440).split("\n", 1)
             assert said == [first + "\nBack-analysed on the critical surface "
                             "of the run (Janbu Simplified).\n" + rest]
         with _language("es"):

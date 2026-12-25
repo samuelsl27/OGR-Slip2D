@@ -755,8 +755,8 @@ class TestTheBackAnalysisSaysWhichSurfaceItPriced:
         assert lines[1] == ("Back-analysed on the critical surface of the "
                             "run (Janbu Simplified).")
         assert lines[2] == ""
-        assert lines[3] == "active: %.2f" % r.active_force
-        assert lines[4] == "passive: %.2f" % r.passive_force
+        assert lines[3] == "active: %.2f kN/m" % r.active_force
+        assert lines[4] == "passive: %.2f kN/m" % r.passive_force
         assert "user" not in said
         from ogr_gui.labels import method_name
         with _language("es"):
@@ -791,11 +791,13 @@ class TestTheBackAnalysisSaysWhichSurfaceItPriced:
         assert "already reaches the target" in said
 
     def test_the_line_is_all_that_changes(self):
-        """The message of 0.1.442 with the line put after its first one."""
+        """The message of 0.1.442 with the line put after its first one
+        (and, since 0.1.616, D527, the unit after each of the forces)."""
         with _language("en"):
             said, = _back_analysis("grid")
         before, = _V1442["back_analysis"]
-        first, rest = before.split("\n", 1)
+        first, rest = re.sub(r"(active|passive): ([0-9.]+)",
+                             r"\1: \2 kN/m", before).split("\n", 1)
         assert said == (first + "\nBack-analysed on the critical surface of "
                         "the run (Janbu Simplified).\n" + rest)
 

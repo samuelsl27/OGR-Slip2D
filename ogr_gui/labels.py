@@ -963,6 +963,22 @@ def unit_symbol(unit) -> str:
     return _UNIT_SYMBOLS.get(unit, unit)
 
 
+def force_per_length(project):
+    """``(convert, unit)`` for a force per unit length in the project's
+    units (v0.1.369, D343): the quantity the unit system names "force per
+    unit length", whose labels are kN/m, lbs/ft and the rest. With no unit
+    system to ask, SI as computed. (v0.1.616, D527: from ``MainWindow``, for
+    the back analysis of Interpret too.)"""
+    from ogr_core.units.quantities import Quantity
+    units = getattr(getattr(project, "settings", None), "units", None)
+    try:
+        system = units.get_system()
+        return ((lambda v: system.to_user(v, Quantity.BOND_STRENGTH)),
+                system.label_for(Quantity.BOND_STRENGTH))
+    except (AttributeError, ValueError, KeyError):
+        return (lambda v: v), "kN/m"
+
+
 #: v0.1.433 (D411) -- the Surface Type, by its stored value.
 SURFACE_TYPE = {"circular": "Circular", "non_circular": "Non-Circular"}
 

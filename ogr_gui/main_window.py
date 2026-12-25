@@ -321,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.615"
+    VERSION = "0.1.616"
     #: Resolution of the printed figure (``_paint_page``).
     _PRINT_DPI = 300
 
@@ -2261,7 +2261,6 @@ class MainWindow(QMainWindow):
     def _back_analysis_finished(self, res, warnings, values) -> None:
         """What *Back Analysis of Support Force* does with a run that
         finished: keep it, publish its notes and show it."""
-        from ogr_gui.labels import method_name
         self._back_analysis_result = res
         # v0.1.363 (D340) — the run's warnings, and the two notes of its own
         # (surfaces left out as composite, envelopes that did not settle):
@@ -2283,8 +2282,12 @@ class MainWindow(QMainWindow):
                                           "inadmissible_governed",
                                           "user_governs")
                if res.notes.get(key)]
+        # v0.1.616 (D527) — and the result itself, first: the status bar is
+        # gone in 15 s and it was kept nowhere else
+        said = ([self._back_analysis_text(res, values)]
+                if res.critical is not None else [])
         n_notes = self._set_task_notes(
-            "back_analysis", [(None, list(warnings or []) + own)])
+            "back_analysis", [(None, said + list(warnings or []) + own)])
         if res.critical is None:
             # v0.1.352 (D335) -- the reason through its code, and the
             # fallback through tr()
@@ -2300,36 +2303,27 @@ class MainWindow(QMainWindow):
                     for n in own if n is not error]
             self._info("\n\n".join(why))
             return
+        self.statusBar().showMessage(
+            self._with_notes_hint(said[0], n_notes), 15000)
+
+    def _back_analysis_text(self, res, values) -> str:
+        """The result of a back analysis that found a force, in one line:
+        the status bar's and the notes panel's."""
+        from ogr_gui.labels import force_per_length, method_name
         c = res.critical
         # v0.1.369 (D343) — the method by its name, and the three forces in
         # the project's units for a force per unit length (they are kN/m,
         # SI, as every force of a 2-D section is): the identifier and a
         # bare number were what the Spanish window showed
-        force, unit = self._force_per_length()
-        self.statusBar().showMessage(self._with_notes_hint(
-            tr('Back analysis ({0}): required force {1:.1f} {7} for FS = '
-               '{2:g}  (active {3:.1f} {7}, passive {4:.1f} {7}; surface FoS '
-               'without support {5:.4f}, {6} surfaces)').format(
+        force, unit = force_per_length(self.project)
+        return tr(
+            'Back analysis ({0}): required force {1:.1f} {7} for FS = '
+            '{2:g}  (active {3:.1f} {7}, passive {4:.1f} {7}; surface FoS '
+            'without support {5:.4f}, {6} surfaces)').format(
                 method_name(values["method_id"]), force(res.required_force),
                 values["target_fos"],
                 force(c.active_force), force(c.passive_force),
-                c.unsupported_fos, res.surfaces_analysed, unit), n_notes),
-            15000)
-
-    def _force_per_length(self):
-        """``(convert, unit)`` for a force per unit length in the project's
-        units (v0.1.369, D343): the quantity the unit system names "force
-        per unit length", whose labels are kN/m, lbs/ft and the rest. With
-        no unit system to ask, SI as computed."""
-        from ogr_core.units.quantities import Quantity
-        units = getattr(getattr(self.project, "settings", None), "units",
-                        None)
-        try:
-            system = units.get_system()
-            return ((lambda v: system.to_user(v, Quantity.BOND_STRENGTH)),
-                    system.label_for(Quantity.BOND_STRENGTH))
-        except (AttributeError, ValueError, KeyError):
-            return (lambda v: v), "kN/m"
+                c.unsupported_fos, res.surfaces_analysed, unit)
 
     # ==================================================================
     # Drawdown level sweep (v0.1.70)

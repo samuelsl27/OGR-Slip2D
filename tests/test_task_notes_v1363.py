@@ -168,7 +168,8 @@ class TestBackAnalysis:
                 assert top is not None, _tops(w)
                 assert expected in _texts(top), _texts(top)
                 bar = w.statusBar().currentMessage()
-                assert bar.endswith("[1 nota(s)" + _HINT_ES), bar
+                # v0.1.616 (D527) -- two: the result is the first
+                assert bar.endswith("[2 nota(s)" + _HINT_ES), bar
             finally:
                 _done(w)
 
@@ -201,22 +202,28 @@ class TestBackAnalysis:
                 for n in own:
                     assert note_line(n) in texts, texts
                     assert note_line(n) != str(n)
+                # v0.1.616 (D527) -- the result is a note too, the first
                 bar = w.statusBar().currentMessage()
-                assert bar.endswith("[2 nota(s)" + _HINT_ES), bar
+                assert bar.endswith("[3 nota(s)" + _HINT_ES), bar
+                assert bar.startswith(texts[0]), (bar, texts)
             finally:
                 _done(w)
 
-    def test_without_warnings_the_panel_is_as_it_was(self):
+    def test_without_warnings_the_panel_has_the_result_alone(self):
         with _spanish():
             w = _window()
             try:
                 self._run(w)
                 assert w._back_analysis_result.critical is not None
-                assert "back_analysis" not in w.last_task_notes
-                assert _tops(w) == []
-                head = w._analysis_notes_panel.lbl_head.text()
-                assert head == "El último análisis no ha generado ninguna nota."
-                assert "nota(s)" not in w.statusBar().currentMessage()
+                # v0.1.616 (D527) -- it was empty: the result was on the
+                # status bar for 15 s and nowhere else
+                (_sub, notes), = w.last_task_notes["back_analysis"]
+                assert len(notes) == 1, notes
+                assert _texts(_section(
+                    w, "Retroanálisis de la fuerza de soporte")) == notes
+                bar = w.statusBar().currentMessage()
+                assert bar.startswith(notes[0]), bar
+                assert bar.endswith("[1 nota(s)" + _HINT_ES), bar
             finally:
                 _done(w)
 

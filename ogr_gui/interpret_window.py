@@ -2497,13 +2497,18 @@ class InterpretWindow(QMainWindow):
                   if is_user_surface_of(res, crit) else
                   tr("Back-analysed on the critical surface of the run "
                      "({0}).")).format(method_name(mid))
+        # v0.1.616 (D527) -- in the project's units and saying which, as
+        # the back analysis of the main window: they were bare SI numbers
+        from .labels import force_per_length
+        force, unit = force_per_length(self.project)
         self._info(
             (tr("Required support force for ODF = %g") if odf
              else tr("Required support force for FS = %g")) % target
             + "\n" + priced
             + "\n\n"
-            + tr("active: %.2f") % r.active_force + "\n"
-            + tr("passive: %.2f") % r.passive_force + "\n\n"
+            + tr("active: %.2f %s") % (force(r.active_force), unit) + "\n"
+            + tr("passive: %.2f %s") % (force(r.passive_force), unit)
+            + "\n\n"
             + tr("The passive value is the larger and therefore the "
                  "conservative one for design."))
 

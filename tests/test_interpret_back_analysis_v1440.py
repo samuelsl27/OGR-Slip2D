@@ -69,6 +69,7 @@ from __future__ import annotations
 
 import ast
 import os
+import re
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -630,7 +631,7 @@ class TestTheRunsNumbers:
             assert "%.2f" % call.result.passive_force == text == shown
             lines = got.said[0].split("\n")
             assert lines[0] == "Required support force for ODF = 1.5"
-            assert "passive: " + shown in lines, lines
+            assert "passive: " + shown + " kN/m" in lines, lines
 
     def test_nothing_changed_nothing_moves(self):
         """No change after computing, no earthquake, no supports: the
@@ -638,7 +639,8 @@ class TestTheRunsNumbers:
 
         v0.1.443 (D401) -- changed on purpose: the message has a line more,
         after its first, that says which surface was priced (the owner's
-        decision). Everything else is the measured text."""
+        decision). v0.1.616 (D527) -- and the two forces say their unit.
+        Everything else is the measured text."""
         from ogr_gui.labels import method_name
         for mid, shown in (("janbu_simplified", "145.99"),
                            ("bishop_simplified", "136.95")):
@@ -648,12 +650,14 @@ class TestTheRunsNumbers:
                     got = _ask(w, _TARGET)
             finally:
                 w.close()
-            first, rest = _V1439[f"plain.{mid}.message"].split("\n", 1)
+            first, rest = re.sub(
+                r"(active|passive): ([0-9.]+)", r"\1: \2 kN/m",
+                _V1439[f"plain.{mid}.message"]).split("\n", 1)
             with _language("en"):
                 priced = ("Back-analysed on the critical surface of the run "
                           "(%s)." % method_name(mid))
             assert got.said == [first + "\n" + priced + "\n" + rest], got.said
-            assert "passive: " + shown in got.said[0].split("\n")
+            assert "passive: " + shown + " kN/m" in got.said[0].split("\n")
             call, = got.calls
             active, passive, text, kh = _V1439[f"plain.{mid}.run"]
             assert call.result.passive_force == _by_the_run(
