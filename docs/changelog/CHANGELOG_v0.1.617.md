@@ -3,19 +3,19 @@
 ## Qué se encontró
 
 Los diálogos con tabla enseñan cada número recortado y, al aceptar, leían el
-modelo **de ese texto**. La ficha D559 lo midió en la malla de presión de agua:
+modelo **de ese texto**. La ficha D559 lo midió en la rejilla de presiones de agua:
 abrir y aceptar sin editar convertía 1/3 en 0,333333. Parecía inofensivo, y con
 coordenadas reales no lo es. Medido en 0.1.616, abriendo y aceptando:
 
 | Diálogo | Se muestra con | Antes | Después de Aceptar |
 |---|---|---|---|
-| Malla de presión de agua | 6 cifras | (654321.25, 4171234.5) | (654321, **4171230**) |
+| Rejilla de presiones de agua | 6 cifras | (654321.25, 4171234.5) | (654321, **4171230**) |
 | Etapas del transitorio | 6 cifras | 2678400.5 s | 2678400 s |
 | Editar coordenadas | 4 decimales | 1/3 | 0.3333 |
 | Definir soporte, tabla | 3 decimales | 1/3 | 0.333 |
 | Definir soporte, parámetros | 4 decimales | 0.33333… | 0.3333 |
 
-En una malla en coordenadas UTM, cada punto se desplazaba **4,5 m en vertical**
+En una rejilla en coordenadas UTM, cada punto se desplazaba **4,5 m en vertical**
 solo por mirar el diálogo.
 
 Al medir los cuatro diálogos salieron cuatro casos más del mismo defecto:
@@ -40,7 +40,7 @@ Al medir los cuatro diálogos salieron cuatro casos más del mismo defecto:
   eso, corregir una cifra de una elevación mostrada como «4.17123e+06» seguía
   perdiendo las demás. La tabla en reposo se ve igual que antes.
 - *Subir* y *Bajar* de *Editar coordenadas* mueven las celdas, no sus textos.
-- La malla de presión aceptada sin cambios **no marca el proyecto como
+- La rejilla de presiones aceptada sin cambios **no marca el proyecto como
   modificado**. El tipo declarado (v0.1.587) se conserva comparando los puntos
   exactos, no los mostrados.
 - El recorte a rangos de la tabla de soportes (v0.1.122) sigue igual.

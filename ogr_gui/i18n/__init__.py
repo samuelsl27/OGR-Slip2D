@@ -7326,7 +7326,8 @@ _DICTS: dict[str, dict[str, str]] = {
             '0.1.218. Su tabla es ahora una lista de RANGOS angulares '
             '(ángulo hasta, c, phi), como documenta la referencia este tipo '
             'de resistencia, así que las mismas filas significarían otra '
-            'cosa. Abre el material, revisa la tabla como rangos y acéptala.',
+            'cosa. Abre el material, revisa la tabla como rangos y adóptala '
+            'con «Adoptar esta forma», o edítala.',
         'The table must be a list of (angle to, c, phi) rows.':
             'La tabla tiene que ser una lista de filas (ángulo hasta, c, '
             'phi).',
@@ -7553,8 +7554,8 @@ _DICTS: dict[str, dict[str, str]] = {
             'función de resistencia de la estratificación y otra del macizo '
             'rocoso, con A1, B1, A2 y B2. El material enseña la forma así '
             'más cercana (A1 = A2 = 0, B1 = B2 = B, una fila c/φ por '
-            'función), cuyos números no son los de antes: revísalo y '
-            'acéptalo.',
+            'función), cuyos números no son los de antes: revísala y '
+            'adóptala con «Adoptar esta forma», o edítala.',
         '{model} is not a shear-normal or a C/Phi function.':
             '{model} no es una función tangencial/normal ni una función c/φ.',
         'The anisotropic surface is read by the joints of {users}; change '

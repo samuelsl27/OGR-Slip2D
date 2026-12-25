@@ -274,7 +274,7 @@ class _SupportParamPanel(QWidget):
         if isinstance(default, int) and not isinstance(default, bool):
             counter = QSpinBox()
             counter.setRange(1, 1000)
-            counter.setValue(int(round(float(value))))
+            keep_value(counter, int(round(float(value))))
             counter.setToolTip(tr(desc))
             self._editors[name] = counter
             return counter
@@ -346,7 +346,7 @@ class _SupportParamPanel(QWidget):
         out: dict = {}
         for name, editor in self._editors.items():
             if isinstance(editor, QSpinBox):
-                out[name] = editor.value()
+                out[name] = kept_value(editor)
             elif isinstance(editor, QDoubleSpinBox):
                 out[name] = kept_value(editor)
             elif isinstance(editor, QComboBox):

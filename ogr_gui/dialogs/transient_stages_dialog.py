@@ -179,11 +179,11 @@ class TransientStagesDialog(QDialog):
         f.addRow(tr("Tolerance:"), self.sp_tol)
         self.sp_iter = QSpinBox()
         self.sp_iter.setRange(1, 1000)
-        self.sp_iter.setValue(settings.transient_max_iterations)
+        keep_value(self.sp_iter, settings.transient_max_iterations)
         f.addRow(tr("Maximum iterations:"), self.sp_iter)
         self.sp_steps = QSpinBox()
         self.sp_steps.setRange(0, 100000)
-        self.sp_steps.setValue(settings.transient_time_steps)
+        keep_value(self.sp_steps, settings.transient_time_steps)
         self.sp_steps.setSpecialValueText(tr("Auto"))
         f.addRow(tr("Number of time steps:"), self.sp_steps)
         v.addWidget(gb)
@@ -332,8 +332,8 @@ class TransientStagesDialog(QDialog):
             self.settings.set_transient(
                 self.chk_enabled.isChecked(), self.stages(),
                 tolerance=kept_value(self.sp_tol),
-                max_iterations=self.sp_iter.value(),
-                time_steps=self.sp_steps.value())
+                max_iterations=kept_value(self.sp_iter),
+                time_steps=kept_value(self.sp_steps))
         except ValueError as exc:
             # v0.1.434 (D412) -- through the one reader of an exception
             # (the same: these sentences have their entries)

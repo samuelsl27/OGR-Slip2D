@@ -32,6 +32,8 @@ from ogr_core.hydraulic.water_pressure_grid import value_type_for_method
 from ogr_gui.combo_values import select_stored_value  # noqa: E402
 from ogr_gui.widgets.number_box import (
     cell_number,
+    keep_value,
+    kept_value,
     number_cell,
     number_columns,
 )
@@ -88,7 +90,8 @@ class WaterPressureGridDialog(QDialog):
         row2.addWidget(QLabel(tr("IDW neighbours:")))
         self.spn_nb = QSpinBox()
         self.spn_nb.setRange(1, 64)
-        self.spn_nb.setValue(grid.idw_neighbours)
+        # v0.1.618 -- a file's number over 64 was clipped on OK
+        keep_value(self.spn_nb, grid.idw_neighbours)
         row2.addWidget(self.spn_nb)
         self.chk_suction = QCheckBox(tr("Allow suction (keep u < 0)"))
         self.chk_suction.setChecked(grid.allow_suction)
@@ -208,7 +211,7 @@ class WaterPressureGridDialog(QDialog):
         grid = WaterPressureGrid(
             points=pts,
             interpolation=self.cbo_interp.currentData(),
-            idw_neighbours=self.spn_nb.value(),
+            idw_neighbours=kept_value(self.spn_nb),
             allow_suction=self.chk_suction.isChecked(),
             water_table_as_data=self.chk_water_table.isChecked(),
         ) if pts else None

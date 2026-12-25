@@ -505,7 +505,27 @@ class _StrengthParamPanel(QWidget):
                 rows.append(tuple(r[:3]))
         params["points"] = rows
         params["function_type"] = new
+        self._rebuild(model_cls, params,
+                      lambda: self._discrete["type"])
+
+    def _rebuild(self, model_cls, params, combo) -> None:
+        """:meth:`set_model` asked by one of the panel's own combos, which
+        keeps the keyboard focus: ``combo()`` is that combo, the old one
+        before and the new one after.
+
+        v0.1.618 — hiding the old one sent the focus to the list of
+        materials, and the next arrow key changed material. The window's
+        focus widget is asked, and not ``hasFocus()``: with the list of the
+        combo dropped down, or the window in the background, that is False.
+        """
+        held = self.window().focusWidget() is combo()
         self.set_model(model_cls, params)
+        if held:
+            new = combo()
+            # a layout shows what it is given only at the next turn of the
+            # event loop, and a widget not shown yet takes no focus
+            new.show()
+            new.setFocus()
 
     def _build_generalized(self, current_params, model_cls) -> None:
         """The Generalized Anisotropic editor: its input type and, below it,
@@ -624,7 +644,8 @@ class _StrengthParamPanel(QWidget):
         cbo_map.currentIndexChanged.connect(
             lambda _i: self._sync_ab_columns())
         cbo_def.currentIndexChanged.connect(
-            lambda _i: self.set_model(self._model_cls, self.get_params()))
+            lambda _i: self._rebuild(self._model_cls, self.get_params(),
+                                     lambda: self._ga["definition"]))
         self._sync_ab_columns()
 
     def _sync_ab_columns(self) -> None:
@@ -663,7 +684,7 @@ class _StrengthParamPanel(QWidget):
         kept."""
         params = self.get_params()
         params["input_type"] = self._ga["input"].currentData()
-        self.set_model(model_cls, params)
+        self._rebuild(model_cls, params, lambda: self._ga["input"])
 
     def _base_from_combo(self):
         """The base on screen: the material chosen, or the base's own
@@ -1998,95 +2019,7 @@ class MaterialPropertiesDialog(QDialog):
         idx = self.cbo_strength.findData(m.strength.MODEL_ID)
         if idx >= 0:
             self.cbo_strength.setCurrentIndex(idx)
-        # v0.1.120 — ``cutoff_enabled`` rides beside the numeric params,
-        # because it is a boolean and PARAMETERS holds only floats.
-        _params = dict(m.strength.params)
-        if hasattr(m.strength, "cutoff_enabled"):
-            _params["cutoff_enabled"] = m.strength.cutoff_enabled
-        # v0.1.229 (D215) — Snowden's bedding and rock mass functions.
-        for _which in ("bedding", "rock_mass"):
-            if isinstance(getattr(m.strength, _which, None), dict):
-                _params[_which] = copy.deepcopy(getattr(m.strength, _which))
-        # v0.1.246 (D229) — the Discrete Function's type and method, which
-        # decide the columns of its table.
-        _discrete = {}
-        if m.strength.MODEL_ID == "discrete_function":
-            _discrete = {"function_type": m.strength.function_type,
-                         "method": m.strength.method}
-        _params.update(_discrete)
-        # v0.1.247 (D230) — the Generalized Anisotropic water switch, and
-        # v0.1.248 (D231a) every field of both its inputs.
-        _ga = {}
-        if m.strength.MODEL_ID == "generalized_anisotropic":
-            _ga = {k: copy.deepcopy(v) for k, v in m.strength.to_dict().items()
-                   if k not in ("model_id", "params", "rules")}
-        _params.update(_ga)
-        self.param_panel.set_model(type(m.strength), _params)
-        # v0.1.15 — for function/table-based models, also pass the
-        # ``points`` so the table editor pre-fills.
-        #
-        # v0.1.218 (D209) — the anisotropic function keeps its ranges in
-        # ``rows``. A table it still holds as interpolated points (a file
-        # saved before 0.1.218) is shown as it was written, for the user to
-        # review as ranges: the analysis refuses it until then, and the
-        # label says why. Accepting the dialog stores what is on screen.
-        legacy = getattr(m.strength, "legacy_points", None)
-        if self.param_panel._table is not None:
-            params_with_pts = dict(m.strength.params)
-            if hasattr(m.strength, "rows"):
-                params_with_pts["rows"] = list(
-                    legacy if legacy is not None else m.strength.rows)
-                self.param_panel.set_model(type(m.strength), params_with_pts)
-            elif hasattr(m.strength, "points"):
-                params_with_pts["points"] = list(m.strength.points)
-                params_with_pts.update(_discrete)
-                self.param_panel.set_model(type(m.strength), params_with_pts)
-            elif isinstance(getattr(m.strength, "rules", None), list):
-                # v0.1.228 (D218b) — the Generalized Anisotropic ranges.
-                params_with_pts["rules"] = copy.deepcopy(m.strength.rules)
-                params_with_pts.update(_ga)
-                self.param_panel.set_model(type(m.strength), params_with_pts)
-        problem = ""
-        if legacy is not None:
-            problem = tr(
-                "This table was saved as interpolated points by a version "
-                "before 0.1.218. Each row is now a range (angle to, c, φ), "
-                "as the reference documents this strength type: review it, "
-                "then adopt it or edit it.")
-        elif getattr(m.strength, "legacy_params", None) is not None:
-            # v0.1.229 (D215) — ``SNOWDEN_LEGACY_NOTE``.
-            problem = tr(
-                "This material was saved by a version before 0.1.229, with "
-                "c1, φ1, c2, φ2 and a single B and a cosine transition. The "
-                "model is now the reference's: a linear transition between "
-                "a bedding and a rock mass strength function, with A1, B1, "
-                "A2 and B2. What is shown is the nearest such form, whose "
-                "numbers are not the old ones: review it, then adopt it or "
-                "edit it.")
-        elif getattr(m.strength, "MODEL_ID", None) == \
-                "generalized_anisotropic" and m.anisotropic_surface_id:
-            # v0.1.225 (D218) — ``rules.material_surface_refusal``: the
-            # analysis refuses the link until the material is stored here.
-            problem = tr(
-                "This material links an anisotropic surface. Since 0.1.225 "
-                "its ranges are absolute slice base inclinations, measured "
-                "from the horizontal, as the reference defines them; before, "
-                "the surface's bedding was subtracted first. Accepting keeps "
-                "the ranges and removes the link.")
-        else:
-            # v0.1.227 (D217) — a strength the analysis will refuse (an empty
-            # table, rules with a gap) says so as soon as it is shown. OK
-            # judges only what the session changed, so this is where the user
-            # sees why a run will be refused.
-            from ogr_core.project.rules import (
-                generalized_links_refusal, strength_model_refusal)
-            why = (strength_model_refusal(m.strength, m.name)
-                   or generalized_links_refusal(m, self.materials))
-            if why is not None:
-                problem = (tr("In material %s:") % m.name + " "
-                           + self._refusal_text(why))
-        self._show_strength_problem(problem)
-        self.btn_adopt.setVisible(self._holds_old_form(m))
+        self._show_strength(m)
 
         # v0.1.126 — the anisotropic surface, restored before the pore
         # pressure so it sits with the strength it belongs to. An id that
@@ -2185,6 +2118,99 @@ class MaterialPropertiesDialog(QDialog):
                                 "τ = c_top + Δc·(distance to slope)",
     }
 
+    def _show_strength(self, m) -> None:
+        """The strength ``m`` holds in the panel, with what there is to say
+        about it (v0.1.618: out of :meth:`_load`, for the type combo)."""
+        # v0.1.120 — ``cutoff_enabled`` rides beside the numeric params,
+        # because it is a boolean and PARAMETERS holds only floats.
+        _params = dict(m.strength.params)
+        if hasattr(m.strength, "cutoff_enabled"):
+            _params["cutoff_enabled"] = m.strength.cutoff_enabled
+        # v0.1.229 (D215) — Snowden's bedding and rock mass functions.
+        for _which in ("bedding", "rock_mass"):
+            if isinstance(getattr(m.strength, _which, None), dict):
+                _params[_which] = copy.deepcopy(getattr(m.strength, _which))
+        # v0.1.246 (D229) — the Discrete Function's type and method, which
+        # decide the columns of its table.
+        _discrete = {}
+        if m.strength.MODEL_ID == "discrete_function":
+            _discrete = {"function_type": m.strength.function_type,
+                         "method": m.strength.method}
+        _params.update(_discrete)
+        # v0.1.247 (D230) — the Generalized Anisotropic water switch, and
+        # v0.1.248 (D231a) every field of both its inputs.
+        _ga = {}
+        if m.strength.MODEL_ID == "generalized_anisotropic":
+            _ga = {k: copy.deepcopy(v) for k, v in m.strength.to_dict().items()
+                   if k not in ("model_id", "params", "rules")}
+        _params.update(_ga)
+        self.param_panel.set_model(type(m.strength), _params)
+        # v0.1.15 — for function/table-based models, also pass the
+        # ``points`` so the table editor pre-fills.
+        #
+        # v0.1.218 (D209) — the anisotropic function keeps its ranges in
+        # ``rows``. A table it still holds as interpolated points (a file
+        # saved before 0.1.218) is shown as it was written, for the user to
+        # review as ranges: the analysis refuses it until then, and the
+        # label says why. Accepting the dialog stores what is on screen.
+        legacy = getattr(m.strength, "legacy_points", None)
+        if self.param_panel._table is not None:
+            params_with_pts = dict(m.strength.params)
+            if hasattr(m.strength, "rows"):
+                params_with_pts["rows"] = list(
+                    legacy if legacy is not None else m.strength.rows)
+                self.param_panel.set_model(type(m.strength), params_with_pts)
+            elif hasattr(m.strength, "points"):
+                params_with_pts["points"] = list(m.strength.points)
+                params_with_pts.update(_discrete)
+                self.param_panel.set_model(type(m.strength), params_with_pts)
+            elif isinstance(getattr(m.strength, "rules", None), list):
+                # v0.1.228 (D218b) — the Generalized Anisotropic ranges.
+                params_with_pts["rules"] = copy.deepcopy(m.strength.rules)
+                params_with_pts.update(_ga)
+                self.param_panel.set_model(type(m.strength), params_with_pts)
+        problem = ""
+        if legacy is not None:
+            problem = tr(
+                "This table was saved as interpolated points by a version "
+                "before 0.1.218. Each row is now a range (angle to, c, φ), "
+                "as the reference documents this strength type: review it, "
+                "then adopt it or edit it.")
+        elif getattr(m.strength, "legacy_params", None) is not None:
+            # v0.1.229 (D215) — ``SNOWDEN_LEGACY_NOTE``.
+            problem = tr(
+                "This material was saved by a version before 0.1.229, with "
+                "c1, φ1, c2, φ2 and a single B and a cosine transition. The "
+                "model is now the reference's: a linear transition between "
+                "a bedding and a rock mass strength function, with A1, B1, "
+                "A2 and B2. What is shown is the nearest such form, whose "
+                "numbers are not the old ones: review it, then adopt it or "
+                "edit it.")
+        elif getattr(m.strength, "MODEL_ID", None) == \
+                "generalized_anisotropic" and m.anisotropic_surface_id:
+            # v0.1.225 (D218) — ``rules.material_surface_refusal``: the
+            # analysis refuses the link until the material is stored here.
+            problem = tr(
+                "This material links an anisotropic surface. Since 0.1.225 "
+                "its ranges are absolute slice base inclinations, measured "
+                "from the horizontal, as the reference defines them; before, "
+                "the surface's bedding was subtracted first. Accepting keeps "
+                "the ranges and removes the link.")
+        else:
+            # v0.1.227 (D217) — a strength the analysis will refuse (an empty
+            # table, rules with a gap) says so as soon as it is shown. OK
+            # judges only what the session changed, so this is where the user
+            # sees why a run will be refused.
+            from ogr_core.project.rules import (
+                generalized_links_refusal, strength_model_refusal)
+            why = (strength_model_refusal(m.strength, m.name)
+                   or generalized_links_refusal(m, self.materials))
+            if why is not None:
+                problem = (tr("In material %s:") % m.name + " "
+                           + self._refusal_text(why))
+        self._show_strength_problem(problem)
+        self.btn_adopt.setVisible(self._holds_old_form(m))
+
     def _unit_weight_label_factor(self) -> tuple[str, float]:
         """Return (display_label, kN/m³ → user factor) for the active
         unit system. Defaults to ('kN/m³', 1.0) if no units_obj."""
@@ -2281,9 +2307,17 @@ class MaterialPropertiesDialog(QDialog):
         if 0 <= self._current_row < len(self.materials):
             self.param_panel.set_rule_materials(self._rule_choices_for(
                 self.materials[self._current_row]))
-        self.param_panel.set_model(cls)
-        self._show_strength_problem("")
-        self.btn_adopt.setVisible(False)
+        m = self._current_material()
+        if (m is not None and self._holds_old_form(m)
+                and getattr(m.strength, "MODEL_ID", None) == mid):
+            # v0.1.618 — back on the type of an old form, which is still
+            # the one OK keeps: its proposal, its notice and its button,
+            # and not the defaults of the type with nothing said
+            self._show_strength(m)
+        else:
+            self.param_panel.set_model(cls)
+            self._show_strength_problem("")
+            self.btn_adopt.setVisible(False)
         # Update formula label
         # v0.1.370 (D344) — translated when it is WRITTEN: ten of these
         # carry words ("piecewise-linear table", "per range of base
