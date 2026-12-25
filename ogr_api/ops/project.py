@@ -191,7 +191,9 @@ def status_of(project) -> dict:
     from ogr_core.project.rules import duplicate_id_notes
     # v0.1.511 (D449) -- rule C: two material boundaries the region
     # builder's weld joins, the layer between them lost (``contacts_welded``)
-    from ogr_core.project.rules import contacts_welded
+    # v0.1.611 (D520) -- and the ends of a material boundary it extends to
+    # the External, through whatever is on the way (``contacts_extended``)
+    from ogr_core.project.rules import contacts_extended, contacts_welded
     from ..results import with_warning_codes
     return with_warning_codes(
         {"can_run": not blockers and not diag["problems"],
@@ -199,7 +201,8 @@ def status_of(project) -> dict:
          "warnings": (orphan_assignment_messages(project)
                       + stale_surface_links(project)
                       + duplicate_id_notes(project)
-                      + contacts_welded(project) + diag["warnings"]),
+                      + contacts_welded(project)
+                      + contacts_extended(project) + diag["warnings"]),
          "model_notes": notes})
 
 

@@ -28,11 +28,10 @@ Invariants protected here:
   coded write no sentence without its code. Each census checks itself on
   sources of its own, and each rule removed makes its check fail.
 
-v0.1.610 -- OGR Core 0.2.35 resamples a record of irregular step (D515) and
-says so, so one of 0.1.433's sentences changed there on purpose and a new one
-came. ``_V0235`` holds the two, from that core's reader, and ``_samples()``
-takes them only when the core under test has them: the file holds against
-the pinned core and against the next one.
+v0.1.610 and v0.1.611 -- OGR Core 0.2.35 resamples a record of irregular step
+(D515) and says so, so one of 0.1.433's sentences changed there on purpose and
+a new one came: ``_V0235`` holds the two, from that core's reader. The dialog
+is tested too with the times of the record the ficha was found with.
 
 One main window with the demo for the whole file; no search, no modal
 dialog.
@@ -254,16 +253,14 @@ _V0235 = [
 ]
 
 
-def _core_resamples():
-    """Whether the core under test is 0.2.35 or later (D515)."""
-    from ogr_core.loads.messages import SEISMIC_NOTES
-    return "seismic.no_common_step" in SEISMIC_NOTES
+#: The record D515 was found with: it lasts 0.07 s, and read at its first
+#: step it lasted 0.04 s.
+_D515_RECORD = ("0.00 0.000\n0.01 0.010\n0.03 -0.020\n0.04 0.015\n"
+                "0.07 0.000\n")
 
 
 def _samples():
-    """0.1.433's rows, with the ones of the core under test."""
-    if not _core_resamples():
-        return _V1433
+    """0.1.433's rows, with the two that OGR Core 0.2.35 wrote anew."""
     new = {c for c, _a, _t in _V0235}
     return [r for r in _V1433 if r[0] not in new] + _V0235
 
@@ -395,9 +392,8 @@ class TestTheEnglishIs0433s:
                  ("0 1\n", "seismic.too_few_samples"),
                  ("0 1\n0 2\n", "seismic.time_not_increasing"),
                  ("0 1\n0.1 2\n0.3 3\n", "seismic.step_not_constant"),
-                 ("1\n2\n3\n", "seismic.needs_interval")]
-        if _core_resamples():
-            files.append(("0 1\n0.00001 2\n40 3\n", "seismic.no_common_step"))
+                 ("1\n2\n3\n", "seismic.needs_interval"),
+                 ("0 1\n0.00001 2\n40 3\n", "seismic.no_common_step")]
         for text, code in files:
             note = parse_record_text(text, unit)[2]
             assert note == old[code] and note.code == code, code
@@ -1090,7 +1086,7 @@ class TestTheWindowSaysItInSpanish:
                 def getOpenFileName(*a, **k):
                     return path, ""
             for text in ("a b\nc d\n", "0 1\n0.1 2\n0.3 3\n",
-                         "0 1\n0.00001 2\n40 3\n"):
+                         "0 1\n0.00001 2\n40 3\n", _D515_RECORD):
                 with open(path, "w", encoding="utf-8") as fh:
                     fh.write(text)
                 with _language("es"), _swapped(SD, "QFileDialog", _Files):
@@ -1100,10 +1096,6 @@ class TestTheWindowSaysItInSpanish:
                     said.append((d.lbl_note.text(), len(d.records)))
         before = len(getattr(w.project, "seismic_records", []))
         assert said[0][0] == "No se importó nada: no hay datos numéricos", said
-        if not _core_resamples():
-            irregular = "el paso de tiempo no es constante"
-            assert said[1:] == [(irregular, before + 1)] * 2, said
-            return
         # OGR Core 0.2.35 (D515): one is resampled, the other refused
         assert said[1] == (
             "El paso de tiempo no es constante: el registro se ha "
@@ -1113,6 +1105,10 @@ class TestTheWindowSaysItInSpanish:
             "No se importó nada: no hay un paso de tiempo común razonable: "
             "cada 1e-05 s harían falta 4000001 muestras, y el límite es "
             "200000", before), said
+        assert said[3] == (
+            "El paso de tiempo no es constante: el registro se ha "
+            "remuestreado cada 0.01 s por interpolación lineal (5 muestras "
+            "leídas, 8 generadas, 0.07 s).", before + 1), said
 
 
 # ======================================================================

@@ -645,8 +645,7 @@ def _label(kind, n, name=None):
 #: OGR Core 0.2.14 (D443, D445, D449): the codes of ``RULES`` that core
 #: brings, with the sentences it writes (from ``Project.from_dict``,
 #: ``duplicate_id_notes``, ``stale_surface_links`` and ``contacts_welded``
-#: on real models). They join the samples only when the core under test has
-#: them, so the file holds against the pinned core and against the next one.
+#: on real models).
 _V0214 = [
  ('rule.duplicate_boundary_id',
   {'id': 'b-1', 'boundaries': [_label('Water Table', 1),
@@ -698,7 +697,7 @@ _V0214 = [
 #: OGR Core 0.2.35 (D520): the ends the region builder extends, with the
 #: sentences ``contacts_extended`` writes on real models (a contact that
 #: stops short in a box and beside a valley, with and without another one
-#: in its way). Like ``_V0214``, only when the core under test has them.
+#: in its way).
 _V0235 = [
  ('rule.contacts_extended',
   {'boundary': _label('Material Boundary', 1, 'Techo'),
@@ -742,8 +741,7 @@ _V0235 = [
 
 
 def _samples():
-    from ogr_core.project.messages import RULES
-    return _V1346 + [s for s in _V0214 + _V0235 if s[0] in RULES]
+    return _V1346 + _V0214 + _V0235
 
 
 def _wordless(t):

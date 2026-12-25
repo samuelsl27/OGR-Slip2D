@@ -901,7 +901,17 @@ _DICTS: dict[str, dict[str, str]] = {
         # --- v0.1.47: informe de problemas DXF ----------------------
         '%d problem(s) found (%d error(s)). The geometry has been imported anyway: select a problem to locate it and correct it in the editor.': '%d problema(s) encontrados (%d error(es)). La geometría se ha importado igualmente: selecciona un problema para localizarlo y corregirlo en el editor.',
         '%s — %s (%d)': '%s — %s (%d)',
-        'A material boundary ends without touching anything, so its region will not close. Either extend it in the editor until it meets another boundary, or re-import with a larger welding tolerance.': 'Un contorno de material termina sin tocar nada, así que su región no cerrará. Prolóngalo en el editor hasta que encuentre otro contorno, o vuelve a importar con una tolerancia de soldadura mayor.',
+        'A material boundary ends without touching anything. If that end is '
+        'inside the model, the regions are built with it extended in a '
+        'straight line to the external boundary, and it can cut another '
+        'layer on the way. Move the end in the editor to where it should '
+        'stop, or import again with a larger welding tolerance.':
+            'Un contorno de material termina sin tocar nada. Si ese extremo '
+            'está dentro del modelo, las regiones se forman prolongándolo en '
+            'línea recta hasta el contorno exterior, y por el camino puede '
+            'cortar otra capa. Lleva el extremo en el editor hasta donde deba '
+            'terminar, o vuelve a importar con una tolerancia de soldadura '
+            'mayor.',
         'DXF Import — Problems': 'Importación DXF — Problemas',
         'Error': 'Error',
         'Go to problem': 'Ir al problema',
@@ -1156,9 +1166,7 @@ _DICTS: dict[str, dict[str, str]] = {
         'no numeric data': 'no hay datos numéricos',
         'fewer than two samples': 'menos de dos muestras',
         'non-increasing time column': 'la columna de tiempo no es creciente',
-        'time step is not constant': 'el paso de tiempo no es constante',
-        # OGR Core 0.2.35 (D515) -- a record of irregular step is resampled.
-        # The entry above goes when that core is the pinned one
+        # OGR Core 0.2.35 (D515) -- a record of irregular step is resampled
         'The time step is not constant: resampled every {step:g} s by linear '
         'interpolation ({read} samples read, {made} made, {duration:g} s).':
             'El paso de tiempo no es constante: el registro se ha remuestreado '
@@ -4897,12 +4905,8 @@ _DICTS: dict[str, dict[str, str]] = {
         "and the rest ignored.":
             "Se han encontrado {count} contornos exteriores; se usará el mayor "
             "y se ignorará el resto.",
-        "A material boundary end does not reach any other boundary, so the "
-        "region will not close.":
-            "Un extremo de un contorno de material no llega a ningún otro "
-            "contorno, así que la región no se cerrará.",
         # OGR Core 0.2.35 (D520) -- the region does close: the end is
-        # extended. The entry above goes when that core is the pinned one
+        # extended
         "A material boundary end does not reach any other boundary: if it "
         "is inside the model, it will be extended in a straight line to the "
         "external boundary.":
@@ -8356,6 +8360,20 @@ _DICTS: dict[str, dict[str, str]] = {
             "{0} vértices duplicados",
         "  [{0}] {1} '{2}': {3} vertices — {4}":
             "  [{0}] {1} «{2}»: {3} vértices — {4}",
+        # v0.1.611 (D520) — the ends the region builder extends
+        "one end is extended, see below":
+            "un extremo se prolonga, ver abajo",
+        "both ends are extended, see below":
+            "los dos extremos se prolongan, ver abajo",
+        "Ends inside the model and on no other boundary. The regions are "
+        "built with them extended in a straight line to the external "
+        "boundary:":
+            "Extremos dentro del modelo y sin tocar ningún otro contorno. Las "
+            "regiones se forman prolongándolos en línea recta hasta el "
+            "contorno exterior:",
+        "and beyond, where the line enters the model again":
+            "y más allá, donde la línea vuelve a entrar en el modelo",
+        "across {0}": "a través de {0}",
         "Inter-boundary intersections: ":
             "Cortes entre contornos: ",
         "Duplicate vertices removed: {0} (tolerance {1:.3g} m)":

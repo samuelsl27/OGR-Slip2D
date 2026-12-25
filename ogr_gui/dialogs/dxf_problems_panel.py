@@ -67,10 +67,13 @@ _PROBLEM_INFO = {
         "an area."),
     "dangling_end": (
         "warning",
-        "A material boundary ends without touching anything, so its "
-        "region will not close. Either extend it in the editor until it "
-        "meets another boundary, or re-import with a larger welding "
-        "tolerance."),
+        # v0.1.611 (D520) -- it said that the region would not close; it
+        # does, because the region builder extends that end
+        "A material boundary ends without touching anything. If that end is "
+        "inside the model, the regions are built with it extended in a "
+        "straight line to the external boundary, and it can cut another "
+        "layer on the way. Move the end in the editor to where it should "
+        "stop, or import again with a larger welding tolerance."),
     "regions": (
         "error",
         "The regions could not be built from the imported geometry. This "

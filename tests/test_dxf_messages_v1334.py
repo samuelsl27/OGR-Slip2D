@@ -30,7 +30,7 @@ The invariants, as in ``test_core_messages_v1333``:
 
 v0.1.610 -- ``DANGLING_END`` is the exception from OGR Core 0.2.35 on (D520):
 it said the region would not close, and it does, because the region builder
-extends that end. Its sample is the sentence of the core under test.
+extends that end.
 
 v0.1.473 (spec 010) -- the core's sources are read in the tree of the
 ``ogr_core`` that is imported (``tests/_sources.py``), which fails
@@ -73,13 +73,10 @@ def _samples() -> dict:
     """``{code: (args, sentence the 0.1.333 code wrote)}``, each right-hand
     side the old expression with the sample in place of its variables."""
     import ogr_core.dxf.messages as m
-    from ogr_core.project.messages import RULES
-    dangling = ("A material boundary end does not reach any other boundary, "
-                "so the region will not close.")
-    if "rule.contacts_extended" in RULES:        # OGR Core 0.2.35 (D520)
-        dangling = ("A material boundary end does not reach any other "
-                    "boundary: if it is inside the model, it will be "
-                    "extended in a straight line to the external boundary.")
+    # OGR Core 0.2.35 (D520): the one sentence that is not 0.1.333's
+    dangling = ("A material boundary end does not reach any other boundary: "
+                "if it is inside the model, it will be extended in a "
+                "straight line to the external boundary.")
     gap, n, exc = 12.3456, 2, "boom"
     region_area, external_area = 800.0, 1000.0
     return {

@@ -33,7 +33,7 @@ publica el propio servidor (`tools/list`); aquí va para qué sirve cada una.
 | `material_assign` | | Asignar un material a la región que contiene un punto. |
 | `external_reshape` | | Expandir o encoger el contorno exterior: desplazamiento paralelo, o una polilínea de relleno o excavación con los dos extremos sobre él. |
 | `slope_angle_change` | | Cambiar el ángulo global de la cara del talud entre dos vértices del exterior (pie y coronación): solo se mueve la cara, proyectando en horizontal (por defecto), en vertical o girando; `keep_benches` conserva el ancho de las bermas. Los contornos que acaban en la cara la siguen; soportes y cargas no se mueven (se avisa). |
-| `geometry_cleanup` | | Informe de vértices duplicados, autointersecciones y cruces entre contornos; con `apply`, los corrige. |
+| `geometry_cleanup` | | Informe de vértices duplicados, autointersecciones, cruces entre contornos y extremos de contacto que se prolongan hasta el contorno exterior (`extended_ends`); con `apply`, quita los vértices duplicados. |
 
 `boundary_edit` también copia, escala, rota y simplifica.
 

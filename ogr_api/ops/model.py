@@ -1176,8 +1176,9 @@ def geometry_cleanup(ws, project_id: Optional[str] = None,
                      apply: bool = False,
                      simplify_tolerance: float = 0.0) -> dict:
     """Report the geometry's problems (duplicates, self-crossings,
-    crossings between boundaries); with apply=true remove duplicate
-    vertices (and simplify if a tolerance is given)."""
+    crossings between boundaries, ends of a material boundary extended to
+    the external one); with apply=true remove duplicate vertices (and
+    simplify if a tolerance is given)."""
     from ogr_core.geometry.cleanup import (cleanup_boundaries,
                                            inspect_boundaries)
 

@@ -321,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.610"
+    VERSION = "0.1.611"
     #: Resolution of the printed figure (``_paint_page``).
     _PRINT_DPI = 300
 
@@ -1413,8 +1413,9 @@ class MainWindow(QMainWindow):
                 if t]
         if said:
             self.statusBar().showMessage("  ".join(said), 20000)
-        # v0.1.511 (D449) -- and the contacts its regions weld, unless the
-        # reading already took the bar (they are said at the next edit)
+        # v0.1.511 (D449) -- and the contacts its regions weld or extend
+        # (v0.1.611, D520), unless the reading already took the bar (they are
+        # said at the next edit)
         self._welds_said = ()
         if not said:
             self._say_welded_contacts()
@@ -5667,27 +5668,34 @@ class MainWindow(QMainWindow):
                 timer.start()
 
     def _say_welded_contacts(self) -> bool:
-        """Say on the status bar the material boundaries the endpoint weld of
-        the region builder joins where they did not meet
-        (``rules.contacts_welded``, rule C of D449, OGR Core 0.2.14: the
-        layer between them is not a region of its own), in the reader's
-        language; whether it said something. Once for the same joins: a
-        warning is said once (the interface guide, D-14), and again only
-        after the model stops having them."""
-        from ogr_core.project.rules import contacts_welded
+        """Say on the status bar what the region builder does with the ends
+        of the material boundaries that the drawing does not show, in the
+        reader's language; whether it said something:
+
+        * the boundaries its endpoint weld joins where they did not meet
+          (``rules.contacts_welded``, rule C of D449, OGR Core 0.2.14: the
+          layer between them is not a region of its own);
+        * v0.1.611 (D520) -- the ends it extends to the External because
+          they stop inside the model (``rules.contacts_extended``, OGR Core
+          0.2.35), through whatever contact is on the way.
+
+        Each once: a warning is said once (the interface guide, D-14), and
+        again only after the model stops having it. So a new one is said
+        alone, not with the ones already said."""
+        from ogr_core.project.rules import contacts_extended, contacts_welded
 
         from .core_messages import note_text
         try:
-            notes = contacts_welded(self.project)
+            notes = [*contacts_welded(self.project),
+                     *contacts_extended(self.project)]
         except Exception:  # noqa: BLE001 -- a model the builder cannot
             notes = []     # take is said by the region check, not here
-        key = tuple(str(n) for n in notes)
-        if not notes or key == self._welds_said:
-            self._welds_said = key
+        new = [n for n in notes if str(n) not in self._welds_said]
+        self._welds_said = tuple(str(n) for n in notes)
+        if not new:
             return False
-        self._welds_said = key
         self.statusBar().showMessage("  ".join(
-            note_text(n, project=self.project) for n in notes), 20000)
+            note_text(n, project=self.project) for n in new), 20000)
         return True
 
     def _schedule_stale_check(self) -> None:
@@ -7656,10 +7664,17 @@ class MainWindow(QMainWindow):
         language, the name between quotes only when it was given), the
         singular for a boundary of one vertex, and «no problems» where the
         line said «OK», which ``tr()`` would turn into the button's word: it
-        printed «[0] EXTERNAL «External Boundary»: 6 vértices — OK»."""
+        printed «[0] EXTERNAL «External Boundary»: 6 vértices — OK».
+
+        v0.1.611 (D520) -- and the ends the region builder extends to the
+        External (``extended_ends``, OGR Core 0.2.35): a mark on the line of
+        their boundary, which said «no problems», and after the boundaries
+        one line per end with where it is, where it reaches and the
+        boundaries it crosses, by their number in the list."""
         from .labels import (boundary_has_given_name, boundary_name,
                              boundary_type_label)
         by_id = {getattr(b, "id", None): b for b in boundaries}
+        extended = [e["id"] for e in rep["extended_ends"]]
         lines = [tr("Geometry Cleanup Report"), "=" * 40, ""]
         lines.append(tr("Total boundaries: {0}").format(len(boundaries)))
         for i, row in enumerate(rep["boundaries"]):
@@ -7671,6 +7686,11 @@ class MainWindow(QMainWindow):
             if row["duplicate_vertices"]:
                 flags.append(tr("{0} duplicate vertices").format(
                     row['duplicate_vertices']))
+            ends = extended.count(row["id"])
+            if ends:
+                flags.append(tr("one end is extended, see below")
+                             if ends == 1 else
+                             tr("both ends are extended, see below"))
             status = ", ".join(flags) if flags else tr("no problems")
             b = by_id.get(row.get("id"))
             if b is None and i < len(boundaries):
@@ -7691,6 +7711,24 @@ class MainWindow(QMainWindow):
                         i, kind, status) if n == 1 else
                     tr("  [{0}] {1}: {2} vertices — {3}").format(
                         i, kind, n, status))
+        if rep["extended_ends"]:
+            number = {}
+            for i, row in enumerate(rep["boundaries"]):
+                number.setdefault(row["id"], i)
+            lines += ["", tr("Ends inside the model and on no other boundary. "
+                             "The regions are built with them extended in a "
+                             "straight line to the external boundary:")]
+            for e in rep["extended_ends"]:
+                parts = [tr("from ({0:.3f}, {1:.3f}) to "
+                            "({2:.3f}, {3:.3f})").format(
+                    e["x"], e["y"], e["reach_x"], e["reach_y"])]
+                if e["reenters"]:
+                    parts.append(tr("and beyond, where the line enters the "
+                                    "model again"))
+                if e["crosses"]:
+                    parts.append(tr("across {0}").format(", ".join(
+                        f"[{number[c]}]" for c in e["crosses"])))
+                lines.append(f"  [{number[e['id']]}] " + ", ".join(parts))
         return lines
 
     def act_geometry_cleanup(self) -> None:
