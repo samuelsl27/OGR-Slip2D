@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.473 (spec 010) — the two seepage dams that six tests of this suite
 build their cases on, kept here now that the tests they came from live in

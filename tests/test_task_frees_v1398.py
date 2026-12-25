@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.398 (D382) — a calculation run through ``ogr_gui.background.run_task``
 leaves nothing of itself alive once its exception has been handled or its

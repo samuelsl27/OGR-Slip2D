@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR Slip2D — the operations layer (spec 008).
 
@@ -31,7 +31,7 @@ What it adds on top of the engine, and why each piece exists:
 * **summaries and a PNG render** — a language model reads a summary, not a
   30 MB result object.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 __version__ = "0.1.618"
 

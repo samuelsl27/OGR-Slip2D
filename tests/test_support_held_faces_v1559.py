@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D492 (v0.1.559): the inter-slice thrust test reads the SOIL's normal force on
 the faces a support's bar holds, and a run says when its lowest surface was

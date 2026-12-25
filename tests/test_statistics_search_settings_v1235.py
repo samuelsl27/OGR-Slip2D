@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A statistical run evaluates every sample with the search the PROJECT
 configures, not with a bare one.
@@ -45,7 +45,7 @@ cuts the notched ground four times, so the choice between two masses becomes
 visible. The notch is SYNTHETIC; no published number belongs to it, which is
 why everything asserted on it is an identity or a relation.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

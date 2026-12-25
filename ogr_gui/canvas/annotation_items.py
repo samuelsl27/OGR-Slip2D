@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The annotation layer, drawn (v0.1.330, D332).
 
@@ -18,7 +18,7 @@ angle, the cross of a one-point axes — ignores the view's transformation,
 so it reads the same at every zoom (the project's rule: screen sizes in
 pixels).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

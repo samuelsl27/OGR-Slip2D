@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Entry point for the graphical application.
 
@@ -17,7 +17,7 @@ window, by the owner's decision: whatever an AI client asks, if the program
 is open the work is done there, where it is seen. It listens on 127.0.0.1
 only, with a token, as it does when turned on by hand.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

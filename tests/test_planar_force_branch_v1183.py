@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 On a plane the force branch owes nothing to the thrust, so nothing may be
 asked of the thrust before its answer is taken.
@@ -69,7 +69,7 @@ refuses it with the guard. That last one is the case to watch: it goes
 green on both sides for DIFFERENT reasons, so it is the sibling of the
 runaway case in v1171 and not a duplicate of it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

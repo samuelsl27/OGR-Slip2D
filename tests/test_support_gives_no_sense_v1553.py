@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D498 (v0.1.553): a reinforcement resists a sense of sliding, it does not
 supply one. A surface that does not slide without its supports does not slide

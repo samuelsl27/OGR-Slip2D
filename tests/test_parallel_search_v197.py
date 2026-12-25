@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Splitting a Grid Search across processes may not change a single number.
 
@@ -31,7 +31,7 @@ Finally, that a host which cannot start a pool still gets the right answer,
 only slower. That is not hypothetical: on Windows the workers re-import the
 parent's ``__main__``, and there are contexts where that cannot succeed.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

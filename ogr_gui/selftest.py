@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Self-test of an installed or frozen OGR Slip2D (v0.1.549, spec 011 RF-9).
 
     ogr-slip2d --self-test REPORT.json      (or: python -m ogr_gui --self-test ...)

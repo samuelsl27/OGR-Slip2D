@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The passes of Bishop on a non-circular surface share what does not read F.
 
@@ -29,7 +29,7 @@ evaluation identical. Class A: the same operations in the same order.
    solve, plus once per extra pass for each slice a passive support
    crosses; the moment geometry is built once per solve.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Support Instance Properties dialog — edits a single SupportInstance.
 
@@ -8,7 +8,7 @@ SupportType definitions): this one edits the per-instance attributes
 of a single placed support — type assignment, force application,
 orientation, head/tail coordinates, name, color.
 
-Author: Samuel Sáez López — UPCT
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

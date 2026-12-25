@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.259, defects D256 and D257, and the API's end tolerance — what "on
 the ground" means is one thing, said once, and a refusal says its own

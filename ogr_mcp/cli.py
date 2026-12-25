@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 ``ogr-slip2d-mcp`` — start the MCP server.
 
@@ -14,7 +14,7 @@ with (a network host without a token), 3 the ``mcp`` SDK is missing.
 Nothing is printed on standard output: over stdio that stream IS the
 protocol. Messages go to standard error or to ``--log-file``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

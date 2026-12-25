@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Distributed and line loads, the pseudo-static seismic load, and records.
 
@@ -24,7 +24,7 @@ Magnitudes are pressures (kPa) for a distributed load and forces per metre
 clockwise, so a load pressing INTO the ground is given left to right along
 its surface — the answer says when the given order makes it pull upward.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

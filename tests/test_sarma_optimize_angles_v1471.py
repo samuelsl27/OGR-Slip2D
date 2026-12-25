@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.471 (D357, spec 009 tasks 30–32) — the angles of the faces between
 Sarma's wedges that make the factor least (``sarma.optimize_angles``), and

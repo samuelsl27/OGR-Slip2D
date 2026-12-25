@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Interpret: a click keeps a surface, and a kept surface keeps its number.
 
@@ -27,7 +27,7 @@ whole point being to compare two or three at once.
 Reference: the reference's Interpret > Slip Surfaces > Query > Add Query,
 where a left click creates a Query for that slip surface.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

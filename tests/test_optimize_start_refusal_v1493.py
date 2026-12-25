@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Optimize says why it could not evaluate its start (v0.1.493, D436).
 
 THE INVARIANT THIS FILE PROTECTS is that a walk which cannot evaluate its

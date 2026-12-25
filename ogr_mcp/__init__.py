@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR Slip2D — MCP server (spec 008, phase F1b).
 
@@ -14,6 +14,6 @@ This package is importable WITHOUT the SDK — nothing here imports ``mcp``
 at module level — so the test runner can measure it and the command line
 can say "install the [mcp] extra" instead of crashing on an import.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 __version__ = "0.1.618"

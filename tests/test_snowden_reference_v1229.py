@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.229 — Snowden Modified Anisotropic Linear is the model the reference
 documents, and the C/Phi Function exists (defect D215 of the verification

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.584 (D543) -- a water pressure grid the user creates takes the water
 table as data of pressure 0 (``WaterPressureGrid.water_table_as_data``,

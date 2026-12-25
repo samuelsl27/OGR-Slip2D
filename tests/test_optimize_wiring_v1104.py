@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Optimize Surfaces has to reach the calculation, and every knob has to bite.
 
@@ -45,7 +45,7 @@ COST. The expensive kind: a search plus a random walk per case. Every run is
 cached and shared, the budgets are deliberately small, and no test here needs
 a converged minimum — only two runs of one population disagreeing.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

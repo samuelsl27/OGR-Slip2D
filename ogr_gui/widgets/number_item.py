@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A table cell that sorts by its number and shows its text.
 
@@ -7,7 +7,7 @@ v0.1.605 (D522). ``QTableWidgetItem`` compares what it shows, so a factor of
 100.0 came before one of 12.0 and before one of 2.5. The number was already
 kept in ``Qt.UserRole``, where the comparison does not look.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

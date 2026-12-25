@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.426 (D377) — Simulated Annealing and the Particle Swarm evaluate a
 candidate once per run, and count their effort as the other searches do.

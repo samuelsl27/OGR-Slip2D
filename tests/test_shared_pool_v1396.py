@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A calculation that runs several searches lends them one process pool.
 
@@ -38,7 +38,7 @@ counted.
 5. **Without a scope each search makes and closes its own pool.**
 6. **The four conductors open a scope.**
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

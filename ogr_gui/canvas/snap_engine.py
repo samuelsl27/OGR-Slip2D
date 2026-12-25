@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Snap / Ortho / OSnap engine for the 2D canvas (v0.1.3).
 
@@ -21,7 +21,7 @@ whose ``kind`` tells the canvas what visual cue to show (circle for
 vertex-snap, X for line-snap, dot for grid-snap). It also returns the
 osnap extension lines so the canvas can render them.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

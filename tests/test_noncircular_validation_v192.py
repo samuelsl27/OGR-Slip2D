@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Numerical validation on NON-CIRCULAR surfaces, against the reference program.
 
@@ -69,7 +69,7 @@ figures, which was the observation that identified the missing term in the
 first place rather than merely naming a suspect. It has no inter-slice forces
 to omit.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

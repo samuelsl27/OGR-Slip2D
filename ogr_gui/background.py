@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Long calculations off the window's thread (v0.1.365, D348), and stopped when
 the user cancels them (v0.1.366, D362).
@@ -40,7 +40,7 @@ next line keep working unchanged, and a modal dialog is never opened where
 nobody can close it. ``window._tasks_threaded = True`` forces the thread, for
 the tests of this module.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Assign Water Surface — bulk assignment of one water surface to materials.
 
@@ -32,7 +32,7 @@ touched, which is what makes that safe — see :meth:`cleared_material_ids`.
 The label at the bottom says so, rather than repeating the reference's
 sentence, which would be false here.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

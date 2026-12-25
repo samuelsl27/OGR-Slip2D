@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """v0.1.182 (D149) — the thrust criterion decides which λ the search PREFERS,
 not which λ the search is allowed to SEE.
 
@@ -97,7 +97,7 @@ declines too. Not anything about λ outside the configured range: the default
 grid starts at -0.1, and the spurious root of the Talbingo circle at -0.979
 that ``thrust_is_admissible`` was written for lies outside it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

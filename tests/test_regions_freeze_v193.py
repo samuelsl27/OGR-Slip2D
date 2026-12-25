@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The regions cache may be trusted during a run — and only during a run.
 
@@ -29,7 +29,7 @@ first:
 A cache that stops invalidating is worse than no cache, because the answer
 stays plausible.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

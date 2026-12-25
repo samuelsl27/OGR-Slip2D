@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Results dock — tabular view of the most critical slip surfaces.
 
@@ -7,7 +7,7 @@ A dockable QDockWidget listing the top-N failure surfaces by ascending
 FoS. Double-clicking a row will (eventually) highlight that surface on
 the canvas.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

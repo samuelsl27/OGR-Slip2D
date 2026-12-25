@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 MainWindow — central application window of OGR Slip2D (v0.1.1).
 
@@ -15,7 +15,7 @@ v0.1.1 changes over v0.1.0:
     - Analysis → Interpret opens a separate InterpretWindow with its
       own File/Data/Query/Groundwater/Statistics/Tools menus.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

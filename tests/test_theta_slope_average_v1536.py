@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.536 (D465) — Lowe-Karafiath inclines the force on an interior boundary
 from the AVERAGE OF THE SLOPES of the two slices that meet there, not from the

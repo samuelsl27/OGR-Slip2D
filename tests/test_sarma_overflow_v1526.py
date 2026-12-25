@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.526 (D466) — when H of Sarma's solver overflows before the descent finds
 a change of sign, ``solve`` says so with its own code, ``SARMA_OVERFLOW``,

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D497 (v0.1.556): a tie in the apportionment of the slices is broken by the
 geometry, never by rounding, so the factor of a circle is continuous in the

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The two Surface Filters have to move the number, and mean what they say.
 
@@ -48,7 +48,7 @@ Search tests use (``test_slope_search_v117.py``), chosen because the
 foundation gives the filters something to bite on: circles can dip well below
 the toe, which is exactly the population Minimum Elevation exists to remove.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

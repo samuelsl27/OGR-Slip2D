@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Opening Project Settings and accepting it changes nothing (v0.1.593, D507).
 
 Invariant: every number the file holds comes back to the last bit from a

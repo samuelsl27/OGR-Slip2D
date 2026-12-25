@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A tension crack TERMINATES the slip surface. That is the invariant here.
 
@@ -52,7 +52,7 @@ factor of safety is 1.65. It is deliberately the last test and not the
 first: a factor of safety can be right for the wrong reasons, and the
 two identities above cannot.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

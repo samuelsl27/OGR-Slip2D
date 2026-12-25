@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Assigning a water surface to a material has to MOVE THE NUMBER.
 
@@ -31,7 +31,7 @@ runs blocks forever without a screen, which is why the automatic prompt
 sits behind ``MainWindow.PROMPT_ASSIGN_ON_DRAW`` — and why that switch is
 itself tested.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Vertical slices read as wedges: the special case of Sarma's method with
 vertical faces.
@@ -41,7 +41,7 @@ wedges' (:mod:`ogr_slip2d.sarma.wedges`, v0.1.463). Until v0.1.462 this
 said v0.1.463 and v0.1.462: D447 came in front, and the versions of the
 method moved by one.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 
 References:
     Janbu, N. (1954). Application of composite slip surfaces for stability

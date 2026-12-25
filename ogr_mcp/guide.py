@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What a language model has to know to build a slope model correctly.
 
@@ -12,7 +12,7 @@ resource ``ogr://guide``. Many clients never read resources, so every rule
 that changes a NUMBER is in the short one too, and repeated in the tool
 descriptions where it bites.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 
 SOURCE_URL = "https://github.com/samuelsl27/OGR-Slip2D"

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Who may talk to the HTTP server.
 
@@ -23,7 +23,7 @@ enforced here and in ``cli.py``:
   the owner typing the server's token on its approval page. The public
   host and origin join the allowed ones; nothing else does.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

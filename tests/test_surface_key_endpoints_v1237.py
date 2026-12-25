@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D87 — Overall Slope accumulates the statistics of a SURFACE, so its identity
 has to be the surface: its type and its geometry to the last digit, extent
@@ -41,7 +41,7 @@ slope of ``test_overall_slope_v137``, whose grid circles answer for one mass.
 
 No assertion fixes a factor of safety.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

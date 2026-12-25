@@ -14,7 +14,7 @@ paquete `ogr-core`, del repositorio OGR-Core
 programa depende de él con la versión que fija `pyproject.toml`. Lo usa
 también OGR FEM2D, el segundo programa.
 
-Autor y titular del copyright: Samuel Sáez López (UPCT). Licencia
+Autor y titular del copyright: Samuel Sáez López. Licencia
 AGPL-3.0-or-later.
 
 > Este archivo es el **contrato de trabajo** con cualquier agente de IA.
@@ -193,7 +193,7 @@ barra real y falla ante cualquier acción inalcanzable.
 
 ```python
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 ```
 
 Comprobado por un test y, por separado, en CI.
@@ -500,4 +500,4 @@ su texto. Las fórmulas se citan por su **fuente científica original**
 
 ---
 
-© 2026 Samuel Sáez López — UPCT — AGPL-3.0-or-later
+© 2026 Samuel Sáez López — AGPL-3.0-or-later

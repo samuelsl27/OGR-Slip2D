@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Groundwater by finite elements, and the drawdown level sweep.
 
@@ -32,7 +32,7 @@ material taking its pore pressure from the field reads. If the model
 changed while it ran, nothing is written: a field computed for another
 model is not this model's, and the answer says so.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

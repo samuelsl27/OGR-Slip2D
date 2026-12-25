@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Post-analysis admissibility checks (anomaly A3).
 
@@ -129,7 +129,7 @@ of 4851 in the first, 225 in the second). It was off before that on the
 strength of a measurement v0.1.82 found to be reading ``m_alpha`` in the
 mirror.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

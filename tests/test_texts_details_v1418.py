@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.418 (D355) — nine loose details of the fifth and sixth GUI tests (H9,
 H14 of ``INFORME_prueba_GUI_0.1.355.md``; H13 of ``…0.1.357.md``), each

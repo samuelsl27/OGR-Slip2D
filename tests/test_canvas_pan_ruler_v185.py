@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Navigation invariants: the canvas can always be scrolled, and the ruler
 belongs to the window rather than to the drawing.
@@ -28,7 +28,7 @@ repaints only the newly exposed strip: the labels travel with the drawing
 and stale copies survive, which is the stacked, shifted columns of numbers
 in the report.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

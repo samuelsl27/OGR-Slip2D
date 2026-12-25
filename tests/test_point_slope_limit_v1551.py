@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D484 (v0.1.551): a Slope Limits window of zero width is a POINT where a Path
 Search surface may daylight, not a window to drop.

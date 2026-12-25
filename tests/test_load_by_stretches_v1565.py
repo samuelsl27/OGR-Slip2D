@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D538 (v0.1.565): the vertical pressure of a distributed load enters each
 vertical slice integrated over the slice's top, not sampled at its

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Statistics of an earlier model say so (v0.1.608, D517).
 
 Invariant: what shows a statistics run compares the model as that run

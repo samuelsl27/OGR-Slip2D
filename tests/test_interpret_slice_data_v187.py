@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Query Slice Data: the panel shows the reference's numbers, not dashes.
 
@@ -32,7 +32,7 @@ Reference: the reference's Interpret > Slip Surfaces > Query > Query Slice
 Data, where clicking a slice shows its data in the dialog and draws the
 force arrows on the slice.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

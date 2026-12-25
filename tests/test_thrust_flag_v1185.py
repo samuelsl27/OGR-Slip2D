@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """v0.1.185 (D156) — THE FLAG COMES FROM THE STATE the method returns, in
 BOTH of its exits and not only in one of them.
 
@@ -109,7 +109,7 @@ is out of this ficha's scope. And not that the reserve exit is a good answer:
 it is a ``min |g|`` pick with no root, reported WITH its residual, and all
 this version changes is which of two true things the flag beside it describes.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

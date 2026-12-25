@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.126 — what the moment axis of a NON-CIRCULAR surface costs, measured.
 
@@ -68,7 +68,7 @@ quiver and narrow enough that moving the axis moves them, so whoever
 moves it has to come back here and re-derive the trade above rather than
 adjust a number.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

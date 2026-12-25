@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D442, second half (v0.1.504) — the agent learns, as Interpret's status bar
 does since v0.1.503, when the critical probabilistic surface is one the user

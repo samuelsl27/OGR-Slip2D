@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The MCP tools: one per operation of ``ogr_api``, written by hand.
 
@@ -21,7 +21,7 @@ window says it (``ogr_api.errors.internal_error``, v0.1.438).
 This module imports the SDK; ``ogr_mcp/__init__.py`` does not, so the
 package stays importable without it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 import contextlib
 import inspect

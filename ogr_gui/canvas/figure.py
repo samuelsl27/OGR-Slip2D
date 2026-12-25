@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The model view as a figure on white paper, for Export Image and Print.
 
@@ -12,7 +12,7 @@ size (the letters, the vertices, the texts) for metres.
 Here the painter is turned as the view is, and the rectangle is the model's
 plus what those items need at the scale of the figure.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

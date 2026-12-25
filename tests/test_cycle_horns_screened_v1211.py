@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.211 — when the drained cap of a rapid drawdown keeps cycling, the
 post-analysis checks judge the TWO HORNS of the cycle, each as its pass

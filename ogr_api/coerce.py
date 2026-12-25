@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Turn JSON values into what the model's dataclasses declare.
 
@@ -15,7 +15,7 @@ this module does the checking the constructors do not:
   anything that would need a guess (2.5 for an int, "yes" for a bool, NaN
   for a float).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

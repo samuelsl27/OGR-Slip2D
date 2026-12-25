@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Define Slope Limits dialog (v0.1.146).
 
@@ -14,7 +14,7 @@ window, so that "may daylight anywhere between here and there" can become
 Two chained input boxes were enough for one pair; four would not be, and
 they gave no way to say the second pair is off.
 
-Author: Samuel Sáez López (UPCT).
+Author: Samuel Sáez López.
 """
 from __future__ import annotations
 

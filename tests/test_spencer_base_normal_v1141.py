@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The BASE NORMAL of Spencer and GLE, tied to a published hand calculation.
 
@@ -54,7 +54,7 @@ References:
         C-19 to C-21) and Appendix G (Figure G-7b, the published base normal
         column).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

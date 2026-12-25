@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.580 -- a support that crosses the slip surface EXACTLY on a boundary
 between two slices loads the slice whose column holds the bar on the sliding

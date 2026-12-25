@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.264, defect D250 — the non-circular Auto Refine reaches the published
 mechanism of the reference's Generalized Anisotropic tutorial, through the
@@ -68,7 +68,7 @@ not pinned. Archived in the verification bank, ``_auditoria/P5_0264``.
 
 COST: one analysis, about 100 s, shared by both tests.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

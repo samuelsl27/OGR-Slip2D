@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Help Topics opens the online documentation, in the language of the interface.
 
@@ -24,7 +24,7 @@ opens a browser: the module-level opener is replaced, and it is restored in
 ``finally`` together with the interface language (rule 5; the runner does not
 call ``teardown_method``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

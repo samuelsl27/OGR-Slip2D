@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Matplotlib-based chart widgets for the Interpret window (v0.1.3).
 
@@ -13,7 +13,7 @@ Provides four reusable chart dialogs:
 All dialogs embed a matplotlib FigureCanvas, so the Interpret window
 shows real interactive plots rather than text summaries.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

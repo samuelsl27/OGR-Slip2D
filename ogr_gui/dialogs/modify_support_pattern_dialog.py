@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Modify Support Pattern dialog (v0.1.15).
 
@@ -20,7 +20,7 @@ Algorithm to detect the pattern:
 If only 1 support is detected the dialog falls back to editing that
 single instance.
 
-Author: Samuel Sáez López — UPCT
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

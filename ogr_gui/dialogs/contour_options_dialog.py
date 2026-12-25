@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Contour Options dialog — Interpret phase I2.
 
@@ -32,7 +32,7 @@ Two choices worth stating:
   Rainbow bands, not reversed. The *0 to 6* button is the factor's range,
   so it is disabled there, with its reason.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

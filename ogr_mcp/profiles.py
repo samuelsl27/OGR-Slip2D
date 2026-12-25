@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Which tools a client sees.
 
@@ -13,7 +13,7 @@ description costs context on every request. So there are two profiles:
 
 ``--toolsets`` overrides the profile with an explicit list of toolsets.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

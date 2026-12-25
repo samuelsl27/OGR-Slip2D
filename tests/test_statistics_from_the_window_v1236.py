@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D246 — a statistical run can be started on the project the window holds.
 
@@ -27,7 +27,7 @@ operations layer's copy is the same recipe.
 Regla 5: the windows are kept in a module list (Qt destroys the children of
 a collected window) and nothing global is changed.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

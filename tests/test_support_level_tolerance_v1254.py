@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A support type measured from its crest is read from the higher end, decided
 to a relative tolerance, by the engine and by the interface alike (D97).
@@ -43,7 +43,7 @@ wall of ``test_efp_wall_v1122`` (41.5 to 45.5 at y = 8.1) is never crossed by
 its circle, which meets y = 8.1 at x = 46.92, so its refusal is never asked:
 the premise is asserted here instead of assumed.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

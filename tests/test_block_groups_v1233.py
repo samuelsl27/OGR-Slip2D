@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Tests for v0.1.233 — Multiple Groups: each Group ID of the drawn Block
 Search objects is searched on its own. Defect D99.

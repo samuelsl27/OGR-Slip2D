@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Define Hydraulic Properties dialog — Phase 5 of the groundwater plan.
 
@@ -40,7 +40,7 @@ derives one from the other). Each of alpha, n and m is greyed out when it
 moves nothing for the model shown and the analysis
 (``rules.retention_field_is_read``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

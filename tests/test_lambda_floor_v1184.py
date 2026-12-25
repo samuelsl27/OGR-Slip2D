@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The λ secant stops once its bracket has no double left inside it (D153).
 
 WHAT INVARIANT THIS FILE PROTECTS. That the early cut added in v0.1.184 is an
@@ -122,7 +122,7 @@ and green on both trees by construction; the last measures the fixed point
 WITHOUT needing the switch at all, which is why it is the control for the
 rest.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

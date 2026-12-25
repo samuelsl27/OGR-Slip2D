@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The codes of the engine's per-surface messages (v0.1.333, D314).
 
@@ -20,7 +20,7 @@ which return the sentence and its code together, so the two cannot drift
 apart. ``tests/test_core_messages_v1333.py`` checks that every sentence
 equals what the engine wrote before this version.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

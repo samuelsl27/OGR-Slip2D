@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.458 (D407) — the slicer shares out exactly ``[x_l, x_r]``, with the
 number of slices asked for, also when nothing forces a cut.

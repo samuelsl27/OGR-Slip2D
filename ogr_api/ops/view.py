@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A picture of the model, with a result's surfaces on it.
 
@@ -8,7 +8,7 @@ image block — and, with ``save_path``, also writes them to disk, for the
 clients that cannot show an image (the OpenAPI proxy, a model without
 vision).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

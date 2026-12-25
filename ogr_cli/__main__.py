@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR Slip2D — command-line interface (Typer).
 
@@ -23,7 +23,7 @@ out of command-line defaults, so a terminal run silently skipped rapid
 drawdown, the design-standard partial factors, four of the six search
 strategies and every convergence setting. See CHANGELOG_v0.1.77.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 
@@ -50,7 +50,7 @@ _COLUMN_CAPTION = {FOS: "Critical FoS", OVERDESIGN: "Over-design factor",
 
 app = typer.Typer(
     help="OGR Slip2D — limit-equilibrium slope stability analysis. "
-         "OpenGeoRock Suite. © Samuel Sáez López (UPCT).",
+         "OpenGeoRock Suite. © Samuel Sáez López.",
     no_args_is_help=True,
 )
 console = Console()

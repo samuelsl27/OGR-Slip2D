@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Bishop's Simplified Method of Slices.
 
@@ -29,7 +29,7 @@ weight (Terzaghi 1950; Kramer 1996), with ``kv`` positive DOWN:
     (``external_forces.slice_forces`` applies both; see its module
     docstring for the convention and for what it replaced in v0.1.214.)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

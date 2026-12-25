@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The notice of statistics computed on an earlier model (v0.1.608, D517).
 
@@ -9,7 +9,7 @@ deleted or a material changed, the window kept the probability of failure of
 the model that was. One label and one sentence for the statistics window and
 the statistics charts of Interpret.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

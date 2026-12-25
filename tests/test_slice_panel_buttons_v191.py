@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.91 — the slice panel's three buttons, and the one rule about arrows.
 
@@ -29,7 +29,7 @@ When the datum is absent the panel says so in words, which is a different thing
 from leaving a blank: a blank reads as "no data", and the truth is "this method
 does not have this concept".
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Janbu's Generalized Procedure of Slices (GPS) -- v0.1.586 (D501).
 
@@ -72,7 +72,7 @@ References:
     Stabilization: New Methods and Insight, 2nd ed., CRC Press, Section
     2.2.3 and Table 2.6.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

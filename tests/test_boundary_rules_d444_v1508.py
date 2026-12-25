@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D444 (v0.1.508) — the three paths of the window that added boundaries
 without the rule of their type ask the core's rule, as the agent does.

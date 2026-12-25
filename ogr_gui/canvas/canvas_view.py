@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 CanvasView — the interactive 2D viewport (v0.2.0).
 
@@ -13,7 +13,7 @@ Interactive features:
 The Y axis is flipped (``scale(1, -1)``) so that positive Y points up,
 matching the engineering convention.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D449 (v0.1.511) — a thin layer between two contacts is a region again, and
 when the weld still joins two contacts the window and the agent say so.

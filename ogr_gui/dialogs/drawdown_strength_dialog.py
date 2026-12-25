@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Undrained envelope editor for the multi-stage rapid-drawdown procedures.
 
@@ -20,7 +20,7 @@ entering the one the laboratory report happens to give:
 * **Kc = 1 envelope** — ``τ_ff = d + σ'_fc·tan ψ``, what Duncan, Wright &
   Wong (1990) and Lowe & Karafiath (1960) use.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

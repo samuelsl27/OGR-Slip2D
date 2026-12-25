@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D551 (v0.1.575): with a Focus Point, the Grid Search generates the one circle
 through the point at each centre. It used to sweep the radius bracket and

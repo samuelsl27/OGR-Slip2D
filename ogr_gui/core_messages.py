@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The engine's messages in the reader's language (v0.1.333, D314).
 
@@ -15,7 +15,7 @@ values that vary from surface to surface replaced by "…". The
 interpretation window groups the invalid surfaces by that label, so one
 condition is one group however many slice counts it was found at.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Seismic Load dialog (v0.1.9).
 
@@ -8,7 +8,7 @@ Per the reference's convention:
     F = W · k_h (horizontal, in failure direction)
     F = W · k_v (vertical, +ve downward)
 
-Author: Samuel Sáez López (UPCT).
+Author: Samuel Sáez López.
 """
 from __future__ import annotations
 

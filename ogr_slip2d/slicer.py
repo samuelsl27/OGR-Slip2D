@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Slicer — divides the potential failure mass into vertical slices.
 
@@ -21,7 +21,7 @@ table got either γ or γsat for all of it.
 The slice BOUNDARIES are still a uniform division of the failure width;
 splitting them at the layer crossings is a separate change.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

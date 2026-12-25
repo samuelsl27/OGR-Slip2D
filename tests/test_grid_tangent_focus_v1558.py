@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D479 (v0.1.558): with a Focus Tangent, the Grid Search generates the one
 circle tangent to the line at each centre. It used to sweep the radius bracket

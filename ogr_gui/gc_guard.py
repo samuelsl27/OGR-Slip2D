@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Cyclic garbage found on a worker thread is released on the main thread.
 
@@ -24,7 +24,7 @@ the order the collector chooses, with no deferral. The window calls
 
 Nothing here imports Qt: the runner installs the guard before any test.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A branch that is cycling is rescued when it says so, not when the pass count
 says so — and a root between two grid nodes is looked for.
@@ -113,7 +113,7 @@ remove.
 purpose: an import would turn all 23 cases into collection errors against the
 older tree, and "23 errors" does not say which of them measure the change.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

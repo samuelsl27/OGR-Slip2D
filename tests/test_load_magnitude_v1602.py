@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The magnitude of a load is written beside the load (v0.1.602, D518).
 
 Invariant: at any zoom and after any pan, the magnitude of a distributed or

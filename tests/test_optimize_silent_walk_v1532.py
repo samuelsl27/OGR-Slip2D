@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.532 (D472) — a Monte Carlo walk of Optimize Surfaces that does not
 evaluate a single trial says so, and why, at the three doors.

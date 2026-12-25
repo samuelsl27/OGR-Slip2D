@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The anchor does not destroy the root. It moves it past the last lambda whose
 moment branch can still be solved.
@@ -72,7 +72,7 @@ honest report the original reading described. And nothing at all about
 whether the branch solver SHOULD be changed: that is bank defect D148,
 reported and deliberately not fixed here (rule 6).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D232 — a distributed load that points UP pulls the ground: its vertical
 component takes weight off the slices beneath it, as the horizontal component,
@@ -31,7 +31,7 @@ What each class pins, and against what
 Comparisons are relative (1e-12), never ``==`` on doubles of different
 computations.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

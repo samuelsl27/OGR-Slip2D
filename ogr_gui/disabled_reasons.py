@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Why a menu entry is disabled, on the status bar of its window.
 
@@ -10,7 +10,7 @@ Analysis» and «Support Force Diagram» were grey and left the status bar
 empty (the third GUI test, H3). v0.1.328 (D324) moves the filter here, so a
 window that ``main_window`` imports can install it too.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

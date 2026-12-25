@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Load dialogs for Distributed and Line loads.
 
@@ -7,7 +7,7 @@ Reactive UI: the angle field is enabled only for ANGLE_FROM_HORIZONTAL
 or ANGLE_TO_BOUNDARY orientations. The "magnitude 2" field is enabled
 only for non-CONSTANT distributions.
 
-Author: Samuel Sáez López (UPCT).
+Author: Samuel Sáez López.
 """
 from __future__ import annotations
 

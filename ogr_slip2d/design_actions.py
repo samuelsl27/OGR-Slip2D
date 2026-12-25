@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The permanent-action factor of a design standard, applied to the weight of
 each slice.
@@ -38,7 +38,7 @@ Frank, R. et al. (2004). Designers' Guide to EN 1997-1. Thomas Telford,
 §11.5: with the whole weight multiplied by γG, the over-design factor of an
 undrained slope is F/(γG·γR;e).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

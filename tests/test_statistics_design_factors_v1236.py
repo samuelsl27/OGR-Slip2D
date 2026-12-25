@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D93 — a statistical run samples the model the analysis computes on, and says
 so.
@@ -44,7 +44,7 @@ two ways of computing the same thing, or a difference that has to exist.
 Regla 5: windows are kept in a module list, the language is never changed,
 and ``_info`` (a modal) is recorded on the instance instead of shown.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

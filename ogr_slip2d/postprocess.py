@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Interslice-force and line-of-thrust post-processing.
 
@@ -57,7 +57,7 @@ D220) and default to zeros
 slide-sign-flipped frame, both sign conventions are tried and the one
 with the smaller closure |E_n| is kept.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

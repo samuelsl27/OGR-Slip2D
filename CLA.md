@@ -1,8 +1,7 @@
 # Contributor License Agreement (CLA)
 
 **Project:** OGR Suite — OpenGeoRock
-**Maintainer and copyright holder:** Samuel Sáez López, Universidad
-Politécnica de Cartagena
+**Maintainer and copyright holder:** Samuel Sáez López
 **Licence:** AGPL-3.0-or-later
 
 ---
@@ -94,4 +93,4 @@ stays documented.
 
 ---
 
-© 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+© 2026 Samuel Sáez López

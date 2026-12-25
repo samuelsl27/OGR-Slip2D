@@ -1,6 +1,6 @@
 # Plan de desarrollo: importación de DXF
 
-**Autor:** Samuel Sáez López — UPCT
+**Autor:** Samuel Sáez López
 **Fecha:** 5 de agosto de 2026
 **Estado:** ✅ D0 completa (v0.1.44) · ✅ D1 completa (v0.1.45) · ✅ D2 completa (v0.1.46) · ✅ D3 completa (v0.1.47). **IMPORTADOR DXF COMPLETO: las 4 fases terminadas.**
 
@@ -138,4 +138,4 @@ la corrección manual sea rápida.
 
 ---
 
-© 2026 Samuel Sáez López — UPCT — AGPL-3.0-or-later
+© 2026 Samuel Sáez López — AGPL-3.0-or-later

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.170 (D129) — a method the run could not use is named, once, by name,
 and on its own line.
@@ -78,7 +78,7 @@ Regla 5 — everything this file patches, it puts back, in a ``finally``. The
 runner has no ``monkeypatch``, so the restoring is written out, and the
 non-modal windows it opens are closed.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

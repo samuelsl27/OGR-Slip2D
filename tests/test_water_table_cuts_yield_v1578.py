@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.578 (D545) — a crossing of the water table is a cut that YIELDS when the
 mandatory cuts do not fit in the number of slices; material contacts and a

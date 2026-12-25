@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The moment sum about an axis is built from a geometry summed once.
 
@@ -30,7 +30,7 @@ evaluation identical. Class A: the same products in the same order.
 3. **The geometry is summed once per solve,** and the sum at the iterate
    many times.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

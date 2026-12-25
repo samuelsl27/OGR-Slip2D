@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Language transform and fix-ups of the OGR Slip2D .msi (spec 011), with Windows' own msi.dll.
 
 Taken unchanged from OGR Data (its spec 044), where it was written and checked.

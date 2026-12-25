@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Copies of a model that share nothing with it, and a fingerprint of one.
 
@@ -12,7 +12,7 @@ analysing such a copy would analyse settings nobody chose. (The engine's own
 ``apply_design_factors`` copies that way, which is reported in the changelog
 of v0.1.194 as widening the reach of D182, and not changed here.)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

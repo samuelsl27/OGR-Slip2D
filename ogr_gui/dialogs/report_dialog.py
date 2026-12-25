@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The options of the PDF report (v0.1.339, D336).
 
@@ -13,7 +13,7 @@ An option that cannot change the report is greyed and says why (rule 7):
 the search-area frame without a grid of slip centres, the annotations
 without a visible one.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

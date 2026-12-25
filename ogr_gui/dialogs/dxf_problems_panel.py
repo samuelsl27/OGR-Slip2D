@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 DXF import problem report — Phase D3.
 
@@ -19,7 +19,7 @@ cannot be found by panning around. This panel makes each problem
 * The panel is non-modal and stays open while the model is edited, so
   problems can be worked through one by one and re-checked.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

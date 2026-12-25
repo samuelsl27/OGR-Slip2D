@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A computation a test file memoizes for its own tests is reached only from
 that file, unless the reason it is safe to share is written down here.
@@ -58,7 +58,7 @@ file, but parses only the ones a memo could reach: a file that is imported
 and declares a module-level container, and then, only while a memo is
 found, the files that import it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

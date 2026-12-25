@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Run Python the caller sends, and give back what it printed.
 
@@ -27,7 +27,7 @@ Over the stdio transport the stream "that was there before" is file
 descriptor 1, which the MCP SDK has already pointed at stderr while it
 serves — so a stray write from another thread cannot reach the protocol.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

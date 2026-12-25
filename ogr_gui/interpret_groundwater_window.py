@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Interpret Groundwater window — Phase 5 of the groundwater plan.
 
@@ -14,7 +14,7 @@ Displays the converged seepage field over the FE mesh:
 All the underlying quantities come straight from ``SeepageResult`` and
 ``UnsaturatedSeepageSolver``; this window only presents them.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

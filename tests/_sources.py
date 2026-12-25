@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.473 (spec 010) — where the sources a census reads are: the core's in
 the tree of the ``ogr_core`` that is imported, this repository's here.

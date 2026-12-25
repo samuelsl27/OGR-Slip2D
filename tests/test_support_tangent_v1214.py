@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.214 — on a circle, a support declared tangent to the slip surface is one
 more BASE SHEAR: its moment about the centre is |F|·R exactly (defect D151 of

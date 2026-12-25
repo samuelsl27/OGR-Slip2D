@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Running analyses and reading what they found.
 
@@ -18,7 +18,7 @@ model's fingerprint, and a result whose model has changed since is marked
 it goes through ``analysis_runner.evaluate_surfaces``, the same factored
 copy and configured search a run uses.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

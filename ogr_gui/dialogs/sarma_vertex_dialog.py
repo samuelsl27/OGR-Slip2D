@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The data of Sarma's method per vertex of a user's non-circular surface
 (v0.1.465, D357): the angle of the face that rises from each interior

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A tension crack ends each analysed surface where THAT surface meets the
 crack boundary, also when a weak layer clipped it (D253).
@@ -55,7 +55,7 @@ WHY THESE ANCHORS. None of the numbers below is a value this code printed.
 The planar surface needs at least 30 slices (25 refuse it: more mandatory
 cuts than slices), so every evaluation passes 40.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

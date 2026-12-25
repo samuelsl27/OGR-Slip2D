@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.212 — stage 1 of the multi-stage rapid drawdown no longer fixes the
 consolidation state from a pass that did not converge, and no longer drops

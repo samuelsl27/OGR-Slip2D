@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Undo and redo.
 
@@ -7,7 +7,7 @@ Every edit made through this layer — including a whole ``python_exec``
 script — is one step here, and a step restores the model exactly as it
 was (``SnapshotCommand``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

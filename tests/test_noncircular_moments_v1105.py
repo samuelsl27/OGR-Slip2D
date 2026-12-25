@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The moment axis has to reach every term of every moment method.
 
@@ -49,7 +49,7 @@ Four independent anchors, none of them a snapshot of what the code prints:
 Anchors 1 and 2 are analytic identities; 3 is an analytic identity with a
 published origin; 4 is a published number. Rule 1 is satisfied four ways.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

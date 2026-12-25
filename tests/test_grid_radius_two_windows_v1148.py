@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The Grid Search radius bracket with TWO Slope Limit windows, against the
 reference's own generated radii on a tiered wall.
@@ -36,7 +36,7 @@ crossings", 5 % inset, bench-touching segments — are in
 killed each. Geometry is built in code: ``referencias/`` is not part of the
 repository.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

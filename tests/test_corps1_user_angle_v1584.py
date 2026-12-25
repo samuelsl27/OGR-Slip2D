@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.584 (D544) -- a user angle for the interslice forces of Corps of
 Engineers #1 (``settings.advanced.corps1_interslice_angle_deg``, OGR-Core

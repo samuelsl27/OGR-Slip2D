@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.275 (D271) — the hydraulic properties dialog edits the user curve and
 kr_min, and with the User Defined model Ks IS the first point of the curve.

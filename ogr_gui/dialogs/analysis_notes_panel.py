@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Everything the last analysis had to say, not just its first sentence.
 
@@ -23,7 +23,7 @@ Non-modal on purpose: the notes are read WHILE the model is being looked
 at, and a modal dialog blocks forever without a display, which is what
 the test suite runs in.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D469 (v0.1.545) — the ponded water on a slice whose top holds a vertex of the
 ground is the water that stands over the REAL ground, not over the chord of

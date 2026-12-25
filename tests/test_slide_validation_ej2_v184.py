@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Numerical validation against the reference run Slide2d_Ej_2_General.
 
@@ -45,7 +45,7 @@ critical circles serve all seven methods:
 Grid Search, 25 slices, Radius Increment 10, Composite Surfaces disabled,
 tension crack for reverse curvature enabled, no groundwater.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

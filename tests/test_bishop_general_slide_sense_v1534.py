@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.534 (D168) — on a surface that is not a circle, Bishop's sense of
 sliding is the sense the moment balance turns in, not the sign of

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Surface optimisation — phase M4, completed in v0.1.104.
 
@@ -38,7 +38,7 @@ open, each stated in the code rather than left to be inferred:
   :func:`_converged`. This is the one mapping in the module that is not
   literal, and it is the one most worth reading.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.500 (D438) — the centre map of Interpret, its legend, Minimum Surfaces
 and the agent's ``minimum_per_centre`` view read a Ky or Newmark run by

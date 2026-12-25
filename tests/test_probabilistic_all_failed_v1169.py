@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.169 (D127) — a sampling that sampled nothing publishes no number, and
 says which of the ways it failed.
@@ -63,7 +63,7 @@ Stating what a guard does NOT cover is what v0.1.82-84 cost this project.
 Regla 5 — everything this file patches, it puts back, in a ``finally``.
 The runner has no ``monkeypatch``, so the restoring is written out.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

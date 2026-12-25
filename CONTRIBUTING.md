@@ -126,7 +126,7 @@ allow-list with a reason.
 
 ```python
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 ```
 
 Checked by a test, and separately in CI.
@@ -195,4 +195,4 @@ without a reference is not actionable.
 
 ---
 
-© 2026 Samuel Sáez López — UPCT — AGPL-3.0-or-later
+© 2026 Samuel Sáez López — AGPL-3.0-or-later

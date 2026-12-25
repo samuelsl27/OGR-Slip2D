@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D420 (v0.1.445) — a circle that leaves the External Boundary between its two
 crossings with the ground says so, at every door, and the census counts it

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena -->
+<!-- Copyright (C) 2026 Samuel Sáez López -->
 <!-- The macOS Installer wizard of OGR Slip2D (spec 011 RF-6): welcome, licence,
      destination, install. build.py puts in the version and the oldest macOS, and runs productbuild. -->
 <installer-gui-script minSpecVersion="2">

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D90 — the wall of a tension crack is DEDUCED from the model the surface is
 sliced on, never carried from another one, and never stored.
@@ -28,7 +28,7 @@ Terzaghi 1943). Both ends depend on the model as it is NOW. So:
 
 Comparisons are relative (1e-12), never ``==`` on doubles.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

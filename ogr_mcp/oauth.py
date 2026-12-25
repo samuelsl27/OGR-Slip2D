@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OAuth 2.1 for remote clients (spec 008, F4b): the server is its own
 authorization server, and the owner approves with the server's token.
@@ -32,7 +32,7 @@ replacing it:
   fetch a document from the client's host, a network call nobody asked of
   it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

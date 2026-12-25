@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Where the inner iteration stops must not decide which lambdas exist.
 
@@ -55,7 +55,7 @@ So the boundary keeps its value, gains a name and a reason
 (``interslice.FALLBACK_RESIDUAL_LIMIT``), and the silence is broken where
 breaking it vetoes nothing: in ``details`` and in a note.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

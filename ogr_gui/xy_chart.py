@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A one-off XY chart in its own NON-modal window.
 
@@ -10,7 +10,7 @@ opened with ``exec()``: modal, so the chart could not be compared with the
 model beside it, and a path a test reaches blocked for ever without a
 screen.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

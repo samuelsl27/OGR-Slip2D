@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Sarma's method with non-vertical slices (spec 009, D357).
 
@@ -19,5 +19,5 @@ The method is NOT registered yet (v0.1.461–v0.1.463): nothing here enters
 search or interface runs it. (Until v0.1.462 this said v0.1.463: D447 came
 in front, and the versions of the method moved by one.)
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """

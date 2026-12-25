@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Surface Altering — the second technique of *Optimize Surfaces* (v0.1.260,
 D259).
@@ -67,7 +67,7 @@ cases, the Slope Limits, the Surface Filters, the m-alpha and tensile
 checks, the focus), exactly as for the random walk. Nothing here is random,
 and the seed is not read.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.228 — a Generalized Anisotropic range takes the strength of a MATERIAL,
 and the material dialog edits the ranges (defect D218 of the verification

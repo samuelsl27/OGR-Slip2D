@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D226a — the external anchor of the design standard's permanent-action
 factor: the reference's Eurocode 7 tutorial, which is example 5.12 of Smith
@@ -40,7 +40,7 @@ circle.
 
 Comparisons are relative, never ``==`` on doubles of different computations.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

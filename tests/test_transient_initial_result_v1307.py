@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.307 (D295) — the state a transient starts from (t = 0) is stored apart
 from the stages, and *Interpret Groundwater* offers it first.

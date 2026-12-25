@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The annotation layer on a matplotlib figure (v0.1.338, D336).
 
@@ -22,7 +22,7 @@ artists:
 Marks and labels are added as artists that do not move the axes' limits: the
 picture keeps the model's framing.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

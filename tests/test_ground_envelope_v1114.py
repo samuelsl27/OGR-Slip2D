@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The ground surface of a boundary with a VERTICAL face is a step, not a ramp.
 
@@ -64,7 +64,7 @@ adds the water table — and DOWNWARDS, which was not the first guess: the
 invented wedge sits over the bench, on the toe half of the mass, where weight
 drives more than it resists.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

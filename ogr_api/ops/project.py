@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Opening, saving, describing and checking a model.
 
@@ -8,7 +8,7 @@ most often: it says what the model contains, which material each region
 resolves to — including the ones that get the FIRST material by default,
 which is invisible otherwise — and whether the model can be analysed.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

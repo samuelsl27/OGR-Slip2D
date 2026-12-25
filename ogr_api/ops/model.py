@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Geometry, materials, and which material fills which region.
 
@@ -22,7 +22,7 @@ repeated in the answers where they bite:
 Materials and boundaries can be named by id or by name, because a
 language model remembers names far better than ids.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

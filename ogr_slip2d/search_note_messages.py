@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The notes a search writes about its own run, with stable codes
 (v0.1.349, D335).
@@ -23,7 +23,7 @@ which is what the engine wrote; the English is not changed here, only coded.
 
 Codes are ``search.*``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

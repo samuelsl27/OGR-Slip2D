@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Model-level facts about supports, asked once per analysis.
 
@@ -14,7 +14,7 @@ do now, and a rule written in two places goes stale in one of them, so it
 lives here and both modules ask for it. The wording lost the word "wall"
 and gained nothing else.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

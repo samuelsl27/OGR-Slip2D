@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Tests for v0.1.13 P9 fix — Add Grid dialog stays open during canvas
 pick (per Samuel's suggestion, the dialog is now floating non-modal

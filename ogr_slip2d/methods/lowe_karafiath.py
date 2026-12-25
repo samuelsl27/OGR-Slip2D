@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Lowe-Karafiath Method of Slices.
 
@@ -37,7 +37,7 @@ it was already, term by term, the numerical solution published as
 EM 1110-2-1902 equation C-19, and this move is what made that checkable
 against the manual's own worked example.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

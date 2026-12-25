@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.289 (D290) — the application preferences that outlive a session: the
 language and the theme.
@@ -21,7 +21,7 @@ reads or writes the user's preferences (rule 5).
 A stored value this version does not know (a language or a theme that no
 longer exists) is ignored, not trusted.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

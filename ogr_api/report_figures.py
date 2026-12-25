@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The figures of the PDF report: one per method (v0.1.339, D336).
 
@@ -19,7 +19,7 @@ picture ``render.render_png`` draws; the core embeds the bytes it is given.
 The window and the ``report_generate`` operation both call
 :func:`method_figures`.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

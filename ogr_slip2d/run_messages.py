@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What the runs that are not one analysis say: the transient factor-of-safety
 history and the back analysis, and the runner when it cannot build a search,
@@ -13,7 +13,7 @@ own code (``ogr_core.fem.messages``).
 
 Codes are ``run.*``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

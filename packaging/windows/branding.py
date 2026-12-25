@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The OGR Slip2D icon in the installer wizards (spec 011 RF-3; OGR Data's spec 045).
 
 Drawn on every build from the program icon (v0.1.547), so they never fall

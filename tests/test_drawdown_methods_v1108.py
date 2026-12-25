@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The rapid drawdown reaches every method, and no door lets it be skipped.
 
@@ -108,7 +108,7 @@ References:
     Whitman, R. V. y Bailey, W. A. (1967). "Use of computers for slope
         stability analysis". J. Soil Mech. Found. Div. ASCE 93(SM4).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

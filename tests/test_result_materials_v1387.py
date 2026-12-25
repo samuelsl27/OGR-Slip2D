@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A result keeps the materials it was solved with, not the project's own.
 
@@ -32,7 +32,7 @@ undo-like restore.
 5. **No number moves:** every evaluation is the same with the copies and
    without them.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

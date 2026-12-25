@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.285 (D286) — the mouse wheel changes a number box or a drop-down only
 when it has the focus; otherwise it scrolls whatever contains it.
@@ -21,7 +21,7 @@ The canvas (zoom), lists, tables and scroll bars are not touched. The
 filter sees every event of the application; it costs one comparison of
 the event type for all but wheel and polish events.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.217 — the Ordinary Method under a reservoir: a submerged slope has the
 factor of the same slope with buoyant weights, at any water depth, on a

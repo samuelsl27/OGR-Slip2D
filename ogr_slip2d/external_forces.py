@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Per-slice force bookkeeping shared by every LEM method.
 
@@ -75,7 +75,7 @@ version the moment sums on a circle of Bishop and of Spencer/GLE skipped a
 negative ``kh`` (``if kh > 0``) while every force sum applied it, so one
 model gave a method-dependent answer.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

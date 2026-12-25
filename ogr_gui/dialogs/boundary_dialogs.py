@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Dialogs for boundary editing operations (v0.1.2).
 
@@ -16,7 +16,7 @@ Contains:
 All dialogs are modal and produce a new Boundary (or a parameter tuple)
 that the MainWindow wraps in a Command and pushes onto the undo stack.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 
