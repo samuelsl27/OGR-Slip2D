@@ -66,7 +66,8 @@ from ogr_core.support import (
 )
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.combo_values import select_stored_value  # noqa: E402
-from ogr_gui.dialog_size import hold_wrapped_height, list_width
+from ogr_gui.dialog_size import (clear_layout, hold_wrapped_height,
+                                 list_width)
 from ogr_gui.labels import (force_application_label,
                             force_orientation_label,
                             support_type_label)  # noqa: E402
@@ -110,11 +111,7 @@ class _SupportParamPanel(QWidget):
 
     def _clear(self) -> None:
         # Remove all widgets from layout
-        while self._layout.count():
-            item = self._layout.takeAt(0)
-            w = item.widget()
-            if w is not None:
-                w.deleteLater()
+        clear_layout(self._layout)
         self._editors.clear()
         self._user_table = None
         self._table_group = None

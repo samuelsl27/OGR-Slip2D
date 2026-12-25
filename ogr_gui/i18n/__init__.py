@@ -2129,6 +2129,16 @@ _DICTS: dict[str, dict[str, str]] = {
             'Se aplica solo a las superficies recortadas por una capa débil, y allí es el más estricto de los dos techos. Al resto lo limita a 78.5° la comprobación de m-alfa con φ = 0.',
         "Weak Layer": "Capa débil",
         "Weak layer material assigned.": "Material de la capa débil asignado.",
+        # v0.1.614 (D524) -- las etiquetas de los ángulos de Snowden
+        "Bedding orientation": "Orientación de la estratificación",
+        "A1, bedding up to (clockwise)":
+            "A1, estratificación hasta (horario)",
+        "B1, rock mass beyond (clockwise)":
+            "B1, macizo rocoso desde (horario)",
+        "A2, bedding up to (counter-clockwise)":
+            "A2, estratificación hasta (antihorario)",
+        "B2, rock mass beyond (counter-clockwise)":
+            "B2, macizo rocoso desde (antihorario)",
         # v0.1.612 (D516)
         "The weak layer has no material, so it has no strength of its own. "
         "Give it one with Properties → Assign Material by Clicking.":

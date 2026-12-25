@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import ast
 import sys
+from html import unescape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -169,6 +170,14 @@ class TestDefineMaterialsSpeaksSpanish:
                 assert set(rows) == set(cls.PARAMETERS), cls.MODEL_ID
                 for key, (_d, unit, desc) in cls.PARAMETERS.items():
                     label, tip = rows[key]
+                    # v0.1.614 (D524) -- a sentence too long for a label
+                    # is in the tooltip, before the key
+                    short = panel._SHORT_LABELS.get(cls.MODEL_ID, {}).get(key)
+                    if short is not None:
+                        assert label == tr(short) + ":" != short + ":", label
+                        assert tr(desc) in unescape(tip) and key in tip, tip
+                        checked += 1
+                        continue
                     assert label == tr(desc) + ":", (cls.MODEL_ID, label)
                     assert label != desc + ":", (cls.MODEL_ID, label)
                     assert tip.startswith(key), (cls.MODEL_ID, tip)

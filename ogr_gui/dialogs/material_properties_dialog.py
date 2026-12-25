@@ -13,6 +13,7 @@ Author: Samuel Sáez López (UPCT)
 from __future__ import annotations
 
 import copy
+from html import escape
 
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor
@@ -43,7 +44,7 @@ from ogr_core.materials import (
     StrengthModel,
 )
 from ogr_gui.combo_values import select_stored_value
-from ogr_gui.dialog_size import VerticalScrollArea
+from ogr_gui.dialog_size import VerticalScrollArea, clear_layout
 from ogr_gui.i18n import tr
 from ogr_gui.labels import (pore_pressure_label)  # noqa: E402
 
@@ -184,6 +185,17 @@ class _StrengthParamPanel(QWidget):
     _GA_RANGE_KEYS = ("rules", "use_parent_water")
     _GA_JOINT_KEYS = ("base", "joints", "definition", "mapping",
                       "joint_selection", "use_base_if_weaker")
+
+    #: v0.1.614 (D524) — the label of a parameter whose description is a
+    #: whole sentence, by model and parameter: the five angles of Snowden
+    #: pushed their own boxes out of the dialog. The description is the
+    #: tooltip of the label and of the box.
+    _SHORT_LABELS = {"snowden_anisotropic_linear": {
+        "bedding_angle": "Bedding orientation",
+        "A1": "A1, bedding up to (clockwise)",
+        "B1": "B1, rock mass beyond (clockwise)",
+        "A2": "A2, bedding up to (counter-clockwise)",
+        "B2": "B2, rock mass beyond (counter-clockwise)"}}
 
     #: v0.1.229 (D215) — the two strength functions of a Snowden material:
     #: the button that opens each one and the title of its dialog.
@@ -329,11 +341,7 @@ class _StrengthParamPanel(QWidget):
         units stored on the material)."""
         self._model_cls = model_cls
         # Clear
-        while self._form.count():
-            item = self._form.takeAt(0)
-            w = item.widget()
-            if w is not None:
-                w.deleteLater()
+        clear_layout(self._form)     # v0.1.614 (D523)
         self._editors.clear()
         self._param_quantity.clear()
         self._given.clear()
@@ -366,8 +374,20 @@ class _StrengthParamPanel(QWidget):
             # interface language; the key and the unit stay in the tooltip
             # for whoever writes a script against the API.
             key_tip = f"{name} [{unit}]" if unit and unit != "-" else name
+            text = tr(description)
+            short = self._SHORT_LABELS.get(
+                getattr(model_cls, "MODEL_ID", ""), {}).get(name)
+            if short is not None:
+                key_tip = "<qt>%s<br>%s</qt>" % (escape(text), key_tip)
+                text = tr(short)
             ed.setToolTip(key_tip)
-            label = QLabel(tr(description) + ":")
+            label = QLabel(text + ":")
+            # a long one wraps: SHANSEP and the undrained models by depth
+            # pushed their boxes out like Snowden. Not the short ones, which
+            # Qt would break too, for no gain
+            metrics = label.fontMetrics()
+            label.setWordWrap(metrics.horizontalAdvance(label.text())
+                              > 45 * metrics.averageCharWidth())
             label.setToolTip(key_tip)
             self._form.addRow(label, ed)
             self._editors[name] = ed
@@ -1516,6 +1536,11 @@ class MaterialPropertiesDialog(QDialog):
             "Calculate mb, s and a from GSI, the intact rock constant mi "
             "and the disturbance factor D."))
         self.btn_gsi.clicked.connect(self._open_parameter_calculator)
+        # v0.1.614 (D524) — its room is kept while it is hidden: choosing
+        # Hoek-Brown made the column wider than the dialog and cut it all
+        policy = self.btn_gsi.sizePolicy()
+        policy.setRetainSizeWhenHidden(True)
+        self.btn_gsi.setSizePolicy(policy)
         self.btn_gsi.setVisible(False)
         top_row.addWidget(self.btn_gsi)
         str_layout.addLayout(top_row)
