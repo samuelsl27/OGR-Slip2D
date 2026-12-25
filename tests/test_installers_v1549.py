@@ -25,7 +25,7 @@ one installation in several languages (Inno, WiX, freedesktop, a plist):
   (RF-8, RF-11): a GUID typed twice is a GUID that can drift;
 * the macOS package asks for the macOS its libraries need, and the app is
   signed after the last file goes in (2026-12-25: 0.1.549 promised macOS 12
-  with a Qt that needs 14, and its signature was broken).
+  with a Qt that needs 14.4, and its signature was broken).
 """
 from __future__ import annotations
 
@@ -224,11 +224,11 @@ class TestTheMacOSPackage:
         assert 'replace("{minimum}", MACOS_MINIMUM)' in (PACKAGING / "build.py").read_text(encoding="utf-8")
         spec = (PACKAGING / "ogr-slip2d.spec").read_text(encoding="utf-8")
         assert '"LSMinimumSystemVersion": ogr_build.MACOS_MINIMUM' in spec
-        major = build.MACOS_MINIMUM.split(".")[0]
+        oldest = build.MACOS_MINIMUM
         for name in ("README.md", "README.es.md"):
-            assert f"| macOS {major}+ (Apple Silicon) |" in (REPO / name).read_text(encoding="utf-8")
+            assert f"| macOS {oldest}+ (Apple Silicon) |" in (REPO / name).read_text(encoding="utf-8")
         readme = (PACKAGING / "README.txt").read_text(encoding="utf-8")
-        assert f"macOS {major} or later" in readme and f"macOS {major} o posterior" in readme
+        assert f"macOS {oldest} or later" in readme and f"macOS {oldest} o posterior" in readme
 
     def test_the_checker_reads_the_newest_minimum_of_the_libraries(self):
         # the two load commands that carry it, as `otool -l` prints them; "sdk" and other "version" lines do not count
@@ -240,6 +240,16 @@ class TestTheMacOSPackage:
         assert newest(old) == "10.13"
         assert newest(old + new) == newest(new + old) == "14.0"
         assert newest("") is None
+
+    def test_the_checker_leaves_out_the_bindings_and_not_qt(self):
+        # PySide6 6.12.1's own files declare macOS 26.0 and run on 15; Qt's frameworks are what counts
+        binding = _checker().is_qt_binding
+        for name in ("PySide6/QtCore.abi3.so", "PySide6/libpyside6.abi3.6.12.dylib",
+                     "shiboken6/Shiboken.abi3.so", "shiboken6/libshiboken6.abi3.6.12.dylib"):
+            assert binding(f"Contents/Frameworks/{name}")
+        for name in ("PySide6/Qt/lib/QtCore.framework/Versions/A/QtCore",
+                     "PySide6/Qt/plugins/platforms/libqcocoa.dylib", "numpy/_core/_x.cpython-314-darwin.so"):
+            assert not binding(f"Contents/Frameworks/{name}")
 
 
 class TestOneInstallationDescribedAlike:

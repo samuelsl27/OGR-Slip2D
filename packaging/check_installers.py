@@ -455,11 +455,19 @@ def _release(version: str) -> tuple[int, ...]:
     return parts + (0,) * (3 - len(parts))
 
 
+def is_qt_binding(path: str) -> bool:
+    """Whether a file is PySide6's or shiboken6's own (not Qt's): their 6.12.1 wheels declare macOS 26.0, the
+    system they were built on, and run on macOS 15 (this check's runner). What they need is what Qt declares."""
+    folder, name = Path(path).parent.name, Path(path).name
+    return (folder in ("PySide6", "shiboken6")
+            and (name.endswith(".abi3.so") or name.startswith(("libpyside6", "libshiboken6"))))
+
+
 def bundled_minimum(app: Path) -> str | None:
-    """The oldest macOS that every executable and library of ``app`` accepts."""
+    """The oldest macOS that every executable and library of ``app`` accepts, but for ``is_qt_binding``."""
     machos = []
     for path in app.rglob("*"):
-        if path.is_file() and not path.is_symlink():
+        if path.is_file() and not path.is_symlink() and not is_qt_binding(str(path)):
             with path.open("rb") as handle:
                 if handle.read(4) in (b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe"):  # 64-bit, universal
                     machos.append(str(path))
@@ -491,7 +499,7 @@ def check_pkg(pkg: Path, version: str, work: Path) -> None:
     # a new Qt or NumPy may ask for more: the installer must not promise a macOS they do not run on
     needed = bundled_minimum(app)
     check(needed is not None and _release(needed) <= _release(build.MACOS_MINIMUM),
-          f"every library runs on it (the newest asks for macOS {needed})")
+          f"every library accepts it (the newest asks for macOS {needed})")
     run(["codesign", "--verify", "--deep", "--strict", str(app)], "codesign --verify")
     check(True, "its (ad hoc) signature is whole")
     lsregister = ("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework"

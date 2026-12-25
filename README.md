@@ -56,7 +56,7 @@ has a wizard, puts OGR Slip2D in the system's menu with its icon, and opens
 |---|---|---|
 | Windows 10/11 (x64) | `OGR-Slip2D-0.1.549-windows-x64-setup.exe` | Wizard in English or Spanish (Windows' language). "Only for me" needs no administrator rights. |
 | Windows, deployment | `OGR-Slip2D-0.1.549-windows-x64.msi` | `msiexec /i … /qn` for all users; add `MSIINSTALLPERUSER=1` for the current one. Use the `.exe` or the `.msi`, not both. |
-| macOS 14+ (Apple Silicon) | `OGR-Slip2D-0.1.549-macos-arm64.pkg` | The macOS Installer; the app goes to Applications. |
+| macOS 14.4+ (Apple Silicon) | `OGR-Slip2D-0.1.549-macos-arm64.pkg` | The macOS Installer; the app goes to Applications. |
 | Debian, Ubuntu (x86_64) | `ogr-slip2d_0.1.549_amd64.deb` | `sudo apt install ./ogr-slip2d_0.1.549_amd64.deb` |
 | Fedora, RHEL, openSUSE (x86_64) | `ogr-slip2d-0.1.549-1.x86_64.rpm` | `sudo dnf install ./ogr-slip2d-0.1.549-1.x86_64.rpm` |
 

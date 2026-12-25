@@ -50,9 +50,9 @@ PUBLISHER = "Samuel Sáez López (UPCT)"
 SUMMARY = "Slope stability by limit equilibrium, groundwater and probabilistic analysis"
 BUNDLE_ID = "org.opengeorock.slip2d"
 UTI = "org.opengeorock.slip2d.project"
-#: the oldest macOS the bundled libraries run on: Qt 6.12, NumPy and SciPy, whose wheels are macosx_14_0.
-#: check_installers.py reads it back from every library of the installed app
-MACOS_MINIMUM = "14.0"
+#: the oldest macOS the bundled libraries run on: Qt 6.12's (https://doc.qt.io/qt-6.12/macos.html), which its
+#: frameworks declare; the wheels' names say only macosx_14_0. check_installers.py reads it back from the app
+MACOS_MINIMUM = "14.4"
 MIME_TYPE = "application/x-ogr-slip2d"
 ICON_DIR = ROOT / "ogr_gui" / "resources" / "app"
 ICNS = PACKAGING / "macos" / "ogr-slip2d.icns"
