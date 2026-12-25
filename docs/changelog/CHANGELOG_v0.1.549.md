@@ -236,3 +236,10 @@ Code, Claude Desktop y LM Studio.
   delante.
 - La asociación de `.ogr` del `.msi` en un PC con historial previo de `.ogr`
   (este): ver la sección 0.
+
+## 6. Corrección (2026-12-25)
+
+El `.pkg` de esta versión necesita **macOS 14.4**, no 12: lleva Qt 6.12.1. El asistente deja instalarlo en un macOS
+anterior, donde Qt no lo admite. Además, la firma *ad hoc* de la aplicación no se verifica, porque la licencia, los
+avisos, el README y `uninstall.sh` se añadieron después de firmar. Las dos cosas están corregidas en `packaging/` para
+el próximo instalador; la evidencia, en la spec 011 (T12).
