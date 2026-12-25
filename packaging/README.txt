@@ -28,8 +28,8 @@ Installing
   open with a double click, and it is uninstalled from Settings > Apps.
   Neither is signed, so the first time Windows SmartScreen may say
   "Windows protected your PC": choose "More info" and then "Run anyway".
-* macOS (Apple Silicon): open OGR-Slip2D-{version}-macos-arm64.pkg and
-  follow the installer; OGR Slip2D goes to Applications. It is not signed
+* macOS 14 or later (Apple Silicon): open
+  OGR-Slip2D-{version}-macos-arm64.pkg and follow the installer; OGR Slip2D goes to Applications. It is not signed
   by Apple, so the first time macOS refuses to open the package: go to
   System Settings > Privacy & Security and choose "Open Anyway". To
   uninstall it, run in Terminal:
@@ -57,8 +57,8 @@ Instalar
   Configuracion > Aplicaciones. Ninguno esta firmado: la primera vez
   Windows SmartScreen puede decir "Windows protegio su PC"; elige "Mas
   informacion" y despues "Ejecutar de todas formas".
-* macOS (Apple Silicon): abre OGR-Slip2D-{version}-macos-arm64.pkg y
-  sigue el instalador; OGR Slip2D queda en Aplicaciones. No esta firmado
+* macOS 14 o posterior (Apple Silicon): abre
+  OGR-Slip2D-{version}-macos-arm64.pkg y sigue el instalador; OGR Slip2D queda en Aplicaciones. No esta firmado
   por Apple: la primera vez macOS no abre el paquete; ve a Ajustes del
   Sistema > Privacidad y seguridad y elige "Abrir igualmente". Para
   desinstalarlo, ejecuta en el Terminal:

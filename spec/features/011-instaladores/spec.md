@@ -55,7 +55,9 @@ abren con doble clic.
   acceso en el escritorio.
 - **RF-6** (evento, macOS): CUANDO se abra el `.pkg`, EL SISTEMA mostrará el asistente del Instalador de
   macOS (bienvenida, licencia AGPL-3.0, destino, instalación) e instalará `OGR Slip2D.app` en
-  `/Applications`, con su icono, y los `.ogr` asociados a la aplicación.
+  `/Applications`, con su icono, y los `.ogr` asociados a la aplicación. El asistente y la aplicación
+  pedirán el macOS que necesitan las bibliotecas incluidas (14 con Qt 6.12; `MACOS_MINIMUM` de
+  `build.py`), y la firma *ad hoc* de la aplicación instalada estará entera (2026-12-25).
 - **RF-7** (evento, Linux): CUANDO se instale el `.deb` (con `apt`/`dpkg` o el gestor gráfico de paquetes)
   o el `.rpm` (con `dnf`/`zypper`), EL SISTEMA dejará el programa en `/opt/ogr-slip2d`, la orden
   `ogr-slip2d` en `/usr/bin`, una entrada en el menú de aplicaciones (`.desktop`) con su icono en los
@@ -105,7 +107,7 @@ abren con doble clic.
 - Todo texto nuevo de la ventana pasa por `tr()` con su español (regla 2).
 - Los instaladores **no están firmados** (sin certificado de Microsoft ni de Apple): SmartScreen y
   Gatekeeper avisarán; las notas dicen cómo abrirlos.
-- macOS: Apple Silicon (arm64), el runner `macos-15`. Linux: x86_64; el paquete se construye en
+- macOS 14 o posterior, Apple Silicon (arm64); se construye en el runner `macos-15`. Linux: x86_64; el paquete se construye en
   `ubuntu-22.04` para que la glibc valga en distribuciones algo más viejas.
 
 ## UX

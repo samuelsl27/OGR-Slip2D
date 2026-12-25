@@ -438,6 +438,37 @@ def _out(command: list[str]) -> str:
     return subprocess.run(command, capture_output=True, text=True).stdout.strip()
 
 
+def newest_minimum(load_commands: str) -> str | None:
+    """The newest «minimum macOS» in the output of ``otool -l``, of one Mach-O file or several."""
+    found, command = [], ""
+    for line in load_commands.splitlines():
+        key, _, value = line.strip().partition(" ")
+        if key == "cmd":
+            command = value
+        elif (command, key) in (("LC_BUILD_VERSION", "minos"), ("LC_VERSION_MIN_MACOSX", "version")):
+            found.append(value)
+    return max(found, key=_release, default=None)
+
+
+def _release(version: str) -> tuple[int, ...]:
+    parts = tuple(int(n) for n in version.split("."))
+    return parts + (0,) * (3 - len(parts))
+
+
+def bundled_minimum(app: Path) -> str | None:
+    """The oldest macOS that every executable and library of ``app`` accepts."""
+    machos = []
+    for path in app.rglob("*"):
+        if path.is_file() and not path.is_symlink():
+            with path.open("rb") as handle:
+                if handle.read(4) in (b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe"):  # 64-bit, universal
+                    machos.append(str(path))
+    if not machos:
+        return None
+    done = subprocess.run(["otool", "-arch", "arm64", "-l", *machos], capture_output=True, text=True)
+    return newest_minimum(done.stdout)
+
+
 def check_pkg(pkg: Path, version: str, work: Path) -> None:
     print(f"\n{pkg.name}")
     app = Path("/Applications") / f"{APP}.app"
@@ -456,6 +487,13 @@ def check_pkg(pkg: Path, version: str, work: Path) -> None:
     exported = info.get("UTExportedTypeDeclarations", [{}])[0]
     check(exported.get("UTTypeTagSpecification", {}).get("public.filename-extension") == ["ogr"],
           "the type is the .ogr extension (RF-8)")
+    check(info.get("LSMinimumSystemVersion") == build.MACOS_MINIMUM, f"it asks for macOS {build.MACOS_MINIMUM}")
+    # a new Qt or NumPy may ask for more: the installer must not promise a macOS they do not run on
+    needed = bundled_minimum(app)
+    check(needed is not None and _release(needed) <= _release(build.MACOS_MINIMUM),
+          f"every library runs on it (the newest asks for macOS {needed})")
+    run(["codesign", "--verify", "--deep", "--strict", str(app)], "codesign --verify")
+    check(True, "its (ad hoc) signature is whole")
     lsregister = ("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework"
                   "/Support/lsregister")
     # the Finder registers an app the first time it sees it; a CI runner has no user session, so

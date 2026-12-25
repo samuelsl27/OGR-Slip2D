@@ -50,6 +50,9 @@ PUBLISHER = "Samuel Sáez López (UPCT)"
 SUMMARY = "Slope stability by limit equilibrium, groundwater and probabilistic analysis"
 BUNDLE_ID = "org.opengeorock.slip2d"
 UTI = "org.opengeorock.slip2d.project"
+#: the oldest macOS the bundled libraries run on: Qt 6.12, NumPy and SciPy, whose wheels are macosx_14_0.
+#: check_installers.py reads it back from every library of the installed app
+MACOS_MINIMUM = "14.0"
 MIME_TYPE = "application/x-ogr-slip2d"
 ICON_DIR = ROOT / "ogr_gui" / "resources" / "app"
 ICNS = PACKAGING / "macos" / "ogr-slip2d.icns"
@@ -196,6 +199,10 @@ def stage(bundle: Path) -> Path:
         _documents(resources, version_)
         shutil.copy(MACOS / "uninstall.sh", resources / "uninstall.sh")
         os.chmod(resources / "uninstall.sh", 0o755)
+        # the signature PyInstaller put (ad hoc: nobody's identity) seals the files of the app: with files
+        # added after it, macOS finds it broken, so it is made again over the app as it is installed
+        subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(app)], check=True)
+        subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
         return out
     shutil.copytree(bundle, out, symlinks=True)
     if _system() == "win32":
@@ -362,6 +369,7 @@ def build_pkg(app_root: Path, version_: str) -> Path:
     (resources / "welcome.html").write_text(welcome, encoding="utf-8")
     shutil.copy(ICON_DIR / "ogr-slip2d-256.png", resources / "background.png")
     distribution = (MACOS / "distribution.xml").read_text(encoding="utf-8").replace("{version}", version_)
+    distribution = distribution.replace("{minimum}", MACOS_MINIMUM)
     (work / "distribution.xml").write_text(distribution, encoding="utf-8")
     out = RELEASE / installer_names(version_, "darwin")[0]
     RELEASE.mkdir(parents=True, exist_ok=True)
