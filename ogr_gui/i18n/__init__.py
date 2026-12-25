@@ -2129,6 +2129,14 @@ _DICTS: dict[str, dict[str, str]] = {
             'Se aplica solo a las superficies recortadas por una capa débil, y allí es el más estricto de los dos techos. Al resto lo limita a 78.5° la comprobación de m-alfa con φ = 0.',
         "Weak Layer": "Capa débil",
         "Weak layer material assigned.": "Material de la capa débil asignado.",
+        # v0.1.615 (D525)
+        "Adopt This Form": "Adoptar esta forma",
+        "Replaces the old strength of this material with what is shown "
+        "above. OK alone keeps the old one, which the analysis refuses.":
+            "Sustituye la resistencia antigua de este material por la que se enseña arriba. Aceptar sin más conserva la antigua, que el cálculo rechaza.",
+        "Still in their old form, which the analysis refuses: {0}. Adopt or "
+        "edit them in Define Materials.":
+            "Siguen en su forma antigua, que el cálculo rechaza: {0}. Adóptalos o edítalos en Definir materiales.",
         # v0.1.614 (D524) -- las etiquetas de los ángulos de Snowden
         "Bedding orientation": "Orientación de la estratificación",
         "A1, bedding up to (clockwise)":
@@ -8875,9 +8883,9 @@ _DICTS: dict[str, dict[str, str]] = {
         "φ (°)": "φ (°)",
         "This table was saved as interpolated points by a version "
         "before 0.1.218. Each row is now a range (angle to, c, φ), as the "
-        "reference documents this strength type: review it before "
-        "accepting.":
-            'Esta tabla se guardó como puntos interpolados con una versión anterior a la 0.1.218. Cada fila es ahora un tramo (ángulo hasta, c, φ), como documenta la referencia este tipo de resistencia: revísala antes de aceptar.',
+        "reference documents this strength type: review it, then adopt it "
+        "or edit it.":
+            'Esta tabla se guardó como puntos interpolados con una versión anterior a la 0.1.218. Cada fila es ahora un tramo (ángulo hasta, c, φ), como documenta la referencia este tipo de resistencia: revísala y después adóptala o edítala.',
         "Row %d of the table is not three numbers.":
             "La fila %d de la tabla no son tres números.",
         "In material %s:": "En el material %s:",
@@ -9026,8 +9034,8 @@ _DICTS: dict[str, dict[str, str]] = {
         "now the reference's: a linear transition between a bedding and a "
         "rock mass strength function, with A1, B1, A2 and B2. What is "
         "shown is the nearest such form, whose numbers are not the old "
-        "ones: review it before accepting.":
-            'Este material se guardó con una versión anterior a la 0.1.229, con c1, φ1, c2, φ2, un solo B y una transición en coseno. El modelo es ahora el de la referencia: una transición lineal entre una función de resistencia de la estratificación y otra del macizo rocoso, con A1, B1, A2 y B2. Lo que se enseña es la forma de ese modelo más parecida, cuyos números no son los de antes: revísalo antes de aceptar.',
+        "ones: review it, then adopt it or edit it.":
+            'Este material se guardó con una versión anterior a la 0.1.229, con c1, φ1, c2, φ2, un solo B y una transición en coseno. El modelo es ahora el de la referencia: una transición lineal entre una función de resistencia de la estratificación y otra del macizo rocoso, con A1, B1, A2 y B2. Lo que se enseña es la forma de ese modelo más parecida, cuyos números no son los de antes: revísalo y después adóptalo o edítalo.',
 
         # --- v0.1.219 · D206: el sismo, sólo sobre el suelo -------------
         "<b>Pseudo-static seismic load.</b><br>"

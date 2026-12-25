@@ -1578,6 +1578,18 @@ class MaterialPropertiesDialog(QDialog):
         self.lbl_strength_problem.setStyleSheet(f"color: {theme_color('error')};")
         self.lbl_strength_problem.setVisible(False)
         str_layout.addWidget(self.lbl_strength_problem)
+        # v0.1.615 (D525) — the way to accept the new form of an old
+        # material as it is proposed; see ``_adopt_shown_form``.
+        self.btn_adopt = QPushButton(tr("Adopt This Form"))
+        self.btn_adopt.setToolTip(tr(
+            "Replaces the old strength of this material with what is shown "
+            "above. OK alone keeps the old one, which the analysis refuses."))
+        self.btn_adopt.clicked.connect(self._adopt_shown_form)
+        self.btn_adopt.setVisible(False)
+        adopt_row = QHBoxLayout()
+        adopt_row.addWidget(self.btn_adopt)
+        adopt_row.addStretch(1)
+        str_layout.addLayout(adopt_row)
 
         right.addWidget(str_grp)
 
@@ -2039,8 +2051,8 @@ class MaterialPropertiesDialog(QDialog):
             problem = tr(
                 "This table was saved as interpolated points by a version "
                 "before 0.1.218. Each row is now a range (angle to, c, φ), "
-                "as the reference documents this strength type: review it "
-                "before accepting.")
+                "as the reference documents this strength type: review it, "
+                "then adopt it or edit it.")
         elif getattr(m.strength, "legacy_params", None) is not None:
             # v0.1.229 (D215) — ``SNOWDEN_LEGACY_NOTE``.
             problem = tr(
@@ -2049,7 +2061,8 @@ class MaterialPropertiesDialog(QDialog):
                 "model is now the reference's: a linear transition between "
                 "a bedding and a rock mass strength function, with A1, B1, "
                 "A2 and B2. What is shown is the nearest such form, whose "
-                "numbers are not the old ones: review it before accepting.")
+                "numbers are not the old ones: review it, then adopt it or "
+                "edit it.")
         elif getattr(m.strength, "MODEL_ID", None) == \
                 "generalized_anisotropic" and m.anisotropic_surface_id:
             # v0.1.225 (D218) — ``rules.material_surface_refusal``: the
@@ -2073,6 +2086,7 @@ class MaterialPropertiesDialog(QDialog):
                 problem = (tr("In material %s:") % m.name + " "
                            + self._refusal_text(why))
         self._show_strength_problem(problem)
+        self.btn_adopt.setVisible(self._holds_old_form(m))
 
         # v0.1.126 — the anisotropic surface, restored before the pore
         # pressure so it sits with the strength it belongs to. An id that
@@ -2269,6 +2283,7 @@ class MaterialPropertiesDialog(QDialog):
                 self.materials[self._current_row]))
         self.param_panel.set_model(cls)
         self._show_strength_problem("")
+        self.btn_adopt.setVisible(False)
         # Update formula label
         # v0.1.370 (D344) — translated when it is WRITTEN: ten of these
         # carry words ("piecewise-linear table", "per range of base
@@ -2405,6 +2420,46 @@ class MaterialPropertiesDialog(QDialog):
     def _show_strength_problem(self, text: str) -> None:
         self.lbl_strength_problem.setText(text)
         self.lbl_strength_problem.setVisible(bool(text))
+
+    @staticmethod
+    def _holds_old_form(m) -> bool:
+        """Whether ``m`` still holds a strength saved in a form this version
+        does not compute: an anisotropic table of points (before 0.1.218) or
+        a Snowden material of one B (before 0.1.229)."""
+        s = getattr(m, "strength", None)
+        return (getattr(s, "legacy_points", None) is not None
+                or getattr(s, "legacy_params", None) is not None)
+
+    def names_in_old_form(self) -> list[str]:
+        """The materials of the result the analysis will refuse for that
+        reason (v0.1.615, D525): the window says them on accepting."""
+        return [m.name for m in self.materials if self._holds_old_form(m)]
+
+    def _adopt_shown_form(self) -> None:
+        """Give the material on screen the strength its editor shows.
+
+        v0.1.615 (D525, the owner's decision) — looking at an old material
+        does not convert it (D217), and OK took "nothing edited" for that: a
+        proposed form that was right as it stood could only be stored by
+        inventing a change. This is the explicit way. A form the analysis
+        would refuse is not adopted, and the reason is shown: a table of
+        points that began at -90 is no table of ranges.
+        """
+        from ogr_core.project.rules import strength_model_refusal
+        row = self._current_row
+        if not (0 <= row < len(self.materials)) or \
+                self._refuse_unparsed_rows():
+            return
+        m = self.materials[row]
+        strength = type(m.strength)(**self.param_panel.get_params())
+        why = strength_model_refusal(strength, m.name)
+        if why is not None:
+            self._show_strength_problem(tr("In material %s:") % m.name + " "
+                                        + self._refusal_text(why))
+            return
+        self._store(row)            # the rest of what is on screen
+        m.strength = strength
+        self._load(row)
 
     def _refuse_unparsed_rows(self) -> bool:
         """Say so, and answer True, when the table on screen has a row that

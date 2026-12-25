@@ -321,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.614"
+    VERSION = "0.1.615"
     #: Resolution of the printed figure (``_paint_page``).
     _PRINT_DPI = 300
 
@@ -5227,6 +5227,14 @@ class MainWindow(QMainWindow):
         if dlg.exec():
             self.project.materials = dlg.result_materials()
             self.project._notify("materials_changed")
+            # v0.1.615 (D525) -- accepting used to look like storing the
+            # form the dialog showed, and the analysis went on refusing it
+            old = dlg.names_in_old_form()
+            if old:
+                self.ogr_status.showMessage(tr(
+                    "Still in their old form, which the analysis refuses: "
+                    "{0}. Adopt or edit them in Define Materials.").format(
+                        ", ".join(old)), 12000)
 
     def _materials_dialog(self) -> "MaterialPropertiesDialog":
         """*Define Materials* as the menu opens it, not yet shown (v0.1.286,
