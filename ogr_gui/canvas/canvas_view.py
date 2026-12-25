@@ -55,7 +55,11 @@ from .graphics_items import (
     VertexHandleItem,
 )
 from .snap_engine import SnapEngine, SnapSettings, nice_step
-from ogr_gui.widgets.number_box import number_columns
+from ogr_gui.widgets.number_box import (
+    cell_number,
+    number_cell,
+    number_columns,
+)
 from .tool_mode import ToolMode
 from ogr_gui.i18n import tr  # noqa: E402
 
@@ -2103,8 +2107,10 @@ class CanvasView(QGraphicsView):
         table.setHorizontalHeaderLabels(["X", "Y"])
         table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         for r, (x, y) in enumerate(self._draw_points):
-            table.setItem(r, 0, QTableWidgetItem(f"{x:.4f}"))
-            table.setItem(r, 1, QTableWidgetItem(f"{y:.4f}"))
+            # v0.1.617 (D559) -- kept whole: a point snapped to a vertex
+            # came back up to 5e-5 away from it
+            table.setItem(r, 0, number_cell(x, f"{x:.4f}"))
+            table.setItem(r, 1, number_cell(y, f"{y:.4f}"))
         root.addWidget(table, 1)
 
         row_btns = QHBoxLayout()
@@ -2137,9 +2143,9 @@ class CanvasView(QGraphicsView):
         new_pts: list[tuple[float, float]] = []
         for r in range(table.rowCount()):
             try:
-                x = float(table.item(r, 0).text())
-                y = float(table.item(r, 1).text())
-            except (ValueError, AttributeError):
+                x = cell_number(table.item(r, 0))
+                y = cell_number(table.item(r, 1))
+            except ValueError:
                 continue
             new_pts.append((x, y))
         self._draw_points = new_pts

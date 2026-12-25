@@ -60,8 +60,8 @@ from ogr_gui.i18n import tr
 from ogr_gui.labels import (groundwater_method_label, permeability_unit_label,
                             time_unit_label)  # noqa: E402
 from ogr_gui.themes import theme_color
-from ogr_gui.widgets.number_box import (NumberBox, PreciseNumberBox, keep_value,
-                                        kept_value, number_columns)
+from ogr_gui.widgets.number_box import (NumberBox, PreciseNumberBox, exact_text,
+                                        keep_value, kept_value, number_columns)
 
 # v0.1.127 — the separator the Seismic page prints between a
 # record's name and its peak acceleration.
@@ -744,7 +744,7 @@ class _MethodsPage(QWidget):
         self.tbl_f.insertRow(r)
         for c, v in enumerate((x, f)):
             text = v if isinstance(v, str) else (
-                "%.12g" % v if isinstance(v, (int, float)) else str(v))
+                exact_text(v) if isinstance(v, (int, float)) else str(v))
             self.tbl_f.setItem(r, c, QTableWidgetItem(text))
         self._refresh_points_status()
 

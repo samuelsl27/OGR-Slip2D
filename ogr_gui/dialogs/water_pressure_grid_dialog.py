@@ -24,14 +24,17 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSpinBox,
     QTableWidget,
-    QTableWidgetItem,
     QVBoxLayout,
 )
 
 from ogr_core.hydraulic import GridValueType, WaterPressureGrid
 from ogr_core.hydraulic.water_pressure_grid import value_type_for_method
 from ogr_gui.combo_values import select_stored_value  # noqa: E402
-from ogr_gui.widgets.number_box import number_columns
+from ogr_gui.widgets.number_box import (
+    cell_number,
+    number_cell,
+    number_columns,
+)
 from ogr_gui.i18n import tr  # noqa: E402
 
 
@@ -156,7 +159,8 @@ class WaterPressureGridDialog(QDialog):
         r = self.table.rowCount()
         self.table.insertRow(r)
         for c, value in enumerate((x, y, val)):
-            self.table.setItem(r, c, QTableWidgetItem(f"{value:g}"))
+            # v0.1.617 (D559) -- shown with six figures, kept whole
+            self.table.setItem(r, c, number_cell(value, f"{value:g}"))
         self._update_count()
 
     def _delete_selected(self) -> None:
@@ -193,16 +197,15 @@ class WaterPressureGridDialog(QDialog):
         pts: list[tuple[float, float, float]] = []
         for r in range(self.table.rowCount()):
             try:
-                x = float(self.table.item(r, 0).text().replace(",", "."))
-                y = float(self.table.item(r, 1).text().replace(",", "."))
-                val = float(self.table.item(r, 2).text().replace(",", "."))
-            except (TypeError, ValueError, AttributeError):
+                x, y, val = (cell_number(self.table.item(r, c))
+                             for c in range(3))
+            except ValueError:
                 QMessageBox.warning(
                     self, tr("Water Pressure Grid"),
                     tr('Row {0} is not numeric.').format(r + 1))
                 return
             pts.append((x, y, val))
-        self.project.water_pressure_grid = WaterPressureGrid(
+        grid = WaterPressureGrid(
             points=pts,
             interpolation=self.cbo_interp.currentData(),
             idw_neighbours=self.spn_nb.value(),
@@ -213,15 +216,15 @@ class WaterPressureGridDialog(QDialog):
         # a file) stays while the points are those of the grid it declared
         # it for, as in ``water_grid_set``; edited points are read as the
         # groundwater method shown above says.
-        # The table shows each value with ``%g``, so the old points are
-        # compared as they were shown.
         old = self._old_grid
-        shown = ([tuple(float(f"{v:g}") for v in q) for q in old.points]
-                 if old is not None else None)
-        if (self.project.water_pressure_grid is not None
-                and shown is not None and shown == pts):
-            self.project.water_pressure_grid.declared_type = old.declared_type
-        self.project.is_dirty = True
+        if (grid is not None and old is not None
+                and [tuple(q) for q in old.points] == pts):
+            grid.declared_type = old.declared_type
+        # v0.1.617 (D559) -- accepted as it opened, it changes nothing. An
+        # old grid with no points is stored as none, which is a change
+        if grid != old:
+            self.project.water_pressure_grid = grid
+            self.project.is_dirty = True
         self.accept()
 
 

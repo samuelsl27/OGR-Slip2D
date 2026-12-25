@@ -60,7 +60,12 @@ from ogr_core.geometry import (
 )
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.dialog_size import hold_wrapped_height
-from ogr_gui.widgets.number_box import NumberBox, number_columns
+from ogr_gui.widgets.number_box import (
+    NumberBox,
+    cell_number,
+    number_cell,
+    number_columns,
+)
 
 
 # ======================================================================
@@ -91,8 +96,9 @@ class EditCoordinatesDialog(QDialog):
         self.table.setHorizontalHeaderLabels(["X", "Y"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         for r, v in enumerate(boundary.vertices):
-            self.table.setItem(r, 0, QTableWidgetItem(f"{v.x:.4f}"))
-            self.table.setItem(r, 1, QTableWidgetItem(f"{v.y:.4f}"))
+            # v0.1.617 (D559) -- shown with four decimals, kept whole
+            self.table.setItem(r, 0, number_cell(v.x, f"{v.x:.4f}"))
+            self.table.setItem(r, 1, number_cell(v.y, f"{v.y:.4f}"))
         root.addWidget(self.table, 1)
 
         # Row controls
@@ -134,12 +140,12 @@ class EditCoordinatesDialog(QDialog):
         new_r = r + delta
         if r < 0 or new_r < 0 or new_r >= self.table.rowCount():
             return
-        # Swap contents
+        # Swap the cells, each with the number it holds (v0.1.617, D559)
         for col in (0, 1):
-            a = self.table.item(r, col).text()
-            b = self.table.item(new_r, col).text()
-            self.table.item(r, col).setText(b)
-            self.table.item(new_r, col).setText(a)
+            a = self.table.takeItem(r, col)
+            b = self.table.takeItem(new_r, col)
+            self.table.setItem(r, col, b)
+            self.table.setItem(new_r, col, a)
         self.table.setCurrentCell(new_r, 0)
 
     # --- result -------------------------------------------------------
@@ -147,9 +153,9 @@ class EditCoordinatesDialog(QDialog):
         verts: list[Vertex] = []
         for r in range(self.table.rowCount()):
             try:
-                x = float(self.table.item(r, 0).text())
-                y = float(self.table.item(r, 1).text())
-            except (ValueError, AttributeError):
+                x = cell_number(self.table.item(r, 0))
+                y = cell_number(self.table.item(r, 1))
+            except ValueError:
                 continue
             verts.append(Vertex(x, y))
         # v0.1.232 (D109) — a Block Search Point is the one boundary made of

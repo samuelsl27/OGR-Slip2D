@@ -43,7 +43,14 @@ from PySide6.QtWidgets import (
 )
 from ogr_gui.dialog_size import open_at_content_size
 from ogr_gui.i18n import tr  # noqa: E402
-from ogr_gui.widgets.number_box import NumberBox, number_columns
+from ogr_gui.widgets.number_box import (
+    NumberBox,
+    cell_number,
+    keep_value,
+    kept_value,
+    number_cell,
+    number_columns,
+)
 
 
 def stage_label(label: str, own_bcs: bool) -> str:
@@ -166,7 +173,9 @@ class TransientStagesDialog(QDialog):
         self.sp_tol = NumberBox()
         self.sp_tol.setDecimals(9)
         self.sp_tol.setRange(1e-9, 1.0)
-        self.sp_tol.setValue(settings.transient_tolerance)
+        # v0.1.617 (D559) -- kept whole, as the times of the table: nine
+        # decimals rewrote a finer tolerance as 1e-9
+        keep_value(self.sp_tol, settings.transient_tolerance)
         f.addRow(tr("Tolerance:"), self.sp_tol)
         self.sp_iter = QSpinBox()
         self.sp_iter.setRange(1, 1000)
@@ -224,8 +233,8 @@ class TransientStagesDialog(QDialog):
         times = []
         for r in range(self.table.rowCount()):
             try:
-                times.append(float(self.table.item(r, 0).text()))
-            except (AttributeError, ValueError):
+                times.append(cell_number(self.table.item(r, 0)))
+            except ValueError:
                 pass
         return (max(times) * 2.0 if times else 1.0) or 1.0
 
@@ -233,7 +242,7 @@ class TransientStagesDialog(QDialog):
                  label: str) -> None:
         r = self.table.rowCount()
         self.table.insertRow(r)
-        self.table.setItem(r, 0, QTableWidgetItem(f"{time_value:g}"))
+        self.table.setItem(r, 0, number_cell(time_value, f"{time_value:g}"))
         chk = QTableWidgetItem()
         chk.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
         chk.setCheckState(Qt.Checked if calc_sf else Qt.Unchecked)
@@ -298,8 +307,8 @@ class TransientStagesDialog(QDialog):
         out = []
         for r in range(self.table.rowCount()):
             try:
-                t = float(self.table.item(r, 0).text().replace(",", "."))
-            except (AttributeError, ValueError):
+                t = cell_number(self.table.item(r, 0))
+            except ValueError:
                 continue
             chk = self.table.item(r, 1)
             lbl = self.table.item(r, 2)
@@ -322,7 +331,7 @@ class TransientStagesDialog(QDialog):
         try:
             self.settings.set_transient(
                 self.chk_enabled.isChecked(), self.stages(),
-                tolerance=self.sp_tol.value(),
+                tolerance=kept_value(self.sp_tol),
                 max_iterations=self.sp_iter.value(),
                 time_steps=self.sp_steps.value())
         except ValueError as exc:

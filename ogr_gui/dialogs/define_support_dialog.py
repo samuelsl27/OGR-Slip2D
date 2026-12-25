@@ -86,7 +86,14 @@ from ogr_gui.themes import theme_color
 # v0.1.433 (D411) -- the lists live in ogr_gui.labels (SUPPORT_CHOICES),
 # where the Support Properties Table reads them too
 from ogr_gui.labels import SUPPORT_CHOICES as _CHOICES  # noqa: E402
-from ogr_gui.widgets.number_box import NumberBox, number_columns
+from ogr_gui.widgets.number_box import (
+    NumberBox,
+    cell_number,
+    keep_value,
+    kept_value,
+    number_cell,
+    number_columns,
+)
 
 
 # ----------------------------------------------------------------------
@@ -279,7 +286,8 @@ class _SupportParamPanel(QWidget):
             # v0.1.433 (D411) -- «°» where the core writes «deg»
             from ogr_gui.labels import unit_symbol
             spin.setSuffix(f" {unit_symbol(unit)}")
-        spin.setValue(float(value))
+        # v0.1.617 (D559) -- shown with four decimals, kept whole
+        keep_value(spin, value)
         spin.setToolTip(tr(desc))
         self._editors[name] = spin
         return spin
@@ -307,8 +315,8 @@ class _SupportParamPanel(QWidget):
             getattr(type_cls(), field, None) or [])
         tbl.setRowCount(len(pts))
         for i, (x, f) in enumerate(pts):
-            tbl.setItem(i, 0, QTableWidgetItem(f"{x:.3f}"))
-            tbl.setItem(i, 1, QTableWidgetItem(f"{f:.3f}"))
+            tbl.setItem(i, 0, number_cell(x, f"{x:.3f}"))
+            tbl.setItem(i, 1, number_cell(f, f"{f:.3f}"))
         v.addWidget(tbl)
         btns = QHBoxLayout()
         b_add = QPushButton(tr("+ Add row"))
@@ -340,7 +348,7 @@ class _SupportParamPanel(QWidget):
             if isinstance(editor, QSpinBox):
                 out[name] = editor.value()
             elif isinstance(editor, QDoubleSpinBox):
-                out[name] = editor.value()
+                out[name] = kept_value(editor)
             elif isinstance(editor, QComboBox):
                 out[name] = editor.currentData()
         # The table-valued field, under the name the class declares.
@@ -350,9 +358,9 @@ class _SupportParamPanel(QWidget):
             pts = []
             for r in range(self._user_table.rowCount()):
                 try:
-                    x = float(self._user_table.item(r, 0).text())
-                    f = float(self._user_table.item(r, 1).text())
-                except (ValueError, AttributeError):
+                    x = cell_number(self._user_table.item(r, 0))
+                    f = cell_number(self._user_table.item(r, 1))
+                except ValueError:
                     continue
                 # Clamped, not dropped: a relative distance typed as 1.5
                 # is a slip of the finger, and silently discarding the row

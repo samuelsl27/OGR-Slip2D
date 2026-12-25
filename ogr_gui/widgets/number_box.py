@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QInputDialog,
     QLineEdit,
     QStyledItemDelegate,
+    QTableWidgetItem,
     QToolTip,
 )
 
@@ -304,6 +305,46 @@ def kept_value(box):
     return stored if as_shown is not None and now == as_shown else now
 
 
+#: What :func:`number_cell` keeps in a cell: the number, and the text it was
+#: shown with.
+_EXACT = Qt.ItemDataRole.UserRole
+_SHOWN = Qt.ItemDataRole.UserRole + 1
+
+
+def number_cell(value, text: str) -> QTableWidgetItem:
+    """A cell that shows ``text`` and holds ``value``, whole (v0.1.617,
+    D559): :func:`keep_value` for the tables.
+
+    The tables show a number with four decimals or six figures and were read
+    back from that text, so accepting one with nothing touched rewrote every
+    row: 1/3 as 0.333333, and an elevation of 4171234.5 as 4171230.
+    """
+    item = QTableWidgetItem(text)
+    item.setData(_SHOWN, text)
+    item.setData(_EXACT, float(value))
+    return item
+
+
+def _held(data):
+    """The number a cell holds, given its ``data``: None when it was not
+    made by :func:`number_cell`, or its text is another one since."""
+    exact = data(_EXACT)
+    if exact is None or data(Qt.ItemDataRole.EditRole) != data(_SHOWN):
+        return None
+    return exact
+
+
+def cell_number(item) -> float:
+    """The number of a cell: the one :func:`number_cell` put in it while
+    nobody writes there, else the one its text says. ``ValueError`` with no
+    cell, an empty one, or a text that is not a number."""
+    if item is None:
+        raise ValueError("no cell")
+    exact = _held(item.data)
+    return (read_number(item.text().replace(",", "."))
+            if exact is None else exact)
+
+
 class _CellValidator(QValidator):
     """The rule of :class:`NumberBox` for the text editor of a cell.
 
@@ -333,12 +374,34 @@ class NumberCellDelegate(QStyledItemDelegate):
     The tables of coordinates read each row with ``float`` and skip the ones
     that do not read: a vertex typed «2,5» VANISHED from the boundary on
     accepting, with no word. With this delegate the comma does not go in.
+
+    v0.1.617 (D559) -- a cell of :func:`number_cell` is written with its
+    whole number in the editor, so that changing one figure does not lose
+    the ones the table does not show; and what the user writes is the
+    user's, also when it is the text that was shown (as in
+    :func:`keep_value`). Opened and left, a cell is not touched.
     """
 
     def createEditor(self, parent, option, index):         # noqa: N802
         edit = QLineEdit(parent)
         edit.setValidator(_CellValidator(edit))
         return edit
+
+    def setEditorData(self, editor, index) -> None:       # noqa: N802
+        exact = _held(index.data)
+        text = (exact_text(exact) if exact is not None
+                else str(index.data(Qt.ItemDataRole.EditRole) or ""))
+        editor.setText(text)
+        editor._given = text
+
+    def setModelData(self, editor, model, index) -> None:  # noqa: N802
+        text = editor.text()
+        if (not editor.isModified()
+                and text == getattr(editor, "_given", None)):
+            return
+        # the text first: each change reloads the open editor
+        model.setData(index, text, Qt.ItemDataRole.EditRole)
+        model.setData(index, None, _EXACT)
 
 
 def number_columns(table, *columns: int) -> None:
@@ -349,6 +412,6 @@ def number_columns(table, *columns: int) -> None:
 
 
 __all__ = ["NumberBox", "PreciseNumberBox", "NumberCellDelegate", "ask_number",
-           "exact_text", "keep_value", "kept_value", "number_columns",
-           "read_number",
+           "cell_number", "exact_text", "keep_value", "kept_value", "number_cell",
+           "number_columns", "read_number",
            "say_decimal_point", "say_range"]
