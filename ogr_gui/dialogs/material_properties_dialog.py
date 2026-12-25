@@ -244,6 +244,9 @@ class _StrengthParamPanel(QWidget):
         # by surface, the surface of a joint by angle) is carried from it.
         self._surface_choices: list = []
         self._joint_given: dict = {}
+        # v0.1.619 (D567) — whether what the panel holds was given to it by
+        # one of its own combos, and is an edit of the user already.
+        self._rebuilt = False
 
     def set_anisotropic_surfaces(self, choices) -> None:
         """The anisotropic surfaces a joint can follow, as (id, label)
@@ -340,6 +343,7 @@ class _StrengthParamPanel(QWidget):
         """Build editors. ``current_params`` are values in SI (canonical
         units stored on the material)."""
         self._model_cls = model_cls
+        self._rebuilt = False
         # Clear
         clear_layout(self._form)     # v0.1.614 (D523)
         self._editors.clear()
@@ -517,9 +521,15 @@ class _StrengthParamPanel(QWidget):
         materials, and the next arrow key changed material. The window's
         focus widget is asked, and not ``hasFocus()``: with the list of the
         combo dropped down, or the window in the background, that is False.
+
+        v0.1.619 (D567) — and it counts as an edit. :meth:`set_model` takes
+        what it is given for the values as they came, so the panel said that
+        nobody had touched it: the change of type, and every cell written
+        before it, was on screen and OK did not store it.
         """
         held = self.window().focusWidget() is combo()
         self.set_model(model_cls, params)
+        self._rebuilt = True
         if held:
             new = combo()
             # a layout shows what it is given only at the next turn of the
@@ -1064,6 +1074,8 @@ class _StrengthParamPanel(QWidget):
     def is_unchanged(self) -> bool:
         """True when no editor, no cell and no switch was changed since the
         panel was given its values (v0.1.227, D217)."""
+        if self._rebuilt:
+            return False
         for k, ed in self._editors.items():
             if ed.value() != self._given[k][1]:
                 return False
@@ -1300,9 +1312,7 @@ class StrengthFunctionDialog(QDialog):
         self._given_kind = mid if known else None
         self.cbo_kind.setCurrentIndex(
             self.cbo_kind.findData(mid if known else "c_phi_function"))
-        table = {k: v for k, v in (function or {}).items()
-                 if k in ("points", "rows")} if known else {}
-        self.panel.set_model(REGISTRY.get(self.cbo_kind.currentData()), table)
+        self._show_kind()
         if not known:
             self._show(tr("This function is not a shear-normal or a C/Phi "
                           "function; a new one is shown."))
@@ -1312,8 +1322,18 @@ class StrengthFunctionDialog(QDialog):
         self.lbl_problem.setText(text)
         self.lbl_problem.setVisible(bool(text))
 
+    def _show_kind(self) -> None:
+        """The table of the kind chosen: the function's own if it is its
+        kind, or the model's default. v0.1.619 (D567) — also on coming back
+        to it, where the default was shown and OK returned the function."""
+        kind = self.cbo_kind.currentData()
+        table = ({k: v for k, v in self._given.items()
+                  if k in ("points", "rows")}
+                 if kind == self._given_kind else {})
+        self.panel.set_model(REGISTRY.get(kind), table)
+
     def _on_kind(self, _index) -> None:
-        self.panel.set_model(REGISTRY.get(self.cbo_kind.currentData()))
+        self._show_kind()
         self._show("")
 
     def _accept_if_valid(self) -> bool:
@@ -2308,11 +2328,11 @@ class MaterialPropertiesDialog(QDialog):
             self.param_panel.set_rule_materials(self._rule_choices_for(
                 self.materials[self._current_row]))
         m = self._current_material()
-        if (m is not None and self._holds_old_form(m)
-                and getattr(m.strength, "MODEL_ID", None) == mid):
-            # v0.1.618 — back on the type of an old form, which is still
-            # the one OK keeps: its proposal, its notice and its button,
-            # and not the defaults of the type with nothing said
+        if m is not None and getattr(m.strength, "MODEL_ID", None) == mid:
+            # v0.1.619 (D567) — back on the type the material holds, whose
+            # strength is the one OK keeps while nobody edits it: that
+            # strength, and not the defaults of the type, which were shown
+            # and not stored. v0.1.618 did it for the old forms only.
             self._show_strength(m)
         else:
             self.param_panel.set_model(cls)
