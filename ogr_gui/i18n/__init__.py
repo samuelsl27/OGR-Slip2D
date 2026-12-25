@@ -2129,6 +2129,14 @@ _DICTS: dict[str, dict[str, str]] = {
             'Se aplica solo a las superficies recortadas por una capa débil, y allí es el más estricto de los dos techos. Al resto lo limita a 78.5° la comprobación de m-alfa con φ = 0.',
         "Weak Layer": "Capa débil",
         "Weak layer material assigned.": "Material de la capa débil asignado.",
+        # v0.1.612 (D516)
+        "The weak layer has no material, so it has no strength of its own. "
+        "Give it one with Properties → Assign Material by Clicking.":
+            "La capa débil no tiene material, así que no aporta resistencia propia. Asígnale uno con Propiedades → Asignar material con clic.",
+        "Material removed from the boundary.":
+            "Material quitado del contorno.",
+        "The boundary has no material.":
+            "El contorno no tiene material.",
         # v0.1.126 — búsqueda por enjambre de partículas y mínimos
         # múltiples. "Enjambre de partículas" es el término asentado en
         # castellano para Particle Swarm Optimization.

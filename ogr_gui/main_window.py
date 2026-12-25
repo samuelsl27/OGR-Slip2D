@@ -321,7 +321,7 @@ def no_improvement_text(rep) -> str:
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.611"
+    VERSION = "0.1.612"
     #: Resolution of the printed figure (``_paint_page``).
     _PRINT_DPI = 300
 
@@ -5402,11 +5402,38 @@ class MainWindow(QMainWindow):
         dlg = AssignMaterialDialog(self.project.materials,
                                    boundary.material_id, self)
         if dlg.exec():
+            self._set_boundary_material(idx, dlg.material_id())
+
+    def _set_boundary_material(self, index: int, material_id) -> None:
+        """What the Assign Material dialog does with its answer, for a weak
+        layer just drawn and for a boundary clicked with the tool.
+
+        v0.1.612 (D516) -- the status bar said «assigned» whatever the
+        answer was, and «(none)» is the option the dialog opens on. Without
+        a material the message says so, and what a weak layer loses with it
+        (``model.weak_layer_no_material`` says it again when the model is
+        checked); an answer that changes nothing is not an undo step."""
+        b = self.project.boundaries[index]
+        had = b.material_id
+        if material_id != had:
             self.command_stack.do(self.project, AssignMaterialCommand(
-                index=idx, material_id=dlg.material_id()))
+                index=index, material_id=material_id))
             self.canvas.refresh()
+        weak = b.btype is BoundaryType.WEAK_LAYER
+        if material_id is not None:
             self.ogr_status.showMessage(
-                tr("Weak layer material assigned."), 3000)
+                tr("Weak layer material assigned.") if weak
+                else tr("Material assigned."), 3000)
+            return
+        if weak:
+            said = tr("The weak layer has no material, so it has no strength "
+                      "of its own. Give it one with Properties → Assign "
+                      "Material by Clicking.")
+        elif had is not None:
+            said = tr("Material removed from the boundary.")
+        else:
+            said = tr("The boundary has no material.")
+        self.ogr_status.showMessage(said, 8000)
 
     # ==================================================================
     # Support menu (v0.1.14)
@@ -7075,8 +7102,7 @@ class MainWindow(QMainWindow):
             return
         dlg = AssignMaterialDialog(self.project.materials, b.material_id, self)
         if dlg.exec():
-            self.command_stack.do(self.project, AssignMaterialCommand(index=index, material_id=dlg.material_id()))
-            self.ogr_status.showMessage(tr("Material assigned."), 2000)
+            self._set_boundary_material(index, dlg.material_id())
 
     # --- vertex-level ops --------------------------------------------
     def _on_vertex_moved(self, bi: int, vi: int, x: float, y: float) -> None:
