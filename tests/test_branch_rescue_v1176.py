@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """v0.1.176 (D125) — a branch the damped iteration cannot settle is rescued,
 not lost.
 
@@ -63,7 +63,7 @@ than a change delivers is what cost this project two versions in v0.1.82-84:
 * it does not claim a digit of the verification bank; the bank's own A/B
   against ``Evaluaciones/0.1.175`` does that.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

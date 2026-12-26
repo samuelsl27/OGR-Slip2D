@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Every action of the main window, and what an agent uses instead.
 
@@ -22,7 +22,7 @@ Each action (the keys of ``MainWindow._actions``) is exactly one of:
 
 Only strings live here: no Qt, no interface import.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

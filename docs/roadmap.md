@@ -80,4 +80,4 @@
 
 ---
 
-**Maintainer**: Samuel Sáez López — PhD Student, UPCT
+**Maintainer**: Samuel Sáez López

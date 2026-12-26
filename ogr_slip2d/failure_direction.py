@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The failure direction, and the one place that says what it means.
 
@@ -43,7 +43,7 @@ the tie. Those places are few on purpose: a setting wired into a decision
 the geometry already answers correctly would be a setting that makes
 results worse.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

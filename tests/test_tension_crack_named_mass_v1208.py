@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A mass the tension crack truncated keeps its WALL, however it is handed back.
 That is the invariant here (defect D189, v0.1.208).
@@ -45,7 +45,7 @@ What each class pins, and against what
 Comparisons are relative (rel 1e-12) and never ``==`` on doubles: the same
 computation on another platform may differ in the last bit.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

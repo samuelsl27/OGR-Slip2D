@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Tests for v0.1.135 — what a Block Search's POPULATION is, and what the
 number of groups can and cannot be asked to do. Defect D21b, point (1).

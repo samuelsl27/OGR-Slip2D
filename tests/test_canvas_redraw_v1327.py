@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.327 (D322, D323, D330) — the canvas: what takes the pointer, what is
 drawn again after a redraw, and a result of the agent marked stale.

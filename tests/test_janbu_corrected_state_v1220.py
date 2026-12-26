@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Janbu Corrected corrects the NUMBER; its state is the one its equilibrium
 was solved at (v0.1.220, D211).
 

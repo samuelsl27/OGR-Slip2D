@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.566 (D536): the floor of a base in tension is a PROJECT SETTING,
 ``settings.advanced.zero_strength_in_tension`` (OGR-Core 0.2.27), and every

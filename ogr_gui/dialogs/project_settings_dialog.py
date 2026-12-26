@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Project Settings dialog — hierarchical configuration tree.
 
@@ -10,7 +10,7 @@ General → Methods → Groundwater → Transient → Statistics → Advanced
 Each page is a self-contained QWidget so new pages can be added without
 touching this file (plugin-style).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

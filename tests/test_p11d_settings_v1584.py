@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.584 (D544, D500, D501) -- the three method settings of OGR-Core 0.2.32
 at the doors that write them: the API (``settings_set``) and the Methods

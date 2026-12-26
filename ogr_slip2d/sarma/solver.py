@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The factor of safety of a set of wedges with inclined faces: Sarma's method
 with non-vertical slices.
@@ -108,7 +108,7 @@ made: the wedges are cut on the ends the vertical slicing resolved
 (``wedges._with_resolved_ends``), so a straight end stretch whose end the
 slicer put on the ground stays straight and its pair cancels exactly.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 
 References:
     Sarma, S. K. (1973). Stability analysis of embankments and slopes.

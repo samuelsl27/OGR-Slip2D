@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The number box of every dialog (v0.1.592, D511), and the cell editor of the
 tables whose numbers are typed as text.
@@ -18,7 +18,7 @@ What this one adds (the owner's decision of 2026-12-23): it SAYS so. A comma
 that is swallowed leaves «12» of a typed «1,2», the very number of D511, so a
 refused comma shows a tip on the box naming the decimal mark.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

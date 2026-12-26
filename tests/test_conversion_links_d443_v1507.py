@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D443 (v0.1.507) — converting or deleting a boundary takes the links of the
 materials with it, by the core's rule, at both doors, and says so.

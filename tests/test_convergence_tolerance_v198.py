@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Where the iteration stops must not decide what it converges to.
 
@@ -71,7 +71,7 @@ publishes, centre (34.121, 43.254) and R 18.781, whose reading is confirmed
 independently: on this geometry the circle daylights within 1 mm of the
 published outcrops.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

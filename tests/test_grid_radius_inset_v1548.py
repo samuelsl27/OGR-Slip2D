@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The Grid Search radius inset past 10 intervals, against the reference's
 own generated radii (D499, v0.1.548).
@@ -27,7 +27,7 @@ own precision.
 Geometry is built in code, not loaded from ``referencias/``: the suite has
 to run from a clean checkout.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A critical surface that runs along a weak layer has statistics, and every
 sample answers for the weak layer of its own project.
@@ -38,7 +38,7 @@ The planar surface needs at least 30 slices (25 refuse it: more mandatory
 cuts than slices), so every run here passes 40 explicitly; the direct-call
 default of 25 is D248.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

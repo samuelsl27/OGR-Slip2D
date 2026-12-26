@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Seismic Records dialog (v0.1.127).
 
@@ -12,7 +12,7 @@ pairs of time and acceleration, or one acceleration per line at a fixed
 interval — and nothing else. A proprietary strong-motion format would be
 a guess about a file this program has never seen.
 
-Author: Samuel Sáez López (UPCT).
+Author: Samuel Sáez López.
 """
 from __future__ import annotations
 

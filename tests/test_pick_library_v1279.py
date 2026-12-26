@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.279 (D273) — every parameter library of the hydraulic dialog's Pick
 button says where its numbers come from, and the Brooks-Corey one IS a

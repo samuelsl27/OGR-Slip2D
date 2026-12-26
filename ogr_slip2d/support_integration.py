@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Support integration into LEM solvers.
 
@@ -141,7 +141,7 @@ so through ``abs(projection)``, which made a support that pushed the mass
 downhill improve the factor of safety exactly as much as one holding it
 back — see the header of ``tests/test_supports_all_methods_v164.py``.
 
-Author: Samuel Sáez López — UPCT
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

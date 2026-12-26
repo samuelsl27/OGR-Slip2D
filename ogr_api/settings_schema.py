@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Reading and writing ``project.settings`` without silent mistakes.
 
@@ -20,7 +20,7 @@ one of: a field with choices (:data:`CHOICES`), free text
 the whole point: a string setting that nobody classifies is a string
 setting that accepts anything.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

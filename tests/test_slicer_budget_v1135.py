@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Tests for v0.1.135 — a search that drops surfaces because it cannot slice
 them has to say so, and it must not manufacture them in the first place.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Evaluating a surface may not change the surface, and endpoints may not be a
 way past the rules that decide whether the surface exists.
@@ -50,7 +50,7 @@ if they are ignored — but to stop the engine SETTING them behind the caller's
 back, and to give a named mass the same clipping and the same containment rule
 a resolved one gets.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D483 (v0.1.555): with a Focus Tangent, the Slope Search builds its circles
 tangent to the line instead of drawing them at random and filtering them.

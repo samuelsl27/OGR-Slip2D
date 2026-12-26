@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Capacity of a support along its own length, mode by mode.
 
@@ -13,7 +13,7 @@ The window is NOT modal, like every other informative chart in this
 program: a diagram that blocks the application cannot be compared against
 the model beside it.
 
-Author: Samuel Sáez López — UPCT
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

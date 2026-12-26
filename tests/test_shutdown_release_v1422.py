@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.422 (D370, D394) — the suite ends through the interpreter's own
 shutdown on every platform, and nothing a test leaves takes the run down.

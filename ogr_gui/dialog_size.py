@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 How big a dialog opens, and the pieces that keep its text whole.
 
@@ -21,7 +21,7 @@ ways to cut it:
   width of its whole dialog (740 px for the anchors option of Design
   Standard in Spanish). ``WrappingCheckBox`` wraps it like a label.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

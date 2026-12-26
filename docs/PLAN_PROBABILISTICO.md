@@ -1,6 +1,6 @@
 # Plan de desarrollo: análisis probabilístico y de sensibilidad
 
-**Autor:** Samuel Sáez López — UPCT
+**Autor:** Samuel Sáez López
 **Fecha:** 2 de agosto de 2026
 **Estado:** ✅ P0 completa (v0.1.33) · ✅ P1 completa (v0.1.34) · ✅ P2 completa (v0.1.35) · ✅ P4 completa (v0.1.36) · ✅ P3 completa (v0.1.37) · ✅ P5 completa (v0.1.38). **MÓDULO PROBABILÍSTICO COMPLETO: las 6 fases terminadas.**
 
@@ -104,4 +104,4 @@ variables y da resultados útiles antes.
 
 ---
 
-© 2026 Samuel Sáez López — UPCT — GPL-3.0
+© 2026 Samuel Sáez López — GPL-3.0

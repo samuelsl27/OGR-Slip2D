@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The stall detector of ``solve_branch`` watches the PAIR (F, X), not F alone.
 
@@ -61,7 +61,7 @@ and went red on the Linux of the CI, which cuts on 251; see the note on the
 witness constants. Measured before the fix on the CI's three Pythons: 4
 failures, all of them that pin.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

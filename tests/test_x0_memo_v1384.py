@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.384 (V6 of the compute audit) — the passes of one Bishop or Janbu solve
 share what does not read F, and every float is the one a full pass gives.

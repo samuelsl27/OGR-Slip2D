@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D226d — the last three pieces of a design standard's actions: the
 effective stress a support's bond reads, the unit-weight factor γγ and a
@@ -33,7 +33,7 @@ The slope is the φ = 0 one of ``test_tension_crack_truncation_v1109``
 methods to 1e-12. Comparisons are relative, never ``==`` on doubles of
 different computations.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

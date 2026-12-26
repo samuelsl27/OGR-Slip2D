@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Qt's own catalogue: the texts Qt writes itself, the standard buttons «Yes»,
 «No», «Save», «Cancel»… (v0.1.292, D302).
@@ -12,7 +12,7 @@ changed…» came with «Aceptar», and the «Save first?» after it with
 catalogue of the new language in place of the one it installed before, and
 the window calls it before saying anything.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

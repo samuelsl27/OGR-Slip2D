@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 About dialog & Compute progress dialog.
 
@@ -7,7 +7,7 @@ The About dialog reads the software identity from a central config so
 that renaming or re-branding the product is a one-file change, as
 requested in the spec.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 
@@ -60,7 +60,6 @@ except Exception:  # noqa: BLE001
     CORE_VERSION = "unknown"
 COPYRIGHT = "© 2026 Samuel Sáez López"
 AUTHOR = "Samuel Sáez López"
-INSTITUTION = "Universidad Politécnica de Cartagena (UPCT)"
 WEBSITE = "https://opengeorock.org"
 LICENSE = "AGPL-3.0-or-later"
 
@@ -84,7 +83,7 @@ class AboutDialog(QDialog):
         info = QTextBrowser()
         info.setOpenExternalLinks(True)
         info.setHtml(
-            tr("\n            <table>\n            <tr><td><b>Version:</b></td><td>{0}</td></tr>\n            <tr><td><b>Core:</b></td><td>ogr-core {11}</td></tr>\n            <tr><td><b>Build:</b></td><td>{1}</td></tr>\n            <tr><td><b>License:</b></td><td>{2}</td></tr>\n            <tr><td><b>Developer:</b></td><td>{3}</td></tr>\n            <tr><td><b>Institution:</b></td><td>{4}</td></tr>\n            <tr><td><b>Website:</b></td><td><a href='{5}'>{6}</a></td></tr>\n            </table>\n            <hr>\n            <p><b>{7}</b> is an open-source 2D slope-stability\n            analysis tool based on the Limit Equilibrium Method (LEM).\n            It is part of the <b>{8}</b>, a modular family of\n            geotechnical analysis programs developed as part of a PhD\n            research project at {9}.</p>\n            <p>{10}, released under the <b>GNU Affero General\n            Public License v3.0 or later</b>.</p>\n            <p>You may use this software freely, including for commercial\n            engineering work. If you modify it and let others use your\n            version remotely over a network, you must offer them its\n            source. There is no warranty of any kind: results must be\n            checked against independent calculations before being relied\n            on.</p>\n            ").format(VERSION, BUILD_DATE, LICENSE, AUTHOR, INSTITUTION, WEBSITE, WEBSITE, SOFTWARE_NAME, SUITE_NAME, INSTITUTION, COPYRIGHT, CORE_VERSION)
+            tr("\n            <table>\n            <tr><td><b>Version:</b></td><td>{0}</td></tr>\n            <tr><td><b>Core:</b></td><td>ogr-core {9}</td></tr>\n            <tr><td><b>Build:</b></td><td>{1}</td></tr>\n            <tr><td><b>License:</b></td><td>{2}</td></tr>\n            <tr><td><b>Developer:</b></td><td>{3}</td></tr>\n            <tr><td><b>Website:</b></td><td><a href='{4}'>{5}</a></td></tr>\n            </table>\n            <hr>\n            <p><b>{6}</b> is an open-source 2D slope-stability\n            analysis tool based on the Limit Equilibrium Method (LEM).\n            It is part of the <b>{7}</b>, a modular family of\n            geotechnical analysis programs developed as part of a PhD\n            research project.</p>\n            <p>{8}, released under the <b>GNU Affero General\n            Public License v3.0 or later</b>.</p>\n            <p>You may use this software freely, including for commercial\n            engineering work. If you modify it and let others use your\n            version remotely over a network, you must offer them its\n            source. There is no warranty of any kind: results must be\n            checked against independent calculations before being relied\n            on.</p>\n            ").format(VERSION, BUILD_DATE, LICENSE, AUTHOR, WEBSITE, WEBSITE, SOFTWARE_NAME, SUITE_NAME, COPYRIGHT, CORE_VERSION)
         )
         layout.addWidget(info)
 

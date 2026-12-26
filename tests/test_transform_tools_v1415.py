@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.415 (D353) — Scale, Rotate and Expand / Shrink behave alike: no marker
 left on the pivot, both results readable on the status bar, the same note

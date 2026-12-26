@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The prescribed-inclination family inclines each interslice force at the
 average of the inclinations of the two slices that share its boundary
 (v0.1.223, D222).

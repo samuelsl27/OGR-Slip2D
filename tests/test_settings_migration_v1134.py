@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Tests for v0.1.134 — reopening a pre-v0.1.103 model says which angle
 changed meaning, and says it about the field the engine actually reads.

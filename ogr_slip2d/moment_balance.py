@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Moment equilibrium about an axis, for surfaces that have no centre.
 
@@ -53,7 +53,7 @@ References:
     Abramson, L.W., Lee, T.S., Sharma, S. & Boyce, G.M. (2001). "Slope
         Stability and Stabilization Methods", 2nd ed., Wiley.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.171 (D118) — the inter-slice thrust is bounded, and a branch cut for it
 says which of three things happened to it.
@@ -60,7 +60,7 @@ same runaway terms. 132 of them exist on the fixture below. That is P-D116,
 it is not fixed here, and ``TestWhatThisDoesNotFix`` pins the evidence so
 that the version which does fix it can see what moved.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

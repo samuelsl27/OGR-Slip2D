@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The leak check moved to the suite's core (``ogr_core.testing.leaks``, OGR
 Core 0.2.0). This name stays for the tests that import a helper from it

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What the program offers, read from its registries at call time.
 
@@ -15,7 +15,7 @@ ones carry ``points`` or ``rules`` and the undrained-with-depth family a
 off a default instance's ``to_dict()``, which is what the loader reads back,
 so the catalogue cannot promise a field the model does not store.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The per-slice base forces: every method reports them, and they mean one thing.
 
@@ -88,7 +88,7 @@ And two definitions this file also pins:
 References: Bishop, A.W. (1955), Geotechnique 5(1), 7-17; Janbu, N. (1954,
 1973); Fellenius, W. (1927); Baker, R. (2003).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

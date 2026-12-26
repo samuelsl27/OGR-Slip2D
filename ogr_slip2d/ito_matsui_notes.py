@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What an Ito-Matsui pile row is being asked to do outside its theory.
 
@@ -13,7 +13,7 @@ None of them is a refusal. A refusal would be worse: the analysis is still
 the best available answer, and hiding it would leave the user with a
 plausible number and no idea what it rests on.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

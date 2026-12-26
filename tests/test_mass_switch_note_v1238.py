@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D89 — a sample that answers for ANOTHER sliding mass of the deterministic
 circle is counted and said, and no number moves.
@@ -36,7 +36,7 @@ What each class pins, and against what
 No assertion fixes a factor of safety; the counts are compared with a
 replay, never written down.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

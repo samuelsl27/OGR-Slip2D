@@ -189,4 +189,4 @@ además, esta. Cada punto se marca o se dice «no aplica: …».
 
 ---
 
-© 2026 Samuel Sáez López — UPCT — AGPL-3.0-or-later
+© 2026 Samuel Sáez López — AGPL-3.0-or-later

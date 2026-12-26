@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Set Boundary Conditions dialog — Phase 5 of the groundwater plan.
 
@@ -26,7 +26,7 @@ The dialog edits a :class:`SeepageBoundaryConditions` in place and is
 only reachable when a mesh exists — the reference disables the option
 otherwise, and so does the main window.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

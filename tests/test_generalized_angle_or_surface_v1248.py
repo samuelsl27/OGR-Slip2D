@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D231a — Generalized Anisotropic gains the reference's other input, "Angle or
 Surface": a base strength, joints at an angle, each with its strength, and a
@@ -43,7 +43,7 @@ What each class pins, and against what (rule 1)
 DISCRIMINATION, measured on the v0.1.247 tree: see the changelog of
 v0.1.248.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

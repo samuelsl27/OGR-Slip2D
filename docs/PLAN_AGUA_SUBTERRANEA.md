@@ -1,6 +1,6 @@
 # Plan de desarrollo: módulo de agua subterránea (OGR FEM2D)
 
-**Autor:** Samuel Sáez López — Estudiante de Doctorado, UPCT
+**Autor:** Samuel Sáez López
 **Fecha:** 7 de julio de 2026
 **Estado:** **Fase 0 COMPLETA** (v0.1.23 — Water Pressure Grid) · **Fase 1 COMPLETA** (v0.1.25 — malla FE T3) · **Fase 2 COMPLETA** (v0.1.26 — solver permanente saturado) · **Fase 3 COMPLETA** (v0.1.27) · **Fase 4 COMPLETA** (v0.1.28) · **Fase 5 COMPLETA** (v0.1.29) · **Fase 6 COMPLETA** (v0.1.30 — transitorio). **MÓDULO DE AGUA SUBTERRÁNEA COMPLETO: las 7 fases (0-6) terminadas** y cerrado funcionalmente en v0.1.31 (FoS por etapa y navegación temporal en el Interpret). Ver `INTERFAZ_AGUA_SUBTERRANEA.md` para la especificación de GUI de la Fase 5.
 
@@ -175,4 +175,4 @@ venimos haciendo con el LEM.
 
 ---
 
-© 2026 Samuel Sáez López — UPCT — GPL-3.0
+© 2026 Samuel Sáez López — GPL-3.0

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.90 — Spencer and GLE reach the λ their surfaces actually need.
 
@@ -43,7 +43,7 @@ this program did not:
     Ej_1 spencer   936 -> 172        Ej_1 gle    1314 -> 422
     Ej_2 spencer   932 -> 126        Ej_2 gle    1433 -> 446
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

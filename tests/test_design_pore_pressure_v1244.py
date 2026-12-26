@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D226c — the pore pressures that read the weight follow the weight a design
 standard factored: Ru, the excess pore pressure of B-bar loading, and the
@@ -36,7 +36,7 @@ with c′ = 0 and φ′ = 40° unless said, its circle (55; 58) R 34 sliding rig
 to left, 160 slices, methods to 1e-12. Comparisons are relative, never ``==``
 on doubles of different computations.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

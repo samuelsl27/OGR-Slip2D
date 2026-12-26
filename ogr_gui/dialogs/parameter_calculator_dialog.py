@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Parameter Calculator dialog — phase M6.
 
@@ -11,7 +11,7 @@ help, because GSI and D are **judgement-based** quantities: a number typed
 without that context is the usual source of a wrong Hoek-Brown envelope,
 and no amount of precision downstream repairs it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

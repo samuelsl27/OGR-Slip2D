@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.355 (D335, last part; D335 closed) — the PDF report in the language
 of the interface, and its footer with the program's licence.
@@ -286,6 +286,15 @@ class TestWithoutTranslateItIsTheOldReport:
         expected.remove(("p", "<date>"))
         expected.insert(expected.index(("p", "<b>Date Created</b>")) + 1,
                         ("p", "<date>"))
+        # OGR Core 0.2.36, a deliberate change: the university is no longer
+        # the default company (an empty one is «—», which has no letters)
+        # nor in the footer. Until the pin reaches it, both are accepted.
+        import ogr_core
+        core = tuple(int(n) for n in ogr_core.__version__.split(".")[:3])
+        if core >= (0, 2, 36):
+            expected.remove(("p", "UPCT"))
+            expected = [(k, t.replace("López, UPCT", "López"))
+                        for k, t in expected]
         said = _capture()
         assert said == expected, [x for x in said if x not in expected]
 

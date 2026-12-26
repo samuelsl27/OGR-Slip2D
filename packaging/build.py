@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Freeze OGR Slip2D with PyInstaller, check it and build its installers (spec 011).
 
     python packaging/build.py                     # freeze, self-test and the installers of this system
@@ -46,7 +46,7 @@ RELEASE = ROOT / "build" / "release"
 APP_NAME = "OGR Slip2D"
 LINUX_NAME = "ogr-slip2d"
 REPOSITORY = "https://github.com/samuelsl27/OGR-Slip2D"
-PUBLISHER = "Samuel Sáez López (UPCT)"
+PUBLISHER = "Samuel Sáez López"
 SUMMARY = "Slope stability by limit equilibrium, groundwater and probabilistic analysis"
 BUNDLE_ID = "org.opengeorock.slip2d"
 UTI = "org.opengeorock.slip2d.project"

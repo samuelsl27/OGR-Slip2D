@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.584 (D500) -- «force at the head» of an end-anchored support
 (``SupportInstance.force_at_head``, OGR-Core 0.2.32).

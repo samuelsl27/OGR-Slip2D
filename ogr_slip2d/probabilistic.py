@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Probabilistic analysis engine — Phase P2 of the probabilistic plan.
 
@@ -29,7 +29,7 @@ other. ``ogr_core.statistics`` keeps what is pure (distributions, random
 variables, the drawdown sweep), and its old path for this module raises an
 ``ImportError`` naming this one.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

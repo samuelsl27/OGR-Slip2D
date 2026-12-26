@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """v0.1.185 (D155) — THE EVALUATOR DOES NOT STEER the non-circular path
 search. It decides which of the surfaces it generates is ELIGIBLE, and where
 the generation stops.
@@ -89,7 +89,7 @@ IS steered by the factor through its Metropolis acceptance, and the
 optimisation walk of ``optimize.py`` is guided by construction. Not anything
 about which surfaces a search would find under a different seed.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

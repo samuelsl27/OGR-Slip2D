@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.126 — the anisotropic surface: a polyline that says which way the
 bedding runs, for anisotropy that changes direction with position.
@@ -41,7 +41,7 @@ reversing the drawing order of a kinked polyline can change the answer,
 and the test below asserts that it does. An implementation that quietly
 averaged would look tidier and would be a different model.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

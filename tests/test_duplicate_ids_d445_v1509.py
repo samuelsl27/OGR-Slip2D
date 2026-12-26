@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D445 (v0.1.509) — a ``.ogr`` with repeated ids opens saying so, at the
 window and at the agent, and Delete takes away the boundary picked, one.

@@ -387,9 +387,8 @@ Engineering* programme.
 **Prof. Emilio Trigueros Tornero** — academic supervisor of the doctoral
 research at UPCT and collaborator in the scientific direction of the project.
 
-Collaborators: **Universidad Politécnica de Cartagena** (academic framework)
-and **IMGA S.L.P.** — Ingeniería Minera, Geológica y Ambiental (professional
-collaborator).
+Professional collaborator: **IMGA S.L.P.** — Ingeniería Minera, Geológica y
+Ambiental.
 
 Samuel Sáez López is the **author and copyright holder** of the source code;
 Emilio Trigueros Tornero contributes **academic supervision and scientific
@@ -407,7 +406,7 @@ collaboration**.
   version = {0.1.549},
   year    = {2026},
   url     = {https://github.com/samuelsl27/OGR-Slip2D},
-  note    = {Universidad Politécnica de Cartagena. AGPL-3.0-or-later}
+  note    = {AGPL-3.0-or-later}
 }
 ```
 
@@ -417,7 +416,6 @@ collaboration**.
 
 **[opengeorock.org](https://opengeorock.org)**
 
-© 2026 Samuel Sáez López — Universidad Politécnica de Cartagena ·
-AGPL-3.0-or-later
+© 2026 Samuel Sáez López · AGPL-3.0-or-later
 
 </div>

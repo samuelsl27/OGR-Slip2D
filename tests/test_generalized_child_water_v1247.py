@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D230 and D233 — the water and the rapid drawdown of the materials a
 Generalized Anisotropic range links, and the stage-1 state of the drawdown on
@@ -55,7 +55,7 @@ What each class pins, and against what (rule 1)
 Comparisons are relative, never ``==`` on doubles of different computations;
 the identities that are the same computation are asserted at 1e-12.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.578 (D552) — the lift of ``slicer._base_material`` can rescue a base under
 the floor of the model, and no analysis lets one reach it.

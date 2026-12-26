@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Particle Swarm search, with a MULTIMODAL mode that returns several
 distinct local minima instead of one.
@@ -89,7 +89,7 @@ Li, L., Chi, S.-C. and Wei, W.B. (2007), "Performance studies on six
 heuristic global optimization methods in the location of critical slip
 surface", *Computers and Geotechnics* **34**(6) 462-484.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

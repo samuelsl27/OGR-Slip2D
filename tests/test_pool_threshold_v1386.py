@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A focused Grid Search opens its process pool for the circles it will SOLVE.
 
@@ -56,7 +56,7 @@ Only the last test solves surfaces, through one real pool. Everywhere else
 ``evaluate_circle`` is replaced on the instance by a recorder: the count and
 the decision never call it, and the series run they lead to stays cheap.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

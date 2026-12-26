@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """v0.1.179 (D145) — a branch is accepted on the state it reached, and the
 state of ``solve_branch`` is the PAIR (F, X), not F.
 
@@ -105,7 +105,7 @@ than a change delivers is what cost this project two versions in v0.1.82-84:
   in F, which is what the rescue has done since v0.1.176. That equivalence
   is inherited, not derived here.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

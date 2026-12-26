@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Errors an operation raises on purpose, each with a stable code.
 
@@ -10,7 +10,7 @@ instead. So every error carries a ``hint`` where one exists, and every
 
 Codes are stable strings; the wording of ``message`` is not.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

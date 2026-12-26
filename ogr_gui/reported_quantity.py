@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What to CALL the headline number of a run.
 
@@ -18,7 +18,7 @@ reads the settings can disagree with the results it is showing, which is how
 a stale panel reports a number the analysis never produced. The settings can
 change after a run; what the run did cannot.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D442 (v0.1.503) — Interpret's «Critical Probabilistic Surface» toggle DRAWS
 the surface, and says when the user defined it.

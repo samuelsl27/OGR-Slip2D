@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Weak layers: which of them a trial surface has to be clipped against.
 
@@ -39,7 +39,7 @@ surface running along the LOWER joint with the upper one off, would never be
 generated. The rigorous policy would then be quietly less rigorous than the
 cheap one.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

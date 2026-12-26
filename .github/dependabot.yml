@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 #
 # Why this file exists: the Node 20 deprecation sat in the CI as a yellow
 # annotation for two months and reached nobody, because a warning that

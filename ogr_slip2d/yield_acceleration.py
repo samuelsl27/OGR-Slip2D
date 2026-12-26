@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Critical (yield) seismic coefficient of a slip surface.
 
@@ -36,7 +36,7 @@ Reference: Jibson, R.W. (1993). Predicting earthquake-induced landslide
 displacements using Newmark sliding block analysis. Transportation
 Research Record 1411, 9-17.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

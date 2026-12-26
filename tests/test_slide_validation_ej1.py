@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Numerical validation against a reference run (Slide2d_Ej_1_General).
 
@@ -264,7 +264,7 @@ class TestReportGeneration:
         results = {mid: _grid_result(mid)
                    for mid in ("bishop_simplified", "janbu_simplified")}
         out = os.path.join(tempfile.gettempdir(), "ogr_test_report.pdf")
-        generate_report(p, results, out, author="Test", company="UPCT",
+        generate_report(p, results, out, author="Test", company="Acme",
                         title="Test Report")
         assert os.path.exists(out)
         assert os.path.getsize(out) > 2000

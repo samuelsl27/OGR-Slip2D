@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A weak layer must carry its own strength, and must not carry anything else.
 
@@ -59,7 +59,7 @@ axis sensitivity D15/A22-1 measured at -1.84 % against +0.08 %, and asserting a
 circular formula on a non-circular surface would be measuring that, not this.
 Ordinary IS asserted, and matches to 4e-16.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

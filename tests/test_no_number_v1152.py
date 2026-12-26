@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A method never hands out a number that is not one, nor a failure without a reason.
 
@@ -58,7 +58,7 @@ least looks wrong. A 5.0 looks like a slope with a factor of safety of five.
 It is the shape of defect D20 — a fallback wearing the clothes of a result —
 appearing a third time, with the same number.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

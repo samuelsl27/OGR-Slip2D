@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.218 — the Snowden Modified Anisotropic Linear model reads the LOCAL
 bedding of an anisotropic surface (defect D208 of the verification bank).

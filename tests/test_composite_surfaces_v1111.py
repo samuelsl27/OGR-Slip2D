@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Composite Surfaces has to CLIP the arc, not merely stop rejecting it.
 
@@ -53,7 +53,7 @@ formulation into a test; asserting the agreement would fail for a reason that
 has nothing to do with composite surfaces. So the dry case carries all four
 methods and the Ru case carries the three that share one formulation.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Abstract base class & plugin registry for Limit Equilibrium Methods.
 
@@ -8,7 +8,7 @@ Each LEM method is a subclass of :class:`LEMMethod` registered with the
 flag both enumerate the registry, so adding a new method requires
 **only** creating a new file in this package.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

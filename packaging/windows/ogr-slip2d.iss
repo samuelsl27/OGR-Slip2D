@@ -1,5 +1,5 @@
 ﻿; SPDX-License-Identifier: AGPL-3.0-or-later
-; Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+; Copyright (C) 2026 Samuel Sáez López
 ; Inno Setup script of the OGR Slip2D installer (spec 011, calqued on OGR Data's spec 044). Run it through
 ; packaging/build.py, which passes the version and the folders:
 ;   ISCC /DAppVersion=0.1.1 /DSourceDir=<staged program folder>
@@ -42,7 +42,7 @@ AppId={{{#AppGuid}}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=Samuel Sáez López (UPCT)
+AppPublisher=Samuel Sáez López
 AppPublisherURL=https://opengeorock.org
 AppSupportURL=https://github.com/samuelsl27/OGR-Slip2D/issues
 AppUpdatesURL=https://github.com/samuelsl27/OGR-Slip2D/releases

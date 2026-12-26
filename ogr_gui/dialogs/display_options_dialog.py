@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Display Options dialog — master controller of the rendering scene graph.
 
@@ -15,7 +15,7 @@ Layout:
     - Tab "Water": water pressure grid, flow vectors, ponded water
     - Tab "Boundary Conditions": FEM BC visibility
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The analysis notes, with stable codes (v0.1.347, D335).
 
@@ -18,7 +18,7 @@ pieces glued in English translate into nothing.
 
 Codes are ``model.*``: about the model as posed, said before any method runs.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

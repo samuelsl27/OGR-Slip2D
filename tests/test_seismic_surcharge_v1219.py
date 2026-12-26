@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.219 — the pseudo-static seismic force acts on the SOIL of each slice,
 not on the surcharge the slicer folds into its weight (defect D206 of the

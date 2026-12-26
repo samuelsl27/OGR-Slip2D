@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D231b — the joints of a Generalized Anisotropic "Angle or Surface" function
 can follow an anisotropic surface of the model instead of a fixed angle.
@@ -29,7 +29,7 @@ What each class pins, and against what (rule 1)
 DISCRIMINATION, measured on the v0.1.248 tree: see the changelog of
 v0.1.249.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Annotation manager — phase M3.
 
@@ -11,7 +11,7 @@ The list is the only place the annotation layer is manipulated in bulk,
 which keeps those operations in one implementation rather than scattered
 across the tool handlers.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

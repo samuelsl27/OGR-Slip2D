@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Sarma's wedges: the sliding mass cut by inclined faces, with the loads on
 each wedge (spec 009, D357, v0.1.463).
@@ -79,7 +79,7 @@ decision, 2026-11-15): its base fields are the wedge's base, its
 wedge's, ``pore_pressure`` is U/l (the mean over the base, so that u·l of
 any reader is the solver's U), and ``width·height`` is its area.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 
 References:
     Sarma, S. K. (1979). Stability analysis of embankments and slopes.

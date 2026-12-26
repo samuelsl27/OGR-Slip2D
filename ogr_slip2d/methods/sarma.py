@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Sarma's method with non-vertical slices, registered (spec 009, D357,
 v0.1.464).
@@ -33,7 +33,7 @@ pressure of loading are not computed, and the run says so once
 ``NonVerticalDrawdownRefusal``, is the net for a door that skips that
 check.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 
 References:
     Sarma, S. K. (1973). Stability analysis of embankments and slopes.

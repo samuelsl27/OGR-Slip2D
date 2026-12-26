@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The thrust of water in a tension crack is ½·γ_w·h_w², and h_w is the water
 standing on the wall THIS surface opened — not the depth of the crack
@@ -76,7 +76,7 @@ The geometry, the closed form and the truncation itself belong to
 ``test_tension_crack_truncation_v1109.py``, whose fixtures are reused here
 so the two files cannot drift apart.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

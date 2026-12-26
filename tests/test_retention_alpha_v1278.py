@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.278 (D275) — the water-retention curve of the transient analysis has an
 alpha of its own, ``wc_alpha``, read by every permeability model except van

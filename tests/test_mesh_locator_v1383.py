@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.383 (V5 of the compute audit) — ``Mesh.locate`` answers through a grid
 index with the SAME element object the linear scan gives, for every query.

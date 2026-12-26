@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D536 (v0.1.562): a slice base in tension resists with ``max(0, c + sigma'
 tan phi)``, never with a negative strength. Here for Spencer and GLE, the

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The open models, their locks, their undo history and their results.
 
@@ -22,7 +22,7 @@ F4 it will be ``lambda: mainwindow.project``, because the interface swaps
 its ``Project`` on New and Open and a stored reference would go on editing
 the old one.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

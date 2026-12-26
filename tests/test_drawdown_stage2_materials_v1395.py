@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The stage-2 materials of a rapid drawdown are copied, and the drained cap
 reads each slice's c', phi' once.
@@ -36,7 +36,7 @@ cap. Class B: the same values, in the same fields and order.
 4. **The work is counted:** the constructor once per base and call, and
    ``_effective_c_phi`` as often with the drained cap as without it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

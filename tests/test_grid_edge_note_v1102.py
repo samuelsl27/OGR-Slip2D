@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A minimum on the edge of the grid has to say so.
 
@@ -27,7 +27,7 @@ axis puts every centre on that perimeter by construction, so a check that
 spoke there would be reporting its own arithmetic rather than anything about
 the model.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The statistics window names the surface each Global Minimum method was
 sampled on, and says the samples that answered for another mechanism under a
@@ -26,7 +26,7 @@ here; the switch lines against the run of ``test_mass_switch_note_v1238``,
 whose count that file already checks against a replay. Rule 7 in interface
 form: a sound run's window shows neither new label.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

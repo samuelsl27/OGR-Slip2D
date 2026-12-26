@@ -1,6 +1,6 @@
 # Especificación de interfaz — módulo de agua subterránea
 
-**Autor:** Samuel Sáez López — UPCT
+**Autor:** Samuel Sáez López
 **Fecha:** 26 de julio de 2026
 **Estado:** especificación para la **Fase 5** (GUI modo Groundwater). El
 motor de las Fases 0–3 ya expone todo lo que esta interfaz necesita.
@@ -131,4 +131,4 @@ pierde.
 
 ---
 
-© 2026 Samuel Sáez López — UPCT — GPL-3.0
+© 2026 Samuel Sáez López — GPL-3.0

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.124 — the helical anchor, and what it is anchored to.
 
@@ -27,7 +27,7 @@ where a plate sits EXACTLY on the slip surface. They are what says the
 plate counts on neither side, and nothing else in the published material
 says it.
 
-Author: Samuel Sáez López — UPCT
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

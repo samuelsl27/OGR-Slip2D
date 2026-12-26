@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Water Pressure Grid dialog — edit / import the grid of water-pressure
 data points (Phase 0 of the groundwater plan).
@@ -8,7 +8,7 @@ Provides an editable (x, y, value) table, CSV import (three numeric
 columns, comma/semicolon/whitespace separated, header auto-skipped),
 grid value type and interpolation options, and live point count.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.485 — the choice among the disjoint masses of one surface uses the
 order of ``SearchResult.critical``: an admissible mass beats a lower one
@@ -51,7 +51,7 @@ into a ``git worktree`` at 69446c6 and running it there. Of the 7 cases,
 A mutant that makes ``critical`` rank by score alone fails
 critical_is_the_first_of_top_n.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

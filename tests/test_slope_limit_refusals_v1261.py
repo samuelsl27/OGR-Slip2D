@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.261, defects D262, D263 and D255 — Slope Limits that filter nothing or
 everything, and a parallel grid that threw its notes away, all in silence.

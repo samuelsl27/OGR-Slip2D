@@ -1,6 +1,6 @@
 # Plan de finalización de la interfaz
 
-**Autor:** Samuel Sáez López — UPCT
+**Autor:** Samuel Sáez López
 **Fecha:** 6 de agosto de 2026
 **Base:** `docs/AUDITORIA_INTERFAZ_v0.1.48.md`
 **Estado:** ✅ I1 completa (v0.1.49) · ✅ I2 completa (v0.1.50) · ✅ M1 completa (v0.1.51) · ✅ M2 completa (v0.1.52) · ✅ I3 completa (v0.1.53) · ✅ M3 completa (v0.1.54) · ✅ M4 completa (v0.1.55) · ✅ M5 completa (v0.1.56) · ✅ M6 completa (v0.1.57). **PLAN DE INTERFAZ COMPLETO: las 9 fases terminadas.**
@@ -115,4 +115,4 @@ pedidos de forma explícita en el prompt.
 
 ---
 
-© 2026 Samuel Sáez López — UPCT — AGPL-3.0-or-later
+© 2026 Samuel Sáez López — AGPL-3.0-or-later

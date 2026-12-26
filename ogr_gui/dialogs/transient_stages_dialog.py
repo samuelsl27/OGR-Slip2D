@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Transient groundwater stages dialog — Phase 6.
 
@@ -19,7 +19,7 @@ added afterwards. The dialog says which initial state the transient starts
 from and lets it be cleared; computing a transient with no stages is
 refused, and the dialog says that too.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

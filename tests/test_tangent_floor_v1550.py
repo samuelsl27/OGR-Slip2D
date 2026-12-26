@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D479 (v0.1.550): a circle whose lowest point TOUCHES the floor of the External
 Boundary stays inside the model. That holds however the floor and the circle

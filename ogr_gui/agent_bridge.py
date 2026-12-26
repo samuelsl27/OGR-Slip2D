@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The live bridge: an agent drives THIS window (spec 008, F4).
 
@@ -26,7 +26,7 @@ While the window is computing (its own Compute or drawdown sweep, which use
 the live model on another thread, and since v0.1.365 its statistics,
 groundwater, back analysis and optimisation) an edit answers ``Busy``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

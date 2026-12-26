@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Support types (the property sets) and the supports placed in the model.
 
@@ -24,7 +24,7 @@ Defaults for a new support come from its set, and otherwise from the class
 — not ``ACTIVE`` blindly, which is what the interface falls back to for a
 set without stored defaults, although three classes default to PASSIVE.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

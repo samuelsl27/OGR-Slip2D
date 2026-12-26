@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Statistics — random variables dialog (Phase P5).
 
@@ -21,7 +21,7 @@ Two details taken from the reference:
 The dialog also plots the resulting probability density function, so the
 user can see the effect of the parameters before running anything.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

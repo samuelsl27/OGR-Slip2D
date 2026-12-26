@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Janbu's Simplified & Corrected Methods of Slices.
 
@@ -33,7 +33,7 @@ References:
     - Janbu, N. (1954, 1973).
     - Abramson et al. (2002), §5.5.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What the statistical runs say -- the probabilistic analysis (Global Minimum
 and Overall Slope) and the sensitivity sweep -- with stable codes (v0.1.353,
@@ -23,7 +23,7 @@ translates it:
 
 Codes are ``stat.*``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 GLE / Morgenstern-Price Method of Slices.
 
@@ -20,7 +20,7 @@ Same outer-inner iteration structure as Spencer:
     outer secant on λ until F_f(λ) = F_m(λ)
     inner fixed-point on F at each λ.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

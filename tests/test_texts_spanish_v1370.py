@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.370 (D344) — fixed texts that were still English with the interface in
 Spanish: ten formulas of *Define Materials*, two charts, the stage list of

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A setting named for one loop must say which loops it reaches, and reach them.
 
@@ -60,7 +60,7 @@ than a change delivers is what cost this project two versions in v0.1.82-84:
   * that ``STALL_PATIENCE`` became reachable. It did not, and D117 does not
     ask for it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

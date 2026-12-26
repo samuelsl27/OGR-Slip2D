@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A serialised surface is read by its TYPE, never by the shape of its
 dictionary — and a statistical run either answers for the deterministic
@@ -68,7 +68,7 @@ still isolates the round trip of the surface, not the configuration of the
 search — ``test_statistics_search_settings_v1235.py`` covers that, on a model
 where the two differ. The anchor that bites is the published one.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

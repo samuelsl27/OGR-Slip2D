@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """A force branch lost through the inadmissible door is solved again from
 its partner's F (D185, v0.1.193).
 
@@ -91,7 +91,7 @@ moved -- ``test_relaxed_thrust_v1130`` and ``test_thrust_flag_v1185``, 33
 cases -- green: the doors their new fixtures open exist on both trees, so
 the move does not lean on the retry.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

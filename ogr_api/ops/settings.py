@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Reading and changing the analysis settings.
 
@@ -9,7 +9,7 @@ version of the handful a caller changes most, written for a model with a
 small context that should not have to learn eighty field names to run a
 Spencer analysis with a slope search.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

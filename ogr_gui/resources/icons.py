@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Icon factory — single point of contact for all icons in the GUI.
 
@@ -17,7 +17,7 @@ The central ``_CATALOG`` dict maps *semantic* icon keys (e.g.
 ``"zoom_window"``) to the underlying qtawesome identifier. To swap
 icon fonts, only this file needs to change.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

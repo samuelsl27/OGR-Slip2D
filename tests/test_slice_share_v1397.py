@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The methods of one Compute slice a serial grid once.
 
@@ -39,7 +39,7 @@ them, which is the state a later method must find.
 5. **A share pickles as None,** so a pool's workers slice for themselves,
    and **a record is released at its last use.**
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

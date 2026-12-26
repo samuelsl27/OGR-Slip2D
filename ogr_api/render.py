@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A PNG of the model, and of a slip surface on it, without Qt.
 
@@ -17,7 +17,7 @@ second canvas: colours come from the model (``Material.color``,
 leaves out rather than approximates. The live bridge of phase F4 returns a
 capture of the real canvas instead.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

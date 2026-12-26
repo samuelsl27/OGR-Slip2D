@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The General Limit Equilibrium inter-slice force recursion.
 
@@ -72,7 +72,7 @@ not, as was recorded for two versions, because m_a lacks lambda. At lambda = 0
 there IS no inter-slice shear, so an m_a without lambda is correct there. See
 ``docs/audits/spencer_gle_interslice_v179.md``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

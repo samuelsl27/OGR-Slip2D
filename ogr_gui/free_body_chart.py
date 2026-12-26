@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The free body of one slice or wedge: the body with its forces, and the
 polygon the forces make (v0.1.595, D503).
@@ -14,7 +14,7 @@ The polygon has a scale of its own, in kN/m, and is what tells whether the
 body is in equilibrium: the forces the balance has, tip to tail, end where
 they began. What is left open is drawn and said.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

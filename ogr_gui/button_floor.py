@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.315 (D293) — the buttons of a dialog's button box are at least
 100 px wide, and never narrower than their text.
@@ -21,7 +21,7 @@ It acts only while one of the program's themes is the application's
 style sheet, since the floor replaces a rule of the themes: a test that
 puts the style sheet back leaves the filter installed and inert.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

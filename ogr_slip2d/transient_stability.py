@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 From a transient seepage history to a history of factors of safety.
 
@@ -34,7 +34,7 @@ The seepage solver (``ogr_core.fem.seepage``; ``ogr_fem2d`` until spec
 not needed to import this module, and the limit-equilibrium engine must
 not require the finite-element solver to load.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """v0.1.180 (D146) — when the λ search fails, it says that λ is what failed.
 
 WHAT INVARIANT THIS PROTECTS. Spencer and GLE find their answer by bracketing
@@ -134,7 +134,7 @@ than a change delivers is what cost this project two versions in v0.1.82-84:
   arc of figure 59.2. That is the ficha's own configuration, kept on purpose
   so that these numbers can be compared with the ones it published.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

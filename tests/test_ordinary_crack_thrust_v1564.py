@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D537 (v0.1.564): in the Ordinary Method the water in a tension crack drives
 the mass and stays out of the base normal of the slice it pushes on.

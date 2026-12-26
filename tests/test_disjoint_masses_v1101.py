@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A surface that cuts the ground four times has to answer for the WORST mass.
 
@@ -52,7 +52,7 @@ surface, already reported as one. The last classes pin both halves of that:
 0.05 ft of poke-through is enough to have a polyline discarded, and the arc of
 one mass alone is analysed normally.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

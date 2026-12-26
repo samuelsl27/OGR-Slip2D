@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
-<!-- Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena -->
+<!-- Copyright (C) 2026 Samuel Sáez López -->
 <!-- Textos en español del .msi de OGR Slip2D (spec 011); las mismas claves que en-US.wxl. -->
 <WixLocalization Culture="es-ES" Codepage="1252" xmlns="http://wixtoolset.org/schemas/v4/wxl">
   <String Id="ProjectFileType" Value="Proyecto de OGR Slip2D" />

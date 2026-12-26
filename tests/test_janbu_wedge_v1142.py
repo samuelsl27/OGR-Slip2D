@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 On a PLANE the sliding mass is one free body, so every method that closes
 global force equilibrium owes the same number — and that number is written
@@ -103,7 +103,7 @@ one, so the set of λ that survived SHRANK as the tolerance tightened until
 the bracket was lost. See ``TestSpencerAndGleSettleOnTheWedge`` below and
 ``ogr_slip2d/interslice.STALL_PATIENCE``.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

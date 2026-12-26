@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.349 (D335, third part) — the notes a search writes about its own run,
 and those of Optimize Surfaces, carry stable codes, and the window says them

@@ -405,9 +405,8 @@ Ambiental*.
 **Prof. Emilio Trigueros Tornero** — director académico de la investigación
 doctoral en la UPCT y colaborador en la dirección científica del proyecto.
 
-Colaboradores: **Universidad Politécnica de Cartagena** (marco académico) e
-**IMGA S.L.P.** — Ingeniería Minera, Geológica y Ambiental (colaborador
-profesional).
+Colaborador profesional: **IMGA S.L.P.** — Ingeniería Minera, Geológica y
+Ambiental.
 
 Samuel Sáez López es el **autor y titular del copyright** del código fuente;
 Emilio Trigueros Tornero aporta **dirección académica y colaboración
@@ -425,7 +424,7 @@ científica**.
   version = {0.1.549},
   year    = {2026},
   url     = {https://github.com/samuelsl27/OGR-Slip2D},
-  note    = {Universidad Politécnica de Cartagena. AGPL-3.0-or-later}
+  note    = {AGPL-3.0-or-later}
 }
 ```
 
@@ -435,7 +434,6 @@ científica**.
 
 **[opengeorock.org](https://opengeorock.org)**
 
-© 2026 Samuel Sáez López — Universidad Politécnica de Cartagena ·
-AGPL-3.0-or-later
+© 2026 Samuel Sáez López · AGPL-3.0-or-later
 
 </div>

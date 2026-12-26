@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The W, P or D of a water surface sits in its disc (v0.1.601, D521).
 
 Invariant: the letter, which keeps its size on the screen, is centred on the

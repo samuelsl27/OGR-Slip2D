@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 How the calculation processes are started (v0.1.329, D326).
 
@@ -45,7 +45,7 @@ environment also takes itself for the venv (measured), and a global
 executable would send any other pool of the process (some tests open their
 own) to the base interpreter without a word. Outside a venv nothing changed.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

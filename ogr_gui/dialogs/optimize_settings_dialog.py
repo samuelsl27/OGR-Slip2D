@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Optimize Surfaces Settings (v0.1.104).
 
@@ -15,7 +15,7 @@ them legible: which surfaces get optimised, how the walk behaves, what to
 do about surfaces that end up hugging the ground, and whether the search's
 own surface checks apply to the optimisation too.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """The interslice march of the interpretation: the line of thrust is in
 moment equilibrium (v0.1.222, D221) and the prescribed-inclination family
 marches with the ratios it solved with (v0.1.222, D220).

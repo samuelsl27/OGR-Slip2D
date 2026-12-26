@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.365 (D348) — Compute Statistics, Compute Groundwater (steady and
 transient), the back analysis and Optimize Surfaces run off the window's

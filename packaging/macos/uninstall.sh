@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 # Uninstall OGR Slip2D from macOS (spec 011 RF-13): the app and the Installer's
 # receipt. macOS has no uninstaller for packages; this is it. The user's
 # settings (~/Library/Preferences) and projects are not touched.

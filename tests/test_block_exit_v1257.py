@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.257, defect D238 — a Block Search projection leaves the soil at the
 exact crossing of its ray with the ground, and no end of a trial surface is

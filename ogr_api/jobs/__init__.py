@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Analyses in a child process: progress, cancellation, and honest failure.
 
@@ -21,7 +21,7 @@ The child writes four files into its job folder, each replaced atomically:
 that ends without ``status.json`` crashed, and the tail of its
 ``stderr.log`` says how.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

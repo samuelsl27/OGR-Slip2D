@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """``GLESystem.states`` remembers the pair it already solved (D159).
 
 WHAT INVARIANT THIS FILE PROTECTS. That the per-λ cache added in v0.1.186 is an
@@ -121,7 +121,7 @@ that makes it worth having on 0.1.186 — there every pair is fresh, so the two
 sides of the switch cannot help but differ. The day the cache stops being an
 identity, these go red on the tree that has it.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

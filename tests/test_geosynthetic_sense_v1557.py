@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D480 (v0.1.557): a geosynthetic with no anchored end gives the same factor
 of safety whichever of its two ends was drawn first.

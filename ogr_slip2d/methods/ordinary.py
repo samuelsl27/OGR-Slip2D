@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Ordinary (Fellenius / Swedish) Method of Slices.
 
@@ -28,7 +28,7 @@ Ej_2 piezometric benchmark and by nothing at all on a dry model.
 Reference: Fellenius (1927); Turnbull, W.J. & Hvorslev, M.J. (1967),
 "Special problems in slope stability", ASCE JSMFD 93(SM4), 499-528.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

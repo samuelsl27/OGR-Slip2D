@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D96 — the interface must say when a design standard was applied.
 
@@ -29,7 +29,7 @@ falsify is how a wrong measurement survives two versions:
   captioned differently in Interpret (which switches the value) and in the
   status bar (which always prints ``critical.fos``).
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

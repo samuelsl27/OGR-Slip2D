@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.528 (D260) — *Optimize Surfaces* optimises a critical surface that a
 weak layer has clipped, by walking its base, and says so when it cannot.

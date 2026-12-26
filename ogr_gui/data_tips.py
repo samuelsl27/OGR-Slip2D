@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Data Tips — phase M1.
 
@@ -20,7 +20,7 @@ without a display, and so the same wording can be reused for a report or
 a tooltip elsewhere. Values carry their **units**, because a cohesion
 without kPa is not information.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 from ogr_gui.i18n import tr

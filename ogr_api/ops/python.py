@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 ``python_exec``: arbitrary Python against a model — by design.
 
@@ -18,7 +18,7 @@ operation of this layer (``api.material_set(name=..., ...)``), and
 The whole script is ONE undo step, and an edit made through ``api`` inside
 it belongs to that step.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

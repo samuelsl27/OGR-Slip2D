@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Help Topics: the online documentation, in the language of the interface.
 
@@ -17,7 +17,7 @@ browser, and only when the user asks for help. Nothing is opened at
 start-up, nothing leaves the machine on its own, and *Check for Updates*
 still contacts no server.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D536 (v0.1.563): the Ordinary Method reads a base in tension on the
 Mohr-Coulomb line carried into tension, ``max(0, c*l + N'*tan(phi'))``

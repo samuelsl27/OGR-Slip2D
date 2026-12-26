@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 OGR Slip2D — 2D slope-stability analysis via Limit Equilibrium Methods.
 
@@ -14,9 +14,9 @@ Public API:
         compute,
     )
 
-Author: Samuel Sáez López — PhD Student, UPCT
+Author: Samuel Sáez López
 """
-__version__ = "0.1.620"
+__version__ = "0.1.621"
 
 from .methods import (
     BishopSimplified,

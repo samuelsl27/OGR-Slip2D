@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 The angles of the faces between Sarma's wedges that make the factor of
 safety least (v0.1.471, D357, spec 009).
@@ -125,7 +125,7 @@ WEAK PLANES (v0.1.523, D460: the owner's decision, closed by documentation)
     33.7°): refused with the materials; with c 5 and φ 12° given, F 0.86558
     after 672 faces tried, none of them parallel to the bedding.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 
 References:
     Sarma, S. K. (1973). Stability analysis of embankments and slopes.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.533 (D249) — the σv of the Ru model is the weight of the soil column
 over the base, layer by layer, and no longer the unit weight of the base's

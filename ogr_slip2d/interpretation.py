@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 What the Interpret window asks of a search result, without the window.
 
@@ -26,7 +26,7 @@ here, and the interface asks here:
   cos(alpha), so it was off by 1/cos(alpha) for it too);
 * :func:`surface_area`.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

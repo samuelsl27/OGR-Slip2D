@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.588 -- the drained cap of a rapid drawdown reads the EFFECTIVE normal
 stress after the drawdown, sigma'_d = N/l - u (defect D544, cause H3).

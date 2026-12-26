@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.357 — the shear strength of the two Hoek-Brown models IS the Mohr
 envelope of their criterion (defect D171 of the verification bank).

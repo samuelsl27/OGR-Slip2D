@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Statistics interpret window (Phase P5).
 
@@ -17,7 +17,7 @@ Presents the output of a probabilistic or sensitivity run:
   x-axis in percent of range so variables with different units share one
   set of axes.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

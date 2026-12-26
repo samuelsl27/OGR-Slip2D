@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Force-equilibrium methods with a PRESCRIBED inter-slice inclination.
 
@@ -57,7 +57,7 @@ References for the assumptions:
     embankment slope ... usually taken to be the slope of a straight line
     drawn between the crest and toe of the slope".
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

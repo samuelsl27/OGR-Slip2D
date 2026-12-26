@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Property tables — phase M3.
 
@@ -13,7 +13,7 @@ COMPARISON — spotting that one material has half the cohesion of its
 neighbour, or that a support was left without a capacity — and that is
 what this is for.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

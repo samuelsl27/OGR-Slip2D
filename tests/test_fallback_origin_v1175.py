@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 A constant with no derivation has to say so, and say where it came from.
 
@@ -65,7 +65,7 @@ than a change delivers is what cost this project two versions in v0.1.82-84:
     ``test_interslice_budget_v1159.py`` already owns it, and duplicating it
     would give the two files two chances to disagree.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

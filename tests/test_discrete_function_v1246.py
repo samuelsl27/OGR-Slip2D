@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 D229 — the Discrete Function is the reference's: a strength given at
 scattered (x, y) points of the material and interpolated at each slice
@@ -37,7 +37,7 @@ The slope is the φ = 0 one of ``test_tension_crack_truncation_v1109``, its
 circle (55; 58) R 34, 160 slices, methods to 1e-12. Comparisons are
 relative, never ``==`` on doubles of different computations.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 

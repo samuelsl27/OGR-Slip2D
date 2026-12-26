@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """
 Files in and out: DXF geometry, the PDF report, properties from another
 project.
@@ -12,7 +12,7 @@ After applying, references the import left dangling (a material pointing at
 a water table the import replaced) are cleared and reported, and a model
 left with two External boundaries is refused rather than kept.
 
-Author: Samuel Sáez López (UPCT)
+Author: Samuel Sáez López
 """
 from __future__ import annotations
 
