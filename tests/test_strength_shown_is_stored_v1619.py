@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Samuel Sáez López — Universidad Politécnica de Cartagena
+# Copyright (C) 2026 Samuel Sáez López
 """Define Materials stores the strength it shows (v0.1.619, D567).
 
 **The invariant**: what the strength editor shows when the dialog is accepted
