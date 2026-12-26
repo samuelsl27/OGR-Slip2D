@@ -33,7 +33,7 @@ What it adds on top of the engine, and why each piece exists:
 
 Author: Samuel Sáez López
 """
-__version__ = "0.1.618"
+__version__ = "0.1.620"
 
 from .errors import (  # noqa: E402
     Busy,

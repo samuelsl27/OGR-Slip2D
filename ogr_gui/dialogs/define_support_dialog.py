@@ -311,8 +311,11 @@ class _SupportParamPanel(QWidget):
         tbl.setHorizontalHeaderLabels([tr(c[0]) for c in cols])
         tbl.horizontalHeader().setStretchLastSection(True)
         field = getattr(type_cls, "TABLE_FIELD", None) or "points"
-        pts = current_values.get(field) or list(
-            getattr(type_cls(), field, None) or [])
+        # v0.1.620 (D568) — the default rows only where there is no table: one
+        # the user emptied came back with them on returning to its row
+        pts = current_values.get(field)
+        if pts is None:
+            pts = list(getattr(type_cls(), field, None) or [])
         tbl.setRowCount(len(pts))
         for i, (x, f) in enumerate(pts):
             tbl.setItem(i, 0, number_cell(x, f"{x:.3f}"))
@@ -431,6 +434,10 @@ class DefineSupportDialog(QDialog):
             ))
         if not self._rows:
             self._rows.append(self._make_default_row())
+
+        # v0.1.620 (D568) — the row the editor on the right holds: the list
+        # says it has moved when it already has
+        self._current_row = -1
 
         self._build_ui()
         self.list_widget.setCurrentRow(0)
@@ -570,7 +577,16 @@ class DefineSupportDialog(QDialog):
 
     # ---- slots --------------------------------------------------
     def _on_row_changed(self, row_idx: int) -> None:
-        if row_idx < 0 or row_idx >= len(self._rows):
+        """Commit the row being left, then show the new one.
+
+        v0.1.620 (D568) — the commit half was missing, as it was in Define
+        Materials until v0.1.60: what was edited in a type was discarded by
+        looking at another one, with no word.
+        """
+        if self._current_row != row_idx:
+            self._commit_row(self._current_row)
+        self._current_row = row_idx if 0 <= row_idx < len(self._rows) else -1
+        if self._current_row < 0:
             return
         row = self._rows[row_idx]
         self.ed_name.blockSignals(True)
@@ -726,10 +742,22 @@ class DefineSupportDialog(QDialog):
         cur = self.list_widget.currentRow()
         if cur < 0 or len(self._rows) <= 1:
             return
+        # v0.1.620 (D568) — the row that goes is not committed, and the
+        # editor is loaded once the list has settled. ``takeItem`` moves the
+        # current row BEFORE taking the item out, so with the row already
+        # gone from ``_rows`` the editor showed the one after the next, and
+        # OK wrote its values into the next: deleting the first of 10, 20
+        # and 30 kN left 30 and 30.
+        self._current_row = -1
         del self._rows[cur]
-        self.list_widget.takeItem(cur)
         new_cur = min(cur, len(self._rows) - 1)
-        self.list_widget.setCurrentRow(new_cur)
+        self.list_widget.blockSignals(True)
+        try:
+            self.list_widget.takeItem(cur)
+            self.list_widget.setCurrentRow(new_cur)
+        finally:
+            self.list_widget.blockSignals(False)
+        self._on_row_changed(new_cur)
 
     # ---- commit & save ------------------------------------------
     def _commit_row(self, row_idx: int) -> None:
