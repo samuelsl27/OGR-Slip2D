@@ -42,7 +42,6 @@ from ogr_core.geometry import (
     Vertex,
     cleanup_boundaries,
     find_intersections,
-    has_self_intersections,
     offset_polygon,
     remove_duplicate_vertices,
     rotate as g_rotate,
@@ -320,8 +319,13 @@ def no_improvement_text(rep) -> str:
     return text
 
 
+class _ReshapeRefused(ValueError):
+    """The External would cross or touch itself: undoes the step it is
+    raised in (v0.1.622, D526). The caller says why."""
+
+
 class MainWindow(QMainWindow):
-    VERSION = "0.1.621"
+    VERSION = "0.1.622"
     #: Resolution of the printed figure (``_paint_page``).
     _PRINT_DPI = 300
 
@@ -1408,7 +1412,10 @@ class MainWindow(QMainWindow):
         # (``Project.read_notes``, OGR Core 0.2.14): ids the file repeats,
         # and the polyline ids it renewed. Never a refusal: an old file has
         # to open.
-        said = [t for t in (self._read_notes_text(),
+        # v0.1.622 (D526) -- first, a boundary that meets itself: no door
+        # lets one in, but an older file can have it
+        contacts = self._self_contact_notes()
+        said = [t for t in (*contacts, self._read_notes_text(),
                             self._orphan_region_text().replace("\n", "  "))
                 if t]
         if said:
@@ -1416,7 +1423,7 @@ class MainWindow(QMainWindow):
         # v0.1.511 (D449) -- and the contacts its regions weld or extend
         # (v0.1.611, D520), unless the reading already took the bar (they are
         # said at the next edit)
-        self._welds_said = ()
+        self._welds_said = tuple(contacts)
         if not said:
             self._say_welded_contacts()
 
@@ -1519,6 +1526,11 @@ class MainWindow(QMainWindow):
             if pv.report.problems:
                 msg += "   |   " + tr("%d problem(s) reported") % len(
                     pv.report.problems)
+        # v0.1.622 (D526) -- and what is wrong with the boundaries it
+        # brought, here: said a moment later, it would take the bar from the
+        # count above
+        for note in self._new_geometry_notes():
+            msg += "   |   " + note
         self.statusBar().showMessage(msg, 20000)
 
         # v0.1.47 (Phase D3) — open the problem report when anything was
@@ -5696,10 +5708,27 @@ class MainWindow(QMainWindow):
             if timer is not None:
                 timer.start()
 
+    def _self_contact_notes(self) -> list:
+        """The boundaries of the model that cross, touch or fold back on
+        themselves, in the reader's language (v0.1.622, D526)."""
+        from ogr_api.self_contact import contact_notes
+        return contact_notes(self.project, translate=tr,
+                             label=self._boundary_label)
+
     def _say_welded_contacts(self) -> bool:
-        """Say on the status bar what the region builder does with the ends
-        of the material boundaries that the drawing does not show, in the
-        reader's language; whether it said something:
+        """Say the new notes on the geometry on the status bar; whether
+        there was one."""
+        new = self._new_geometry_notes()
+        if new:
+            self.statusBar().showMessage("  ".join(new), 20000)
+        return bool(new)
+
+    def _new_geometry_notes(self) -> list:
+        """What the model's boundaries do that the drawing does not show, in
+        the reader's language, without what was already said:
+
+        * v0.1.622 (D526) -- a boundary that crosses, touches or folds back
+          on itself, which only a file or a script can bring;
 
         * the boundaries its endpoint weld joins where they did not meet
           (``rules.contacts_welded``, rule C of D449, OGR Core 0.2.14: the
@@ -5719,13 +5748,12 @@ class MainWindow(QMainWindow):
                      *contacts_extended(self.project)]
         except Exception:  # noqa: BLE001 -- a model the builder cannot
             notes = []     # take is said by the region check, not here
-        new = [n for n in notes if str(n) not in self._welds_said]
-        self._welds_said = tuple(str(n) for n in notes)
-        if not new:
-            return False
-        self.statusBar().showMessage("  ".join(
-            note_text(n, project=self.project) for n in new), 20000)
-        return True
+        said = self._welds_said
+        contacts = self._self_contact_notes()
+        self._welds_said = (*contacts, *(str(n) for n in notes))
+        return ([c for c in contacts if c not in said]
+                + [note_text(n, project=self.project) for n in notes
+                   if str(n) not in said])
 
     def _schedule_stale_check(self) -> None:
         """Once the edits pause, check whether the result in the results
@@ -6800,8 +6828,10 @@ class MainWindow(QMainWindow):
             return tr("Only one Drawdown Line is allowed.")
         # v0.1.508 (D444) -- the polyline that crosses itself
         # (``rules.SELF_INTERSECTING``), in the agent's words
+        # -- and v0.1.622 (D526) where, crossing or touching
         if code == "self_intersecting":
-            return tr(message)
+            from ogr_api.self_contact import refusal_text
+            return refusal_text(refusal, tr)
         from .core_messages import note_text
         return note_text(message)
 
@@ -7107,6 +7137,20 @@ class MainWindow(QMainWindow):
             self._set_boundary_material(index, dlg.material_id())
 
     # --- vertex-level ops --------------------------------------------
+    def _refuse_boundary_edit(self, before, after) -> bool:
+        """Say so, and answer True, when the edit makes the boundary cross,
+        touch or fold back on itself (v0.1.622, D526): the core's rule, which
+        the agent's ``boundary_edit`` has always asked for a crossing and
+        this window never did."""
+        from ogr_api.self_contact import edit_refusal
+        why = edit_refusal(before, after)
+        if why is None:
+            return False
+        self.ogr_status.showMessage(
+            self._boundary_refusal_text(why) + " "
+            + tr("The boundary was not changed."), 8000)
+        return True
+
     def _on_vertex_moved(self, bi: int, vi: int, x: float, y: float) -> None:
         if not (0 <= bi < len(self.project.boundaries)):
             return
@@ -7132,6 +7176,8 @@ class MainWindow(QMainWindow):
         new_b = deepcopy(orig)
         new_b.polyline.vertices.insert(vi + 1, Vertex(x, y))
         new_b.id = orig.id
+        if self._refuse_boundary_edit(orig, new_b):
+            return
         self.command_stack.do(self.project, ReplaceBoundaryCommand(index=bi, new_boundary=new_b))
         self.ogr_status.showMessage(tr("Vertex inserted"), 1500)
 
@@ -7313,6 +7359,8 @@ class MainWindow(QMainWindow):
         new_b = deepcopy(orig)
         del new_b.polyline.vertices[vi]
         new_b.id = orig.id
+        if self._refuse_boundary_edit(orig, new_b):
+            return
         self.command_stack.do(self.project, ReplaceBoundaryCommand(index=bi, new_boundary=new_b))
         self.ogr_status.showMessage(tr("Vertex deleted"), 1500)
 
@@ -7332,6 +7380,10 @@ class MainWindow(QMainWindow):
         # v0.1.301 (D292) — a click on a vertex without moving it left an
         # undo step that changed nothing
         if final_boundary.to_dict() == snapshot_before.to_dict():
+            return
+        if self._refuse_boundary_edit(snapshot_before, final_boundary):
+            # the canvas still shows the draft
+            self.project._notify("vertex_moved")
             return
         self.command_stack.do(self.project, ReplaceBoundaryCommand(index=bi, new_boundary=final_boundary))
         self.ogr_status.showMessage(tr("Vertex moved"), 1500)
@@ -7483,17 +7535,44 @@ class MainWindow(QMainWindow):
         # v0.1.434 (D412) -- the step name with its code: the f-string
         # reached the Spanish Edit menu as «Offset External (+1.50 m)»
         from ogr_core.project.step_names import OFFSET_EXTERNAL, step_name
+
+        # v0.1.622 (D526) -- the offset of a concave outline can cross itself,
+        # as the core's docstring warns: the agent checked it, this did not.
+        # Raised inside the step, which puts the model back
+        why = []
+
+        def _offset(project, _d=d):
+            out = apply_external_offset(project, _d)
+            why.append(self._reshaped_external_text(
+                project.external_boundary().polyline))
+            if why[0]:
+                raise _ReshapeRefused
+            return out
         try:
             self.command_stack.do(self.project, SnapshotCommand(
-                step_name(OFFSET_EXTERNAL, distance=d),
-                lambda project, _d=d: apply_external_offset(project, _d),
+                step_name(OFFSET_EXTERNAL, distance=d), _offset,
                 attrs=("boundaries",)))
+        except _ReshapeRefused:
+            self.ogr_status.showMessage(why[0], 8000)
+            return
         except Exception as e:  # noqa: BLE001
             from .core_messages import error_text
             QMessageBox.critical(self, tr("Expand / Shrink"),
                                  tr('Failed: {0}').format(error_text(e)))
             return
         self.ogr_status.showMessage(tr('External offset by {0:+.2f} m').format(d), 2000)
+
+    @staticmethod
+    def _reshaped_external_text(polyline) -> str:
+        """Why the External that Expand / Shrink would leave is refused: it
+        crosses or touches itself (v0.1.622, D526), as the agent's
+        ``external_reshape`` says; empty when it does not."""
+        from ogr_api.self_contact import contact_of, contact_text
+        contact = contact_of(polyline)
+        if contact is None:
+            return ""
+        return (contact_text(contact, tr("The result"), tr) + " "
+                + tr("The boundary was not changed."))
 
     # ------------------------------------------------------------------
     def _expand_shrink_draw_mode(self, idx: int) -> None:
@@ -7544,6 +7623,12 @@ class MainWindow(QMainWindow):
                 self, tr("Expand / Shrink"),
                 tr('Unexpected failure: {0}').format(error_text(e)),
             )
+            return
+
+        # v0.1.622 (D526) -- a polyline that touches the External halfway
+        why = self._reshaped_external_text(result.new_external)
+        if why:
+            self.ogr_status.showMessage(why, 8000)
             return
 
         # Ask the user whether to preserve the removed arc as a Material Boundary
@@ -7675,6 +7760,8 @@ class MainWindow(QMainWindow):
                 from .core_messages import error_text
                 self.ogr_status.showMessage(error_text(exc), 5000)
                 return
+            if self._refuse_boundary_edit(orig, new_b):
+                return
             self.command_stack.do(self.project, ReplaceBoundaryCommand(
                 index=idx, new_boundary=new_b))
             self.ogr_status.showMessage(
@@ -7708,7 +7795,12 @@ class MainWindow(QMainWindow):
         for i, row in enumerate(rep["boundaries"]):
             flags = []
             if row["self_intersects"]:
-                flags.append(tr("SELF-INTERSECTS"))
+                # v0.1.622 (D526) -- which of the two, and where
+                x, y = row["self_contact_at"]
+                flags.append((tr("CROSSES ITSELF at ({0:.3f}, {1:.3f})")
+                              if row["self_contact"] == "crosses" else
+                              tr("TOUCHES OR FOLDS BACK ON ITSELF at "
+                                 "({0:.3f}, {1:.3f})")).format(x, y))
             if row["open_external"]:
                 flags.append(tr("NOT CLOSED (external)"))
             if row["duplicate_vertices"]:

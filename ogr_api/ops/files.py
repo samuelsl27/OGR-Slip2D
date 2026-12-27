@@ -135,6 +135,10 @@ def dxf_import(ws, path: str, project_id: Optional[str] = None,
                          f"imported geometry; geometry_cleanup(apply=true) "
                          f"removes them.")
         project.invalidate_regions_cache()
+        # v0.1.622 (D526) -- said, not refused: a drawing is imported whole
+        # and put right here, as its loose ends are
+        from ..self_contact import contact_notes
+        notes.extend(contact_notes(project))
         project._notify("geometry_changed")
         return {"created": created, "regions": len(project.resolve_regions()),
                 "notes": notes, "preview": _preview_info(pv)}

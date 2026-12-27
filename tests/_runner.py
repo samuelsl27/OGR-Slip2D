@@ -63,6 +63,10 @@ ALLOWED = (
                 "on purpose"),
     leaks.Allow("mod:ogr_api.coerce._HINTS", leaks.ANY,
                 "the type hints of each operation, read once and kept"),
+    leaks.Allow("mod:ogr_api.self_contact._contact", leaks.ANY,
+                "an lru_cache of 256: where a boundary meets itself, by its "
+                "vertices alone, so what one file leaves in it cannot change "
+                "another's answer (v0.1.622)"),
     leaks.Allow("cls:ogr_gui.main_window.MainWindow._sessions", leaks.ANY,
                 "the windows open in the process. They stay alive between "
                 "files on purpose since 0.1.302 (ogr_gui/gc_guard.py; audit "

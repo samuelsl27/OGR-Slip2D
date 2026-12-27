@@ -136,8 +136,8 @@ def status_of(project) -> dict:
     """Refusals and warnings, from the same checks a run makes."""
     from ogr_core.project.rules import compute_blockers
     from ogr_core.geometry import BoundaryType
-    from ogr_core.geometry.cleanup import has_self_intersections
 
+    from ..self_contact import contact_notes
     from ..settings_schema import settings_diagnostics
 
     blockers = [r.message for r in compute_blockers(project)]
@@ -146,11 +146,9 @@ def status_of(project) -> dict:
     if project.boundaries and project.external_boundary() is None:
         notes.append("There is no External boundary, so there are no "
                      "regions and no surface can be analysed.")
-    for b in project.boundaries:
-        if len(b.polyline.vertices) >= 4 and has_self_intersections(
-                b.polyline):
-            notes.append(f"Boundary {b.id} ({b.btype.name.lower()}) "
-                         f"crosses itself.")
+    # v0.1.622 (D526) -- also one that touches or folds back on itself, and
+    # where: no door lets one in any more, but a file can bring it
+    notes.extend(contact_notes(project))
     water = [b for b in project.boundaries
              if b.btype in (BoundaryType.WATER_TABLE,
                             BoundaryType.PIEZOMETRIC)]

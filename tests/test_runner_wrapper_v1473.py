@@ -25,7 +25,7 @@ test_runner_fast_v1376          test_runner_fast_v020        the real slow list,
                                                              the 100, release.md,
                                                              the machine files
 test_runner_shutdown_v1377      test_runner_shutdown_v020    —
-test_leaks_v1374                test_leaks_v020              the ten entries and
+test_leaks_v1374                test_leaks_v020              the entries     and
                                                              their rules, the
                                                              language of ogr_gui
 test_gc_guard_v1302 (1 case)    test_runner_shared_v10       the two Qt hooks
@@ -211,10 +211,10 @@ def _diff(before, after):
     return leaks.diff(before, after, tuple(leaks.ALLOWED) + tuple(W.ALLOWED))
 
 
-class TestTheTenEntries:
-    def test_they_are_ten_and_none_is_the_suites(self):
+class TestTheEntries:
+    def test_they_are_eleven_and_none_is_the_suites(self):
         keys = [a.key for a in W.ALLOWED]
-        assert len(keys) == 10, keys
+        assert len(keys) == 11, keys
         assert not set(keys) & {a.key for a in leaks.ALLOWED}
 
     def test_every_entry_says_why(self):

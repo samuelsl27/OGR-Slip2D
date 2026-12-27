@@ -103,7 +103,8 @@ def boundary_type(raw):
 def _make_boundary(btype, pts, *, name=None, closed=None,
                    material_id=None):
     from ogr_core.geometry import Boundary, Polyline, Vertex
-    from ogr_core.geometry.cleanup import has_self_intersections
+
+    from ..self_contact import contact_of, contact_text
 
     need = _MIN_VERTICES.get(btype.name, 2)
     verts = points(pts, "points", minimum=need)
@@ -134,14 +135,25 @@ def _make_boundary(btype, pts, *, name=None, closed=None,
         drop_closing_vertex(poly)
         # ``drop_closing_vertex`` never goes below three vertices, so a
         # ring [a, b, a] keeps its copy: two distinct points, no area.
-        if len(poly.vertices) < 3 or abs(poly.signed_area()) <=                 closing_tolerance(poly) ** 2:
+        # v0.1.622 (D526) -- the two halves of a ring that crosses itself can
+        # cancel out: that one is told what it does, below
+        crossed = contact_of(poly)
+        crossed = crossed is not None and crossed.kind == "crosses"
+        if len(poly.vertices) < 3 or (
+                not crossed and abs(poly.signed_area())
+                <= closing_tolerance(poly) ** 2):
             raise InvalidArgument(
                 f"A closed {btype.display_name} needs at least three "
                 f"distinct points enclosing an area.")
         poly.ensure_ccw()
-    if len(poly.vertices) >= 4 and has_self_intersections(poly):
-        raise InvalidArgument(f"The {btype.display_name} crosses itself.",
-                              hint="Check the order of the points.")
+    # v0.1.622 (D526) -- crossing, touching or folding back on itself, of any
+    # number of vertices, and where (OGR Core 0.2.36)
+    contact = contact_of(poly)
+    if contact is not None:
+        raise InvalidArgument(
+            contact_text(contact, f"The {btype.display_name}"),
+            hint="Check the order of the points, and that none is repeated "
+                 "or on a segment that is not its own.")
     return Boundary(polyline=poly, btype=btype, name=name or "",
                     material_id=material_id)
 
@@ -472,7 +484,8 @@ def boundary_edit(ws, boundary: str, op: str,
             # ask it
             why = conversion_refusal(project, b, target)
             if why is not None:
-                raise Conflict(why.message)
+                from ..self_contact import refusal_text
+                raise Conflict(refusal_text(why))
             new = convert_boundary(b, target)
             # v0.1.507 (D443) -- the links of the materials follow or are
             # cleared by the core's rule, applied below once every check of
@@ -492,10 +505,17 @@ def boundary_edit(ws, boundary: str, op: str,
         # v0.1.508 (D444) -- the core's rule of the geometry (OGR Core
         # 0.2.14, ``rules.SELF_INTERSECTING``, the sentence this door wrote
         # by hand), which the window's Convert Tool to Boundary asks too
-        from ogr_core.project.rules import polyline_refusal
-        why = polyline_refusal(new.btype, new.polyline)
-        if why is not None and why.code == "self_intersecting":
-            raise InvalidArgument(why.message)
+        # v0.1.622 (D526) -- and where, unless the boundary was like that
+        # already: a file can bring one, and its edits are how it is mended
+        from ..self_contact import (contact_of, contact_text, edit_refusal,
+                                    refusal_text)
+        why = edit_refusal(b, new)
+        if why is not None:
+            raise InvalidArgument(refusal_text(why))
+        contact = contact_of(new.polyline)
+        if contact is not None:
+            notes.append(contact_text(contact,
+                                      f"The {new.btype.display_name}"))
         # A vertex moved onto the first one of a closed ring is the closing
         # vertex again (v0.1.197: never stored).
         drop_closing_vertex(new.polyline)
@@ -1074,7 +1094,6 @@ def external_reshape(ws, project_id: Optional[str] = None,
     """Expand or shrink the External boundary: by a parallel offset, or by a
     polyline whose two ends lie on it (fill or excavation)."""
     from ogr_core.geometry import Polyline, Vertex
-    from ogr_core.geometry.cleanup import has_self_intersections
     from ogr_core.geometry.expand_shrink import (ExpandShrinkError,
                                                  apply_expand_shrink,
                                                  apply_external_offset)
@@ -1115,9 +1134,12 @@ def external_reshape(ws, project_id: Optional[str] = None,
         except (ExpandShrinkError, ValueError) as exc:
             raise InvalidArgument(str(exc)) from None
         ext = project.external_boundary()
-        if has_self_intersections(ext.polyline):
-            raise InvalidArgument("The result crosses itself; use a "
-                                  "smaller offset or another polyline.")
+        from ..self_contact import contact_of, contact_text
+        contact = contact_of(ext.polyline)
+        if contact is not None:
+            raise InvalidArgument(contact_text(contact, "The result"),
+                                  hint="Use a smaller offset or another "
+                                       "polyline.")
         return {"mode": mode,
                 "external": boundary_info(ext, with_vertices=True),
                 "kept_as_material": bool(removed is not None
@@ -1175,8 +1197,8 @@ def slope_angle_change(ws, toe: Any, crest: Any,
 def geometry_cleanup(ws, project_id: Optional[str] = None,
                      apply: bool = False,
                      simplify_tolerance: float = 0.0) -> dict:
-    """Report the geometry's problems (duplicates, self-crossings,
-    crossings between boundaries, ends of a material boundary extended to
+    """Report the geometry's problems (duplicates, boundaries that cross,
+    touch or fold back on themselves and where, crossings between boundaries, ends of a material boundary extended to
     the external one); with apply=true remove duplicate vertices (and
     simplify if a tolerance is given)."""
     from ogr_core.geometry.cleanup import (cleanup_boundaries,
@@ -1194,10 +1216,18 @@ def geometry_cleanup(ws, project_id: Optional[str] = None,
         return {"applied": False, **report}
 
     def edit(project):
+        from ..self_contact import contact_of, contact_text
+        clean = [contact_of(b.polyline) is None for b in project.boundaries]
         done = cleanup_boundaries(project.boundaries,
                                   tol=report["tolerance"],
                                   simplify_epsilon=eps)
-        for b in project.boundaries:
+        for b, was_clean in zip(project.boundaries, clean):
+            contact = contact_of(b.polyline)
+            if was_clean and contact is not None:
+                raise InvalidArgument(
+                    "With that simplification, " + contact_text(
+                        contact, f"{b.btype.display_name} {b.id}"),
+                    hint="Use a smaller simplify_tolerance.")
             need = _MIN_VERTICES.get(b.btype.name,
                                      3 if b.polyline.closed else 2)
             if len(b.polyline.vertices) < need:

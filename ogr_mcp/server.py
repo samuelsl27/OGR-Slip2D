@@ -838,7 +838,8 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
                              description="With apply: also simplify every "
                                          "boundary by this deviation (m)."
                          )] = 0.0) -> dict[str, Any]:
-        """Report duplicate vertices, self-crossings, crossings between
+        """Report duplicate vertices, boundaries that cross, touch or fold
+        back on themselves (self_contact_at says where), crossings between
         boundaries and the ends of a material boundary extended to the
         external one (extended_ends); optionally fix duplicates."""
         return run("geometry_cleanup", project_id=project_id, apply=apply,

@@ -5840,6 +5840,24 @@ _DICTS: dict[str, dict[str, str]] = {
         # window's own advice (the core's names the agent's arguments)
         'The edit makes the boundary cross itself.':
             'Con esta edición el contorno se corta a sí mismo.',
+        # v0.1.622 (D526) — it touches itself without crossing (OGR Core
+        # 0.2.36, rules.SELF_TOUCHING), and where. With «la línea» after the
+        # colon because five of the nine types are feminine
+        'The edit makes the boundary touch itself or fold back on itself.':
+            'Con esta edición el contorno se toca o vuelve sobre sí mismo.',
+        'It is at ({0:.3f}, {1:.3f}).':
+            'Es en ({0:.3f}, {1:.3f}).',
+        '{0} crosses itself at ({1:.3f}, {2:.3f}).':
+            '{0}: la línea se corta a sí misma en ({1:.3f}, {2:.3f}).',
+        '{0} touches itself or folds back on itself at ({1:.3f}, {2:.3f}).':
+            '{0}: la línea se toca o vuelve sobre sí misma en ({1:.3f}, '
+            '{2:.3f}).',
+        'With it the model has no regions, so no surface can be analysed.':
+            'Con él, el modelo no tiene regiones y no se puede analizar '
+            'ninguna superficie.',
+        'The boundary was not changed.':
+            'El contorno no se ha cambiado.',
+        'The result': 'El resultado',
         'The import leaves two External boundaries.':
             'La importación deja dos contornos exteriores.',
         'The import leaves two Water Tables.':
@@ -8379,8 +8397,10 @@ _DICTS: dict[str, dict[str, str]] = {
         # without gender: since 0.1.433 it follows the type's name, and five
         # of the nine are feminine («Línea piezométrica: … — SE CORTA A SÍ
         # MISMO», review of 0.1.433)
-        "SELF-INTERSECTS":
-            "SE AUTOINTERSECA",
+        "CROSSES ITSELF at ({0:.3f}, {1:.3f})":
+            "SE AUTOINTERSECA en ({0:.3f}, {1:.3f})",
+        "TOUCHES OR FOLDS BACK ON ITSELF at ({0:.3f}, {1:.3f})":
+            "SE TOCA O VUELVE SOBRE SÍ en ({0:.3f}, {1:.3f})",
         "NOT CLOSED (external)":
             "SIN CERRAR (exterior)",
         "{0} duplicate vertices":

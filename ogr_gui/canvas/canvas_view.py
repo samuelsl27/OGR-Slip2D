@@ -2319,6 +2319,15 @@ class CanvasView(QGraphicsView):
 
         closed = mode.draws_closed_polygon or force_close
         pts = list(self._draw_points)
+        # v0.1.622 (D526) -- a contact that ends on its own first vertex is a
+        # lens, which the model keeps as a CLOSED material boundary. It was
+        # stored open, and the region builder extended its two ends as a cut:
+        # the soil around the lens came out in two regions (910 and 30 m2 of
+        # 940). An open line that returns to its start is refused below.
+        if (btype == BoundaryType.MATERIAL and len(pts) >= 4
+                and abs(pts[-1][0] - pts[0][0]) < 1e-9
+                and abs(pts[-1][1] - pts[0][1]) < 1e-9):
+            closed = True
 
         # If closed and the last point is the same as the first, drop
         # the duplicate — the Polyline "closed" flag handles the seam.
@@ -2344,6 +2353,19 @@ class CanvasView(QGraphicsView):
                 pline.ensure_ccw()
             except Exception:  # noqa: BLE001
                 pass
+        # v0.1.622 (D526) -- the core's rule of the geometry, which the agent
+        # asks: a boundary that crosses, touches or folds back on itself is
+        # not one. As the user surface above: it says where, and the drawing
+        # stays, to take back the vertex that does it.
+        from ogr_api.self_contact import contact_of, contact_text
+        contact = contact_of(pline)
+        if contact is not None:
+            from ogr_gui.labels import boundary_type_label
+            self.status_message.emit(
+                contact_text(contact, boundary_type_label(btype), tr) + " "
+                + tr("Use Undo last vertex (right-click) or press Esc to "
+                     "cancel."))
+            return
         boundary = Boundary(polyline=pline, btype=btype)
         # v0.1.232 (D109) — the kind of a Block Search object is stored, not
         # inferred: a two-click Line and a two-click Polyline have the same

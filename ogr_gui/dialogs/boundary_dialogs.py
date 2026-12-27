@@ -116,6 +116,14 @@ class EditCoordinatesDialog(QDialog):
         row_btns.addStretch(1)
         root.addLayout(row_btns)
 
+        # v0.1.622 (D526) -- why OK did not close it, with the table intact
+        self.lbl_refused = QLabel()
+        self.lbl_refused.setWordWrap(True)
+        from ogr_gui.themes import theme_color
+        self.lbl_refused.setStyleSheet(f"color: {theme_color('error')};")
+        self.lbl_refused.hide()
+        root.addWidget(self.lbl_refused)
+
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self._accept)
         buttons.rejected.connect(self.reject)
@@ -172,6 +180,12 @@ class EditCoordinatesDialog(QDialog):
                 new_b.polyline.ensure_ccw()
             except Exception:  # noqa: BLE001
                 pass
+        from ogr_api.self_contact import edit_refusal, refusal_text
+        why = edit_refusal(src, new_b)
+        if why is not None:
+            self.lbl_refused.setText(refusal_text(why, tr))
+            self.lbl_refused.show()
+            return
         self._result_boundary = new_b
         self.accept()
 
