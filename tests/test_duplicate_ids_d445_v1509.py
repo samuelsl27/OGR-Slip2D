@@ -93,7 +93,11 @@ class TestOpeningAtTheWindow:
         with tempfile.TemporaryDirectory() as tmp:
             w._open_path(_saved(build_demo_project(), tmp))
         assert w.project.read_notes == []
-        assert "id" not in w.statusBar().currentMessage()
+        # what the three notes of repeated ids write, not the letters "id": the
+        # bar carries the path, and a random folder name can have them (the CI
+        # of 0.1.620 failed so)
+        msg = w.statusBar().currentMessage()
+        assert " id '" not in msg, msg
 
 
 class TestDeleteAtTheWindow:
