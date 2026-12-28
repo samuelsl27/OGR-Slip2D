@@ -46,6 +46,16 @@ def detached_copy(project):
 #: bench's ``version_serie`` checks it on every case with a pool.
 COMPUTATION_MODE = ("parallel_search", "parallel_cpu_percent")
 
+#: D564 — what says WHOSE project it is and how it is called: the project's
+#: name, and ``settings.summary`` (title, analysis, author, company, date,
+#: comments). They go to the title blocks, the reports and the lists of
+#: projects, which take today's; no calculation reads them
+#: (``tests/test_model_hash_identity_v1624.py`` runs them with a project that
+#: tells). A field added to either is out of the fingerprint too: one that an
+#: analysis reads does not belong there.
+IDENTIFICATION = ("name",)
+IDENTIFICATION_SETTINGS = ("summary",)
+
 
 def model_hash(project) -> str:
     """SHA-256 of what an ANALYSIS reads, to tell whether a result is stale.
@@ -60,10 +70,19 @@ def model_hash(project) -> str:
     computed on an earlier model, with the same factors to the last bit
     (the interface test of 0.1.397). Everything else in ``to_dict`` is in;
     :func:`document_hash` still sees both, since they are saved.
+
+    D564 — and so is what identifies the project, :data:`IDENTIFICATION` and
+    :data:`IDENTIFICATION_SETTINGS` (the owner's decision, 2026-12-28):
+    filling in the author to print the report asked to compute again, with
+    the same factor to the last bit.
     """
     data = project.to_dict()
-    data.pop("annotations", None)
-    advanced = data.get("settings", {}).get("advanced", {})
+    for key in ("annotations",) + IDENTIFICATION:
+        data.pop(key, None)
+    settings = data.get("settings", {})
+    for key in IDENTIFICATION_SETTINGS:
+        settings.pop(key, None)
+    advanced = settings.get("advanced", {})
     for key in COMPUTATION_MODE:
         advanced.pop(key, None)
     return _sha(data)

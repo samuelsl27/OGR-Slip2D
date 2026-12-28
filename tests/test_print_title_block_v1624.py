@@ -34,8 +34,7 @@ _DPI = 200
 
 
 def _windows(lang="en", prepare=None):
-    """``prepare(project)`` runs before the results: the project's summary is
-    in the fingerprint of the model they are of."""
+    """``prepare(project)`` runs before the results."""
     from test_interpret_annotations_v1624 import _Windows
     return _Windows(lang, prepare)
 
@@ -173,10 +172,14 @@ class TestTheTitleBlock:
 
     def test_results_of_an_earlier_model_say_so(self):
         with _windows() as t:
+            def notice():
+                return [v for row in t.interpret.title_block()
+                        for label, v, _s in row if label == "Notice"]
+            # D564: filling the block in is not another model
+            _filled(t.project)
+            assert notice() == []
             t.project.materials[0].unit_weight += 1.0
-            notice = [v for row in t.interpret.title_block()
-                      for label, v, _s in row if label == "Notice"]
-            assert notice and "earlier" in notice[0]
+            assert notice() and "earlier" in notice()[0]
 
     def test_a_value_too_long_is_set_smaller_and_then_cut(self):
         from ogr_gui.printing import _fitted, new_printer
