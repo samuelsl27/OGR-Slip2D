@@ -9352,6 +9352,11 @@ _DICTS: dict[str, dict[str, str]] = {
             'Programa',
         'Results of an earlier version of the model':
             'Resultados de una versión anterior del modelo',
+        # v0.1.623 (D529) -- who signs a new project
+        'New projects':
+            'Proyectos nuevos',
+        'Written in the Project Summary of the projects you start from now on; the ones you open keep theirs.':
+            'Se escriben en el Resumen del proyecto de los que empieces a partir de ahora; los que abras conservan los suyos.',
     },
 }
 

@@ -3,8 +3,8 @@
 """
 Preferences dialog.
 
-Small application-wide settings: active language, active theme and a
-few display toggles. Kept deliberately narrow — per-project settings
+Small application-wide settings: active language, active theme and who
+signs the projects started here. Kept deliberately narrow — per-project settings
 live in :class:`ProjectSettingsDialog`.
 
 Author: Samuel Sáez López
@@ -18,12 +18,15 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFormLayout,
     QGroupBox,
+    QLineEdit,
     QVBoxLayout,
 )
 
 from ogr_gui.i18n import available_languages, current_language, tr
 from ogr_gui.themes import THEMES
 from ogr_gui.i18n import tr  # noqa: E402
+from ogr_gui.user_prefs import (saved_author, saved_company,
+                                save_signature)
 
 
 class PreferencesDialog(QDialog):
@@ -61,6 +64,19 @@ class PreferencesDialog(QDialog):
 
         root.addWidget(gen)
 
+        # v0.1.623 (D529)
+        new = QGroupBox(tr("New projects"))
+        form = QFormLayout(new)
+        self.ed_author = QLineEdit(saved_author())
+        self.ed_company = QLineEdit(saved_company())
+        form.addRow(tr("Author") + ":", self.ed_author)
+        form.addRow(tr("Company") + ":", self.ed_company)
+        for box in (self.ed_author, self.ed_company):
+            box.setToolTip(tr(
+                "Written in the Project Summary of the projects you start "
+                "from now on; the ones you open keep theirs."))
+        root.addWidget(new)
+
         # v0.1.317 (D299) — the "Display Options..." group is gone. Its three
         # check boxes were read and saved by nothing (rule 7): there are no
         # tabbed windows, importing ALWAYS marks the project modified (every
@@ -79,6 +95,7 @@ class PreferencesDialog(QDialog):
     def _accept(self) -> None:
         lang = self.cbo_language.currentData()
         theme = self.cbo_theme.currentData()
+        save_signature(self.ed_author.text(), self.ed_company.text())
         # v0.1.418 (D355) — closed FIRST, then the window is told. The notice
         # «Language changed…» opened over this dialog, still on screen, with
         # its buttons already in the new language (Qt's catalogue switches

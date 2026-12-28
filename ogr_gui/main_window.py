@@ -341,7 +341,7 @@ class MainWindow(QMainWindow):
         self.register_session()
         self.resize(1400, 900)
 
-        self.project: Project = Project("Untitled")
+        self.project: Project = self._new_project()
         self.command_stack = CommandStack()
         # v0.1.301 (D292) — the description of the undo step being run, while
         # one is (``_model_step``); an agent's edit answers Busy meanwhile.
@@ -1296,13 +1296,21 @@ class MainWindow(QMainWindow):
             return "discard"
         return "cancel"
 
+    @staticmethod
+    def _new_project() -> Project:
+        """An empty project signed as Preferences says (v0.1.623, D529)."""
+        from .user_prefs import sign_new_project
+        project = Project("Untitled")
+        sign_new_project(project)
+        return project
+
     def act_new(self) -> None:
         # v0.1.407 (D392) — the rule Open follows: Save went on to the new
         # project whether or not it saved, so Save As cancelled (or a write
         # that failed) lost the changes the user had just asked to keep.
         if not self._may_replace_project(tr("New Project")):
             return
-        self._attach_project(Project("Untitled"))
+        self._attach_project(self._new_project())
         self.terminal_dock.attach_context(self.project, self.canvas, self)
         self.command_stack.clear()
         # v0.1.433 (D411) -- the default name in the interface's language
