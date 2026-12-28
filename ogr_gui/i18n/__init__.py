@@ -9400,6 +9400,27 @@ _DICTS: dict[str, dict[str, str]] = {
             'No se cortan: lo más cerca, en λ = %.4f; factor = %.4f',
         'Only Spencer and GLE/Morgenstern-Price solve for lambda.':
             'Solo Spencer y GLE/Morgenstern-Price resuelven lambda.',
+        # v0.1.625 (spec 012, RF-12 and RF-13)
+        'In its own panel':
+            'En su panel',
+        'Top left corner':
+            'Esquina superior izquierda',
+        'Top right corner':
+            'Esquina superior derecha',
+        'Bottom left corner':
+            'Esquina inferior izquierda',
+        'Bottom right corner':
+            'Esquina inferior derecha',
+        'Position:':
+            'Posición:',
+        'With a background':
+            'Con fondo',
+        'In a corner of the view: covers the drawing behind the legend.':
+            'En una esquina de la vista: tapa el dibujo que queda detrás de la leyenda.',
+        'Reset View':
+            'Restablecer la vista',
+        'The view is as it opened.':
+            'La vista está como al abrir la ventana.',
     },
 }
 

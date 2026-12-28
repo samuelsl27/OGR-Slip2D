@@ -15,6 +15,7 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
+import copy
 import functools
 import math
 import os
@@ -1184,6 +1185,52 @@ class InterpretWindow(QMainWindow):
         # v0.1.440 (D419) — as it opens: Interpret can be opened on a result
         # the main window already marks as of an earlier model
         self.refresh_stale(opened_on)
+        # v0.1.625 (spec 012, RF-13) -- what Reset View goes back to
+        self._opening_options = copy.deepcopy(self.canvas.display_options)
+        self._opening_checks = [
+            (act, act.isChecked()) for act in self.findChildren(
+                QAction, options=Qt.FindDirectChildrenOnly)
+            if act.isCheckable() and act.actionGroup() is None]
+
+    def _reset_view(self) -> None:
+        """View > Reset View: what is shown and how, as the window opened
+        (spec 012, RF-13).
+
+        The work stays: the queries, the factor labels and the annotations,
+        which have their own Delete; and the method, which is not a way of
+        drawing."""
+        from .contours import ContourSettings
+        from .data_tips import DataTipMode
+        from .widgets.legend import PANEL
+        self._leave_query_modes()
+        # first what is drawn the most, so that the rest redraws little
+        self._fos_filter = self._error_filter = None
+        self._surface_mode = "global_min"
+        self._surface_mode_group.actions()[0].setChecked(True)
+        self.slice_dock.btn_geometry.setChecked(False)
+        self.slice_dock.set_hidden_rows(())
+        for act, on in self._opening_checks:
+            act.setChecked(on)
+        self.indicators.set_state("GRID", self._opening_options.show_grid)
+        self._data_tips_last = DataTipMode.MAXIMUM
+        self._set_data_tips_mode(DataTipMode.MAXIMUM)
+        self._surface_values = None
+        if self._surface_values_dialog is not None:
+            self._surface_values_dialog.close()
+            self._surface_values_dialog.deleteLater()
+            self._surface_values_dialog = None
+        self._legend_place = PANEL
+        self.legend.set_background(False)
+        self._place_legend()
+        for dock in (self.summary_dock, self.results_dock, self.slice_dock):
+            dock.show()
+        self.canvas.display_options = copy.deepcopy(self._opening_options)
+        self._contours_edited = False
+        self._contours_for = self._run_quantity()
+        self.contours = ContourSettings.for_reported(self._contours_for)
+        self._draw_contours()
+        self.canvas.zoom_all()
+        self.statusBar().showMessage(tr("The view is as it opened."), 3000)
 
     def _fit_dock_titles(self) -> None:
         """Every dock at least as wide as its title (v0.1.421, D363): the
@@ -1218,6 +1265,25 @@ class InterpretWindow(QMainWindow):
         dock.setAllowedAreas(Qt.LeftDockWidgetArea | Qt.RightDockWidgetArea)
         self.addDockWidget(Qt.LeftDockWidgetArea, dock)
         self.legend_dock = dock
+
+    # v0.1.625 (spec 012, RF-12)
+    def _place_legend(self, *_args) -> None:
+        """The legend where Legend Options says, if View > Show Legend is
+        ticked. It is one widget: in a corner, its panel is not shown."""
+        from .widgets.legend import PANEL
+        shown = self._act_legend.isChecked()
+        if self._legend_place == PANEL:
+            self.legend.leave_view()
+            self.legend_dock.setWidget(self.legend)
+            self.legend.show()
+            self.legend_dock.setVisible(shown)
+            return
+        self.legend_dock.hide()
+        self.legend.stick_to(
+            self.canvas, self._legend_place,
+            self.canvas.RULER_PX if self.canvas.display_options.show_ruler
+            else (0, 0))
+        self.legend.setVisible(shown)
 
     def _run_quantity(self) -> str:
         """``"ky"``, ``"newmark"`` or ``"fos"``: what the active result
@@ -1356,6 +1422,9 @@ class InterpretWindow(QMainWindow):
         self.contours = dlg.settings
         # v0.1.500 (D438) -- the user's scale is kept across a method switch
         self._contours_edited = True
+        self._draw_contours()
+
+    def _draw_contours(self) -> None:
         self._refresh_legend()
         if hasattr(self.canvas, "refresh_scene"):
             self.canvas.refresh_scene()
@@ -1371,7 +1440,10 @@ class InterpretWindow(QMainWindow):
 
         self.indicators = StatusIndicators(
             self.statusBar(),
-            initial={"DATA TIPS": True, "GRID": False,
+            initial={"DATA TIPS": True,
+                     # v0.1.625 -- it said off over a grid that was drawn,
+                     # so the first click changed nothing
+                     "GRID": self.canvas.display_options.show_grid,
                      **{word: getattr(self.canvas.snap_settings, attr)
                         for word, attr in self._SNAP_WORDS.items()}})
         # v0.1.624 (spec 012, RF-5) -- three words that changed nothing (and
@@ -1515,6 +1587,7 @@ class InterpretWindow(QMainWindow):
 
         # -- Data ------------------------------------------------------
         # -- View ------------------------------------------------------
+        from .widgets.legend import PANEL
         m_view = mb.addMenu(tr("View"))
         m_zoom = m_view.addMenu(tr("Zoom"))
         m_zoom.addAction(QAction(tr("Zoom All"), self,
@@ -1524,10 +1597,15 @@ class InterpretWindow(QMainWindow):
         m_zoom.addAction(QAction(tr("Zoom Out"), self,
                                  triggered=lambda: self.canvas.zoom_by(1 / 1.25)))
         m_view.addSeparator()
-        act_leg = QAction(tr("Show Legend"), self, checkable=True)
+        # v0.1.625 (spec 012, RF-13)
+        m_view.addAction(QAction(tr("Reset View"), self,
+                                 triggered=self._reset_view))
+        m_view.addSeparator()
+        act_leg = self._act_legend = QAction(tr("Show Legend"), self,
+                                             checkable=True)
         act_leg.setChecked(True)
-        act_leg.toggled.connect(
-            lambda on: self.legend_dock.setVisible(bool(on)))
+        self._legend_place = PANEL
+        act_leg.toggled.connect(self._place_legend)
         m_view.addAction(act_leg)
         m_view.addAction(QAction(tr("Contour Options..."), self,
                                  triggered=self._contour_options))
@@ -4284,38 +4362,29 @@ class InterpretWindow(QMainWindow):
         self._compare_statistics_overlay()
 
     def _legend_options(self) -> None:
-        """Number format and precision of the colour scale."""
-        from PySide6.QtWidgets import (
-            QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QSpinBox,
-            QVBoxLayout,
-        )
+        """The numbers of the colour scale and where its legend stands.
 
-        dlg = QDialog(self)
-        dlg.setWindowTitle(tr("Legend Options"))
-        v = QVBoxLayout(dlg)
-        form = QFormLayout()
-        sp_dec = QSpinBox()
-        sp_dec.setRange(0, 8)
-        sp_dec.setValue(self.legend._decimals)
-        form.addRow(tr("Decimal places:"), sp_dec)
-        sp_steps = QSpinBox()
-        sp_steps.setRange(2, 25)
-        sp_steps.setValue(self.legend._steps)
-        form.addRow(tr("Number of intervals:"), sp_steps)
-        chk_sci = QCheckBox(tr("Scientific notation"))
-        chk_sci.setChecked(self.legend._scientific)
-        form.addRow("", chk_sci)
-        v.addLayout(form)
-        bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        bb.accepted.connect(dlg.accept)
-        bb.rejected.connect(dlg.reject)
-        v.addWidget(bb)
+        v0.1.625 (spec 012, RF-12) -- they are written in the contour
+        settings, which the legend is read from. Until now they were written
+        on the legend alone: a banded one turned into a gradient, over a
+        drawing in bands, and the next refresh (another method) undid them.
+        """
+        import dataclasses
+
+        from .dialogs.legend_options_dialog import LegendOptionsDialog
+        dlg = LegendOptionsDialog(self.contours, self._legend_place,
+                                  self.legend.has_background(), self)
         if dlg.exec():
-            vmin, vmax = self.legend.value_range()
-            self.legend.configure(
-                vmin, vmax, self.legend._colour_fn,
-                steps=sp_steps.value(), decimals=sp_dec.value(),
-                scientific=chk_sci.isChecked(), mark=self.legend._mark)
+            self._legend_place = dlg.place()
+            self.legend.set_background(dlg.background())
+            self._place_legend()
+            numbers = dlg.numbers()
+            if any(getattr(self.contours, k) != v
+                   for k, v in numbers.items()):
+                self.contours = dataclasses.replace(self.contours, **numbers)
+                self._contours_edited = True
+                self._draw_contours()
+        dlg.deleteLater()
 
     def _export_image(self) -> None:
         path, _ = get_save_file_name(
@@ -4346,7 +4415,8 @@ class InterpretWindow(QMainWindow):
         from .printing import paint_sheet
         return paint_sheet(
             printer, self.canvas, options,
-            lambda scale: self.title_block(options.figure_number, scale))
+            lambda scale: self.title_block(options.figure_number, scale),
+            legend=self.legend)
 
     def title_block(self, figure_number: str = "", scale: str = "") -> list:
         """The rows of the title block of the run shown, without the fields

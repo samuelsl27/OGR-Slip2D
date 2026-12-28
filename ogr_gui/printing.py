@@ -211,8 +211,24 @@ def _fitted(font, text: str, width: float, device) -> tuple:
     return fitted, metrics.elidedText(text, Qt.ElideRight, width)
 
 
+def paint_legend(painter, printer, legend, room: QRectF) -> None:
+    """The legend that stands over a corner of the view, over the same one
+    of ``room`` (v0.1.625, spec 012 RF-12). One in its panel is not of the
+    figure."""
+    corner = legend.corner()
+    if corner is None or legend.isHidden():
+        return
+    dpi = min(FIGURE_DPI, printer.resolution())
+    dots = printer.resolution() / dpi
+    image = legend.paper_image(dpi / SCREEN_DPI)
+    width, height = image.width() * dots, image.height() * dots
+    _draw(painter, image, dots, QPointF(
+        room.left() if corner.endswith("left") else room.right() - width,
+        room.top() if corner.startswith("top") else room.bottom() - height))
+
+
 def paint_sheet(printer, canvas, options: PrintOptions,
-                block) -> Optional[Printed]:
+                block, legend=None) -> Optional[Printed]:
     """One page: the figure, and under it ``block(scale text)``, the rows of
     the title block. The figure gets what the block leaves."""
     page = QRectF(printer.pageRect(QPrinter.Unit.DevicePixel))
@@ -226,6 +242,8 @@ def paint_sheet(printer, canvas, options: PrintOptions,
         room = page.adjusted(0.0, 0.0, 0.0, -(height + gap))
         printed = paint_figure_at_scale(painter, printer, canvas, room,
                                         options)
+        if printed and legend is not None:
+            paint_legend(painter, printer, legend, room)
         if rows:
             paint_title_block(
                 painter, printer,

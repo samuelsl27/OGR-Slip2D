@@ -22,12 +22,23 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QRect, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPen
+from PySide6.QtCore import QEvent, QRect, QRectF, Qt, Signal
+from PySide6.QtGui import (QColor, QFont, QImage, QLinearGradient, QPainter,
+                           QPen)
 from PySide6.QtWidgets import QLabel, QSizePolicy, QWidget
 
 from ogr_gui.i18n import tr
 from ogr_gui.themes import theme_color
+
+
+#: Where the legend stands: in the panel or layout its window gave it, or
+#: over a corner of a view (v0.1.625, spec 012 RF-12).
+PANEL = "panel"
+TOP_LEFT, TOP_RIGHT = "top_left", "top_right"
+BOTTOM_LEFT, BOTTOM_RIGHT = "bottom_left", "bottom_right"
+CORNERS = (TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT)
+#: From the edge of the view, and round the scale when it has a background
+_AWAY, _PADDING = 8, 6
 
 
 class ColourScaleLegend(QWidget):
@@ -55,6 +66,10 @@ class ColourScaleLegend(QWidget):
         # exactly that reason.
         self._bands = None           # list of colours, low → high
         self._labels = None          # len(bands) + 1 boundary labels
+        # v0.1.625 (spec 012, RF-12) -- over a view: which, which corner,
+        # how far from its edges, and whether what is behind is covered
+        self._view, self._corner, self._inset = None, None, (0, 0)
+        self._background = False
         self.setMinimumWidth(96)
         self.setMinimumHeight(180)
         self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Expanding)
@@ -110,10 +125,94 @@ class ColourScaleLegend(QWidget):
         return f"{v:.{self._decimals}f}"
 
     # ------------------------------------------------------------------
+    # v0.1.625 (spec 012, RF-12) -- over a corner of a view
+    def stick_to(self, view, corner: str, inset=(0, 0)) -> None:
+        """Stand over ``corner`` (one of ``CORNERS``) of ``view``, a scroll
+        area, whatever its size becomes. ``inset`` is what the view draws on
+        its left and bottom edges (rulers), to be left clear. The mouse goes
+        through to the view."""
+        if corner not in CORNERS:
+            raise ValueError("unknown corner: %r" % (corner,))
+        if self._view is not view:
+            self.leave_view()
+            self._view = view
+            self.setParent(view)
+            self.setAttribute(Qt.WA_TransparentForMouseEvents, True)
+            view.viewport().installEventFilter(self)
+        self._corner, self._inset = corner, inset
+        self._sit()
+        self.raise_()
+
+    def leave_view(self) -> None:
+        """Back to being a widget its window puts in a layout."""
+        if self._view is None:
+            return
+        self._view.viewport().removeEventFilter(self)
+        self._view, self._corner = None, None
+        self.setAttribute(Qt.WA_TransparentForMouseEvents, False)
+        self.setParent(None)
+
+    def corner(self):
+        """The corner it stands over, or None in a panel."""
+        return self._corner
+
+    def set_background(self, on: bool) -> None:
+        self._background = bool(on)
+        self.update()
+
+    def has_background(self) -> bool:
+        return self._background
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802
+        if self._view is not None and event.type() == QEvent.Resize:
+            self._sit()
+        return super().eventFilter(watched, event)
+
+    def _sit(self) -> None:
+        room = self._view.viewport().geometry()
+        x0, y0 = self._inset
+        self.resize(self.minimumWidth() + 2 * _PADDING + 12, max(
+            self.minimumHeight(), min(300, (room.height() - y0) // 2)))
+        self.move(
+            room.left() + x0 + _AWAY
+            if self._corner in (TOP_LEFT, BOTTOM_LEFT)
+            else room.right() + 1 - self.width() - _AWAY,
+            room.top() + _AWAY
+            if self._corner in (TOP_LEFT, TOP_RIGHT)
+            else room.bottom() + 1 - y0 - self.height() - _AWAY)
+
+    def paper_image(self, ratio: float) -> QImage:
+        """The legend as it stands over the view, on paper: black on white
+        or, without a background, on what is behind. ``ratio`` is the pixels
+        of the image each of the screen takes."""
+        image = QImage(max(1, round(self.width() * ratio)),
+                       max(1, round(self.height() * ratio)),
+                       QImage.Format_ARGB32_Premultiplied)
+        image.setDevicePixelRatio(ratio)
+        image.fill(Qt.GlobalColor.transparent)
+        p = QPainter(image)
+        self._paint(p, QColor("#000000"), QColor("#ffffff"))
+        p.end()
+        return image
+
+    # ------------------------------------------------------------------
     def paintEvent(self, _event) -> None:  # noqa: N802
         p = QPainter(self)
+        self._paint(p, self.palette().windowText().color(),
+                    self.palette().window().color())
+        p.end()
+
+    def _paint(self, p, ink, paper) -> None:
         p.setRenderHint(QPainter.Antialiasing, True)
         w, h = self.width(), self.height()
+        if self._view is not None:
+            if self._background:
+                p.setPen(QPen(QColor("#808080"), 1))
+                p.setBrush(paper)
+                p.drawRect(QRectF(0.5, 0.5, w - 1, h - 1))
+                p.setBrush(Qt.NoBrush)
+            p.translate(_PADDING, _PADDING)
+            w, h = w - 2 * _PADDING, h - 2 * _PADDING
 
         font = QFont(self.font())
         font.setPointSizeF(max(7.0, font.pointSizeF() - 1.0))
@@ -123,7 +222,7 @@ class ColourScaleLegend(QWidget):
         # v0.1.421 (D363) -- the title on as many lines as the width asks:
         # on one it was cut at 96 px («Factor de segu» of 153 px in Spanish)
         title_h = self.title_rect(w).height() + 4
-        p.setPen(QPen(self.palette().windowText().color()))
+        p.setPen(QPen(ink))
         p.drawText(QRectF(0, 0, w, title_h),
                    Qt.AlignLeft | Qt.AlignTop | Qt.TextWordWrap, self._title)
 
@@ -133,7 +232,6 @@ class ColourScaleLegend(QWidget):
         bar = QRectF(2, top, bar_w, max(bottom - top, 10))
 
         if self._colour_fn is None:
-            p.end()
             return
 
         n_bands = len(self._bands) if self._bands else 0
@@ -174,7 +272,7 @@ class ColourScaleLegend(QWidget):
         # they would overprint each other, so labels are thinned until
         # they fit — the reference legend does the same, labelling every
         # second band.
-        p.setPen(QPen(self.palette().windowText().color()))
+        p.setPen(QPen(ink))
         n_ticks = n_bands if n_bands else self._steps
         stride = 1
         while (n_ticks / stride) > max(bar.height() / (fm.height() + 2), 2):
@@ -201,7 +299,6 @@ class ColourScaleLegend(QWidget):
                 p.setPen(QPen(QColor("#000000"), 2))
                 p.drawLine(int(bar.left()) - 2, int(y),
                            int(bar.right()) + 2, int(y))
-        p.end()
 
 
 # ======================================================================

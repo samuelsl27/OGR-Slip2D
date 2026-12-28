@@ -21,6 +21,6 @@ Se marcan al hacerlas. Nada se sube sin el sí de la propietaria.
 - [x] T10 · RF-8: factor crítico por método (`test_lambda_curve_v1625.py`, `test_interpret_comparisons_v1625.py`).
 - [x] T11 · RF-9: elegir superficies y columnas al exportar (`test_lambda_curve_v1625.py`, `test_interpret_comparisons_v1625.py`).
 - [x] T12 · RF-11: test del factor en el combo (`test_interpret_comparisons_v1625.py`).
-- [ ] T13 · RF-12: leyenda en cualquier esquina y con fondo.
-- [ ] T14 · RF-13: Ver → Restablecer la vista.
+- [x] T13 · RF-12: leyenda en cualquier esquina y con fondo (`test_interpret_view_v1625.py`).
+- [x] T14 · RF-13: Ver → Restablecer la vista (`test_interpret_view_v1625.py`).
 - [ ] T15 · Lista de la guía de interfaz, revisión, suite entera, número y changelog.

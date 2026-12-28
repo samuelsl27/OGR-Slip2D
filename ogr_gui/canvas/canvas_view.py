@@ -4563,6 +4563,10 @@ class CanvasView(QGraphicsView):
             painter.drawLine(QPointF(rect.left(), y), QPointF(rect.right(), y))
             y += step
 
+    #: What the labels of the ruler take of the left and the bottom edges
+    #: (v0.1.625, spec 012 RF-12), for who stands over the view
+    RULER_PX = (36, 16)
+
     def _draw_ruler(self, painter: QPainter) -> None:
         """Axis labels along the bottom and left edges of the viewport.
 
