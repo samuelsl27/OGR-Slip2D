@@ -9135,6 +9135,37 @@ _DICTS: dict[str, dict[str, str]] = {
             'El valor va de {0} a {1}.',
         'it is the line its forces give, not the one the method assumes.':
             'es la línea que dan sus fuerzas, no la que supone el método.',
+        # v0.1.624 (D528, spec 012 RF-10) -- the tip of a surface's factor
+        'defined by the user':
+            'definida por el usuario',
+        'optimised':
+            'optimizada',
+        'Resisting and driving moments':
+            'Momentos resistente y motor',
+        'not applicable':
+            'no aplica',
+        'this method solves no moment equation':
+            'este método no resuelve una ecuación de momentos',
+        'the result does not carry the forces on the slice bases':
+            'el resultado no lleva las fuerzas en las bases de las dovelas',
+        'the forces the result carries do not give back its factor of safety':
+            'las fuerzas que lleva el resultado no devuelven su factor de seguridad',
+        'Resisting moment':
+            'Momento resistente',
+        'Driving moment':
+            'Momento motor',
+        'Active support moment':
+            'Momento de los soportes activos',
+        'Largest single support force':
+            'Mayor fuerza de un solo soporte',
+        'Total support force':
+            'Fuerza total de los soportes',
+        'Area of the slices':
+            'Área de las dovelas',
+        'Horizontal width':
+            'Anchura horizontal',
+        'Average height':
+            'Altura media',
     },
 }
 

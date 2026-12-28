@@ -872,6 +872,7 @@ class InterpretWindow(QMainWindow):
         self.summary_dock.btn_load_latest.clicked.connect(
             lambda _=False: self.load_latest_run())
 
+        self._run_search_method = self._search_method_of_run(opened_on)
         # Menus + toolbar
         self._build_menus()
         # v0.1.328 (D324) — a disabled entry says why on the status bar, as
@@ -1144,13 +1145,78 @@ class InterpretWindow(QMainWindow):
             pass
         self.indicators.connect("GRID", self._on_grid_toggled)
         self.indicators.connect("DATA TIPS", self._on_datatips_toggled)
+        # v0.1.624 (D528) -- after the preview of the grid cell, which
+        # redraws the scene and the labels this reads
+        try:
+            self.canvas.scene_hovered.connect(self._on_tip_hover)
+        except AttributeError:       # a stub canvas in a test
+            pass
 
     def _on_grid_toggled(self, on: bool) -> None:
         if hasattr(self.canvas, "set_grid_visible"):
             self.canvas.set_grid_visible(bool(on))
 
+    # ------------------------------------------------------------------
+    # v0.1.624 (D528, spec 012 RF-10) -- the data tips. The menu and the
+    # word on the status bar wrote two attributes that nothing read. They
+    # are ONE setting: the mode, and the last one that was not None, which is
+    # what the word brings back.
     def _on_datatips_toggled(self, on: bool) -> None:
-        self._data_tips_enabled = bool(on)
+        from ogr_gui.data_tips import DataTipMode
+        self._set_data_tips_mode(self._data_tips_last if on
+                                 else DataTipMode.NONE)
+
+    def _set_data_tips_mode(self, mode) -> None:
+        """Data Tips: None, Maximum or Minimum, for the canvas, the menu and
+        the word on the status bar alike."""
+        from ogr_gui.data_tips import DataTipMode
+        self._data_tips_mode = mode
+        if mode != DataTipMode.NONE:
+            self._data_tips_last = mode
+        act = self._data_tip_actions.get(mode)
+        if act is not None:
+            act.setChecked(True)
+        indicators = getattr(self, "indicators", None)
+        if indicators is not None:
+            indicators.set_state("DATA TIPS", mode != DataTipMode.NONE)
+        self.canvas.setToolTip("")
+        self.canvas.tips_off = mode == DataTipMode.NONE
+
+    def _on_tip_hover(self, x: float, y: float) -> None:
+        """The data tip under the pointer, for the canvas to show.
+
+        The label of a factor first, then the surface's own line (whose item
+        already says its factor), then what the modeller window reads:
+        loads, supports, materials (``data_tips.tip_at``)."""
+        from ogr_gui.data_tips import DataTipMode, surface_tip, tip_at
+        mode = self._data_tips_mode
+        if mode == DataTipMode.NONE:
+            self.canvas.setToolTip("")
+            return
+        from .canvas import SlipSurfaceItem
+        text = None
+        for item in self.canvas.items(self.canvas.mapFromScene(x, y)):
+            res = getattr(item, "_surface_result", None)
+            if res is not None:
+                text = surface_tip(self.search_result, res, mode,
+                                   self.project, self.factor_report,
+                                   self._run_search_method)
+                break
+            if isinstance(item, SlipSurfaceItem):
+                text = ""
+        if text is None:
+            scale = abs(self.canvas.transform().m11()) or 1.0
+            text = tip_at(self.project, x, y, mode, 8.0 / scale)
+        self.canvas.setToolTip(text)
+
+    def _search_method_of_run(self, model_now=None):
+        """The search that made the run shown, while the model is still the
+        one it was run on; None once it is not: the search is a setting of
+        the project, and the result does not keep it."""
+        search = getattr(getattr(self.project, "settings", None), "search",
+                         None)
+        return (getattr(search, "search_method", None)
+                if self.results_are_current(model_now) else None)
 
     def critical_label_text(self) -> str:
         """Text of the label anchored to the critical surface.
@@ -1215,16 +1281,25 @@ class InterpretWindow(QMainWindow):
                                  triggered=self._legend_options))
         m_view.addSeparator()
         m_tips = m_view.addMenu(tr("Data Tips"))
-        for label, mode in ((tr("None"), "none"), (tr("Maximum"), "max"),
-                            (tr("Minimum"), "min")):
+        from PySide6.QtGui import QActionGroup
+
+        from ogr_gui.data_tips import DataTipMode
+        self._data_tips_mode = self._data_tips_last = DataTipMode.MAXIMUM
+        self._data_tip_actions: dict = {}
+        tips_group = QActionGroup(self)      # one mode at a time (D528)
+        tips_group.setExclusive(True)
+        for label, mode in ((tr("None"), DataTipMode.NONE),
+                            (tr("Maximum"), DataTipMode.MAXIMUM),
+                            (tr("Minimum"), DataTipMode.MINIMUM)):
             act = QAction(label, self, checkable=True)
-            act.setChecked(mode == "max")
+            act.setChecked(mode == DataTipMode.MAXIMUM)
             act.triggered.connect(
-                lambda _c=False, m=mode: setattr(self, "_data_tips_mode", m))
+                lambda _c=False, m=mode: self._set_data_tips_mode(m))
+            tips_group.addAction(act)
             m_tips.addAction(act)
+            self._data_tip_actions[mode] = act
 
         m_data = mb.addMenu(tr("Data"))
-        from PySide6.QtGui import QActionGroup
         self._surface_mode_group = QActionGroup(self)
         self._surface_mode_group.setExclusive(True)
         act_gm = QAction(tr("Global Minimum"), self, checkable=True,
@@ -2233,6 +2308,7 @@ class InterpretWindow(QMainWindow):
         self.results_by_method = dict(results)
         self.factor_report = report
         self._model_fingerprint = fingerprint
+        self._run_search_method = self._search_method_of_run()
         mid = getattr(self, "_current_method_id", None)
         if mid not in self.results_by_method:
             mid = next(iter(self.results_by_method))
@@ -2759,8 +2835,43 @@ class InterpretWindow(QMainWindow):
     def _clear_persistent_query_labels(self) -> None:
         scene = self.canvas.scene()
         for item in list(scene.items()):
-            if getattr(item, "_is_query_label", False):
+            if (getattr(item, "_is_query_label", False)
+                    or getattr(item, "_is_critical_label", False)):
                 scene.removeItem(item)
+
+    def _draw_critical_label(self, queries, crit_id) -> None:
+        """The value of the critical surface at its centre, framed
+        (v0.1.624, spec 012 RF-10): ``critical_label_text`` said it was the
+        text of that label since v0.1.49, and nothing drew one. Not while
+        that surface is a Query, which has its own at the same place."""
+        from PySide6.QtGui import QBrush, QColor, QFont, QPen
+        from PySide6.QtWidgets import (QGraphicsRectItem,
+                                       QGraphicsSimpleTextItem)
+        crit = self.search_result.critical if self.search_result else None
+        text = self.critical_label_text()
+        if crit is None or not text or any(
+                q.surface.to_dict().get("id") == crit_id for q in queries):
+            return
+        anchor = self._label_anchor(crit.surface.to_dict())
+        if anchor is None:
+            return
+        label = QGraphicsSimpleTextItem(text)
+        font = QFont(); font.setPointSizeF(8.5); font.setBold(True)
+        label.setFont(font)
+        label.setBrush(QBrush(QColor("#c0392b")))
+        label.setPos(4.0, 2.0)
+        box = QGraphicsRectItem(
+            label.boundingRect().adjusted(0.0, 0.0, 8.0, 4.0))
+        box.setBrush(QBrush(QColor("#ffffff")))
+        box.setPen(QPen(QColor("#c0392b"), 1.0))
+        label.setParentItem(box)
+        box.setFlag(box.GraphicsItemFlag.ItemIgnoresTransformations, True)
+        box.setPos(anchor[0], anchor[1])
+        box.setZValue(21.0)
+        for item in (box, label):
+            item._surface_result = crit
+        box._is_critical_label = True
+        self.canvas.scene().addItem(box)
 
     def _draw_persistent_query_labels(self) -> None:
         from PySide6.QtGui import QBrush, QColor, QFont
@@ -2768,12 +2879,13 @@ class InterpretWindow(QMainWindow):
 
         self._clear_persistent_query_labels()
         queries = self._queries()
-        if not queries:
-            return
         scene = self.canvas.scene()
         crit_id = None
         if self.search_result is not None and self.search_result.critical:
             crit_id = self.search_result.critical.surface.to_dict().get("id")
+        self._draw_critical_label(queries, crit_id)
+        if not queries:
+            return
         for q in queries:
             sd = q.surface.to_dict()
             anchor = self._label_anchor(sd)
@@ -2792,6 +2904,7 @@ class InterpretWindow(QMainWindow):
             item.setPos(anchor[0], anchor[1])
             item.setZValue(21.0)
             item._is_query_label = True
+            item._surface_result = q
             scene.addItem(item)
 
     @staticmethod
@@ -5071,6 +5184,8 @@ class InterpretWindow(QMainWindow):
         # dropped as well, for a window closed without being deleted (a
         # script's): the object outlives its closing, and holds nothing.
         self.canvas.detach_project()
+        # v0.1.624 -- the labels of the factors carry their surface
+        self._clear_persistent_query_labels()
         self.results_by_method = {}
         self.search_result = None
         super().closeEvent(event)

@@ -440,6 +440,8 @@ class CanvasView(QGraphicsView):
         # its heading and offers only what reads: the vertex's coordinates
         # to the clipboard, a support's force diagram.
         self.model_edit_menus = False
+        # v0.1.624 (D528) -- no tooltip of any kind over the canvas
+        self.tips_off = False
         # v0.1.336 (D142b) — Scale / Rotate: the boundary clicked first and
         # its dashed ghost, until the pivot is clicked
         self._transform_target: Optional[int] = None
@@ -2929,9 +2931,12 @@ class CanvasView(QGraphicsView):
         first, falling back to the view's only where there is no item: the
         regions, loads and supports cover the model, so the setting changed
         nothing that could be seen. Off, or with nothing to say, the items
-        speak as before.
+        speak as before, unless the window says no tip at all (``tips_off``,
+        v0.1.624: Interpret's None).
         """
         if event.type() == QEvent.ToolTip:
+            if self.tips_off:
+                return True
             text = self._data_tip_for(event.pos())
             if text:
                 from PySide6.QtWidgets import QToolTip

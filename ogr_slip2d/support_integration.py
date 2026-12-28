@@ -309,6 +309,10 @@ class SupportTerms:
     #: ``h`` the horizontal force the bars carry across that face, positive
     #: against the sliding. See ``HELD_BY_SUPPORT``.
     held_boundaries: tuple = ()
+    #: v0.1.624 (spec 012, RF-10) -- ``((support id, |F|, is active), ...)``,
+    #: one per support that crosses the surface: what the data tip over a
+    #: factor of safety reports of them.
+    forces: tuple = ()
 
     def total_active_t(self) -> float:
         """The ACTIVE tangential force on the bases, for FORCE equilibrium.
@@ -797,7 +801,11 @@ def resolve_support_terms(
                                       else []),
                         held_boundaries=(_held_boundaries(project, s_list,
                                                           effects, slide_sign)
-                                         if HELD_BY_SUPPORT else ()))
+                                         if HELD_BY_SUPPORT else ()),
+                        forces=tuple(
+                            (eff.support_id, abs(eff.force_magnitude),
+                             bool(eff.is_active)) for eff in effects
+                            if 0 <= eff.slice_index < n))
 
 
 def support_failure_details(sup: "SupportTerms", details=None) -> dict:
@@ -813,12 +821,44 @@ def support_failure_details(sup: "SupportTerms", details=None) -> dict:
     Returns the dict to hand to ``LEMResult(details=...)``; the key is
     absent -- not empty -- when every support could be priced, so "no key"
     and "a failure with no text" cannot be confused.
+
+    v0.1.624 (spec 012) -- and, with a support, ``support_summary``: every
+    method hands its details through here, so it is the one place that can
+    say of each what its supports added (:func:`support_summary`).
     """
+    summary = support_summary(sup)
+    if summary is not None:
+        details = dict(details or {})
+        details["support_summary"] = summary
     if sup is None or not getattr(sup, "failure", ""):
         return details if details is not None else {}
     out = dict(details or {})
     out["support_failure"] = sup.failure
     return out
+
+
+def support_summary(sup: "SupportTerms") -> Optional[dict]:
+    """What the supports added to this surface, for whoever reads the result
+    (v0.1.624, spec 012, RF-10); None without one.
+
+    ``active``, ``passive`` and ``couple`` are the terms of the circular
+    moment sums as the methods add them (the first two over R, see
+    ``SupportTerms.moment_active``; the couple whole), ``passive_t`` the
+    tangential force of the passive supports by slice, and ``forces`` the
+    magnitude of each support's force. The passive ones' force is the one
+    the soil can call on, before it is divided by the factor of safety.
+    ``moment_summary`` reads it; nothing is computed here.
+    """
+    if sup is None or not getattr(sup, "present", False):
+        return None
+    forces = tuple(getattr(sup, "forces", ()) or ())
+    n_active = sum(1 for _id, _f, active in forces if active)
+    return {"active": sup.moment_active, "passive": sup.moment_passive,
+            "couple": sup.couple, "n_active": n_active,
+            "n_passive": len(forces) - n_active,
+            "passive_t": tuple((i, t) for i, t in enumerate(sup.t_passive)
+                               if t),
+            "forces": forces}
 
 
 def support_vertical_load(sup: "SupportTerms", i: int, base_angle: float,

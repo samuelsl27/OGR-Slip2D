@@ -255,6 +255,90 @@ def boundary_tip(boundary, mode: DataTipMode = DataTipMode.MAXIMUM) -> str:
     return "\n".join(lines)
 
 
+def surface_tip(search_result, res, mode: DataTipMode = DataTipMode.MAXIMUM,
+                project=None, factor_report=None, search_method=None) -> str:
+    """What the label of a surface's factor says of it (v0.1.624, D528).
+
+    ``MINIMUM`` is what identifies the surface: the factor and, where it has
+    one, its circle. ``MAXIMUM`` adds how it was found, the two moments the
+    factor is the ratio of (or why the method has none,
+    :mod:`ogr_slip2d.moment_summary`), what its supports put on it and its
+    size. ``search_method`` is the search the run made, or None when the
+    caller cannot vouch for it.
+    """
+    if res is None or mode == DataTipMode.NONE:
+        return ""
+    from ogr_gui.labels import (circle_cells, search_method_label,
+                                surface_kind_label)
+    from ogr_gui.reported_quantity import (column_caption, column_value,
+                                           reported_quantity)
+    from ogr_slip2d.interpretation import surface_area, surface_path
+    from ogr_slip2d.search import is_user_surface_of
+
+    def row(caption, value, unit=""):
+        return f"{caption}: {value} {unit}".rstrip()
+
+    sd = res.surface.to_dict()
+    kind, caption = reported_quantity(search_result, factor_report)
+    if kind != "fos":
+        # each surface of a seismic run has its Ky, not a displacement
+        caption = column_caption(search_result, factor_report)
+    lines = [row(caption, column_value(search_result, res, factor_report))]
+    cx, cy, radius = circle_cells(sd)
+    if radius != "—":
+        lines.append(row(tr("Centre"), f"({cx}, {cy})", "m"))
+        lines.append(row(tr("Radius"), radius, "m"))
+    if mode == DataTipMode.MINIMUM:
+        return "\n".join(lines)
+
+    how = [surface_kind_label(sd.get("type", "circle"))]
+    if is_user_surface_of(search_result, res):
+        how.append(tr("defined by the user"))
+    elif search_method is not None:
+        how.append(search_method_label(search_method))
+    if getattr(search_result, "optimized", None) is res:
+        how.append(tr("optimised"))
+    lines.append(row(tr("Surface"), ", ".join(how)))
+
+    from ogr_slip2d.moment_summary import moment_summary
+    m = moment_summary(res, project)
+    if m.reason:
+        lines.append(row(tr("Resisting and driving moments"),
+                         tr("not applicable") + " (" + tr(m.reason) + ")"))
+    else:
+        lines.append(row(tr("Resisting moment"), _force(m.resisting),
+                         "kN·m/m"))
+        lines.append(row(tr("Driving moment"), _force(m.driving), "kN·m/m"))
+        if m.active_support is not None:
+            lines.append(row(tr("Active support moment"),
+                             _force(m.active_support), "kN·m/m"))
+    summary = (getattr(res, "details", None) or {}).get("support_summary")
+    forces = [f[1] for f in (summary or {}).get("forces", ())]
+    if forces:
+        lines.append(row(tr("Largest single support force"),
+                         _force(max(forces)), "kN/m"))
+        lines.append(row(tr("Total support force"), _force(sum(forces)),
+                         "kN/m"))
+    area = surface_area(res)
+    if area:
+        lines.append(row(tr("Area of the slices"), f"{area:.3f}", "m²"))
+        xs = [p[0] for p in surface_path(res)]
+        width = max(xs) - min(xs) if xs else 0.0
+        if width > 0.0:
+            lines.append(row(tr("Horizontal width"), f"{width:.3f}", "m"))
+            lines.append(row(tr("Average height"), f"{area / width:.3f}",
+                             "m"))
+    return "\n".join(lines)
+
+
+def _force(value) -> str:
+    """A force or a moment: two decimals, or its exponent when they would
+    say nothing (a moment of 1.85e6 is read by its digits, not by ``%g``)."""
+    if value and abs(value) < 0.01:
+        return f"{value:.3e}"
+    return f"{value:.2f}"
+
+
 # ======================================================================
 def tip_at(project, x: float, y: float,
            mode: DataTipMode = DataTipMode.MAXIMUM,
