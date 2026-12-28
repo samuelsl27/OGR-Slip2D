@@ -101,24 +101,21 @@ class TestTheProjectIsNotTouched:
 class TestPaper:
     def test_the_values_on_the_surface_are_in_the_ink_of_paper(self):
         from ogr_gui.surface_values import SurfaceValues
-        from ogr_gui.themes import apply_theme, current_theme, theme_color
-        with _Shown() as w:
-            was = current_theme()
+        from ogr_gui.themes import apply_theme, theme_color
+        from test_annotation_dark_v1413 import _themed
+        with _themed(), _Shown() as w:
 
             def inks():
                 return {i.brush().color().name()
                         for i in w.canvas.scene().items()
                         if getattr(i, "_is_surface_value", False)
                         and hasattr(i, "text")}
-            try:
-                apply_theme(QApplication.instance(), "dark")
-                w._set_surface_values(SurfaceValues())
-                assert inks() == {theme_color("ink", "dark")}
-                with w.canvas.on_paper():
-                    assert inks() == {theme_color("ink", "light")}
-                assert inks() == {theme_color("ink", "dark")}
-            finally:
-                apply_theme(QApplication.instance(), was)
+            apply_theme(QApplication.instance(), "dark")
+            w._set_surface_values(SurfaceValues())
+            assert inks() == {theme_color("ink", "dark")}
+            with w.canvas.on_paper():
+                assert inks() == {theme_color("ink", "light")}
+            assert inks() == {theme_color("ink", "dark")}
 
     def test_the_canvas_follows_the_theme_of_the_program(self):
         with _Windows() as t:

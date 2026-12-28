@@ -9,6 +9,9 @@ there is none, never a zero that stands for «not computed»:
 * the interslice forces are those USACE prints slice by slice in the worked
   example of EM 1110-2-1902, Appendix G (Figures G-7a and G-9), and their
   angle the one the example assumes;
+* they are the ones the method solved: X/E on every face is the ratio the
+  method published, which the sum that gives them never reads, and Spencer's
+  and GLE's own E comes back;
 * what is shown closes the equilibrium of each slice, written here from its
   definition (N, the mobilised shear, E and X on both faces, the weight, the
   water and the earthquake), for the methods that solve the forces;
@@ -51,26 +54,51 @@ class TestAgainstTheManual:
         slist, _h = _em_slices(rows, water)
         tan = math.tan(math.radians(EM_THETA_PRINTED))
         n = len(slist)
-        # both signs of the ratio are tried by the march; the free ends carry
-        # no force whatever the ratio
+        if water:
+            # the total normals the manual prints, and Mohr-Coulomb on them
+            normals = [r[7] for r in rows]
+            shears = [(r[7] - r[5] * r[4]) * math.tan(math.radians(30.0))
+                      for r in rows]
+        else:
+            # that stage prints none: with phi = 0 the shear is c*l, and the
+            # normal is what turns the resultant of each printed Z to theta
+            shears = [r[3] * r[2] for r in rows]
+            z = [0.0] + [r[-1] for r in rows]
+            sin = math.sin(math.radians(EM_THETA_PRINTED))
+            normals = [(r[0] - shears[i] / fos * math.sin(s.base_angle)
+                        + (z[i + 1] - z[i]) * -sin)
+                       / math.cos(s.base_angle)
+                       for i, (r, s) in enumerate(zip(rows, slist))]
         res = LEMResult(fos=fos, converged=True, iterations=1,
                         method_id="corps_engineers_2", surface=_circle(),
                         slices=Slices(slices=slist),
+                        base_normal_force=normals, base_shear_strength=shears,
                         details={"boundary_ratios": [tan] * (n + 1),
                                  "slide_sign": 1.0})
         return slice_data(res)
 
-    def _check(self, rows, water, fos, pub, room=1.0):
+    def _check(self, rows, water, fos, pub):
+        from ogr_slip2d.slice_data import NO_FACE_FORCE
         from test_modified_swedish_v198 import EM_THETA_PRINTED
         data = self._column(rows, water, fos)
         scale = max(pub)
+        rounded = 0.0
         for i, (d, z) in enumerate(zip(data[:-1], pub)):
+            # what the printed columns can hide: the weight, the water and
+            # the normal are whole kips and the angle a whole degree, and
+            # the sum carries the half of each from slice to slice
+            rounded += 1.5 + rows[i][0] * math.radians(0.5)
             assert abs(d["z_right"].value - z) <= 0.03 * scale, (
                 i, d["z_right"], z)
-            assert abs(abs(d["z_angle_right"].value)
-                       - EM_THETA_PRINTED) < room, (i, d["z_angle_right"])
+            # at theta: in kips, for one of them turns a small Z degrees
+            for part, share in (("e_right", math.cos), ("x_right", math.sin)):
+                want = z * share(math.radians(EM_THETA_PRINTED))
+                assert abs(abs(d[part].value) - want) <= rounded, (
+                    i, part, d[part], want)
             assert data[i + 1]["z_left"] == d["z_right"]
-        assert data[0]["z_angle_left"].reason
+        # nothing pushes on a free end
+        for end in (data[0]["z_angle_left"], data[-1]["z_angle_right"]):
+            assert end.reason == NO_FACE_FORCE
 
     def test_second_stage(self):
         from test_modified_swedish_v198 import EM_G9, EM_G9_F
@@ -78,11 +106,9 @@ class TestAgainstTheManual:
 
     def test_first_stage_with_water(self):
         from test_modified_swedish_v198 import EM_G7A, EM_G7A_F
-        # The rounded columns of this stage leave 10 kips on the last face
-        # (the manual calls it negligible); the state shown closes, and takes
-        # them up in the common inclination.
-        self._check(EM_G7A, True, EM_G7A_F, [r[6] for r in EM_G7A],
-                    room=2.0)
+        # The rounded columns of this stage leave 10 kips on the last face,
+        # which the manual calls negligible.
+        self._check(EM_G7A, True, EM_G7A_F, [r[6] for r in EM_G7A])
 
 
 class TestTheSliceCloses:
@@ -115,6 +141,82 @@ class TestTheSliceCloses:
                           - d["x_right"].value)
                     assert abs(fx) < 1e-6 * big, (mid, kw, i, fx, big)
                     assert abs(fy) < 1e-6 * big, (mid, kw, i, fy, big)
+
+
+class TestTheyAreTheMethods:
+    """The state shown used to be one marched again, with the ratios of the
+    method scaled until it closed: it could close on another state."""
+
+    def _surfaces(self, p):
+        from test_moment_summary_v1624 import _polyline
+        from ogr_core.geometry import Polyline, Vertex
+        from ogr_slip2d.surface import SlipSurface
+        plane = SlipSurface(polyline=Polyline(vertices=[
+            Vertex(30.0, 0.0), Vertex(55.0, 12.0)]))
+        return {"circle": _circle(), "polyline": _polyline(p),
+                "plane": plane}
+
+    def test_the_ratio_of_each_face_is_the_one_the_method_published(self):
+        from ogr_slip2d.slice_data import slice_data
+        for mid in ("janbu_generalized", "corps_engineers_1",
+                    "corps_engineers_2", "lowe_karafiath", "spencer",
+                    "gle_morgenstern_price"):
+            for kw in ({}, {"kh": 0.1}, {"water": True}):
+                p = _slope(**kw)
+                for name, surface in self._surfaces(p).items():
+                    res = _solve(mid, p, surface)
+                    if res.fos is None:
+                        continue
+                    data = slice_data(res)
+                    e = [d["e_right"].value for d in data[:-1]]
+                    x = [d["x_right"].value for d in data[:-1]]
+                    assert None not in e, (mid, kw, name)
+                    big = max(abs(v) for v in e)
+                    r = res.details["boundary_ratios"][1:-1]
+                    # one sign for the whole surface: the method's frame
+                    off = min(max(abs(a - s * q * b)
+                                  for a, q, b in zip(x, r, e))
+                              for s in (1.0, -1.0))
+                    assert off < 0.01 * big, (mid, kw, name, off / big)
+
+    def test_the_thrusts_of_spencer_and_gle_come_back(self):
+        from ogr_slip2d.slice_data import slice_data
+        for mid in ("spencer", "gle_morgenstern_price"):
+            for kw in ({}, {"kh": 0.1}, {"mirror": True}):
+                p, c = _slope(**kw), _circle()
+                if kw.get("mirror"):
+                    c.centre_x = 80.0 - c.centre_x
+                res = _solve(mid, p, c)
+                own = res.details["interslice_e"]
+                data = slice_data(res)
+                e = [d["e_left"].value for d in data]
+                big = max(abs(v) for v in own)
+                off = min(max(abs(a - s * b) for a, b in zip(e, own))
+                          for s in (1.0, -1.0))
+                assert off < 0.01 * big, (mid, kw, off / big)
+
+    def test_a_base_that_does_not_balance_shows_none(self):
+        from dataclasses import replace
+        from ogr_slip2d.slice_data import NOT_RECOVERED, slice_data
+        res = _solve("spencer", _slope(), _circle())
+        bad = replace(res, base_normal_force=[
+            1.3 * v for v in res.base_normal_force])
+        assert {d["e_left"].reason for d in slice_data(bad)} == {
+            NOT_RECOVERED}
+
+    def test_sarma_on_the_mirrored_slope_is_the_mirror(self):
+        """The mirror of a pair of forces on a face: the same E, the
+        opposite X. Its solver works in the frame of one of the two."""
+        from ogr_slip2d.slice_data import slice_data
+        c, m = _circle(), _circle()
+        m.centre_x = 80.0 - m.centre_x
+        here = slice_data(_solve("sarma", _slope(), c))
+        there = slice_data(_solve("sarma", _slope(mirror=True), m))
+        big = max(abs(d["x_right"].value) for d in here)
+        assert big > 1.0
+        for a, b in zip(here[:-1], reversed(there)):
+            assert abs(a["e_right"].value - b["e_left"].value) < 1e-3 * big
+            assert abs(a["x_right"].value + b["x_left"].value) < 1e-3 * big
 
 
 class TestTheStrengthInTwoParts:

@@ -9229,8 +9229,8 @@ _DICTS: dict[str, dict[str, str]] = {
             'la presión intersticial no es negativa',
         'the pore pressure is not positive':
             'la presión intersticial no es positiva',
-        'the model has no undrained loading':
-            'el modelo no tiene carga sin drenaje',
+        'no pressure of undrained loading was computed':
+            'no se ha calculado presión de una carga sin drenaje',
         'the water of a wedge is kept as one resultant':
             'el agua de una cuña se guarda como una sola resultante',
         'Previous slice, to the left':
