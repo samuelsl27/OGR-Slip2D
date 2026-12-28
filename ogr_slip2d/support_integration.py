@@ -309,9 +309,10 @@ class SupportTerms:
     #: ``h`` the horizontal force the bars carry across that face, positive
     #: against the sliding. See ``HELD_BY_SUPPORT``.
     held_boundaries: tuple = ()
-    #: v0.1.624 (spec 012, RF-10) -- ``((support id, |F|, is active), ...)``,
-    #: one per support that crosses the surface: what the data tip over a
-    #: factor of safety reports of them.
+    #: v0.1.624 (spec 012, RF-10) -- ``((|F|, is active), ...)``, one per
+    #: support that crosses the surface: what the data tip over a factor of
+    #: safety reports of them. Without the support's id, which is drawn at
+    #: random: two runs of one model have to publish the same.
     forces: tuple = ()
 
     def total_active_t(self) -> float:
@@ -803,7 +804,7 @@ def resolve_support_terms(
                                                           effects, slide_sign)
                                          if HELD_BY_SUPPORT else ()),
                         forces=tuple(
-                            (eff.support_id, abs(eff.force_magnitude),
+                            (abs(eff.force_magnitude),
                              bool(eff.is_active)) for eff in effects
                             if 0 <= eff.slice_index < n))
 
@@ -852,7 +853,7 @@ def support_summary(sup: "SupportTerms") -> Optional[dict]:
     if sup is None or not getattr(sup, "present", False):
         return None
     forces = tuple(getattr(sup, "forces", ()) or ())
-    n_active = sum(1 for _id, _f, active in forces if active)
+    n_active = sum(1 for _f, active in forces if active)
     return {"active": sup.moment_active, "passive": sup.moment_passive,
             "couple": sup.couple, "n_active": n_active,
             "n_passive": len(forces) - n_active,

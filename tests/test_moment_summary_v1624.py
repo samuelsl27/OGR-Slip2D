@@ -199,13 +199,13 @@ class TestWhatHasNoPair:
 
 
 class TestTheSupportsOfTheSurface:
-    def test_the_summary_names_each_support_that_crosses(self):
+    def test_the_summary_has_each_support_that_crosses(self):
         act, _ = _kinds()
         p = _project(application=act)
         for mid in MOMENT + ("janbu_simplified", "corps_engineers_1"):
             s = _solve(mid, p, _circle()).details["support_summary"]
-            (sid, force, active), = s["forces"]
-            assert (sid, active) == (p.supports[0].id, True), mid
+            (force, active), = s["forces"]
+            assert active is True, mid
             assert abs(force - CAPACITY) < 1e-9, mid
 
     def test_without_supports_the_details_are_the_old_ones(self):

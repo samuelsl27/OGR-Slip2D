@@ -313,7 +313,7 @@ def surface_tip(search_result, res, mode: DataTipMode = DataTipMode.MAXIMUM,
             lines.append(row(tr("Active support moment"),
                              _force(m.active_support), "kN·m/m"))
     summary = (getattr(res, "details", None) or {}).get("support_summary")
-    forces = [f[1] for f in (summary or {}).get("forces", ())]
+    forces = [f[0] for f in (summary or {}).get("forces", ())]
     if forces:
         lines.append(row(tr("Largest single support force"),
                          _force(max(forces)), "kN/m"))
