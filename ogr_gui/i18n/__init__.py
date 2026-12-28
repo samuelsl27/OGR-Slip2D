@@ -9388,8 +9388,8 @@ _DICTS: dict[str, dict[str, str]] = {
             'Esta superficie no tiene solución que dibujar frente a lambda.',
         'Solving this surface again does not give the factor the run published: there is no curve to trust.':
             'Al resolver otra vez esta superficie no sale el factor que publicó el cálculo: no hay una curva de la que fiarse.',
-        'Factor of safety against lambda: %s':
-            'Factor de seguridad frente a lambda: %s',
+        '{0} against lambda: {1}':
+            '{0} frente a lambda: {1}',
         'Moment equilibrium':
             'Equilibrio de momentos',
         'Force equilibrium':

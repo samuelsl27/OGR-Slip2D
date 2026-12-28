@@ -11,6 +11,7 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
+from PySide6.QtCore import QEvent
 from PySide6.QtPrintSupport import (QPageSetupDialog, QPrintDialog,
                                     QPrintPreviewWidget)
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog,
@@ -110,6 +111,14 @@ class PrintFigureDialog(QDialog):
     def _gate(self) -> None:
         self.spn_scale.setEnabled(bool(self.cbo_scale.currentData()))
         self.txt_figure.setEnabled(self.chk_block.isChecked())
+
+    def changeEvent(self, event) -> None:  # noqa: N802
+        """Back from the drawing: the page is of what it shows now, which is
+        what Print... would print."""
+        super().changeEvent(event)
+        if (event.type() == QEvent.ActivationChange
+                and self.isActiveWindow() and self.isVisible()):
+            self.refresh()
 
     def refresh(self, *_args) -> None:
         self._gate()

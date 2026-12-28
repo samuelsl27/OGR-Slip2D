@@ -142,9 +142,10 @@ def diagram(result, spec: SurfaceValues, vals, top: float,
 
 
 def diagram_items(d: Diagram, caption: str, x_left: float,
-                  spec: SurfaceValues) -> list:
+                  spec: SurfaceValues, theme=None) -> list:
     """The graphics items of ``d``, with ``caption`` under it from
-    ``x_left``."""
+    ``x_left``, in the colours of ``theme`` (the active one by default:
+    paper is white whatever the screen is)."""
     from PySide6.QtCore import QPointF
     from PySide6.QtGui import (QBrush, QColor, QFont, QPainterPath, QPen,
                                QPolygonF)
@@ -152,7 +153,7 @@ def diagram_items(d: Diagram, caption: str, x_left: float,
                                    QGraphicsSimpleTextItem)
 
     from ogr_gui.themes import theme_color
-    ink = QColor(theme_color("accent"))
+    ink = QColor(theme_color("accent", theme))
     items = []
     if spec.fill:
         soft = QColor(ink)
@@ -186,7 +187,7 @@ def diagram_items(d: Diagram, caption: str, x_left: float,
         font.setPointSizeF(8.0)
         font.setBold(bold)
         item.setFont(font)
-        item.setBrush(QBrush(QColor(theme_color("ink"))))
+        item.setBrush(QBrush(QColor(theme_color("ink", theme))))
         item.setFlag(item.GraphicsItemFlag.ItemIgnoresTransformations, True)
         item.setPos(x, y)
         item.setZValue(20.5)

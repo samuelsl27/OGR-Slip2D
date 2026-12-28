@@ -5878,6 +5878,11 @@ class MainWindow(QMainWindow):
         current Search Method correctly.
         """
         self.project = project
+        for win in list(getattr(self, "interpret_windows", []) or []):
+            try:
+                win.follow_history()
+            except RuntimeError:            # closed, its C++ side gone
+                pass
         # (Re)connect the change listener to THIS project instance.
         try:
             project.add_listener(self._on_project_event)
@@ -6725,6 +6730,11 @@ class MainWindow(QMainWindow):
                 act.setIcon(icon(key))
         self.ogr_status.retheme()
         self.canvas.retheme()
+        for win in list(getattr(self, "interpret_windows", []) or []):
+            try:
+                win.retheme()
+            except RuntimeError:            # closed, its C++ side gone
+                pass
 
     # ==================================================================
     # v0.1.2 — Boundary editing handlers

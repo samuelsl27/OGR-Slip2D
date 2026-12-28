@@ -29,9 +29,11 @@ _COLUMNS = dict(zip(
 
 
 class RawDataDialog(QDialog):
-    """``rows_of(which)`` gives the rows; ``columns`` their names."""
+    """``rows_of(which)`` gives the rows; ``columns`` their names. Without
+    ``centres`` (a run of polylines) there is no minimum of each to offer."""
 
-    def __init__(self, columns, rows_of, method, parent=None) -> None:
+    def __init__(self, columns, rows_of, method, parent=None,
+                 centres: bool = True) -> None:
         super().__init__(parent)
         self.setWindowTitle(tr("Export Raw Data"))
         self._columns, self._rows_of = list(columns), rows_of
@@ -41,8 +43,9 @@ class RawDataDialog(QDialog):
         form = QFormLayout()
         self.cbo_which = QComboBox()
         self.cbo_which.addItem(tr("All the surfaces analysed"), ALL)
-        self.cbo_which.addItem(tr("The minimum of each grid centre"),
-                               PER_CENTRE)
+        if centres:
+            self.cbo_which.addItem(tr("The minimum of each grid centre"),
+                                   PER_CENTRE)
         self.cbo_which.addItem(tr("The ones the view shows"), VISIBLE)
         form.addRow(tr("Surfaces:"), self.cbo_which)
         vbox.addLayout(form)

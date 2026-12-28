@@ -321,6 +321,8 @@ class CanvasView(QGraphicsView):
     scene_rebuilt = Signal()
     #: v0.1.624 (spec 012, RF-5) -- a note box of Interpret is being dragged:
     #: its key (``figure_notes``) and where its middle is, in the model
+    #: v0.1.624 -- the scene is about to be read for paper, or no longer
+    paper_changed = Signal(bool)
     note_dragged = Signal(object, float, float)
     #: v0.1.624 -- "snap", "ortho" or "osnap", ticked in the menu of a
     #: drawing: the word on the status bar said what it had said before
@@ -454,6 +456,9 @@ class CanvasView(QGraphicsView):
         self.model_edit_menus = False
         # v0.1.624 (D528) -- no tooltip of any kind over the canvas
         self.tips_off = False
+        #: ``f(x, y)`` that sets the data tip of a point, asked when Qt asks
+        #: for a tooltip and not on every move (v0.1.624); or None
+        self.tip_source = None
         # v0.1.336 (D142b) — Scale / Rotate: the boundary clicked first and
         # its dashed ghost, until the pivot is clicked
         self._transform_target: Optional[int] = None
@@ -968,14 +973,18 @@ class CanvasView(QGraphicsView):
         v0.1.413 (D350) — Export Image and Print render the scene on white
         paper, so the ink the dark theme gives a default-coloured annotation
         would vanish there; the paper gets what the DXF and the PNG get.
+        ``paper_changed`` is for who draws over this canvas in the colours
+        of the theme (v0.1.624).
         """
         self._annotations_on_paper = True
         self._draw_annotations()
+        self.paper_changed.emit(True)
         try:
             yield
         finally:
             self._annotations_on_paper = False
             self._draw_annotations()
+            self.paper_changed.emit(False)
 
     def _type_visible(self, btype: BoundaryType) -> bool:
         opts = self.display_options
@@ -2960,6 +2969,9 @@ class CanvasView(QGraphicsView):
         if event.type() == QEvent.ToolTip:
             if self.tips_off:
                 return True
+            if self.tip_source is not None:
+                at = self.mapToScene(event.pos())
+                self.tip_source(at.x(), at.y())
             text = self._data_tip_for(event.pos())
             if text:
                 from PySide6.QtWidgets import QToolTip

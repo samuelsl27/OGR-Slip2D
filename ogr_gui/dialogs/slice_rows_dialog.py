@@ -76,6 +76,14 @@ class SliceRowsDialog(QDialog):
             if item.data(Qt.UserRole) == label:
                 item.setCheckState(Qt.Checked if on else Qt.Unchecked)
 
+    def set_hidden(self, labels) -> None:
+        """Follow the table when something else shows or hides its rows."""
+        self.list.blockSignals(True)
+        for item in self._items():
+            item.setCheckState(Qt.Unchecked if item.data(Qt.UserRole)
+                               in labels else Qt.Checked)
+        self.list.blockSignals(False)
+
     def _set_all(self, on: bool) -> None:
         self.list.blockSignals(True)
         for item in self._items():

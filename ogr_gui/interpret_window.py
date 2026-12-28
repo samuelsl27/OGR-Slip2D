@@ -609,6 +609,8 @@ class _SliceDataDock(QDockWidget):
         """Hide the rows of these labels, and every heading left with none
         under it; the copy leaves them out too."""
         self._hidden_rows = set(labels)
+        if self._rows_dialog is not None:
+            self._rows_dialog.set_hidden(self._hidden_rows)
         heading, left = None, 0
         for i, (label, _) in enumerate(self.FIELDS):
             if label.startswith("─"):
@@ -1068,6 +1070,7 @@ class InterpretWindow(QMainWindow):
         self._surface_values = None
         self._surface_values_dialog = None
         self.canvas.view_scaled.connect(self._on_view_scaled)
+        self.canvas.paper_changed.connect(self._draw_surface_values)
         # v0.1.20 — surface display mode (Data menu): the default is the
         # global minimum surface, matching the checked menu radio.
         self._surface_mode = "global_min"
@@ -1187,6 +1190,9 @@ class InterpretWindow(QMainWindow):
         self.refresh_stale(opened_on)
         # v0.1.625 (spec 012, RF-13) -- what Reset View goes back to
         self._opening_options = copy.deepcopy(self.canvas.display_options)
+        self._opening_docks = [(dock, self.dockWidgetArea(dock)) for dock in (
+            self.legend_dock, self.summary_dock, self.results_dock,
+            self.slice_dock)]
         self._opening_checks = [
             (act, act.isChecked()) for act in self.findChildren(
                 QAction, options=Qt.FindDirectChildrenOnly)
@@ -1222,8 +1228,13 @@ class InterpretWindow(QMainWindow):
         self._legend_place = PANEL
         self.legend.set_background(False)
         self._place_legend()
-        for dock in (self.summary_dock, self.results_dock, self.slice_dock):
-            dock.show()
+        for dock, area in self._opening_docks:
+            if dock.isFloating():
+                dock.setFloating(False)
+            if self.dockWidgetArea(dock) != area:
+                self.addDockWidget(area, dock)
+            if dock is not self.legend_dock:
+                dock.show()
         self.canvas.display_options = copy.deepcopy(self._opening_options)
         self._contours_edited = False
         self._contours_for = self._run_quantity()
@@ -1463,7 +1474,7 @@ class InterpretWindow(QMainWindow):
         # v0.1.624 (D528) -- after the preview of the grid cell, which
         # redraws the scene and the labels this reads
         try:
-            self.canvas.scene_hovered.connect(self._on_tip_hover)
+            self.canvas.tip_source = self._on_tip_hover
         except AttributeError:       # a stub canvas in a test
             pass
 
@@ -1498,7 +1509,9 @@ class InterpretWindow(QMainWindow):
         self.canvas.tips_off = mode == DataTipMode.NONE
 
     def _on_tip_hover(self, x: float, y: float) -> None:
-        """The data tip under the pointer, for the canvas to show.
+        """The data tip of a point, for the canvas to show: worked out when
+        Qt asks for one, since looking for what is under the pointer takes
+        half a second among 20 000 surfaces drawn.
 
         The label of a factor first, then the surface's own line (whose item
         already says its factor), then what the modeller window reads:
@@ -1577,9 +1590,11 @@ class InterpretWindow(QMainWindow):
         # v0.1.624 (spec 012, RF-5) -- the modeller's own two, with the name
         # of the step they would undo: what is drawn here is in its history
         history = getattr(self.parent(), "_actions", None) or {}
-        for key in ("undo", "redo"):
-            if key in history:
-                m_edit.addAction(history[key])
+        self._m_edit = m_edit
+        self._history_actions = [history[key] for key in ("undo", "redo")
+                                 if key in history]
+        for act in self._history_actions:
+            m_edit.addAction(act)
         if history:
             m_edit.addSeparator()
         m_edit.addAction(QAction(tr("Copy Image"), self,
@@ -2383,6 +2398,23 @@ class InterpretWindow(QMainWindow):
     # v0.1.624 (spec 012, RF-5) -- annotating the figure. The tools are the
     # modeller's, and what they draw is written by the main window's own
     # methods: one layer, one history, and this window still writes nothing.
+    def follow_history(self) -> None:
+        """Undo and Redo are the modeller's own: they leave this window's
+        menu, and their keys with them, once the modeller has another model
+        (the main window calls this as it changes it). Left in, they undid
+        the steps of a model that is not the one shown."""
+        if getattr(self.parent(), "project", None) is not self.project:
+            for act in self._history_actions:
+                self._m_edit.removeAction(act)
+            self._history_actions = []
+
+    def retheme(self) -> None:
+        """What this window draws in the colours of the theme (the main
+        window calls it as its own is redrawn)."""
+        self.canvas.retheme()
+        self._draw_surface_values()
+        self.legend.update()
+
     def _modeller(self):
         """The main window, while its model is the one shown here; or None,
         saying so. File > New leaves this window on the earlier project, and
@@ -2480,7 +2512,7 @@ class InterpretWindow(QMainWindow):
         on. On the critical surface it follows the method shown, which has
         its own; on any other it is of that surface, and of its method."""
         from .figure_notes import surface_point
-        res = self._query_target()
+        res = self._target_of_the_method()
         point = surface_point(res) if res is not None else None
         if point is None:
             self.statusBar().showMessage(tr("No results to query."), 4000)
@@ -3011,7 +3043,7 @@ class InterpretWindow(QMainWindow):
         Query options act on, against λ, with the crossing the method
         answered with (``ogr_slip2d.lambda_curve``)."""
         from ogr_slip2d import lambda_curve as L
-        target = self._query_target()
+        target = self._target_of_the_method()
         if target is None:
             self.statusBar().showMessage(tr("No results to query."), 4000)
             return None
@@ -3033,12 +3065,14 @@ class InterpretWindow(QMainWindow):
         def branch(values):
             return [gap if v is None else v for v in values]
         from .xy_chart import show_xy_chart
+        name = (tr("Over-design factor") if self._factored_view()
+                else tr("Factor of safety"))
         return self._said_chart(show_xy_chart(
-            self, tr("Factor of safety against lambda: %s")
-            % method_name(curve.method_id),
+            self, tr("{0} against lambda: {1}").format(
+                name, method_name(curve.method_id)),
             [(tr("Moment equilibrium"), curve.lambdas, branch(curve.moment)),
              (tr("Force equilibrium"), curve.lambdas, branch(curve.force))],
-            "λ", tr("Factor of safety"), marker="",
+            "λ", name, marker="",
             mark=(curve.lambda_star, curve.fos,
                   (tr("λ = %.4f, factor = %.4f") if curve.crosses else
                    tr("They do not cross: nearest at λ = %.4f, factor = "
@@ -3392,12 +3426,20 @@ class InterpretWindow(QMainWindow):
         return tr("no valid slip surface at this centre")
 
     # ------------------------------------------------------------------
+    def _leave_drawing_tool(self) -> None:
+        """A query takes the next click: a tool left waiting on the canvas
+        took it instead, and drew in the project (v0.1.624)."""
+        from .canvas.tool_mode import ToolMode
+        if self.canvas.tool_mode is not ToolMode.SELECT:
+            self.canvas.set_tool_mode(ToolMode.SELECT)
+
     def _add_query(self) -> None:
         """Enter pick mode: hover to inspect, click to keep."""
         # v0.1.420 (D360) -- another query ends the slice query
         self._leave_slice_query()
         if self.search_result is None:
             return
+        self._leave_drawing_tool()
         self._query_pick_mode = True
         self.statusBar().showMessage(
             tr("Pick the surface to query — Esc to cancel"))
@@ -3500,6 +3542,9 @@ class InterpretWindow(QMainWindow):
         from PySide6.QtGui import QBrush, QColor, QFont, QPen
         from PySide6.QtWidgets import (QGraphicsRectItem,
                                        QGraphicsSimpleTextItem)
+        if (getattr(self, "_geometry_hidden", False)
+                or getattr(self, "_error_filter", None) is not None):
+            return                  # a view without the critical surface
         crit = self.search_result.critical if self.search_result else None
         text = self.critical_label_text()
         if crit is None or not text or any(
@@ -4585,9 +4630,11 @@ class InterpretWindow(QMainWindow):
         if which == "per_centre":
             from ogr_slip2d.interpretation import critical_per_centre
             return raw_data_rows(res, only=critical_per_centre(res))
-        # drawn beside the population: the surfaces Show GM Surfaces draws
+        # drawn beside the population: the surfaces Show GM Surfaces draws,
+        # which the view of one error code does without
         minima = (getattr(res, "minima", None) or []
-                  if getattr(self, "_show_minima", False) else [])
+                  if getattr(self, "_show_minima", False)
+                  and self._error_filter is None else [])
         return raw_data_rows(
             res, only=list(self.canvas.drawn_surfaces) + list(minima))
 
@@ -4603,7 +4650,10 @@ class InterpretWindow(QMainWindow):
 
         from .dialogs.raw_data_dialog import RawDataDialog
         dlg = RawDataDialog(header, self._raw_data_rows,
-                            method_name(self.active_algorithm()), self)
+                            method_name(self.active_algorithm()), self,
+                            centres=any(circle_cells(
+                                r.surface.to_dict())[0] != "—"
+                                for r in self.search_result.valid()))
         dlg.btn_copy.clicked.connect(lambda: self._copy_raw_data(dlg))
         dlg.btn_save.clicked.connect(lambda: self._save_raw_data(dlg))
         dlg.exec()
@@ -4794,6 +4844,17 @@ class InterpretWindow(QMainWindow):
             self._ensure_a_query()
         self._redraw_slices_for_selected()
 
+    def _target_of_the_method(self):
+        """The surface the Query options act on, if the method shown solved
+        it; its critical one otherwise. A Query outlives a change of method,
+        and what names the method beside the number cannot take one's number
+        with the other's name."""
+        target, res = self._query_target(), self.search_result
+        if (target is None or res is None or getattr(
+                target, "method_id", None) == getattr(res, "method_id", None)):
+            return target
+        return res.critical
+
     def _query_target(self):
         """The surface the Query options act on.
 
@@ -4944,6 +5005,8 @@ class InterpretWindow(QMainWindow):
                 self._saved_display_options = None
         # set_display_options rebuilds the scene, which drops the overlay.
         self._refresh_canvas_with_highlights()
+        if self.legend.corner() is not None:
+            self._place_legend()    # clear of the ruler, or of none
 
     def _clear_slice_highlight(self) -> None:
         scene = self.canvas.scene()
@@ -5102,6 +5165,7 @@ class InterpretWindow(QMainWindow):
         if not getattr(self, "_slices_visible", False):
             self._act_show_slices.setChecked(True)
 
+        self._leave_drawing_tool()
         self._query_slice_target = target
         self.slice_dock.show()
         self.slice_dock.raise_()
@@ -5343,7 +5407,7 @@ class InterpretWindow(QMainWindow):
         if spec is not None and spec.size_unit == PIXELS:
             self._draw_surface_values()
 
-    def _draw_surface_values(self) -> None:
+    def _draw_surface_values(self, on_paper: bool = False) -> None:
         """The diagram on every surface Show Slices draws the slices of (the
         Queries, or the one the Query options act on), all to one scale; not
         while the geometry is hidden, a view of the slice alone."""
@@ -5364,7 +5428,8 @@ class InterpretWindow(QMainWindow):
             for item in V.diagram_items(
                     V.diagram(res, spec, vals, top, size),
                     V.quantity_label(spec.quantity),
-                    res.slices[0].base_x_left, spec):
+                    res.slices[0].base_x_left, spec,
+                    "light" if on_paper else None):
                 item._is_surface_value = True
                 scene.addItem(item)
         if self._surface_values_dialog is not None:
@@ -5959,6 +6024,7 @@ class InterpretWindow(QMainWindow):
         # dropped as well, for a window closed without being deleted (a
         # script's): the object outlives its closing, and holds nothing.
         self.canvas.detach_project()
+        self.canvas.tip_source = None
         # v0.1.624 -- the labels of the factors carry their surface
         self._clear_persistent_query_labels()
         self._factor_labels = []
