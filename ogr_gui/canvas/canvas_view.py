@@ -395,6 +395,8 @@ class CanvasView(QGraphicsView):
         self.snap_engine = SnapEngine(self._snap_settings)
         self.display_options = DisplayOptions()
         self._result_items: list = []
+        #: v0.1.625 (spec 012, RF-9) -- the evaluations drawn
+        self.drawn_surfaces: list = []
         # v0.1.327 (D322) — the boundary items of the scene, whose pointer
         # tolerance follows the zoom (``_view_scaled``)
         self._boundary_items: list = []
@@ -733,6 +735,7 @@ class CanvasView(QGraphicsView):
         scene = self.scene()
         scene.clear()
         self._result_items.clear()
+        self.drawn_surfaces = []
         self._boundary_items.clear()
         self._focus_items.clear()
         self._annotation_items.clear()
@@ -1071,6 +1074,7 @@ class CanvasView(QGraphicsView):
             if item.scene() is scene:
                 scene.removeItem(item)
         self._result_items.clear()
+        self.drawn_surfaces = []
 
         if search_result is None:
             return
@@ -1144,6 +1148,7 @@ class CanvasView(QGraphicsView):
         else:
             surfaces = sorted(surfaces, key=lambda r: -r.fos)
         self.last_surface_count = len(surfaces)
+        self.drawn_surfaces = list(surfaces)
 
         faint = (surface_mode == "all")
         for r in surfaces:
@@ -1269,6 +1274,7 @@ class CanvasView(QGraphicsView):
             item.setToolTip(invalid_text(ev))
             scene.addItem(item)
             self._result_items.append(item)
+            self.drawn_surfaces.append(ev)
             drawn += 1
         self.last_surface_count = drawn
 

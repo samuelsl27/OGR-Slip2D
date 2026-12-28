@@ -16,14 +16,16 @@ from __future__ import annotations
 
 
 def show_xy_chart(parent, title, series, xlabel, ylabel, marker="o",
-                  yscale="linear"):
+                  yscale="linear", mark=None):
     """Plot ``series`` — ``[(label, xs, ys)]`` — in a non-modal window
     owned by ``parent``; returns the window, or None without matplotlib.
 
     ``yscale`` is matplotlib's (v0.1.269: the convergence chart spans ten
     decades, and plotting log10 of the values instead would turn a zero
-    change into -inf). The window is kept on ``parent._chart_windows`` so Qt
-    does not collect it as soon as this returns.
+    change into -inf). ``mark`` — ``(x, y, label)`` — is a point singled out,
+    with a line down each axis (v0.1.625). The window is kept on
+    ``parent._chart_windows`` so Qt does not collect it as soon as this
+    returns.
     """
     try:
         import matplotlib
@@ -41,6 +43,12 @@ def show_xy_chart(parent, title, series, xlabel, ylabel, marker="o",
     ax = fig.add_subplot(111)
     for label, xs, ys in series:
         ax.plot(xs, ys, marker=marker, label=label)
+    if mark is not None:
+        x, y, label = mark
+        ax.axvline(x, color="0.6", lw=0.8, ls="--")
+        ax.axhline(y, color="0.6", lw=0.8, ls="--")
+        ax.plot([x], [y], marker="o", ls="none", color="#c0392b", ms=7,
+                label=label, zorder=5)
     if yscale != "linear":
         ax.set_yscale(yscale)
     ax.set_xlabel(xlabel)
@@ -52,6 +60,49 @@ def show_xy_chart(parent, title, series, xlabel, ylabel, marker="o",
     # NON-modal on purpose: a chart that blocks the application cannot be
     # compared against the model beside it, and two charts cannot be held
     # open at once.
+    return keep_chart(parent, dlg)
+
+
+def show_value_chart(parent, title, rows, xlabel):
+    """One value for each name, ``[(name, value or None, text)]``, in the
+    order given and on one axis; returns the window, or None without
+    matplotlib (v0.1.625, spec 012 RF-8).
+
+    Dots and not bars: the factors of the methods of a run differ by a few
+    hundredths, which bars from zero do not show, and bars from anywhere
+    else exaggerate. A name without a value keeps its line and says why.
+    """
+    try:
+        import matplotlib
+        matplotlib.use("QtAgg", force=False)
+        from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+        from matplotlib.figure import Figure
+    except ImportError:
+        return None
+    from PySide6.QtWidgets import QDialog, QVBoxLayout
+    dlg = QDialog(parent)
+    dlg.setWindowTitle(title)
+    dlg.resize(680, max(300, 120 + 34 * len(rows)))
+    lay = QVBoxLayout(dlg)
+    fig = Figure(figsize=(6.4, 4.2), tight_layout=True)
+    ax = fig.add_subplot(111)
+    known = [(k, value) for k, (_n, value, _t) in enumerate(rows)
+             if value is not None]
+    ax.plot([v for _k, v in known], [k for k, _v in known], marker="o",
+            ls="none", ms=8)
+    for k, (_name, value, text) in enumerate(rows):
+        if value is None:
+            ax.text(0.5, k, text, transform=ax.get_yaxis_transform(),
+                    ha="center", va="center", color="0.4")
+        else:
+            ax.annotate(text, (value, k), xytext=(0, 8),
+                        textcoords="offset points", ha="center", fontsize=8)
+    ax.set_yticks(range(len(rows)), [name for name, _v, _t in rows])
+    ax.set_ylim(len(rows) - 0.4, -0.6)          # the first one on top
+    ax.margins(x=0.12)
+    ax.set_xlabel(xlabel)
+    ax.grid(True, alpha=0.3)
+    lay.addWidget(FigureCanvasQTAgg(fig))
     return keep_chart(parent, dlg)
 
 

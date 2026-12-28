@@ -183,7 +183,7 @@ def raw_data_columns(search_result) -> list:
     return cols
 
 
-def raw_data_rows(search_result) -> list:
+def raw_data_rows(search_result, only=None) -> list:
     """One row per surface analysed, valid or not: ``[centre_x, centre_y,
     radius, x_left, x_right, fos or error code]`` as strings — the
     reference's *Export Raw Data*. A surface rejected before it was sliced
@@ -195,6 +195,9 @@ def raw_data_rows(search_result) -> list:
     that has any gives EVERY row a seventh cell, ``"1"`` for a surface of
     the user and ``"0"`` for one of the search
     (:func:`raw_data_columns`). Without any, the six cells of always.
+
+    v0.1.625 (spec 012, RF-9) -- ``only``: the evaluations of this result to
+    give a row for, in the order of the run; every one when None.
     """
     from .search import all_evaluations_of
 
@@ -202,8 +205,11 @@ def raw_data_rows(search_result) -> list:
     # result holds while this runs, so none can be reused meanwhile.
     theirs = {id(r) for r in
               getattr(search_result, "user_evaluations", None) or ()}
+    wanted = None if only is None else {id(r) for r in only}
     rows = []
     for r in all_evaluations_of(search_result):
+        if wanted is not None and id(r) not in wanted:
+            continue
         sd = r.surface.to_dict()
         code = error_code(r)
         row = [

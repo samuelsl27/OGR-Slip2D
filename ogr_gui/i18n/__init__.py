@@ -9357,6 +9357,49 @@ _DICTS: dict[str, dict[str, str]] = {
             'Proyectos nuevos',
         'Written in the Project Summary of the projects you start from now on; the ones you open keep theirs.':
             'Se escriben en el Resumen del proyecto de los que empieces a partir de ahora; los que abras conservan los suyos.',
+        # v0.1.625 (spec 012, RF-7 to RF-9)
+        'All the surfaces analysed':
+            'Todas las superficies analizadas',
+        'The minimum of each grid centre':
+            'La mínima de cada centro de la rejilla',
+        'The ones the view shows':
+            'Las que muestra la vista',
+        'Surfaces:':
+            'Superficies:',
+        'Columns':
+            'Columnas',
+        'Left end X':
+            'X del extremo izquierdo',
+        'Right end X':
+            'X del extremo derecho',
+        'Factor of safety or error code':
+            'Factor de seguridad o código de error',
+        'Drawn by the user':
+            'Dibujada por el usuario',
+        'Factor against Lambda...':
+            'Factor frente a lambda...',
+        'Factor by Method...':
+            'Factor por método...',
+        'Only one method was computed: there is nothing to compare.':
+            'Solo se ha calculado un método: no hay nada que comparar.',
+        'Critical result of each method':
+            'Resultado crítico de cada método',
+        'This surface has no solution to plot against lambda.':
+            'Esta superficie no tiene solución que dibujar frente a lambda.',
+        'Solving this surface again does not give the factor the run published: there is no curve to trust.':
+            'Al resolver otra vez esta superficie no sale el factor que publicó el cálculo: no hay una curva de la que fiarse.',
+        'Factor of safety against lambda: %s':
+            'Factor de seguridad frente a lambda: %s',
+        'Moment equilibrium':
+            'Equilibrio de momentos',
+        'Force equilibrium':
+            'Equilibrio de fuerzas',
+        'λ = %.4f, factor = %.4f':
+            'λ = %.4f; factor = %.4f',
+        'They do not cross: nearest at λ = %.4f, factor = %.4f':
+            'No se cortan: lo más cerca, en λ = %.4f; factor = %.4f',
+        'Only Spencer and GLE/Morgenstern-Price solve for lambda.':
+            'Solo Spencer y GLE/Morgenstern-Price resuelven lambda.',
     },
 }
 

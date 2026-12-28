@@ -1587,6 +1587,11 @@ class InterpretWindow(QMainWindow):
                                  triggered=self._export_slice_data_csv))
         m_data.addAction(QAction(tr("Summary of Invalid Surfaces..."), self,
                                  triggered=self._query_invalid_summary))
+        # v0.1.625 (spec 012, RF-8)
+        self._act_by_method = QAction(tr("Factor by Method..."), self,
+                                      triggered=self._chart_by_method)
+        self._gate_by_method()
+        m_data.addAction(self._act_by_method)
         # v0.1.53 (phase I3) — the remaining Data entries. Those that
         # depend on something the project may not have (a transient run,
         # supports) are DISABLED rather than hidden, so the user can see
@@ -1670,6 +1675,10 @@ class InterpretWindow(QMainWindow):
         # v0.1.624 (spec 012, RF-4)
         m_query.addAction(QAction(tr("Draw Values on Surface..."), self,
                                   triggered=self._values_on_surface))
+        # v0.1.625 (spec 012, RF-7)
+        self._act_lambda = QAction(tr("Factor against Lambda..."), self,
+                                   triggered=self._lambda_chart)
+        m_query.addAction(self._act_lambda)
         # v0.1.15 — additional queries the reference offers
         m_query.addAction(QAction(tr("Free Body Diagram of Slice..."), self,
                                   triggered=self._free_body_diagram))
@@ -1972,6 +1981,12 @@ class InterpretWindow(QMainWindow):
             act.setToolTip("" if available else reason)
             if not available and act.isChecked():
                 act.setChecked(False)
+        # v0.1.625 (spec 012, RF-7)
+        from ogr_slip2d.lambda_curve import METHODS
+        act = getattr(self, "_act_lambda", None)
+        if act is not None:
+            gate(act, mid in METHODS, tr(
+                "Only Spencer and GLE/Morgenstern-Price solve for lambda."))
 
     def _on_method_changed(self, index: int) -> None:
         """Switch the displayed method's results."""
@@ -2789,6 +2804,7 @@ class InterpretWindow(QMainWindow):
         if mid not in self.results_by_method:
             mid = next(iter(self.results_by_method))
         self._rebuild_method_selector()
+        self._gate_by_method()
         self._show_method(mid)
         # the water layers are of the field the project has now
         self._gate_groundwater()
@@ -2876,6 +2892,79 @@ class InterpretWindow(QMainWindow):
                   for mid, times, factors in series]
         self._plot_xy(tr("Factor of safety vs time"), series,
                       tr("Time"), tr("Factor of safety"))
+
+    # v0.1.625 (spec 012, RF-7 and RF-8)
+    def _gate_by_method(self) -> None:
+        gate(self._act_by_method, len(self.results_by_method) > 1,
+             tr("Only one method was computed: there is nothing to compare."))
+
+    def _chart_by_method(self):
+        """The critical value of each method of the run, on one axis."""
+        from .xy_chart import show_value_chart
+        rows = []
+        for (_mid, name, text), result in zip(
+                self.methods_table_rows(), self.results_by_method.values()):
+            crit = result.critical if result is not None else None
+            rows.append((name, None if crit is None else
+                         self._number_reported(result, crit), text))
+        name = _reported_quantity(self.search_result, self.factor_report)[1]
+        if self._run_quantity() == "newmark":
+            from ogr_gui.reported_quantity import centre_scale_title
+            name = centre_scale_title(self.project, "newmark")
+        return self._said_chart(show_value_chart(
+            self, tr("Critical result of each method"), rows, name))
+
+    def _number_reported(self, result, item):
+        """The number of ``item`` in what the run reports, in the project's
+        unit (``_reported_value`` gives its text)."""
+        kind = self._run_quantity()
+        if kind == "fos":
+            return item.fos
+        from ogr_gui.reported_quantity import centre_value
+        return centre_value(self.project, result, item, kind)
+
+    def _said_chart(self, dlg):
+        if dlg is None:
+            self._info(tr("matplotlib is not installed."))
+        return dlg
+
+    def _lambda_chart(self):
+        """The factor by moments and the factor by forces of the surface the
+        Query options act on, against λ, with the crossing the method
+        answered with (``ogr_slip2d.lambda_curve``)."""
+        from ogr_slip2d import lambda_curve as L
+        target = self._query_target()
+        if target is None:
+            self.statusBar().showMessage(tr("No results to query."), 4000)
+            return None
+        # solved again on the model, so it has to be the run's (D419)
+        if not self.results_are_current():
+            self.statusBar().showMessage(
+                _stale_text(self._newer_run() is not None), 8000)
+            return None
+        curve = L.lambda_curve(self.project, target)
+        if isinstance(curve, str):
+            self.statusBar().showMessage(
+                tr("This surface has no solution to plot against lambda.")
+                if curve != L.NOT_REPRODUCED else
+                tr("Solving this surface again does not give the factor the "
+                   "run published: there is no curve to trust."), 8000)
+            return None
+        gap = float("nan")
+
+        def branch(values):
+            return [gap if v is None else v for v in values]
+        from .xy_chart import show_xy_chart
+        return self._said_chart(show_xy_chart(
+            self, tr("Factor of safety against lambda: %s")
+            % method_name(curve.method_id),
+            [(tr("Moment equilibrium"), curve.lambdas, branch(curve.moment)),
+             (tr("Force equilibrium"), curve.lambdas, branch(curve.force))],
+            "λ", tr("Factor of safety"), marker="",
+            mark=(curve.lambda_star, curve.fos,
+                  (tr("λ = %.4f, factor = %.4f") if curve.crosses else
+                   tr("They do not cross: nearest at λ = %.4f, factor = "
+                      "%.4f")) % (curve.lambda_star, curve.fos))))
 
     def _support_force_analysis(self) -> None:
         """Force carried by each support on the critical surface."""
@@ -4402,8 +4491,10 @@ class InterpretWindow(QMainWindow):
                 "Could not write the file: %s") % error_text(e))
 
     # ------------------------------------------------------------------
-    def _raw_data_rows(self) -> list:
-        """Every surface analysed, valid or not, for the active method.
+    def _raw_data_rows(self, which: str = "all") -> list:
+        """Every surface analysed, valid or not, for the active method; or
+        (v0.1.625, spec 012 RF-9) the one each centre is drawn by, or those
+        the view shows.
 
         v0.1.82 — the reference's *Export Raw Data* is a different thing
         from the slice-data CSV this window already had: it is one row per
@@ -4417,64 +4508,60 @@ class InterpretWindow(QMainWindow):
         # agent's census reads it too).
         from ogr_slip2d.interpretation import raw_data_rows
         res = self.search_result
-        return raw_data_rows(res) if res is not None else []
+        if res is None:
+            return []
+        if which == "all":
+            return raw_data_rows(res)
+        if which == "per_centre":
+            from ogr_slip2d.interpretation import critical_per_centre
+            return raw_data_rows(res, only=critical_per_centre(res))
+        # drawn beside the population: the surfaces Show GM Surfaces draws
+        minima = (getattr(res, "minima", None) or []
+                  if getattr(self, "_show_minima", False) else [])
+        return raw_data_rows(
+            res, only=list(self.canvas.drawn_surfaces) + list(minima))
 
     def _export_raw_data(self) -> None:
         """Export the per-surface raw data, to a file or the clipboard."""
-        rows = self._raw_data_rows()
-        if not rows:
+        if not self._raw_data_rows():
             self._info(tr("No results to export."))
             return
         # v0.1.442 (D400) -- the header of these rows, from where the rows
         # come: with a surface of the user in the run it has a seventh name.
         from ogr_slip2d.interpretation import raw_data_columns
         header = raw_data_columns(self.search_result)
-        text = "\n".join(["\t".join(header)]
-                         + ["\t".join(r) for r in rows])
-        from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout
-        dlg = QDialog(self)
-        dlg.setWindowTitle(tr("Export Raw Data"))
-        v = QVBoxLayout(dlg)
-        from PySide6.QtWidgets import QLabel
-        v.addWidget(QLabel(
-            tr("%d surfaces for method %s. A negative value in place of "
-               "the factor of safety is an error code.")
-            % (len(rows), method_name(self.active_algorithm()))))
-        bb = QDialogButtonBox()
-        b_copy = bb.addButton(tr("Copy"), QDialogButtonBox.ActionRole)
-        b_save = bb.addButton(tr("Save..."), QDialogButtonBox.ActionRole)
-        bb.addButton(QDialogButtonBox.Close)
-        bb.rejected.connect(dlg.reject)
 
-        def do_copy():
-            from PySide6.QtWidgets import QApplication
-            QApplication.clipboard().setText(text)
-            self.statusBar().showMessage(
-                tr("%d rows copied to the clipboard") % len(rows), 3000)
-
-        def do_save():
-            path, _ = get_save_file_name(
-                self, tr("Export Raw Data"),
-                tr("Text (*.txt);;CSV (*.csv)"), parent=dlg)
-            if not path:
-                return
-            body = text.replace("\t", ",") if path.lower().endswith(".csv") \
-                else text
-            try:
-                with open(path, "w", encoding="utf-8") as f:
-                    f.write(body + "\n")
-            except OSError as e:
-                from .core_messages import error_text
-                QMessageBox.critical(dlg, tr("Error"), tr(
-                    "Could not write the file: %s") % error_text(e))
-                return
-            self.statusBar().showMessage(tr('Saved {0}').format(path), 3000)
-            dlg.accept()
-
-        b_copy.clicked.connect(do_copy)
-        b_save.clicked.connect(do_save)
-        v.addWidget(bb)
+        from .dialogs.raw_data_dialog import RawDataDialog
+        dlg = RawDataDialog(header, self._raw_data_rows,
+                            method_name(self.active_algorithm()), self)
+        dlg.btn_copy.clicked.connect(lambda: self._copy_raw_data(dlg))
+        dlg.btn_save.clicked.connect(lambda: self._save_raw_data(dlg))
         dlg.exec()
+        dlg.deleteLater()
+
+    def _copy_raw_data(self, dlg) -> None:
+        from PySide6.QtWidgets import QApplication
+        QApplication.clipboard().setText(dlg.text())
+        self.statusBar().showMessage(
+            tr("%d rows copied to the clipboard") % dlg.row_count(), 3000)
+
+    def _save_raw_data(self, dlg) -> None:
+        path, _ = get_save_file_name(
+            self, tr("Export Raw Data"),
+            tr("Text (*.txt);;CSV (*.csv)"), parent=dlg)
+        if not path:
+            return
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(dlg.text("," if path.lower().endswith(".csv")
+                                 else "\t") + "\n")
+        except OSError as e:
+            from .core_messages import error_text
+            QMessageBox.critical(dlg, tr("Error"), tr(
+                "Could not write the file: %s") % error_text(e))
+            return
+        self.statusBar().showMessage(tr('Saved {0}').format(path), 3000)
+        dlg.accept()
 
     # ------------------------------------------------------------------
     # v0.1.22 — Line of thrust overlay
