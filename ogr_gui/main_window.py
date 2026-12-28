@@ -250,7 +250,7 @@ class _DrawdownSweepWorker(QThread):
 # ======================================================================
 # v0.1.328 (D324) — DisabledReasonFilter lives in ogr_gui/disabled_reasons.py,
 # so the Interpret window installs it too; the name stays importable here.
-from ogr_gui.disabled_reasons import DisabledReasonFilter  # noqa: E402,F401
+from ogr_gui.disabled_reasons import DisabledReasonFilter, gate  # noqa: E402,F401
 
 
 # ======================================================================
@@ -935,8 +935,9 @@ class MainWindow(QMainWindow):
         self._mk("add_water_level", "Water Level Symbol",
                  lambda: self._start_annotation(
                      mode=ToolMode.DRAW_ANN_WATER_LEVEL), None)
-        self._actions["add_water_level"].setVisible(
-            ToolMode.DRAW_ANN_WATER_LEVEL.is_drawing_annotation)
+        gate(self._actions["add_water_level"],
+             ToolMode.DRAW_ANN_WATER_LEVEL.is_drawing_annotation,
+             tr("It needs OGR Core 0.2.37 or later."))
         self._mk("convert_tool", "Convert Tool to Boundary...",
                  self._convert_tool_to_boundary, None)
         self._mk("ann_show_all", "Show All Annotations",

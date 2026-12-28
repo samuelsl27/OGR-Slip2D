@@ -13,8 +13,8 @@ INVARIANT.
 * It is a drawing. The model has no water because of it, no result is of an
   earlier model, and it cannot be converted to a boundary.
 * An agent places it with one point and may give it a text.
-* With a core that has no such kind (before 0.2.37) its entry is hidden in
-  both windows: a tool that does nothing is not offered (rule 7).
+* With a core that has no such kind (before 0.2.37) its entry is disabled in
+  both windows, saying why: a tool that does nothing is not offered.
 """
 from __future__ import annotations
 
@@ -51,11 +51,9 @@ class TestTheTool:
         from test_interpret_annotations_v1624 import _entry, _Windows
         with _Windows() as t:
             for w in (t.main, t.interpret):
-                offered = [a.text() for a in
-                           _entry(w, "Tools", "Draw").menu().actions()
-                           if a.isVisible() and a.isEnabled()]
-                assert "Add Text" in offered, w
-                assert (NAME in offered) == (KIND is not None), w
+                act = _entry(w, "Tools", "Draw", NAME)
+                assert act.isEnabled() == (KIND is not None), w
+                assert bool(act.statusTip()) == (KIND is None), w
 
     def test_one_click_in_either_window(self):
         _needs_the_kind()
