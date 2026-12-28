@@ -776,6 +776,7 @@ def _undrained_slices(slices, tau_by_index: dict):
         s2.pore_pressure = 0.0
         s2.raw_pore_pressure = 0.0
         s2.suction_cohesion = 0.0
+        s2.excess_pore_pressure = None
         out.slices.append(s2)
     return out
 
@@ -1456,6 +1457,8 @@ def b_bar_pore_pressures(project, slices) -> int:
         # this one is clamped non-negative, so there is no suction left
         # for it to turn into cohesion.
         s.suction_cohesion = 0.0
+        # the change of pressure the drawdown made (v0.1.624)
+        s.excess_pore_pressure = u - u_ini
         n += 1
     return n
 

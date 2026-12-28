@@ -226,8 +226,10 @@ class TestNothingReadsTheFileByAccident:
             def statusBar(self):
                 return _Bar()
 
-            def _highlight_slice(self, *a):
+            def _show_slice(self, *a):
                 pass
+
+            _say_slice = InterpretWindow._say_slice
 
         s = target.slices[len(target.slices) // 2]
         InterpretWindow._on_canvas_click_for_query(

@@ -133,6 +133,10 @@ class Slice:
     # non-zero phi_b AND the pore pressure is negative.
     suction_cohesion: float = 0.0
     raw_pore_pressure: float = 0.0   # u before the unsaturated policy
+    # v0.1.624 (spec 012, RF-1) -- the part of ``pore_pressure`` that the
+    # undrained loading made (kPa), or None where the model has none. Kept
+    # for the slice data; no method reads it.
+    excess_pore_pressure: Optional[float] = None
     surface_pressure: float = 0.0  # kPa (distributed load on the top)
     # v0.1.61 — external water forces on the slice, kept OUTSIDE ``weight``
     # on purpose. Water has no shear strength, so the pseudo-static seismic
@@ -269,6 +273,7 @@ class Slice:
             "pore_pressure": self.pore_pressure,
             "suction_cohesion": self.suction_cohesion,
             "raw_pore_pressure": self.raw_pore_pressure,
+            "excess_pore_pressure": self.excess_pore_pressure,
             "surface_pressure": self.surface_pressure,
             "water_weight": self.water_weight,
             "water_force_h": self.water_force_h,
@@ -1932,6 +1937,17 @@ def _base_pore_pressure(project: Project, mat, xc: float, base_y_mid: float,
     return u, u_raw, c_suction
 
 
+def recorded_excess(project: Project, mat, u: float, u_raw: float,
+                    u_cutoff) -> Optional[float]:
+    """The excess pore pressure inside the ``u`` that
+    :func:`_base_pore_pressure` gave for ``mat``, or None in a model with no
+    undrained loading (v0.1.624): what is left once the unsaturated policy,
+    applied to the pressure before it, is taken away."""
+    if not excess_is_enabled(project):
+        return None
+    return u - apply_unsaturated_policy(u_raw, mat, u_cutoff)[0]
+
+
 def _excess_over_top(project: Project, mat, xc: float, dx: float,
                      load_factors: Optional[dict]) -> float:
     """What the excess pore pressure of the distributed loads changes when
@@ -2032,6 +2048,8 @@ def _weaker_on_contact(project: Project, sl: Slice, lower: Material,
         if joints_by_material else None)
     below = replace(sl, material=lower, pore_pressure=u,
                     raw_pore_pressure=u_raw, suction_cohesion=c_suction,
+                    excess_pore_pressure=recorded_excess(
+                        project, wmat, u, u_raw, u_cutoff),
                     bedding_angle_deg=bedding, surface_angles=angles,
                     layer_top_y=base_y_mid,
                     water_material=wmat if wmat is not lower else None)
@@ -3024,6 +3042,8 @@ def slice_surface(
             pore_pressure=u,
             raw_pore_pressure=u_raw,
             suction_cohesion=c_suction,
+            excess_pore_pressure=recorded_excess(project, wmat, u, u_raw,
+                                                 _u_cutoff),
             surface_pressure=q,
             material=mat,
             layer_top_y=layer_top_y,

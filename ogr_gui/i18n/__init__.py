@@ -9166,6 +9166,91 @@ _DICTS: dict[str, dict[str, str]] = {
             'Anchura horizontal',
         'Average height':
             'Altura media',
+        # v0.1.624 (spec 012, RF-1 to RF-3) -- the data of a slice
+        'Base x left (m)':
+            'x de base izquierda (m)',
+        'Base x right (m)':
+            'x de base derecha (m)',
+        'Top x left (m)':
+            'x de techo izquierda (m)',
+        'Top y left (m)':
+            'y de techo izquierda (m)',
+        'Top x right (m)':
+            'x de techo derecha (m)',
+        'Top y right (m)':
+            'y de techo derecha (m)',
+        'Horizontal seismic force, +x (kN/m)':
+            'Fuerza sísmica horizontal, +x (kN/m)',
+        'Vertical seismic force, downwards (kN/m)':
+            'Fuerza sísmica vertical, hacia abajo (kN/m)',
+        '─ Pore pressure ─':
+            '─ Presión intersticial ─',
+        'Positive pore pressure (kPa)':
+            'Presión intersticial positiva (kPa)',
+        'Initial pore pressure (kPa)':
+            'Presión intersticial inicial (kPa)',
+        'Excess pore pressure (kPa)':
+            'Exceso de presión intersticial (kPa)',
+        'Frictional part of τ_f (kPa)':
+            'Parte friccional de τ_f (kPa)',
+        'Cohesive part of τ_f (kPa)':
+            'Parte cohesiva de τ_f (kPa)',
+        'm-alpha coefficient':
+            'Coeficiente m-alpha',
+        'Strength parameters':
+            'Parámetros de resistencia',
+        'Resultant left (kN/m)':
+            'Resultante izquierda (kN/m)',
+        'Resultant right (kN/m)':
+            'Resultante derecha (kN/m)',
+        'Resultant angle left (°)':
+            'Ángulo de la resultante izquierda (°)',
+        'Resultant angle right (°)':
+            'Ángulo de la resultante derecha (°)',
+        'its strength model has no such parameter':
+            'su modelo de resistencia no tiene ese parámetro',
+        '%d values':
+            '%d valores',
+        "only Sarma's method solves it":
+            'solo la resuelve el método de Sarma',
+        'there is no solved result':
+            'no hay un resultado resuelto',
+        'this method does not resolve the interslice forces':
+            'este método no resuelve las fuerzas entre dovelas',
+        'the interslice forces could not be recovered':
+            'no se pudieron recuperar las fuerzas entre dovelas',
+        'no force on this face':
+            'no hay fuerza en esta cara',
+        'no horizontal seismic coefficient':
+            'sin coeficiente sísmico horizontal',
+        'no vertical seismic coefficient':
+            'sin coeficiente sísmico vertical',
+        'this method does not use vertical slices':
+            'este método no usa dovelas verticales',
+        'the strength of this base is not of the form c + σ′·tan φ':
+            'la resistencia de esta base no es de la forma c + σ′·tan φ',
+        'the pore pressure is not negative':
+            'la presión intersticial no es negativa',
+        'the pore pressure is not positive':
+            'la presión intersticial no es positiva',
+        'the model has no undrained loading':
+            'el modelo no tiene carga sin drenaje',
+        'the water of a wedge is kept as one resultant':
+            'el agua de una cuña se guarda como una sola resultante',
+        'Previous slice, to the left':
+            'Dovela anterior, a la izquierda',
+        'Next slice, to the right':
+            'Dovela siguiente, a la derecha',
+        'Rows...':
+            'Filas...',
+        'Choose the rows of the table':
+            'Elegir las filas de la tabla',
+        'Copy Row':
+            'Copiar fila',
+        'Copy Table':
+            'Copiar tabla',
+        'Rows of the slice table':
+            'Filas de la tabla de la dovela',
     },
 }
 

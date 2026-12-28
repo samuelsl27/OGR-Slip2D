@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
     QTableWidget,
     QTableWidgetItem,
     QToolBar,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -154,6 +155,17 @@ class _SliceDataDock(QDockWidget):
         ("Height h (m)",     lambda s, r: round(s.height, 3)),
         ("Base y left (m)",  lambda s, r: round(s.base_y_left, 3)),
         ("Base y right (m)", lambda s, r: round(s.base_y_right, 3)),
+        # v0.1.624 (spec 012, RF-1) -- the four corners
+        ("Base x left (m)",  lambda s, r: round(s.base_x_left, 3)),
+        ("Base x right (m)", lambda s, r: round(s.base_x_right, 3)),
+        ("Top x left (m)",
+         lambda s, r: round(_SliceDataDock._top(r, s, 0)[0], 3)),
+        ("Top y left (m)",
+         lambda s, r: round(_SliceDataDock._top(r, s, 0)[1], 3)),
+        ("Top x right (m)",
+         lambda s, r: round(_SliceDataDock._top(r, s, 1)[0], 3)),
+        ("Top y right (m)",
+         lambda s, r: round(_SliceDataDock._top(r, s, 1)[1], 3)),
         # --- Forces ----------------------------------------------------
         ("─ Forces ─", lambda s, r: ""),
         ("Weight W (kN/m)",    lambda s, r: round(s.weight, 2)),
@@ -182,6 +194,22 @@ class _SliceDataDock(QDockWidget):
         ("Driving shear W·sinα (kN/m)",
          lambda s, r: _SliceDataDock._r(
              _per_slice(r, "base_shear_force", getattr(s, "index", None)), 2)),
+        # v0.1.624 -- a datum that does not apply says why, never zero
+        # (``ogr_slip2d.slice_data``)
+        ("Horizontal seismic force, +x (kN/m)",
+         lambda s, r: _SliceDataDock._datum(r, s, "seismic_h")),
+        ("Vertical seismic force, downwards (kN/m)",
+         lambda s, r: _SliceDataDock._datum(r, s, "seismic_v")),
+        # --- Pore pressure ---------------------------------------------
+        ("─ Pore pressure ─", lambda s, r: ""),
+        ("Positive pore pressure (kPa)",
+         lambda s, r: _SliceDataDock._datum(r, s, "positive_pore_pressure")),
+        ("Matric suction (kPa)",
+         lambda s, r: _SliceDataDock._datum(r, s, "suction")),
+        ("Initial pore pressure (kPa)",
+         lambda s, r: _SliceDataDock._datum(r, s, "initial_pore_pressure")),
+        ("Excess pore pressure (kPa)",
+         lambda s, r: _SliceDataDock._datum(r, s, "excess_pore_pressure")),
         # --- Stresses --------------------------------------------------
         ("─ Stresses ─", lambda s, r: ""),
         ("Base normal stress σₙ (kPa)",
@@ -196,6 +224,12 @@ class _SliceDataDock(QDockWidget):
         ("Shear strength τ_f (kPa)",
          lambda s, r: _SliceDataDock._r(
              _SliceDataDock._stress(r, "base_shear_strength", s), 2)),
+        ("Frictional part of τ_f (kPa)",
+         lambda s, r: _SliceDataDock._datum(r, s, "strength_friction")),
+        ("Cohesive part of τ_f (kPa)",
+         lambda s, r: _SliceDataDock._datum(r, s, "strength_cohesion")),
+        ("m-alpha coefficient",
+         lambda s, r: _SliceDataDock._datum(r, s, "m_alpha", 4)),
         # v0.1.220 (D211) -- the F of the row below: the factor the
         # method's equilibrium was solved at. It is the reported factor for
         # every method but Janbu Corrected, whose equilibrium is solved at
@@ -226,6 +260,8 @@ class _SliceDataDock(QDockWidget):
         ("Strength model",
          lambda s, r: (tr(s.material.strength.DISPLAY_NAME)
                        if s.material else "—")),
+        ("Strength parameters",
+         lambda s, r: _SliceDataDock._strength_parameters(s)),
         ("Unit weight γ (kN/m³)",
          lambda s, r: (round(s.material.unit_weight, 2)
                        if s.material else "—")),
@@ -233,9 +269,9 @@ class _SliceDataDock(QDockWidget):
         # did not: the strength parameters AT THE BASE, which is where the
         # shear strength above is evaluated.
         ("Base cohesion c (kPa)",
-         lambda s, r: _SliceDataDock._r(_mc_param(s, "cohesion"), 2)),
+         lambda s, r: _SliceDataDock._parameter(s, "cohesion")),
         ("Base friction angle φ (°)",
-         lambda s, r: _SliceDataDock._r(_mc_param(s, "friction_angle"), 2)),
+         lambda s, r: _SliceDataDock._parameter(s, "friction_angle")),
         # --- Interslice ------------------------------------------------
         # v0.1.91 — shown for the methods that SOLVE the interslice
         # inclination and refused to the ones that do not. The test is the
@@ -248,16 +284,32 @@ class _SliceDataDock(QDockWidget):
         ("─ Interslice forces ─", lambda s, r: ""),
         ("Resolved by this method",
          lambda s, r: _SliceDataDock._inter_status(r)),
-        ("E left (kN/m)",  lambda s, r: _SliceDataDock._inter(r, s, "E", 0)),
-        ("E right (kN/m)", lambda s, r: _SliceDataDock._inter(r, s, "E", 1)),
-        ("X left (kN/m)",  lambda s, r: _SliceDataDock._inter(r, s, "X", 0)),
-        ("X right (kN/m)", lambda s, r: _SliceDataDock._inter(r, s, "X", 1)),
+        ("E left (kN/m)",
+         lambda s, r: _SliceDataDock._datum(r, s, "e_left")),
+        ("E right (kN/m)",
+         lambda s, r: _SliceDataDock._datum(r, s, "e_right")),
+        ("X left (kN/m)",
+         lambda s, r: _SliceDataDock._datum(r, s, "x_left")),
+        ("X right (kN/m)",
+         lambda s, r: _SliceDataDock._datum(r, s, "x_right")),
+        # v0.1.624 -- their resultant and its angle from the normal to the
+        # face, which is the horizontal on a vertical slice
+        ("Resultant left (kN/m)",
+         lambda s, r: _SliceDataDock._datum(r, s, "z_left")),
+        ("Resultant right (kN/m)",
+         lambda s, r: _SliceDataDock._datum(r, s, "z_right")),
+        ("Resultant angle left (°)",
+         lambda s, r: _SliceDataDock._datum(r, s, "z_angle_left")),
+        ("Resultant angle right (°)",
+         lambda s, r: _SliceDataDock._datum(r, s, "z_angle_right")),
         # v0.1.467 (D357) -- the faces of a wedge of Sarma's are inclined
         # and carry water: their angle (90 on a vertical slice, which is
         # what every other method's faces are) and E′ = E − PW, which only
         # Sarma's method solves
-        ("E′ left (kN/m)",  lambda s, r: _SliceDataDock._inter(r, s, "E′", 0)),
-        ("E′ right (kN/m)", lambda s, r: _SliceDataDock._inter(r, s, "E′", 1)),
+        ("E′ left (kN/m)",
+         lambda s, r: _SliceDataDock._effective_thrust(r, s, 0)),
+        ("E′ right (kN/m)",
+         lambda s, r: _SliceDataDock._effective_thrust(r, s, 1)),
         ("Face angle left θ (°)",
          lambda s, r: _SliceDataDock._face_angle(r, s, 0)),
         ("Face angle right θ (°)",
@@ -270,6 +322,78 @@ class _SliceDataDock(QDockWidget):
                         "E′": "sarma_face_effective"}
 
     # ------------------------------------------------------------------
+    @staticmethod
+    def _not_applicable(reason: str) -> str:
+        """What a row says of a datum this method or model does not have
+        (spec 012, RF-1): «not applicable» and why, never a zero."""
+        return "%s (%s)" % (tr("not applicable"), tr(reason))
+
+    @staticmethod
+    def _datum(result, s, key, ndigits=2):
+        """A datum of ``ogr_slip2d.slice_data``, computed once per result;
+        «—» with no result to ask."""
+        if result is None:
+            return "—"
+        table = getattr(result, "_ogr_slice_data", None)
+        if table is None:
+            from ogr_slip2d.slice_data import slice_data
+            table = slice_data(result)
+            try:
+                result._ogr_slice_data = table
+            except Exception:  # noqa: BLE001
+                pass
+        i = getattr(s, "index", None)
+        if i is None or not 0 <= i < len(table):
+            return "—"
+        d = table[i][key]
+        return (_SliceDataDock._not_applicable(d.reason) if d.value is None
+                else round(d.value, ndigits) + 0.0)
+
+    @staticmethod
+    def _parameter(s, name):
+        value = _mc_param(s, name)
+        if value is None and getattr(s, "material", None) is not None:
+            return _SliceDataDock._not_applicable(
+                "its strength model has no such parameter")
+        return _SliceDataDock._r(value, 2)
+
+    @staticmethod
+    def _strength_parameters(s) -> str:
+        """Every parameter of the strength of the base, by its name and with
+        its unit; a table of them (a digitised envelope) by its size."""
+        from ogr_gui.data_tips import _line
+        from ogr_gui.labels import param_label
+        if s.material is None:
+            return "—"
+        said = []
+        for key, v in (s.material.strength.params or {}).items():
+            if v is None:
+                continue
+            if isinstance(v, (list, tuple, dict)):
+                said.append("%s: %s" % (param_label(key),
+                                        tr("%d values") % len(v)))
+            else:
+                said.append(_line(key, v))
+        return "; ".join(said) or "—"
+
+    @staticmethod
+    def _effective_thrust(result, s, side):
+        if result is not None and not _SliceDataDock._is_sarma(result):
+            return _SliceDataDock._not_applicable(
+                "only Sarma's method solves it")
+        return _SliceDataDock._inter(result, s, "E′", side)
+
+    @staticmethod
+    def _top(result, s, side) -> tuple:
+        """The upper corner of slice ``s`` on one side: over its base, or
+        where its inclined face meets the ground for a wedge."""
+        faces = getattr(getattr(result, "slices", None), "faces", None)
+        i = getattr(s, "index", None)
+        if faces and i is not None and 0 <= i + side < len(faces):
+            return faces[i + side].x_top, faces[i + side].y_top
+        return ((s.base_x_right, s.top_y_right) if side
+                else (s.base_x_left, s.top_y_left))
+
     @staticmethod
     def solves_interslice(result) -> bool:
         """Whether the method actually solved the interslice inclination.
@@ -363,9 +487,15 @@ class _SliceDataDock(QDockWidget):
     # Copying is the exception: it needs nothing but the table.
     zoom_requested = Signal()
     geometry_hidden_changed = Signal(bool)
+    #: v0.1.624 (spec 012, RF-2) -- −1 or +1: the slice beside this one
+    step_requested = Signal(int)
 
     def __init__(self, parent=None) -> None:
         super().__init__(tr("Slice Data"), parent)
+        #: v0.1.624 (RF-3) -- the labels of the rows not shown, while the
+        #: window is open: a way of reading, not a part of the model
+        self._hidden_rows: set = set()
+        self._rows_dialog = None
         self.setObjectName("SliceDataDock")
         self._slice = None
         self._result = None
@@ -405,7 +535,31 @@ class _SliceDataDock(QDockWidget):
         self.btn_geometry.setToolTip(
             tr("Show only the selected slice, for a clean capture"))
         self.btn_geometry.toggled.connect(self._on_geometry_toggled)
-        for b in (self.btn_copy, self.btn_zoom, self.btn_geometry):
+        # v0.1.624 (spec 012, RF-2 and RF-3)
+        self.btn_previous = QToolButton()
+        self.btn_previous.setArrowType(Qt.LeftArrow)
+        self.btn_previous.setToolTip(tr("Previous slice, to the left"))
+        self.btn_previous.setAccessibleName(tr("Previous slice, to the left"))
+        self.btn_previous.clicked.connect(self._step_left)
+        self.btn_next = QToolButton()
+        self.btn_next.setArrowType(Qt.RightArrow)
+        self.btn_next.setToolTip(tr("Next slice, to the right"))
+        self.btn_next.setAccessibleName(tr("Next slice, to the right"))
+        self.btn_next.clicked.connect(self._step_right)
+        self.btn_rows = QPushButton(tr("Rows..."))
+        self.btn_rows.setToolTip(tr("Choose the rows of the table"))
+        self.btn_rows.clicked.connect(self.choose_rows)
+        self.table.setSelectionBehavior(QTableWidget.SelectRows)
+        self.table.setContextMenuPolicy(Qt.ActionsContextMenu)
+        self.act_copy_rows = QAction(tr("Copy Row"), self.table)
+        self.act_copy_rows.setShortcut(QKeySequence.Copy)
+        self.act_copy_rows.setShortcutContext(Qt.WidgetShortcut)
+        self.act_copy_rows.triggered.connect(self.copy_selected_rows)
+        self.act_copy_table = QAction(tr("Copy Table"), self.table)
+        self.act_copy_table.triggered.connect(self.copy_to_clipboard)
+        self.table.addActions([self.act_copy_rows, self.act_copy_table])
+        for b in (self.btn_previous, self.btn_next, self.btn_copy,
+                  self.btn_zoom, self.btn_geometry, self.btn_rows):
             row.addWidget(b)
         row.addStretch(1)
         vbox.addLayout(row)
@@ -417,6 +571,69 @@ class _SliceDataDock(QDockWidget):
         """Copy and Zoom need a slice; hiding the model does not."""
         self.btn_copy.setEnabled(on)
         self.btn_zoom.setEnabled(on)
+        self.act_copy_rows.setEnabled(on)
+        self.act_copy_table.setEnabled(on)
+        for b, d in ((self.btn_previous, -1), (self.btn_next, 1)):
+            b.setEnabled(on and self.neighbour(d) is not None)
+
+    def _step_left(self, _checked=False) -> None:
+        self.step_requested.emit(-1)
+
+    def _step_right(self, _checked=False) -> None:
+        self.step_requested.emit(1)
+
+    def neighbour(self, step: int):
+        """The slice ``step`` places to the right of the one shown (−1, to
+        its left), or None past an end or with no result to ask."""
+        slices = getattr(self._result, "slices", None)
+        i = getattr(self._slice, "index", None)
+        if slices is None or i is None or not 0 <= i + step < len(slices):
+            return None
+        return slices[i + step]
+
+    # -- the rows shown (v0.1.624, RF-3) --------------------------------
+    def choose_rows(self, _checked=False) -> None:
+        from .dialogs.slice_rows_dialog import SliceRowsDialog
+        if self._rows_dialog is None:
+            dlg = SliceRowsDialog(
+                [(label, label.startswith("─")) for label, _ in self.FIELDS],
+                self._hidden_rows, self)
+            dlg.changed.connect(self.set_hidden_rows)
+            self._rows_dialog = dlg
+        self._rows_dialog.show()
+        self._rows_dialog.raise_()
+
+    def set_hidden_rows(self, labels) -> None:
+        """Hide the rows of these labels, and every heading left with none
+        under it; the copy leaves them out too."""
+        self._hidden_rows = set(labels)
+        heading, left = None, 0
+        for i, (label, _) in enumerate(self.FIELDS):
+            if label.startswith("─"):
+                if heading is not None:
+                    self.table.setRowHidden(heading, left == 0)
+                heading, left = i, 0
+                continue
+            hidden = label in self._hidden_rows
+            self.table.setRowHidden(i, hidden)
+            left += not hidden
+        if heading is not None:
+            self.table.setRowHidden(heading, left == 0)
+
+    def _row_tsv(self, i: int) -> str:
+        label = self.FIELDS[i][0]
+        if label.startswith("─"):
+            return tr(label)                     # section header, no value
+        return f"{tr(label)}\t{self.table.item(i, 1).text()}"
+
+    def copy_selected_rows(self, _checked=False) -> None:
+        from PySide6.QtWidgets import QApplication
+        rows = sorted({ix.row() for ix in self.table.selectedIndexes()
+                       if not self.table.isRowHidden(ix.row())})
+        text = "\n".join(self._row_tsv(i) for i in rows)
+        clipboard = QApplication.clipboard()
+        if text and clipboard is not None:
+            clipboard.setText(text)
 
     def _on_geometry_toggled(self, hidden: bool) -> None:
         self.btn_geometry.setText(
@@ -433,14 +650,8 @@ class _SliceDataDock(QDockWidget):
         TSV rather than CSV because the destination is a spreadsheet or a
         report table, and several of these labels carry commas.
         """
-        lines = []
-        for i, (label, _) in enumerate(self.FIELDS):
-            value = self.table.item(i, 1).text()
-            if label.startswith("─"):
-                lines.append(tr(label))          # section header, no value
-            else:
-                lines.append(f"{tr(label)}\t{value}")
-        return "\n".join(lines)
+        return "\n".join(self._row_tsv(i) for i in range(len(self.FIELDS))
+                         if not self.table.isRowHidden(i))
 
     def copy_to_clipboard(self) -> None:
         from PySide6.QtWidgets import QApplication
@@ -456,6 +667,8 @@ class _SliceDataDock(QDockWidget):
             except Exception:  # noqa: BLE001
                 value = "—"
             self.table.item(i, 1).setText(str(value))
+            self.table.item(i, 1).setToolTip(
+                value if isinstance(value, str) and len(value) > 40 else "")
         self._set_buttons_enabled(True)
 
     def clear_slice(self) -> None:
@@ -866,6 +1079,7 @@ class InterpretWindow(QMainWindow):
         self.slice_dock.zoom_requested.connect(self._zoom_to_current_slice)
         self.slice_dock.geometry_hidden_changed.connect(
             self._set_geometry_hidden)
+        self.slice_dock.step_requested.connect(self._step_slice)
         self._geometry_hidden = False
         self._saved_display_options = None
 
@@ -2033,7 +2247,7 @@ class InterpretWindow(QMainWindow):
         self._selected_result = best
         self._refresh_canvas_with_highlights()
         if best.slices:
-            self.slice_dock.show_slice(best.slices[0])
+            self._show_slice(best.slices[0], best)
         if self._slices_visible:
             self._redraw_slices_for_selected()
         self.statusBar().showMessage(
@@ -2067,7 +2281,7 @@ class InterpretWindow(QMainWindow):
 
         # Show first slice in the slice-data dock
         if res.slices and len(res.slices) > 0:
-            self.slice_dock.show_slice(res.slices[0])
+            self._show_slice(res.slices[0], res)
 
         # If Show Slices is active, redraw slices for the picked surface
         if getattr(self, "_slices_visible", False):
@@ -4419,7 +4633,7 @@ class InterpretWindow(QMainWindow):
             # No signal (a stub canvas in a test): show a slice anyway
             # rather than leaving the panel empty.
             mid = len(target.slices) // 2
-            self.slice_dock.show_slice(target.slices[mid], target)
+            self._show_slice(target.slices[mid], target)
 
     # ------------------------------------------------------------------
     # v0.1.420 (D360) -- the slice query as a mode
@@ -4517,9 +4731,29 @@ class InterpretWindow(QMainWindow):
             return
         s, res = best
         self._query_slice_target = res
-        self.slice_dock.show_slice(s, res)
+        self._show_slice(s, res)
         self.slice_dock.raise_()
+        self._say_slice(s, res)
+
+    def _show_slice(self, s, res) -> None:
+        """Slice ``s`` of ``res`` in the panel and marked on the canvas with
+        its forces, always the two (spec 012, RF-2). The clicks on a surface
+        gave the panel its first slice WITHOUT the result, and every row of
+        the method read «—»."""
+        self.slice_dock.show_slice(s, res)
         self._highlight_slice(s, res)
+
+    def _step_slice(self, step: int) -> None:
+        """The slice beside the one shown, from the panel's ◀ and ▶."""
+        s = self.slice_dock.neighbour(step)
+        if s is None:
+            return
+        _old, res = self.slice_dock.current()
+        self._show_slice(s, res)
+        self._say_slice(s, res)
+
+    def _say_slice(self, s, res) -> None:
+        """Which slice the panel shows, on the status bar."""
         ring = getattr(s, "polygon", None)
         if ring:
             xs = [p[0] for p in ring]

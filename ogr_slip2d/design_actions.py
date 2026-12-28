@@ -159,7 +159,8 @@ def refresh_pore_pressures(project, slices) -> None:
     import ogr_core.loads.overburden as _overburden
     from .slicer import (_base_pore_pressure, _line_load_shares,
                          _model_grid_tol, negative_pore_pressure_cutoff,
-                         reads_the_weight, water_material_of)
+                         reads_the_weight, recorded_excess,
+                         water_material_of)
     factors = getattr(slices, "load_factors", None) or {}
     by_load = {load_id: v[2] for load_id, v in factors.items()} or None
     loads_move = any(f != 1.0 for f in (by_load or {}).values())
@@ -198,6 +199,8 @@ def refresh_pore_pressures(project, slices) -> None:
         s.pore_pressure = u
         s.raw_pore_pressure = u_raw
         s.suction_cohesion = c_suction
+        s.excess_pore_pressure = recorded_excess(project, wmat, u, u_raw,
+                                                 cutoff)
 
 
 def load_factors(actions, slices, sense: float) -> dict:

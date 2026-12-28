@@ -204,13 +204,16 @@ class TestClickingASliceFillsThePanel:
         effective = {"E′ left (kN/m)", "E′ right (kN/m)"}
         blanks = [t.item(i, 0).text() for i in range(t.rowCount())
                   if t.item(i, 1).text() == "—"]
-        unexpected = [b for b in blanks if b not in interslice | effective]
-        assert unexpected == [], unexpected
-        assert sorted(b for b in blanks if b in effective) == sorted(effective)
-        # And the exclusion must not become a hole: with a method that
-        # does not resolve them, all four have to be dashes, not some.
-        assert sorted(b for b in blanks if b in interslice) == sorted(
-            interslice), blanks
+        assert blanks == [], blanks
+        # v0.1.624 (spec 012, RF-1) -- and the honest answer is no longer a
+        # dash but «not applicable» with its reason. The exclusion must not
+        # become a hole: with a method that does not resolve them, all of
+        # them say it, not some, and none carries a number.
+        said = {t.item(i, 0).text(): t.item(i, 1).text()
+                for i in range(t.rowCount())}
+        for label in interslice | effective:
+            assert said[label].startswith("not applicable ("), (
+                label, said[label])
 
     def test_clicking_another_slice_updates_it(self):
         _p, r, w = _interpret()
