@@ -1171,6 +1171,7 @@ class InterpretWindow(QMainWindow):
         self.contours = ContourSettings.for_reported(self._contours_for)
         self._build_legend_dock()
         self._build_status_indicators()
+        self.canvas.scalar_field_shapes = self._scalar_field_shapes
         self._refresh_legend()
         self._refresh_algorithm_label()
         # v0.1.82 — the first draw above happened before the contour
@@ -1319,6 +1320,44 @@ class InterpretWindow(QMainWindow):
                 self.contours = ContourSettings.for_field(field)
         self._contours_for = kind
 
+    def _field_title(self) -> str:
+        """The title of a groundwater field's scale, with its unit."""
+        from ogr_gui.contours import SCALAR_FIELDS, field_unit
+        field = self.contours.field
+        return "%s [%s]" % (tr(SCALAR_FIELDS.get(field, field)),
+                            field_unit(self.project, field)[1])
+
+    def _scalar_field_shapes(self):
+        """The contours of the groundwater field chosen, for the canvas,
+        which asks each time it draws the model (v0.1.626, D570); None with
+        the factor of safety, whose colours are on the slip centres.
+
+        The field is the one the project has NOW, so a new groundwater run
+        is drawn, on a scale fitted to it, and one that is gone leaves the
+        scale of the results instead of a legend of nothing."""
+        from ogr_gui.contours import ContourSettings, nodal_field
+        if self.contours.field == "fos":
+            return None
+        found = nodal_field(self.project, self.contours.field)
+        if found is None:
+            self.contours = ContourSettings.for_reported(self._run_quantity())
+            self._contours_edited = False
+            self._refresh_legend()
+            return None
+        if getattr(self, "_geometry_hidden", False):
+            return None         # the slice alone, for a capture
+        self._refresh_legend()
+        of = (found[0], getattr(self.project, "seepage_result", None))
+        drawn = getattr(self, "_field_drawn", None)
+        if drawn is None or drawn[0][0] is not of[0] \
+                or drawn[0][1] is not of[1] or drawn[1] != self.contours:
+            import dataclasses
+            from ogr_gui.field_contours import field_shapes
+            drawn = self._field_drawn = (
+                of, dataclasses.replace(self.contours),
+                field_shapes(*found, self.contours))
+        return drawn[2]
+
     def current_field_values(self) -> list:
         """The scalar values behind the active contour field.
 
@@ -1348,10 +1387,9 @@ class InterpretWindow(QMainWindow):
                 return [v for v in values if v is not None]
             return [e.fos for e in getattr(res, "evaluations", [])
                     if e.is_valid]
-        seepage = getattr(self.project, "seepage_result", None)
-        if seepage is None:
-            return []
-        return list(getattr(seepage, field, []) or [])
+        from ogr_gui.contours import nodal_field
+        found = nodal_field(self.project, field)
+        return [] if found is None else found[1]
 
     def _refresh_legend(self) -> None:
         """Point the legend at the active field, through the contour
@@ -1364,6 +1402,13 @@ class InterpretWindow(QMainWindow):
         legend = getattr(self, "legend", None)
         if legend is None:
             return
+        # v0.1.626 (D570) -- the field chosen owns the colours: with one of
+        # the groundwater, no factor is painted in its scale, neither the
+        # centres' nor the surfaces'
+        water = self.contours.field != "fos"
+        self.canvas.centre_map_shown = not water
+        if water:
+            self.canvas.set_contour_colour_fn(None)
         values = self.current_field_values()
         if not values:
             return
@@ -1387,7 +1432,7 @@ class InterpretWindow(QMainWindow):
             crit = (centre_value(self.project, res, res.critical, kind)
                     if res is not None and res.critical is not None
                     else None)
-        from ogr_gui.contours import SCALAR_FIELDS, ContourMode as _CMode
+        from ogr_gui.contours import ContourMode as _CMode
         # v0.1.82 — a banded plot gets a banded legend, with the boundary
         # labels the settings compute (so the top one reads "6.000+").
         banded = self.contours.mode in (_CMode.FILLED,
@@ -1396,11 +1441,9 @@ class InterpretWindow(QMainWindow):
             self.contours.vmin, self.contours.vmax,
             self.contours.colour_for,
             # v0.1.435 (D413) -- the factor by its name under a standard
-            title=(seismic_title or (
-                tr("Over-design factor")
-                if self.contours.field == "fos" and self._factored_view()
-                else tr(SCALAR_FIELDS.get(self.contours.field,
-                                          self.contours.field)))),
+            title=(self._field_title() if water else seismic_title or (
+                tr("Over-design factor") if self._factored_view()
+                else tr("Factor of safety"))),
             steps=self.contours.intervals,
             decimals=self.contours.decimals,
             scientific=self.contours.scientific, mark=crit,
@@ -1409,7 +1452,7 @@ class InterpretWindow(QMainWindow):
                      for i in range(self.contours.intervals + 1)]
                     if banded else None))
         # And the canvas uses the same mapping
-        if hasattr(self.canvas, "set_contour_colour_fn"):
+        if not water:
             from ogr_gui.contours import ContourMode as _CM
             self.canvas.set_contour_colour_fn(
                 None if self.contours.mode == _CM.OFF
@@ -1417,7 +1460,11 @@ class InterpretWindow(QMainWindow):
 
     def _contour_options(self) -> None:
         """Configure the contour plot."""
-        from ogr_gui.contours import available_fields
+        self._edit_contours(self.contours)
+
+    def _edit_contours(self, start) -> None:
+        """The contour options, opened on the settings ``start``."""
+        from ogr_gui.contours import available_fields, nodal_field
         from ogr_gui.dialogs.contour_options_dialog import (
             ContourOptionsDialog,
         )
@@ -1425,8 +1472,12 @@ class InterpretWindow(QMainWindow):
             or ["fos"]
         # v0.1.502 -- with what the run reports, so that the dialog starts,
         # fits and restores the scale the window draws
-        dlg = ContourOptionsDialog(self.contours, fields,
-                                   self.current_field_values(), self,
+        if start.field == self.contours.field:
+            values = self.current_field_values()
+        else:
+            found = nodal_field(self.project, start.field)
+            values = [] if found is None else found[1]
+        dlg = ContourOptionsDialog(start, fields, values, self,
                                    quantity=self._run_quantity())
         if not dlg.exec():
             return
@@ -1823,12 +1874,14 @@ class InterpretWindow(QMainWindow):
         m_gw.addSeparator()
         m_gw.addAction(QAction(tr("Export All Nodal Values..."), self,
                                 triggered=self._export_nodal_values))
-        # v0.1.53 — the groundwater field has its own contour and legend
-        # options, separate from the stability ones: it is a different
-        # scalar with a different range.
+        # v0.1.626 (D570) -- the contour options of View, starting at a
+        # groundwater field, and the legend of what is drawn. They were said
+        # to be settings of their own (v0.1.53): the contours' were stored
+        # and drew nothing, and the legend's were View's already.
         m_gw.addSeparator()
-        m_gw.addAction(QAction(tr("Contour Options..."), self,
-                                triggered=self._gw_contour_options))
+        self._act_gw_contours = QAction(tr("Contour Options..."), self,
+                                        triggered=self._gw_contour_options)
+        m_gw.addAction(self._act_gw_contours)
         m_gw.addAction(QAction(tr("Legend Options..."), self,
                                 triggered=self._legend_options))
         m_gw.addSeparator()
@@ -2299,9 +2352,13 @@ class InterpretWindow(QMainWindow):
         with a field (v0.1.597)."""
         reason = tr("Requires a computed groundwater analysis.")
         has_field = self._seepage_field() is not None
-        for act in (self._act_gw_vectors, self._act_gw_streams):
-            gate(act, has_field, reason)
-            act.setToolTip(reason if not has_field else "")
+        from .contours import nodal_field
+        contourable = nodal_field(self.project, "pore_pressure") is not None
+        for act, can in ((self._act_gw_vectors, has_field),
+                         (self._act_gw_streams, has_field),
+                         (self._act_gw_contours, contourable)):
+            gate(act, can, reason)
+            act.setToolTip(reason if not can else "")
         for act in (self._act_gw_iter, self._act_gw_conv):
             gate(act, getattr(self.project, "seepage_result", None)
                  is not None, reason)
@@ -3275,8 +3332,7 @@ class InterpretWindow(QMainWindow):
         from ogr_gui.contours import ContourMode
         self.contours.mode = (ContourMode.FILLED_LINES if on
                               else ContourMode.FILLED)
-        self._refresh_legend()
-        self._refresh_canvas_with_highlights()
+        self._draw_contours()
 
     # ==================================================================
     # Query — v0.1.82
@@ -3899,34 +3955,17 @@ class InterpretWindow(QMainWindow):
         return getattr(self.project, "seepage_result", None)
 
     def _gw_contour_options(self) -> None:
-        """Contours of the groundwater field.
+        """The contour options, at the groundwater field drawn or, with the
+        factor on screen, at the pore pressure.
 
-        Its own entry point rather than the stability one: a head in
-        metres and a factor of safety are different scalars with
-        different ranges, and sharing one range would make both useless.
-        """
+        v0.1.626 (D570) -- one set of contours for the window: this entry
+        wrote one of its own, which nothing drew. Each field starts from its
+        own scale (``ContourSettings.for_field``): a head and a factor of
+        safety in one range would make both useless."""
         from ogr_gui.contours import ContourSettings
-        if self._seepage() is None:
-            self._info(tr("Requires a computed groundwater analysis."))
-            return
-        if not hasattr(self, "gw_contours"):
-            # v0.1.82 — ``for_field``, not the bare constructor: the
-            # dataclass defaults are now the factor-of-safety legend
-            # (fixed 0–6, 24 bands), and a pore pressure in kPa fitted
-            # into 0–6 would be one flat colour.
-            self.gw_contours = ContourSettings.for_field("pore_pressure")
-        from ogr_gui.contours import available_fields
-        from ogr_gui.dialogs.contour_options_dialog import (
-            ContourOptionsDialog,
-        )
-        fields = [f for f in available_fields(self.project,
-                                              self.search_result)
-                  if f != "fos"] or ["pore_pressure"]
-        values = list(getattr(self._seepage(),
-                              self.gw_contours.field, []) or [])
-        dlg = ContourOptionsDialog(self.gw_contours, fields, values, self)
-        if dlg.exec():
-            self.gw_contours = dlg.settings
+        self._edit_contours(
+            self.contours if self.contours.field != "fos"
+            else ContourSettings.for_field("pore_pressure"))
 
     def _gw_query(self) -> None:
         """Nodal values at a point of the mesh."""

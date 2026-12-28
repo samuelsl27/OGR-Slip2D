@@ -257,6 +257,10 @@ class DisplayOptions:
 
 
 # ======================================================================
+#: The contours of a nodal field (v0.1.626, D570).
+FIELD_Z = -0.5
+
+
 class CanvasView(QGraphicsView):
     """Interactive 2D view over the geotechnical model."""
 
@@ -422,6 +426,12 @@ class CanvasView(QGraphicsView):
         # (``_draw_annotations``), and whether they are drawn for paper
         self._annotation_items: list = []
         self._annotations_on_paper = False
+        # v0.1.626 (D570) -- a nodal field contoured over the mesh: a
+        # function that gives its shapes (``field_contours``), or None; and
+        # whether the map of slip centres is painted, which it is not while
+        # the colours on screen are of another quantity
+        self.scalar_field_shapes = None
+        self.centre_map_shown = True
 
         # Tool-mode / interaction
         self._tool_mode = ToolMode.SELECT
@@ -801,6 +811,15 @@ class CanvasView(QGraphicsView):
                 if item is not None:
                     scene.addItem(item)
 
+        # v0.1.626 (D570) -- the field, over the materials (z -1) and under
+        # everything that is drawn as a line
+        if self.scalar_field_shapes is not None:
+            from ..field_contours import shape_item
+            for shape in self.scalar_field_shapes() or ():
+                item = shape_item(shape)
+                item.setZValue(FIELD_Z)
+                scene.addItem(item)
+
         # Boundary outlines, with per-type visibility & colour override
         for b in self.project.boundaries:
             if not b.visible:
@@ -1097,7 +1116,8 @@ class CanvasView(QGraphicsView):
         seismic = caption in (KY, NEWMARK)
 
         # FoS heat-map of the centres grid, as the reference draws it
-        self._draw_fos_heatmap(scene, search_result, caption)
+        if self.centre_map_shown:
+            self._draw_fos_heatmap(scene, search_result, caption)
 
         critical_id = None
         if search_result.critical:

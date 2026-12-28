@@ -228,7 +228,10 @@ class ContourSettings:
         lo = vals[0]
         k = min(len(vals) - 1, int(round(percentile * (len(vals) - 1))))
         hi = vals[k]
-        if hi <= lo:
+        # v0.1.626 (D570) -- water at rest has one total head, and a solver
+        # gives it with round-off: scaled to that, the noise would fill the
+        # palette
+        if hi - lo <= 1e-9 * max(abs(lo), abs(hi)):
             hi = lo + max(abs(lo) * 0.1, 1.0)
         self.vmin, self.vmax = float(lo), float(hi)
 
@@ -332,7 +335,36 @@ def available_fields(project, search_result=None) -> list:
     if search_result is not None and getattr(
             search_result, "evaluations", None):
         out.append("fos")
-    seepage = getattr(project, "seepage_result", None)
-    if seepage is not None and getattr(seepage, "total_head", None):
-        out.extend(["pore_pressure", "total_head", "pressure_head"])
+    # v0.1.626 (D570) -- and the mesh it was solved on: without it there is
+    # nothing to draw the field over
+    out.extend(f for f in ("pore_pressure", "total_head", "pressure_head")
+               if nodal_field(project, f) is not None)
     return out
+
+
+def nodal_field(project, field: str):
+    """``(mesh, values)`` of a groundwater field, one value per node in the
+    units of the project, or None when it cannot be drawn (v0.1.626, D570)."""
+    mesh = getattr(project, "fem_mesh", None)
+    values = getattr(getattr(project, "seepage_result", None), field, None)
+    if mesh is None or not values or len(values) != len(mesh.nodes) \
+            or not all(math.isfinite(v) for v in values):
+        return None
+    convert, _unit = field_unit(project, field)
+    return mesh, [convert(v) for v in values]
+
+
+def field_unit(project, field: str):
+    """``(convert, unit)`` of a groundwater field in the project's units: a
+    pressure, or a head, which is a length."""
+    from ogr_core.units.quantities import Quantity
+    quantity = (Quantity.PRESSURE if field == "pore_pressure"
+                else Quantity.LENGTH)
+    units = getattr(getattr(project, "settings", None), "units", None)
+    try:
+        system = units.get_system()
+        return ((lambda v: system.to_user(v, quantity)),
+                system.label_for(quantity))
+    except (AttributeError, ValueError, KeyError):
+        return ((lambda v: v),
+                "kPa" if quantity is Quantity.PRESSURE else "m")

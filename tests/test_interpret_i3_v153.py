@@ -341,16 +341,6 @@ class TestGroundwaterEntries:
                 for h in seepage.total_head[:5]]
         assert len(vals) == 5
 
-    def test_groundwater_contours_are_separate(self):
-        """A head in metres and a factor of safety are different scalars;
-        one shared range would make both useless."""
-        from ogr_gui.contours import ContourSettings
-        p = self._with_seepage()
-        _p, _r, w = _interpret(p)
-        w.gw_contours = ContourSettings(field="pore_pressure")
-        assert w.gw_contours is not w.contours
-        assert w.gw_contours.field != w.contours.field
-
 
 @_requires_qt
 class TestDataEntries:
