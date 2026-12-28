@@ -9311,6 +9311,47 @@ _DICTS: dict[str, dict[str, str]] = {
             'La ventana principal ya no tiene abierto este modelo: las anotaciones se guardan con el modelo y desde aquí no se pueden cambiar.',
         'no valid surface':
             'sin superficie válida',
+        # v0.1.624 (spec 012, RF-6) -- printing with a scale and a title block
+        'Everything drawn':
+            'Todo lo dibujado',
+        'What the view shows':
+            'Lo que muestra la vista',
+        'Round, to fit':
+            'Redonda, la que quepa',
+        'This one:':
+            'Esta:',
+        'Title block':
+            'Cajetín',
+        'Area:':
+            'Zona:',
+        'Scale:':
+            'Escala:',
+        'Figure No.:':
+            'Figura n.º:',
+        'Figure No.':
+            'Figura n.º',
+        'Refresh':
+            'Actualizar',
+        'The view shows nothing to print.':
+            'La vista no muestra nada que imprimir.',
+        'At this scale the area does not fit on the page: only its middle is printed.':
+            'A esta escala la zona no cabe en la página: solo se imprime su centro.',
+        'Project':
+            'Proyecto',
+        'Critical result':
+            'Resultado crítico',
+        'Search':
+            'Búsqueda',
+        'Notice':
+            'Aviso',
+        'Scale':
+            'Escala',
+        'Printed':
+            'Impreso',
+        'Program':
+            'Programa',
+        'Results of an earlier version of the model':
+            'Resultados de una versión anterior del modelo',
     },
 }
 

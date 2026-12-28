@@ -166,8 +166,27 @@ class _Extent:
         return low
 
 
+def fitting_scale(canvas, width: int, height: int, ratio: float = 1.0,
+                  area: Optional[QRectF] = None) -> Optional[float]:
+    """The largest scale, in pixels of the layout per metre, at which the
+    drawing (or the rectangle ``area`` of it, in metres) fits an image of
+    ``width`` × ``height``; None when the canvas shows nothing."""
+    room_w = max(width / ratio - 2.0 * MARGIN_PX, 1.0)
+    room_h = max(height / ratio - 2.0 * MARGIN_PX, 1.0)
+    with canvas.on_paper():
+        extent = _Extent([i for i in canvas.scene().items()
+                          if i.isVisible()])
+    if extent.empty:
+        return None
+    if area is not None:
+        return min(room_w / max(area.width(), 1e-9),
+                   room_h / max(area.height(), 1e-9))
+    return extent.scale_for(room_w, room_h)
+
+
 def figure_image(canvas, width: int, height: Optional[int] = None,
-                 ratio: float = 1.0) -> Optional[QImage]:
+                 ratio: float = 1.0, *, scale: Optional[float] = None,
+                 centre: Optional[QPointF] = None) -> Optional[QImage]:
     """The model view of ``canvas`` on white, ``width`` pixels wide; None
     when the canvas shows nothing.
 
@@ -176,7 +195,12 @@ def figure_image(canvas, width: int, height: Optional[int] = None,
     ``MAX_PIXELS`` comes out narrower than ``width``. ``ratio`` is how many
     pixels of the image one of the figure takes: a letter or a vertex keeps
     its size on paper whatever the resolution. A line does not: its pen is
-    in pixels of the image, so 2 pixels at 300 dpi are 0.17 mm."""
+    in pixels of the image, so 2 pixels at 300 dpi are 0.17 mm.
+
+    v0.1.624 (spec 012, RF-6) -- with ``scale`` (pixels of the layout per
+    metre) the image is ``width`` × ``height`` whole, at that scale, with
+    ``centre`` (a point of the model) or the middle of the drawing in its
+    middle; what falls outside is cut."""
     scene = canvas.scene()
     # v0.1.413 (D350) -- white paper: the annotations' stored colours, not
     # the ink the dark theme gives the default one on the screen. The block
@@ -201,10 +225,17 @@ def figure_image(canvas, width: int, height: Optional[int] = None,
             return (scale, drawn, min(width / ratio, page_w),
                     min(height / ratio, page_h))
 
-        scale, drawn, page_w, page_h = page(height)
-        most = min(MAX_SIDE, MAX_PIXELS // max(width, 1))
-        if height is None and page_h * ratio > most:
-            scale, drawn, page_w, page_h = page(most)
+        if scale is not None:
+            drawn = extent.at(scale)
+            if centre is not None:
+                drawn = QRectF(centre.x() * scale, -centre.y() * scale,
+                               0.0, 0.0)
+            page_w, page_h = width / ratio, height / ratio
+        else:
+            scale, drawn, page_w, page_h = page(height)
+            most = min(MAX_SIDE, MAX_PIXELS // max(width, 1))
+            if height is None and page_h * ratio > most:
+                scale, drawn, page_w, page_h = page(most)
 
         image = QImage(max(1, round(page_w * ratio)),
                        max(1, round(page_h * ratio)), QImage.Format_ARGB32)

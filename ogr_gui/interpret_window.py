@@ -1492,6 +1492,9 @@ class InterpretWindow(QMainWindow):
         m_file = mb.addMenu(tr("File"))
         m_file.addAction(QAction(tr("Export Image..."), self, triggered=self._export_image))
         m_file.addAction(QAction(tr("Export Data (CSV)..."), self, triggered=self._export_data_csv))
+        # v0.1.624 (spec 012, RF-6)
+        m_file.addAction(QAction(tr("Print Preview..."), self,
+                                 triggered=self._print_preview))
         m_file.addSeparator()
         act_close = QAction(tr("Close"), self, shortcut=QKeySequence("Ctrl+W"))
         act_close.triggered.connect(self.close)
@@ -4236,6 +4239,59 @@ class InterpretWindow(QMainWindow):
         pix = self.canvas.grab()
         pix.save(path)
         self.statusBar().showMessage(tr('Saved {0}').format(path), 3000)
+
+    # v0.1.624 (spec 012, RF-6) -- printing, with a scale and a title block
+    def _print_preview(self) -> None:
+        from .dialogs.print_dialog import PrintFigureDialog
+        from .printing import new_printer
+        dlg = getattr(self, "_print_dialog", None)
+        if dlg is None:
+            self._printer = new_printer(landscape=True)
+            dlg = self._print_dialog = PrintFigureDialog(
+                self._printer, self._paint_sheet, parent=self)
+        dlg.show()
+        dlg.raise_()
+        dlg.refresh()
+
+    def _paint_sheet(self, printer, options):
+        from .printing import paint_sheet
+        return paint_sheet(
+            printer, self.canvas, options,
+            lambda scale: self.title_block(options.figure_number, scale))
+
+    def title_block(self, figure_number: str = "", scale: str = "") -> list:
+        """The rows of the title block of the run shown, without the fields
+        nobody filled (``printing.title_block_rows``)."""
+        from datetime import datetime
+
+        from ogr_core.project.settings import DEFAULT_SUMMARY_TITLE
+        from ogr_core.report.report_generator import STAMP_FORMAT
+
+        from . import __version__
+        from .labels import project_label, search_method_label
+        from .printing import title_block_rows
+        summary = self.project.settings.summary
+        # the program's own title is not one somebody wrote; the project's
+        # name is, or says in the reader's language that it has none
+        title = summary.title
+        if not title or title == DEFAULT_SUMMARY_TITLE:
+            title = self.project.name
+        value = self.critical_label_text()
+        name = _reported_quantity(self.search_result, self.factor_report)[1]
+        search = self._run_search_method
+        path = getattr(self.project, "file_path", None)
+        return title_block_rows(
+            title=project_label(title), analysis=summary.analysis,
+            author=summary.author, company=summary.company,
+            figure_number=figure_number,
+            method=method_name(self.active_algorithm()),
+            factor="%s = %s" % (name, value) if value else "",
+            search=search_method_label(search) if search is not None else "",
+            scale=scale, date=datetime.now().strftime(STAMP_FORMAT),
+            file=path.name if path else "",
+            program="OGR Slip2D v%s" % __version__,
+            note=("" if self.results_are_current() else
+                  tr("Results of an earlier version of the model")))
 
     def _export_slice_data_csv(self) -> None:
         """The slices of the selected surface, or of the critical one, with

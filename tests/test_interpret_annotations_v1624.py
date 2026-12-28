@@ -34,8 +34,8 @@ _RESULTS: dict = {}
 class _Windows:
     """The main window and an Interpret of it, on the demo with two methods."""
 
-    def __init__(self, lang="en"):
-        self.lang = lang
+    def __init__(self, lang="en", prepare=None):
+        self.lang, self.prepare = lang, prepare
 
     def __enter__(self):
         from ogr_core.project.demo import build_demo_project
@@ -49,6 +49,8 @@ class _Windows:
         p = self.project = build_demo_project()
         p.settings.search.grid_nx = p.settings.search.grid_ny = 3
         p.settings.search.radius_increment = 3
+        if self.prepare is not None:
+            self.prepare(p)
         w._attach_project(p)
         if not _RESULTS:
             _RESULTS.update(run_analysis(

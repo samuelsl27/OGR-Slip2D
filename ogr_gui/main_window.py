@@ -326,8 +326,6 @@ class _ReshapeRefused(ValueError):
 
 class MainWindow(QMainWindow):
     VERSION = "0.1.622"
-    #: Resolution of the printed figure (``_paint_page``).
-    _PRINT_DPI = 300
 
     def __init__(self) -> None:
         super().__init__()
@@ -4149,17 +4147,20 @@ class MainWindow(QMainWindow):
             said = tr("Narrower than asked for: the model is too tall. ") + said
         self.statusBar().showMessage(said, 10000)
 
-    def _page_setup(self) -> None:
-        from PySide6.QtPrintSupport import QPageSetupDialog, QPrinter
+    def _printer_of_this_window(self):
+        """Page Setup and Print Preview share one, kept while it is open."""
+        from .printing import new_printer
         if not hasattr(self, "_printer"):
-            self._printer = QPrinter(QPrinter.HighResolution)
-        QPageSetupDialog(self._printer, self).exec()
+            self._printer = new_printer()
+        return self._printer
+
+    def _page_setup(self) -> None:
+        from PySide6.QtPrintSupport import QPageSetupDialog
+        QPageSetupDialog(self._printer_of_this_window(), self).exec()
 
     def _print_preview(self) -> None:
-        from PySide6.QtPrintSupport import QPrintPreviewDialog, QPrinter
-        if not hasattr(self, "_printer"):
-            self._printer = QPrinter(QPrinter.HighResolution)
-        dlg = QPrintPreviewDialog(self._printer, self)
+        from PySide6.QtPrintSupport import QPrintPreviewDialog
+        dlg = QPrintPreviewDialog(self._printer_of_this_window(), self)
         dlg.paintRequested.connect(self._render_to_printer)
         dlg.exec()
 
@@ -4181,32 +4182,18 @@ class MainWindow(QMainWindow):
                     f"{type(exc).__name__}: {error_text(exc)}"), 15000)
 
     def _paint_page(self, printer) -> None:
-        """The figure of Export Image, centred on the page's width.
-
-        As an image of ``_PRINT_DPI``, laid out at the pixels of a screen:
-        painted on a 1200 dpi page as it is, a letter of 14 points and a
-        vertex of 8 pixels are too small to see."""
-        from PySide6.QtCore import QPointF, QRectF
+        """The figure of Export Image, centred on the page's width
+        (v0.1.624: drawn by ``printing``, with Interpret's)."""
+        from PySide6.QtCore import QRectF
         from PySide6.QtGui import QPainter
         from PySide6.QtPrintSupport import QPrinter
 
-        from .canvas.figure import SCREEN_DPI, figure_image
+        from .printing import paint_figure
         page = QRectF(printer.pageRect(QPrinter.Unit.DevicePixel))
-        dpi = min(self._PRINT_DPI, printer.resolution())
-        per_pixel = printer.resolution() / dpi
-        image = figure_image(self.canvas, int(page.width() / per_pixel),
-                             int(page.height() / per_pixel),
-                             ratio=dpi / SCREEN_DPI)
-        if image is None:
-            return
-        width = image.width() * per_pixel
         painter = QPainter(printer)
         try:
-            painter.setRenderHint(QPainter.SmoothPixmapTransform, True)
-            painter.drawImage(
-                QRectF(QPointF((page.width() - width) / 2.0, 0.0),
-                       QPointF((page.width() + width) / 2.0,
-                               image.height() * per_pixel)), image)
+            paint_figure(painter, printer, self.canvas,
+                         QRectF(0.0, 0.0, page.width(), page.height()))
         finally:
             painter.end()
 
