@@ -564,6 +564,12 @@ class TestThePageRules:
             p, results = _long()
             q = copy.copy(p)
             q.settings = copy.deepcopy(p.settings)
+            # The positions below were measured with the summary's Author
+            # and Company rows printed. From core 0.2.37 a new project has
+            # no author and an empty row is not printed, which moves the
+            # page up: filled in, it is the same page with either core.
+            q.settings.summary.author = "Author"
+            q.settings.summary.company = "Company"
             out = {}
             # 0-4: the blank page of the review came at 3; 52-60: the
             # section's heading walks over the foot of page 2 (measured)

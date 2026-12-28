@@ -177,6 +177,11 @@ def _model():
         p = ws.get(pid).project
     finally:
         ws.shutdown()
+    # Who signs it, as ``_V1354`` has it: they were the defaults of the core
+    # until 0.2.35 (the company) and 0.2.36 (the author), and from 0.2.37 an
+    # empty one prints no row. Written here, any core prints both rows.
+    p.settings.summary.author = "Samuel Sáez López"
+    p.settings.summary.company = "UPCT"
     ds = p.settings.design_standard
     ds.enabled = True
     ds.apply_preset("eurocode7_da1c1")
@@ -287,12 +292,10 @@ class TestWithoutTranslateItIsTheOldReport:
         expected.insert(expected.index(("p", "<b>Date Created</b>")) + 1,
                         ("p", "<date>"))
         # OGR Core 0.2.36, a deliberate change: the university is no longer
-        # the default company (an empty one is «—», which has no letters)
-        # nor in the footer. Until the pin reaches it, both are accepted.
+        # in the footer. Until the pin reaches it, both are accepted.
         import ogr_core
         core = tuple(int(n) for n in ogr_core.__version__.split(".")[:3])
         if core >= (0, 2, 36):
-            expected.remove(("p", "UPCT"))
             expected = [(k, t.replace("López, UPCT", "López"))
                         for k, t in expected]
         said = _capture()
