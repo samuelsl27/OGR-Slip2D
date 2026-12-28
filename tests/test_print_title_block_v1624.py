@@ -79,19 +79,30 @@ def _mark(project, colour="#ff00ff"):
 
 
 def _millimetres(page) -> float:
-    """The length on the paper of that line."""
+    """The length on the paper of that line, on the row that has most of it.
+
+    By its hue and not by its purest colour: where it falls between two rows
+    of dots it is drawn paler over both, and where it falls depends on how
+    many rows the title block has.
+    """
     rgb = np.frombuffer(page.constBits(), np.uint8).reshape(
         page.height(), page.bytesPerLine() // 4, 4).astype(int)
     blue, green, red = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    xs = np.nonzero(((red > 200) & (blue > 200) & (green < 120)).any(0))[0]
-    assert len(xs), "the line is not on the page"
+    line = (red > green + 40) & (blue > green + 20)
+    row = line[int(line.sum(1).argmax())]
+    assert row.sum() > 100, "the line is not on the page"
+    xs = np.nonzero(row)[0]
     return (xs.max() - xs.min() + 1) * 25.4 / _DPI
 
 
 class TestTheScale:
     def test_measured_on_the_paper(self):
+        for prepare in (_filled, _bare):
+            self._measured(prepare)
+
+    def _measured(self, prepare):
         from ogr_gui.printing import VIEW, PrintOptions
-        with _windows() as t:
+        with _windows(prepare=prepare) as t:
             _mark(t.project)
             t.interpret.canvas.redraw_annotations()
             for area in (None, VIEW):
