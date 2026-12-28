@@ -12,7 +12,7 @@ artists:
 * strokes in data coordinates, with the annotation's colour, width and line
   style, and its fill under a closed one;
 * the marks (arrow heads, the ticks of dimensions and axes, the arc of an
-  angle, a one-point cross) in PIXELS at their model point, through
+  angle, a one-point cross, the water level) in PIXELS at their model point, through
   ``IdentityTransform() + ScaledTranslation(x, y, ax.transData)``: they keep
   their size whatever the extent of the figure, as on the canvas;
 * the labels with ``annotate`` and an offset in points;
@@ -121,6 +121,14 @@ def _mark(ax, m: d.Mark, a, z) -> list:
         h = _px(ax, d.CROSS_PX)
         verts = [(-h, 0.0), (h, 0.0), (0.0, -h), (0.0, h)]
         codes = [Path.MOVETO, Path.LINETO, Path.MOVETO, Path.LINETO]
+    elif m.kind == "water_level":
+        verts, codes = [], []
+        for pts, closed in d.water_level_strokes(_px(ax, d.WATER_LEVEL_PX)):
+            verts += list(pts)
+            codes += [Path.MOVETO] + [Path.LINETO] * (len(pts) - 1)
+            if closed:
+                verts.append(pts[0])
+                codes.append(Path.CLOSEPOLY)
     else:
         return []
     patch = PathPatch(Path(verts, codes), transform=_pixels(ax, *m.at),

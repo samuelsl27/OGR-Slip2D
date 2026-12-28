@@ -4389,6 +4389,11 @@ _DICTS: dict[str, dict[str, str]] = {
             "Cota Y: pulsa los dos puntos, Esc para cancelar",
         "Add Axes: click two opposite corners, Esc to cancel":
             "Añadir ejes: pulsa dos esquinas opuestas, Esc para cancelar",
+        "Water Level Symbol: click where its tip goes, Esc to cancel. It is "
+        "only drawn: the analysis does not read it":
+            "Símbolo de nivel de agua: pulsa donde va su punta, Esc para "
+            "cancelar. Solo se dibuja: el cálculo no lo lee",
+        "Water Level Symbol": "Símbolo de nivel de agua",
         # v0.1.325 (D318) — two keys of their own and the parameter keys by symbol
         'Interface':
             'Interfaz',
@@ -8860,6 +8865,7 @@ _DICTS: dict[str, dict[str, str]] = {
         'Length dimension': 'Cota de longitud',
         'Angle dimension': 'Cota angular',
         'Axes': 'Ejes',
+        'Water level symbol': 'Símbolo de nivel de agua',
         'Image': 'Imagen',
         '{0}_report.pdf': '{0}_informe.pdf',
         'analysis': 'análisis',

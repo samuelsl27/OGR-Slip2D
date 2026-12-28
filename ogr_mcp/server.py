@@ -1242,11 +1242,12 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
                            "line", "arrow", "polyline", "polygon",
                            "rectangle", "circle", "text",
                            "dimension_length", "dimension_angle",
-                           "dimension_x", "dimension_y", "axes", "image"]],
+                           "dimension_x", "dimension_y", "axes", "image",
+                           "water_level"]],
                            Field(description="What to draw.")] = None,
                        points_xy: Annotated[Optional[list[list[float]]],
                                             Field(
-                           description="text 1 point, "
+                           description="text and water_level 1 point, "
                                        "dimension_angle 3, others 2+; "
                                        "axes and image: their box "
                                        "corners.")] = None,

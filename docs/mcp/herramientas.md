@@ -75,7 +75,7 @@ Una carga lineal «normal al contorno» o «con ángulo respecto al contorno» t
 
 | Herramienta | C | Para qué |
 |---|---|---|
-| `annotation_set` | | Dibujar líneas, flechas, textos, cotas, ejes, imágenes; cambiarlas u ocultarlas. El cálculo nunca las lee. |
+| `annotation_set` | | Dibujar líneas, flechas, textos, cotas, ejes, imágenes y el símbolo de nivel de agua (▽); cambiarlas u ocultarlas. El cálculo nunca las lee. |
 | `annotation_delete` | | Borrarlas. |
 | `annotation_to_boundary` | | El único puente, explícito, de un dibujo al modelo. |
 | `properties_table` | | Tablas de materiales, soportes o propiedades hidráulicas. |

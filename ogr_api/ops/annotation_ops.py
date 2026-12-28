@@ -33,7 +33,8 @@ from . import operation
 #: Minimum points per annotation kind, as the interface asks for them.
 # v0.1.330 (D332) — axes are drawn between two corners, as the reference
 # draws them; one point left them nowhere to go
-_MIN_POINTS = {"text": 1, "axes": 2, "dimension_angle": 3, "image": 2}
+_MIN_POINTS = {"text": 1, "axes": 2, "dimension_angle": 3, "image": 2,
+               "water_level": 1}
 _LINE_STYLES = ("solid", "dash", "dot", "dashdot")
 
 
@@ -125,8 +126,8 @@ def annotation_set(ws, project_id: Optional[str] = None,
                                           "the image file's path.")
                 a.text = str(ws.resolve_path(text))
         elif text is not None:
-            if a.kind.value != "text" and not a.kind.value.startswith(
-                    "dimension"):
+            if a.kind.value not in ("text", "water_level") and not \
+                    a.kind.value.startswith("dimension"):
                 raise Conflict(f"text is not shown by a {a.kind.value!r}.")
             a.text = str(text)
         if style is not None or visible is not None:

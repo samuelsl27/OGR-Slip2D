@@ -150,6 +150,14 @@ def _mark(m: d.Mark, annotation: Annotation, on_paper: bool) -> list:
         path.moveTo(0.0, -CROSS_PX)
         path.lineTo(0.0, CROSS_PX)
         pen = _pen(annotation, on_paper)
+    elif m.kind == "water_level":
+        # the core's own shape, with its y up; the screen's runs down
+        for pts, closed in d.water_level_strokes():
+            path.moveTo(pts[0][0], -pts[0][1])
+            for x, y in pts[1:]:
+                path.lineTo(x, -y)
+            if closed:
+                path.closeSubpath()
     else:
         return []
     item = QGraphicsPathItem(path)

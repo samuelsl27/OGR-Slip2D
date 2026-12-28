@@ -151,7 +151,9 @@ def _tools():
          [(42.0, 2.0), (42.0, 13.0)], False),
         ("add_axes", T.DRAW_ANN_AXES, K.AXES, [(2.0, 2.0), (48.0, 23.0)],
          False),
-    ]
+    ] + ([("add_water_level", T.DRAW_ANN_WATER_LEVEL, K.WATER_LEVEL,
+           [(20.0, 21.0)], False)]       # core 0.2.37 (spec 012)
+         if hasattr(K, "WATER_LEVEL") else [])
 
 
 # ======================================================================
@@ -195,7 +197,7 @@ class TestEveryToolIsClicked:
                 done.append(key)
         # the only question asked was Add Text's words, after its click
         assert asked == [("Text", "Text:")], asked
-        assert len(done) == 12
+        assert len(done) == len(_tools()) >= 12
 
     def test_the_text_is_the_answered_one(self):
         from ogr_core.annotations import AnnotationKind as K

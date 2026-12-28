@@ -109,7 +109,8 @@ _NEVER_ENTERED = set({
 # VARIABLE. El techo de abajo es lo único que los mide.
 # v0.1.331 (D329a) — 34 -> 35: PICK_DIMENSION, Dimension Length in Interpret,
 # with its Spanish.
-_HINTS_TOTAL = 48
+_HINTS_TOTAL = 49
+# v0.1.624 (spec 012, RF-5) — 48 -> 49: DRAW_ANN_WATER_LEVEL, with its Spanish.
 # v0.1.624 (spec 012, RF-5) — 49 -> 48: PICK_DIMENSION retired with its hint:
 # Dimension Length in Interpret is the modeller's DRAW_ANN_DIM_LENGTH.
 # v0.1.469 (D357) — 47 -> 49: SET_SARMA_ANGLE and REMOVE_SARMA_ANGLE, Set and

@@ -13,7 +13,7 @@ that could be seen (rule 7).
 
 What these tests protect, on the demo in a shown window:
 
-* every one of the thirteen kinds adds something to the scene, and hiding
+* every kind (thirteen then, and since core 0.2.37 the water level) adds something to the scene, and hiding
   the layer through the window's own action takes it away again;
 * what is drawn is what the model says: a dimension shows its measured
   value or its own text, an angle its degrees, axes their coordinates at
@@ -81,7 +81,7 @@ def _png(width=4, height=2):
 
 # ----------------------------------------------------------------------
 class TestEveryKindIsDrawnAndHidden:
-    def test_the_thirteen_kinds(self):
+    def test_every_kind(self):
         from ogr_core.annotations import AnnotationKind as K
         cases = {
             K.LINE: ([(1, 1), (10, 2)], ""),
@@ -98,6 +98,8 @@ class TestEveryKindIsDrawnAndHidden:
             K.AXES: ([(0, 0), (50, 25)], ""),
             K.IMAGE: ([(0, 0), (20, 10)], _png()),
         }
+        if hasattr(K, "WATER_LEVEL"):       # core 0.2.37 (spec 012)
+            cases[K.WATER_LEVEL] = ([(10, 20)], "")
         assert set(cases) == set(K), "a kind with no case"
         w = _window()
         try:

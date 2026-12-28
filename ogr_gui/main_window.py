@@ -930,6 +930,13 @@ class MainWindow(QMainWindow):
         self._mk("add_axes", "Add Axes", lambda: self._start_annotation(
             mode=ToolMode.DRAW_ANN_AXES), None)
         self._mk("add_image", "Add Image...", self._add_image, None)
+        # v0.1.624 (spec 012, RF-5) -- one more annotation: a symbol, and
+        # not a water table. A core before 0.2.37 has no such kind.
+        self._mk("add_water_level", "Water Level Symbol",
+                 lambda: self._start_annotation(
+                     mode=ToolMode.DRAW_ANN_WATER_LEVEL), None)
+        self._actions["add_water_level"].setVisible(
+            ToolMode.DRAW_ANN_WATER_LEVEL.is_drawing_annotation)
         self._mk("convert_tool", "Convert Tool to Boundary...",
                  self._convert_tool_to_boundary, None)
         self._mk("ann_show_all", "Show All Annotations",
@@ -1140,7 +1147,8 @@ class MainWindow(QMainWindow):
         m_tools = mb.addMenu(tr("Tools"))
         m_draw = m_tools.addMenu(tr("Draw"))
         for k in ["draw_line", "draw_arrow", "draw_polyline",
-                  "draw_polygon", "draw_rect", "draw_circle", "add_text"]:
+                  "draw_polygon", "draw_rect", "draw_circle", "add_text",
+                  "add_water_level"]:
             m_draw.addAction(self._actions[k])
         m_dim = m_tools.addMenu(tr("Dimensions"))
         for k in ["dim_len", "dim_ang", "dim_x", "dim_y"]:

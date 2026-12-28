@@ -141,6 +141,10 @@ ANNOTATION_KIND = {
     AnnotationKind.AXES: "Axes",
     AnnotationKind.IMAGE: "Image",
 }
+# v0.1.624 (spec 012, RF-5) -- a kind of core 0.2.37; the condition goes when
+# the pin reaches it. «Symbol», so as not to read as the model's water table.
+if hasattr(AnnotationKind, "WATER_LEVEL"):
+    ANNOTATION_KIND[AnnotationKind.WATER_LEVEL] = "Water level symbol"
 
 
 def _of(table, key) -> str:

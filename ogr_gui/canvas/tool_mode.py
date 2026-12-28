@@ -97,6 +97,8 @@ class ToolMode(Enum):
     DRAW_ANN_DIM_X = "draw_annotation_dimension_x"
     DRAW_ANN_DIM_Y = "draw_annotation_dimension_y"
     DRAW_ANN_AXES = "draw_annotation_axes"
+    # v0.1.624 (spec 012, RF-5) -- the water level symbol of the drawings
+    DRAW_ANN_WATER_LEVEL = "draw_annotation_water_level"
 
     # ==================================================================
     @property
@@ -147,15 +149,19 @@ class ToolMode(Enum):
             ToolMode.DRAW_ANN_DIM_X: K.DIMENSION_X,
             ToolMode.DRAW_ANN_DIM_Y: K.DIMENSION_Y,
             ToolMode.DRAW_ANN_AXES: K.AXES,
+            # None with a core before 0.2.37, which has no such kind: its
+            # menu entry is hidden then
+            ToolMode.DRAW_ANN_WATER_LEVEL: getattr(K, "WATER_LEVEL", None),
         }.get(self)
 
     @property
     def annotation_min_points(self) -> int:
         """The fewest points the annotation this mode draws is made of:
         the rules of ``Annotation.outline`` and ``measured_value`` (a text
-        is one point, an angle three — the vertex the middle one —, a
+        and a water level are one point, an angle three — the vertex the middle one —, a
         polygon three, everything else two)."""
         return {ToolMode.DRAW_ANN_TEXT: 1,
+                ToolMode.DRAW_ANN_WATER_LEVEL: 1,
                 ToolMode.DRAW_ANN_DIM_ANGLE: 3,
                 ToolMode.DRAW_ANN_POLYGON: 3}.get(
                     self, 2 if self.is_drawing_annotation else 0)
@@ -340,4 +346,5 @@ class ToolMode(Enum):
             ToolMode.DRAW_ANN_DIM_X: "Dimension X: click the two points, Esc to cancel",
             ToolMode.DRAW_ANN_DIM_Y: "Dimension Y: click the two points, Esc to cancel",
             ToolMode.DRAW_ANN_AXES: "Add Axes: click two opposite corners, Esc to cancel",
+            ToolMode.DRAW_ANN_WATER_LEVEL: "Water Level Symbol: click where its tip goes, Esc to cancel. It is only drawn: the analysis does not read it",
         }.get(self, "")

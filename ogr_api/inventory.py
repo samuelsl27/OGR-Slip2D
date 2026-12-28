@@ -155,6 +155,7 @@ MAPPED: dict[str, str] = {
     "draw_circle": "annotation_set",
     "add_axes": "annotation_set",
     "add_image": "annotation_set",
+    "add_water_level": "annotation_set",
     "ann_show_all": "annotation_set",
     "ann_hide_all": "annotation_set",
     "ann_manage": "annotation_set",

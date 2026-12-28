@@ -1913,11 +1913,15 @@ class InterpretWindow(QMainWindow):
                 (m_draw, tr("Rectangle"), ToolMode.DRAW_ANN_RECTANGLE),
                 (m_draw, tr("Circle"), ToolMode.DRAW_ANN_CIRCLE),
                 (m_draw, tr("Add Text"), ToolMode.DRAW_ANN_TEXT),
+                (m_draw, tr("Water Level Symbol"),
+                 ToolMode.DRAW_ANN_WATER_LEVEL),
                 (m_dim, tr("Dimension Length"), ToolMode.DRAW_ANN_DIM_LENGTH),
                 (m_dim, tr("Dimension Angle"), ToolMode.DRAW_ANN_DIM_ANGLE),
                 (m_dim, tr("Dimension X"), ToolMode.DRAW_ANN_DIM_X),
                 (m_dim, tr("Dimension Y"), ToolMode.DRAW_ANN_DIM_Y),
                 (m_tools, tr("Add Axes"), ToolMode.DRAW_ANN_AXES)):
+            if not mode.is_drawing_annotation:
+                continue    # the water level, with a core before 0.2.37
             menu.addAction(QAction(
                 name, self,
                 triggered=lambda _c=False, m=mode: self._annotate(m)))
