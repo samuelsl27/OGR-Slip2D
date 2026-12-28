@@ -196,9 +196,11 @@ class TestStatusIndicators:
     def test_toggle_emits_a_signal(self):
         _p, _r, w = _interpret(("bishop_simplified",))
         seen = []
+        # v0.1.624 -- the word starts as the canvas is, which snaps
         w.indicators.connect("SNAP", lambda on: seen.append(on))
-        w.indicators.set_state("SNAP", True)
-        assert seen == [True]
+        was = w.indicators.state("SNAP")
+        w.indicators.set_state("SNAP", not was)
+        assert seen == [not was]
 
     def test_setting_the_same_state_is_a_no_op(self):
         _p, _r, w = _interpret(("bishop_simplified",))

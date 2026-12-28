@@ -15,11 +15,12 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
+import functools
 import math
 import os
 from typing import Optional
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QKeySequence
 from PySide6.QtWidgets import (
     QDockWidget,
@@ -1046,14 +1047,26 @@ class InterpretWindow(QMainWindow):
         # v0.1.431 (D398) — a rebuilt scene takes the thrust line and the
         # query label with it
         self.canvas.scene_rebuilt.connect(self._on_scene_rebuilt)
+        # v0.1.624 (spec 012, RF-5) -- an event of the project that leaves
+        # the results of this model (an annotation, or its undo) rebuilds
+        # the scene, and nobody drew the result again: this does, once,
+        # unless whoever rebuilt it already did
+        self._result_lost = False
+        self._redraw_timer = QTimer(self)
+        self._redraw_timer.setSingleShot(True)
+        self._redraw_timer.setInterval(0)
+        self._redraw_timer.timeout.connect(self._draw_lost_result)
+        #: the note boxes of this view (``figure_notes``): where the middle
+        #: of the methods table is, or None; and the surfaces' labels
+        self._methods_table_at = None
+        self._factor_labels: list = []
+        self.canvas.note_dragged.connect(self._on_note_dragged)
+        self.canvas.annotation_drawn.connect(self._on_annotation_drawn)
         #: v0.1.624 (spec 012, RF-4) -- what is drawn on the surface
         #: (``surface_values.SurfaceValues``), or None
         self._surface_values = None
         self._surface_values_dialog = None
         self.canvas.view_scaled.connect(self._on_view_scaled)
-        # v0.1.332 (D329b) — the dimensions this window leaves (D329a), kept
-        # apart from the water layers that are drawn with them
-        self._dimension_overlays: list = []
         # v0.1.20 — surface display mode (Data menu): the default is the
         # global minimum surface, matching the checked menu radio.
         self._surface_mode = "global_min"
@@ -1125,7 +1138,7 @@ class InterpretWindow(QMainWindow):
             self.canvas.scene_clicked.connect(self._on_scene_clicked)
             self.canvas.escape_pressed.connect(self._leave_query_modes)
             self.canvas.tool_mode_changed.connect(self._on_tool_mode)
-            # v0.1.331 (D329a) — Measure and Dimension Length
+            # v0.1.331 (D329a) — Measure
             self.canvas.segment_picked.connect(self._on_segment_picked)
             # v0.1.513 (D456) -- the one action a support's context menu
             # offers here, and what the canvas says (Copy Coordinates)
@@ -1348,6 +1361,9 @@ class InterpretWindow(QMainWindow):
             self.canvas.refresh_scene()
         self._refresh_canvas_with_highlights()
 
+    #: The constraints of a click, by their word on the status bar
+    _SNAP_WORDS = {"SNAP": "snap", "ORTHO": "ortho", "OSNAP": "osnap"}
+
     def _build_status_indicators(self) -> None:
         """Coordinates plus the clickable SNAP / GRID / ORTHO / OSNAP and
         DATA TIPS words the specification requires in the status bar."""
@@ -1355,8 +1371,16 @@ class InterpretWindow(QMainWindow):
 
         self.indicators = StatusIndicators(
             self.statusBar(),
-            initial={"DATA TIPS": True, "GRID": False, "SNAP": False,
-                     "ORTHO": False, "OSNAP": False})
+            initial={"DATA TIPS": True, "GRID": False,
+                     **{word: getattr(self.canvas.snap_settings, attr)
+                        for word, attr in self._SNAP_WORDS.items()}})
+        # v0.1.624 (spec 012, RF-5) -- three words that changed nothing (and
+        # SNAP said off over a canvas that snapped): the tools need them
+        for word, attr in self._SNAP_WORDS.items():
+            self.indicators.connect(word, functools.partial(
+                setattr, self.canvas.snap_settings, attr))
+        self.canvas.snap_flag_changed.connect(
+            lambda attr, on: self.indicators.set_state(attr.upper(), on))
         try:
             self.canvas.scene_hovered.connect(
                 lambda x, y: self.indicators.set_coordinates(x, y))
@@ -1475,6 +1499,14 @@ class InterpretWindow(QMainWindow):
 
         # -- Edit ------------------------------------------------------
         m_edit = mb.addMenu(tr("Edit"))
+        # v0.1.624 (spec 012, RF-5) -- the modeller's own two, with the name
+        # of the step they would undo: what is drawn here is in its history
+        history = getattr(self.parent(), "_actions", None) or {}
+        for key in ("undo", "redo"):
+            if key in history:
+                m_edit.addAction(history[key])
+        if history:
+            m_edit.addSeparator()
         m_edit.addAction(QAction(tr("Copy Image"), self,
                                  triggered=self._copy_image))
 
@@ -1763,17 +1795,53 @@ class InterpretWindow(QMainWindow):
 
         # -- Tools ----------------------------------------------------
         m_tools = mb.addMenu(tr("Tools"))
-        # v0.1.331 (D329a) — they were QActions with nothing connected (rule
-        # 7). Two clicks on this canvas; Interpret writes nothing to the
-        # model, so a dimension stays on this window and goes with it.
+        # v0.1.624 (spec 012, RF-5) -- the modeller's annotation tools, in
+        # the modeller's order
         from .canvas.tool_mode import ToolMode
+        m_draw = m_tools.addMenu(tr("Draw"))
+        m_dim = m_tools.addMenu(tr("Dimensions"))
+        for menu, name, mode in (
+                (m_draw, tr("Line"), ToolMode.DRAW_ANN_LINE),
+                (m_draw, tr("Arrow"), ToolMode.DRAW_ANN_ARROW),
+                (m_draw, tr("Polyline"), ToolMode.DRAW_ANN_POLYLINE),
+                (m_draw, tr("Polygon"), ToolMode.DRAW_ANN_POLYGON),
+                (m_draw, tr("Rectangle"), ToolMode.DRAW_ANN_RECTANGLE),
+                (m_draw, tr("Circle"), ToolMode.DRAW_ANN_CIRCLE),
+                (m_draw, tr("Add Text"), ToolMode.DRAW_ANN_TEXT),
+                (m_dim, tr("Dimension Length"), ToolMode.DRAW_ANN_DIM_LENGTH),
+                (m_dim, tr("Dimension Angle"), ToolMode.DRAW_ANN_DIM_ANGLE),
+                (m_dim, tr("Dimension X"), ToolMode.DRAW_ANN_DIM_X),
+                (m_dim, tr("Dimension Y"), ToolMode.DRAW_ANN_DIM_Y),
+                (m_tools, tr("Add Axes"), ToolMode.DRAW_ANN_AXES)):
+            menu.addAction(QAction(
+                name, self,
+                triggered=lambda _c=False, m=mode: self._annotate(m)))
+        m_tools.addAction(QAction(tr("Add Image..."), self,
+                                  triggered=self._add_image))
+        # v0.1.331 (D329a) — two clicks on this canvas, nothing written
         m_tools.addAction(QAction(
             tr("Measure"), self,
             triggered=lambda: self.canvas.set_tool_mode(ToolMode.MEASURE)))
-        m_tools.addAction(QAction(
-            tr("Dimension Length"), self,
-            triggered=lambda: self.canvas.set_tool_mode(
-                ToolMode.PICK_DIMENSION)))
+        m_ann = m_tools.addMenu(tr("Annotations"))
+        for name, slot in (
+                (tr("Manage Annotations..."), self._manage_annotations),
+                (tr("Show All Annotations"), self._show_annotations),
+                (tr("Hide All Annotations"), self._hide_annotations),
+                (tr("Delete All Annotations"), self._delete_annotations)):
+            m_ann.addAction(QAction(name, self, triggered=slot))
+        m_tools.addSeparator()
+        # and the two that read the results, of this window alone
+        self._act_methods_table = QAction(tr("Methods Table on the View"),
+                                          self, checkable=True)
+        self._act_methods_table.toggled.connect(self._toggle_methods_table)
+        m_tools.addAction(self._act_methods_table)
+        m_tools.addAction(QAction(tr("Factor Label on Surface"), self,
+                                  triggered=self._add_factor_label))
+        self._act_remove_factor_labels = QAction(
+            tr("Remove Factor Labels"), self,
+            triggered=self._remove_factor_labels)
+        self._gate_factor_labels()
+        m_tools.addAction(self._act_remove_factor_labels)
 
         # -- Window ---------------------------------------------------
         m_win = mb.addMenu(tr("Window"))
@@ -2060,6 +2128,7 @@ class InterpretWindow(QMainWindow):
         threaded through all of them or it would silently apply in some
         views and not others.
         """
+        self._result_lost = False
         self.canvas.display_search_result(
             self.search_result,
             selected_id=self._selected_surface_id,
@@ -2069,8 +2138,11 @@ class InterpretWindow(QMainWindow):
             fos_filter=getattr(self, "_fos_filter", None),
             error_filter=getattr(self, "_error_filter", None),
             invalid_reason_fn=self.invalid_reason,
+            # v0.1.624 -- a surface with its factor's label is drawn, too
             query_ids=[q.surface.to_dict().get("id")
-                       for q in self._queries()],
+                       for q in self._queries()
+                       + [lab["result"] for lab in self._labels_shown()
+                          if lab["result"] is not None]],
             extra_surface_dicts=(self.reported_minima()
                                  if getattr(self, "_show_minima", False)
                                  else None),
@@ -2099,10 +2171,11 @@ class InterpretWindow(QMainWindow):
         # rebuild took
         self._draw_overlays_again()
         self._draw_surface_values()
+        self._draw_notes()
 
     # ------------------------------------------------------------------
     # v0.1.332 (D329b) — what this window draws over the model and does not
-    # store: its dimensions (D329a) and the water layers.
+    # store: the water layers.
     def _gate_groundwater(self) -> None:
         """The entries that need a computed groundwater field: when the menu
         is built, and when a newer run is loaded, which can be the first one
@@ -2180,8 +2253,8 @@ class InterpretWindow(QMainWindow):
         return out
 
     def _refresh_overlays(self) -> None:
-        """Redraw the model with this window's dimensions and water layers
-        over it, and the result over both."""
+        """Redraw the model with this window's water layers over it, and the
+        result over both."""
         import dataclasses
         piezo = getattr(self, "_act_gw_piezo", None)
         phreatic = getattr(self, "_act_gw_phreatic", None)
@@ -2195,35 +2268,208 @@ class InterpretWindow(QMainWindow):
             changes["show_water_table"] = phreatic.isChecked()
         if changes:
             self.canvas.display_options = dataclasses.replace(opts, **changes)
-        self.canvas.overlay_annotations = (list(self._dimension_overlays)
-                                           + self._water_overlays())
+        self.canvas.overlay_annotations = self._water_overlays()
         self.canvas.refresh_scene()
         self._refresh_canvas_with_highlights()
 
     def _on_segment_picked(self, x0: float, y0: float,
                            x1: float, y1: float) -> None:
-        """Two clicks made in Measure or Dimension Length (v0.1.331, D329a).
-
-        The distance goes to the status bar either way. Dimension Length
-        also leaves the dimension on this canvas, drawn as the model's own
-        dimensions are (``annotation_items``) but kept on the canvas: it is
-        not written to the project, and it goes when the window closes.
-        """
+        """Two clicks made in Measure (v0.1.331, D329a): the distance, on
+        the status bar. v0.1.624 -- Dimension Length is now the modeller's,
+        kept with the project (spec 012, RF-5)."""
         from .canvas.tool_mode import ToolMode
         from .labels import measurement_text
-        mode = self.canvas.tool_mode
-        if mode not in (ToolMode.MEASURE, ToolMode.PICK_DIMENSION):
+        if self.canvas.tool_mode is ToolMode.MEASURE:
+            self.statusBar().showMessage(
+                measurement_text(x0, y0, x1, y1), 15000)
+
+    # ------------------------------------------------------------------
+    # v0.1.624 (spec 012, RF-5) -- annotating the figure. The tools are the
+    # modeller's, and what they draw is written by the main window's own
+    # methods: one layer, one history, and this window still writes nothing.
+    def _modeller(self):
+        """The main window, while its model is the one shown here; or None,
+        saying so. File > New leaves this window on the earlier project, and
+        an annotation drawn here would have landed in the new one."""
+        main = self.parent()
+        if (hasattr(main, "_on_annotation_drawn")
+                and getattr(main, "project", None) is self.project):
+            return main
+        self.statusBar().showMessage(tr(
+            "The main window no longer has this model open: the annotations "
+            "are kept with the model, and cannot be changed from here."),
+            8000)
+        return None
+
+    def _annotate(self, mode) -> None:
+        if self._modeller() is not None:
+            self._leave_query_modes()
+            self.canvas.set_tool_mode(mode)
+
+    def _on_annotation_drawn(self, kind, points) -> None:
+        main = self._modeller()
+        if main is not None:
+            main._on_annotation_drawn(kind, points, window=self)
+
+    def _add_image(self) -> None:
+        main = self._modeller()
+        if main is not None:
+            main._add_image(window=self)
+
+    def _manage_annotations(self) -> None:
+        main = self._modeller()
+        if main is not None:
+            main._manage_annotations(window=self)
+
+    def _show_annotations(self) -> None:
+        main = self._modeller()
+        if main is not None:
+            main._set_annotations_visible(True, window=self)
+
+    def _hide_annotations(self) -> None:
+        main = self._modeller()
+        if main is not None:
+            main._set_annotations_visible(False, window=self)
+
+    def _delete_annotations(self) -> None:
+        main = self._modeller()
+        if main is not None:
+            main._delete_all_annotations(window=self)
+
+    # -- the note boxes, which read the results and stay in this window --
+    def methods_table_rows(self) -> list:
+        """``(method id, name, value)`` of every method computed: the value
+        the method selector shows, or that it has no valid surface."""
+        rows = []
+        for mid, result in self.results_by_method.items():
+            crit = result.critical if result is not None else None
+            value = (_reported_value(result, crit, self.project,
+                                     self.factor_report)[0]
+                     if crit is not None else tr("no valid surface"))
+            rows.append((mid,
+                         method_name(getattr(result, "method_id", "") or mid),
+                         value))
+        return rows
+
+    def _toggle_methods_table(self, on: bool) -> None:
+        """In the corner of the view as it is now, whence it is dragged;
+        off and on again brings back one left out of sight."""
+        if on:
+            box = self._methods_box(0.0, 0.0)
+            size = box.rect()
+            at = self.canvas.mapToScene(
+                int(size.width() / 2.0) + 12, int(size.height() / 2.0) + 12)
+            self._methods_table_at = (at.x(), at.y())
+            self.statusBar().showMessage(tr(
+                "Drag the table to place it. It is drawn in Interpret only: "
+                "not saved in the model."), 8000)
+        else:
+            self._methods_table_at = None
+        self._draw_notes()
+
+    def _methods_box(self, x: float, y: float):
+        from . import figure_notes as N
+        rows = self.methods_table_rows()
+        any_result = next((r for r in self.results_by_method.values()
+                           if r is not None and r.critical is not None),
+                          self.search_result)
+        title = _reported_quantity(any_result, self.factor_report)[1]
+        return N.note_box(N.table_html(
+            title, rows,
+            current=self._current_method_id if len(rows) > 1 else None),
+            x, y, N.TABLE)
+
+    def _add_factor_label(self) -> None:
+        """Tools > Factor Label on Surface: on the one the Query options act
+        on. On the critical surface it follows the method shown, which has
+        its own; on any other it is of that surface, and of its method."""
+        from .figure_notes import surface_point
+        res = self._query_target()
+        point = surface_point(res) if res is not None else None
+        if point is None:
+            self.statusBar().showMessage(tr("No results to query."), 4000)
             return
-        text = measurement_text(x0, y0, x1, y1)
-        if mode is ToolMode.PICK_DIMENSION:
-            from ogr_core.annotations import Annotation, AnnotationKind
-            self._dimension_overlays.append(Annotation(
-                kind=AnnotationKind.DIMENSION_LENGTH,
-                points=[(x0, y0), (x1, y1)]))
-            self._refresh_overlays()
-            text += "   " + tr("(drawn in Interpret only: not saved in "
-                               "the model)")
-        self.statusBar().showMessage(text, 15000)
+        critical = res is self.search_result.critical
+        for label in self._labels_shown():
+            if self._label_result(label) is res:
+                self.statusBar().showMessage(
+                    tr("This surface already has its label: drag it."), 5000)
+                return
+        gap = 60.0 * self._metres_per_pixel()
+        self._factor_labels.append({
+            "method": self._current_method_id,
+            "result": None if critical else res,
+            "at": (point[0] + gap, point[1] - gap)})
+        self._gate_factor_labels()
+        self._refresh_canvas_with_highlights()
+        self.statusBar().showMessage(tr(
+            "Drag the label to place it. It is drawn in Interpret only: not "
+            "saved in the model."), 8000)
+
+    def _label_result(self, label):
+        """The surface a label is of, among the results shown."""
+        if label["result"] is not None:
+            return label["result"]
+        return self.search_result.critical if self.search_result else None
+
+    def _labels_shown(self) -> list:
+        """The labels of the method on screen: the critical surface's, and
+        those of its own surfaces."""
+        return [lab for lab in self._factor_labels if self._is_shown(lab)]
+
+    def _is_shown(self, label) -> bool:
+        return (label["result"] is None
+                or label["method"] == self._current_method_id)
+
+    def _remove_factor_labels(self) -> None:
+        self._factor_labels = []
+        self._gate_factor_labels()
+        self._refresh_canvas_with_highlights()
+
+    def _gate_factor_labels(self) -> None:
+        gate(self._act_remove_factor_labels, self._factor_labels,
+             tr("No surface has a factor label."))
+
+    def _draw_notes(self) -> None:
+        """The table and the labels, again; not while the geometry is
+        hidden, a view of the slice alone."""
+        from html import escape
+
+        from . import figure_notes as N
+        scene = self.canvas.scene()
+        for item in list(scene.items()):
+            if (getattr(item, "_is_note_box", False)
+                    or getattr(item, "_note_line", None) is not None):
+                scene.removeItem(item)
+        if getattr(self, "_geometry_hidden", False):
+            return
+        if self._methods_table_at is not None:
+            scene.addItem(self._methods_box(*self._methods_table_at))
+        for key, label in enumerate(self._factor_labels):
+            res = self._label_result(label) if self._is_shown(label) else None
+            point = N.surface_point(res) if res is not None else None
+            if point is None:
+                continue
+            text, _tip = _reported_value(self.search_result, res,
+                                         self.project, self.factor_report)
+            name = _reported_quantity(self.search_result,
+                                      self.factor_report)[1]
+            html = "<b>%s = %s</b><br>%s" % (
+                escape(name), escape(text or "—"),
+                escape(method_name(self.active_algorithm())))
+            scene.addItem(N.note_line(*point, *label["at"], key))
+            scene.addItem(N.note_box(html, *label["at"], key))
+
+    def _on_note_dragged(self, key, x: float, y: float) -> None:
+        from .figure_notes import TABLE
+        if key == TABLE:
+            self._methods_table_at = (x, y)
+            return
+        self._factor_labels[key]["at"] = (x, y)
+        for item in self.canvas.scene().items():
+            if getattr(item, "_note_line", None) == key:
+                line = item.line()
+                item.setLine(line.x1(), line.y1(), x, y)
 
     def _on_canvas_click_default(self, x: float, y: float) -> None:
         """Default click handler in Interpret mode.
@@ -2527,6 +2773,10 @@ class InterpretWindow(QMainWindow):
         self._query_slice_target = None
         self._hover_grid_idx = None
         self._centre_tol_cache = None
+        # v0.1.624 -- the label of the critical surface follows the new run
+        self._factor_labels = [lab for lab in self._factor_labels
+                               if lab["result"] is None]
+        self._gate_factor_labels()
 
         self.results_by_method = dict(results)
         self.factor_report = report
@@ -3004,6 +3254,16 @@ class InterpretWindow(QMainWindow):
         self._thrust_items = []
         self._query_label_item = None
         self._overlays_lost = True
+        self._result_lost = True
+        self._redraw_timer.start()
+
+    def _draw_lost_result(self) -> None:
+        """The result again after a rebuild nobody followed with it, while
+        it is of the model (v0.1.624): undoing an annotation, or an edit,
+        left the window without the surfaces it lists."""
+        if (self._result_lost and self.search_result is not None
+                and self.results_are_current()):
+            self._refresh_canvas_with_highlights()
 
     def _show_query_label(self, x: float, y: float, text: str) -> None:
         """The floating read-out shown while picking.
@@ -5488,6 +5748,8 @@ class InterpretWindow(QMainWindow):
         self.canvas.detach_project()
         # v0.1.624 -- the labels of the factors carry their surface
         self._clear_persistent_query_labels()
+        self._factor_labels = []
+        self._redraw_timer.stop()
         self.results_by_method = {}
         self.search_result = None
         super().closeEvent(event)

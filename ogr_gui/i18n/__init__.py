@@ -4414,13 +4414,9 @@ _DICTS: dict[str, dict[str, str]] = {
             'k_h',
         'kv':
             'k_v',
-        # v0.1.331 (D329a) — Measure and Dimension Length on the canvas
-        "Dimension Length: click two points, Esc to finish":
-            "Acotar longitud: pulsa dos puntos, Esc para terminar",
+        # v0.1.331 (D329a) — Measure on the canvas
         "Distance: {0}   Δx: {1}   Δy: {2}":
             "Distancia: {0}   Δx: {1}   Δy: {2}",
-        "(drawn in Interpret only: not saved in the model)":
-            "(dibujada solo en Interpretar: no se guarda en el modelo)",
         # v0.1.333 (D314) — the engine's per-surface messages, one entry per
         # code of ``ogr_slip2d.messages``: the key is its English template,
         # with the same {fields}
@@ -9296,6 +9292,25 @@ _DICTS: dict[str, dict[str, str]] = {
             'Dibujar valores sobre la superficie...',
         'This surface has no value of it to draw.':
             'Esta superficie no tiene ningún valor de ese dato que dibujar.',
+        # v0.1.624 (spec 012, RF-5) -- annotating an Interpret figure
+        'Methods Table on the View':
+            'Tabla de métodos en la vista',
+        'Factor Label on Surface':
+            'Rótulo del factor en la superficie',
+        'Remove Factor Labels':
+            'Quitar los rótulos del factor',
+        'No surface has a factor label.':
+            'Ninguna superficie tiene rótulo del factor.',
+        'This surface already has its label: drag it.':
+            'Esta superficie ya tiene su rótulo: arrástralo.',
+        'Drag the table to place it. It is drawn in Interpret only: not saved in the model.':
+            'Arrastra la tabla para colocarla. Se dibuja solo en Interpretar: no se guarda en el modelo.',
+        'Drag the label to place it. It is drawn in Interpret only: not saved in the model.':
+            'Arrastra el rótulo para colocarlo. Se dibuja solo en Interpretar: no se guarda en el modelo.',
+        'The main window no longer has this model open: the annotations are kept with the model, and cannot be changed from here.':
+            'La ventana principal ya no tiene abierto este modelo: las anotaciones se guardan con el modelo y desde aquí no se pueden cambiar.',
+        'no valid surface':
+            'sin superficie válida',
     },
 }
 

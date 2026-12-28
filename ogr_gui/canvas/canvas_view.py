@@ -319,6 +319,12 @@ class CanvasView(QGraphicsView):
     # gone with it; whoever keeps one (Interpret's thrust line) draws it again
     # here instead of touching a dead wrapper later.
     scene_rebuilt = Signal()
+    #: v0.1.624 (spec 012, RF-5) -- a note box of Interpret is being dragged:
+    #: its key (``figure_notes``) and where its middle is, in the model
+    note_dragged = Signal(object, float, float)
+    #: v0.1.624 -- "snap", "ortho" or "osnap", ticked in the menu of a
+    #: drawing: the word on the status bar said what it had said before
+    snap_flag_changed = Signal(str, bool)
     #: v0.1.624 (spec 012, RF-4) -- the scale of the view changed, for what
     #: a window draws in metres with a size asked in pixels
     view_scaled = Signal()
@@ -406,6 +412,7 @@ class CanvasView(QGraphicsView):
         # v0.1.331 (D329a) — annotations drawn on THIS canvas only and never
         # stored: the dimensions Interpret leaves, which go with its window
         self.overlay_annotations: list = []
+        self._dragged_note = None
         # v0.1.413 (D350) — the annotation items of the scene, built again
         # alone when the theme changes or a figure goes on white paper
         # (``_draw_annotations``), and whether they are drawn for paper
@@ -923,6 +930,11 @@ class CanvasView(QGraphicsView):
         self._draw_annotations()
 
         self.viewport().update()
+
+    def redraw_annotations(self) -> None:
+        """The annotation layer again, on another window's word that it
+        changed (v0.1.624, spec 012 RF-5)."""
+        self._draw_annotations()
 
     def _draw_annotations(self) -> None:
         """Draw the annotation layer and this canvas's overlays again, and
@@ -2066,6 +2078,7 @@ class CanvasView(QGraphicsView):
 
             def _toggler(checked: bool, name=attr) -> None:
                 setattr(self.snap_settings, name, checked)
+                self.snap_flag_changed.emit(name, checked)
                 self.viewport().update()
 
             a.toggled.connect(_toggler)
@@ -3235,7 +3248,7 @@ class CanvasView(QGraphicsView):
             # v0.1.14 — Add Support (head→tail), Add Support Pattern
             # (2 points along a boundary), Stretch Support (click on
             # endpoint, then new position) all reuse the 2-click flow
-            # v0.1.331 (D329a) — Measure and Dimension Length too: the
+            # v0.1.331 (D329a) — Measure too: the
             # mode existed with its cursor and its hint, and nothing read it
             if mode in (
                 ToolMode.ADD_DISTRIBUTED_LOAD,
@@ -3244,7 +3257,6 @@ class CanvasView(QGraphicsView):
                 ToolMode.ADD_SUPPORT_PATTERN,
                 ToolMode.STRETCH_SUPPORT,
                 ToolMode.MEASURE,
-                ToolMode.PICK_DIMENSION,
             ):
                 scene_pt = self.mapToScene(event.position().toPoint())
                 snapped = self._snap_xy(scene_pt)
@@ -3414,6 +3426,12 @@ class CanvasView(QGraphicsView):
             event.accept()
             return
 
+        # v0.1.624 (spec 012, RF-5) -- a press on a note box of Interpret
+        # drags it; it is not a click on the surface under it
+        if (event.button() == Qt.LeftButton and mode == ToolMode.SELECT
+                and self._press_note(event)):
+            return
+
         # v0.1.12 — generic scene_clicked emission for Interpret tools
         # (Add Query, the Query Slice Data picker). Plain left-click in
         # SELECT mode, and only if no other handler has consumed the
@@ -3441,7 +3459,36 @@ class CanvasView(QGraphicsView):
 
         super().mousePressEvent(event)
 
+    def _press_note(self, event) -> bool:
+        """Whether the press took a note box, which Qt then drags."""
+        pos = event.position().toPoint()
+        for item in self.items(pos):
+            if getattr(item, "_is_note_box", False):
+                self._dragged_note = item
+                super().mousePressEvent(event)
+                return True
+        return False
+
+    def _drag_note(self) -> None:
+        """Say where the note box being dragged is; let it go if it is no
+        longer drawn (the scene was rebuilt under the drag)."""
+        item = self._dragged_note
+        try:
+            if item is not None and item.scene() is self.scene():
+                self.note_dragged.emit(item._note_key, item.pos().x(),
+                                       item.pos().y())
+                return
+        except RuntimeError:            # its C++ side is gone
+            pass
+        self._dragged_note = None
+
     def mouseMoveEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        # v0.1.624 -- before anything else: the hover of Interpret draws the
+        # result again, and would take away the box being dragged
+        if self._dragged_note is not None:
+            super().mouseMoveEvent(event)
+            self._drag_note()
+            return
         pt = self.mapToScene(event.position().toPoint())
         self.cursor_moved.emit(pt.x(), pt.y())
         self._last_cursor_scene = pt
@@ -3527,6 +3574,12 @@ class CanvasView(QGraphicsView):
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:  # noqa: N802
+        if self._dragged_note is not None:
+            super().mouseReleaseEvent(event)
+            if event.button() == Qt.LeftButton:
+                self._drag_note()
+                self._dragged_note = None
+            return
         # v0.1.2 — finish vertex drag
         if self._dragging_vertex is not None and event.button() == Qt.LeftButton:
             bi, _ = self._dragging_vertex

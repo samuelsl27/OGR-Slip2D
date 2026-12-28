@@ -88,6 +88,7 @@ class WindowHost:
         # been saved closed without asking and lost it.
         w.project.is_dirty = True
         w.canvas.refresh_scene()
+        w.redraw_interpret_annotations()
         w.refresh_action_availability()
         # v0.1.440 (D419, its review) — and the results it has on screen may
         # no longer be of this model: an operation that notifies nothing

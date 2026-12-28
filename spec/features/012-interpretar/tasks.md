@@ -9,7 +9,8 @@ Se marcan al hacerlas. Nada se sube sin el sí de la propietaria.
 - [x] T3 · RF-2: ◀ ▶ entre dovelas, con la marca del lienzo.
 - [x] T4 · RF-3: casillas de filas y copiar una fila.
 - [x] T5 · RF-4: valores dibujados sobre la superficie.
-- [ ] T6 · RF-5: anotaciones, tabla de métodos y rótulo anclado; ▽ *(espera a OGR-Core 0.2.37)*.
+- [x] T6 · RF-5: anotaciones, tabla de métodos y rótulo anclado (`test_interpret_annotations_v1624.py`).
+- [ ] T6b · RF-5: ▽ *(espera a OGR-Core 0.2.37)*.
 - [ ] T7 · RF-6: vista previa con escala y cajetín; «Añadir al informe» *(espera a OGR-Core 0.2.37)*.
 - [ ] T8 · Lista de la guía de interfaz, revisión, suite entera, número y changelog.
 

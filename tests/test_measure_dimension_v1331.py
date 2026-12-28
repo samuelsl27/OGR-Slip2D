@@ -1,8 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-v0.1.331 (D329a) — Measure measures, in both windows, and Dimension Length
-leaves a dimension in Interpret without touching the model.
+v0.1.331 (D329a) — Measure measures, in both windows.
 
 The defects:
 
@@ -17,9 +16,9 @@ The defects:
 
 By decision of the owner, Measure is two clicks on the canvas in both
 windows, with the distance and its two components on the status bar and
-nothing written; Dimension Length keeps storing its dimension in the main
-window, and in Interpret it leaves one on the canvas, drawn as the model's
-are (D332), which goes with the window.
+nothing written. Dimension Length left in Interpret a dimension of that
+window alone until v0.1.624 (spec 012, RF-5): it is now the modeller's, in
+the model (``test_interpret_annotations_v1624.py``).
 
 The clicks are real mouse clicks on a shown canvas with snapping off (a
 canvas never shown has a 98 × 28 px viewport, and snapping moves a click
@@ -35,8 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from PySide6.QtCore import QPoint, Qt  # noqa: E402
-from PySide6.QtWidgets import (QApplication, QGraphicsSimpleTextItem,  # noqa: E402
-                               QInputDialog)
+from PySide6.QtWidgets import QApplication, QInputDialog  # noqa: E402
 
 _WINDOWS: list = []
 
@@ -137,7 +135,7 @@ def _tools(w, name):
     raise AssertionError(name)
 
 
-class TestInterpretMeasuresAndDimensions:
+class TestInterpretMeasures:
     def test_measure(self):
         from ogr_gui.canvas.tool_mode import ToolMode
         w = _interpret()
@@ -150,36 +148,6 @@ class TestInterpretMeasuresAndDimensions:
             _click(w.canvas, b)
             assert w.statusBar().currentMessage() == text
             assert w.canvas.overlay_annotations == []
-        finally:
-            w.close()
-
-    def test_dimension_length_stays_on_the_window_only(self):
-        from ogr_gui.canvas.tool_mode import ToolMode
-        w = _interpret()
-        try:
-            n_annotations = len(w.project.annotations)
-            dirty = w.project.is_dirty
-            _tools(w, "Dimension Length").trigger()
-            assert w.canvas.tool_mode is ToolMode.PICK_DIMENSION
-            a, b = QPoint(300, 300), QPoint(650, 380)
-            text, distance = _expected(w.canvas, a, b)
-            _click(w.canvas, a)
-            _click(w.canvas, b)
-            assert w.statusBar().currentMessage().startswith(text)
-            # on the canvas, drawn with its value
-            assert len(w.canvas.overlay_annotations) == 1
-            label = "%.3f" % distance
-            drawn = [i.text() for i in w.canvas.scene().items()
-                     if isinstance(i, QGraphicsSimpleTextItem)]
-            assert label in drawn, (label, drawn)
-            # and not in the model
-            assert len(w.project.annotations) == n_annotations
-            assert w.project.is_dirty == dirty
-            # a redraw of the model keeps it
-            w.canvas.refresh_scene()
-            drawn = [i.text() for i in w.canvas.scene().items()
-                     if isinstance(i, QGraphicsSimpleTextItem)]
-            assert label in drawn
         finally:
             w.close()
 

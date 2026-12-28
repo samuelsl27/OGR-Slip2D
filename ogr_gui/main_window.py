@@ -537,6 +537,8 @@ class MainWindow(QMainWindow):
         self.ogr_status.grid_toggled.connect(self._on_grid_toggle)
         self.ogr_status.ortho_toggled.connect(self._on_ortho_toggle)
         self.ogr_status.osnap_toggled.connect(self._on_osnap_toggle)
+        self.canvas.snap_flag_changed.connect(
+            lambda attr, on: getattr(self.ogr_status, attr).setChecked(on))
         # v0.1.3 — manual coord input forwards to the canvas' drawing state
         self.ogr_status.manual_coords_submitted.connect(self._on_manual_coords)
 
@@ -1762,6 +1764,10 @@ class MainWindow(QMainWindow):
             msg += "  " + tr("(kept, changed since: {0})").format(
                 ", ".join(project_part_label(a) for a in kept))
         self.ogr_status.showMessage(msg, 5000)
+        # v0.1.624 (spec 012, RF-5) -- Interpret has the same Undo and Redo
+        for win in self.interpret_windows:
+            if win.isActiveWindow():
+                win.statusBar().showMessage(msg, 5000)
 
     def _refresh_undo_actions(self) -> None:
         """v0.1.301 (D292) — Undo and Redo name the step they would undo or
@@ -1837,7 +1843,18 @@ class MainWindow(QMainWindow):
         stale-result check catch up."""
         self.project.is_dirty = True
         self.canvas.refresh_scene()
+        self.redraw_interpret_annotations()
         self._on_project_event("model_step")
+
+    def redraw_interpret_annotations(self) -> None:
+        """The annotations again on every open Interpret (v0.1.624, spec 012
+        RF-5): the layer notifies nothing when it changes, and what was drawn
+        in one window was missing in the other until its next redraw."""
+        for win in list(getattr(self, "interpret_windows", []) or []):
+            try:
+                win.canvas.redraw_annotations()
+            except RuntimeError:            # closed, its C++ side gone
+                pass
 
     def act_copy_image(self) -> None:
         pix = self.canvas.grab()
@@ -2836,8 +2853,12 @@ class MainWindow(QMainWindow):
         """
         self._set_tool(mode)
 
+    # v0.1.624 (spec 012, RF-5) -- Interpret offers the same tools and calls
+    # these same methods, so there is one layer and one history. ``window``
+    # is who asked: its dialogs and its messages go there.
     @undo_step("Set annotation")
-    def _on_annotation_drawn(self, kind, points) -> Optional[object]:
+    def _on_annotation_drawn(self, kind, points, *,
+                             window=None) -> Optional[object]:
         """Store the annotation the canvas drew; a text asks for its words
         after the click, and Cancel leaves nothing (v0.1.416, D354)."""
         from PySide6.QtWidgets import QInputDialog
@@ -2846,7 +2867,7 @@ class MainWindow(QMainWindow):
 
         label = ""
         if kind == AnnotationKind.TEXT:
-            label, ok = QInputDialog.getText(self, tr("Text"),
+            label, ok = QInputDialog.getText(window or self, tr("Text"),
                                              tr("Text:"))
             if not ok:
                 return STEP_CANCELLED
@@ -2862,49 +2883,51 @@ class MainWindow(QMainWindow):
         msg = tr("Added %s") % annotation_kind_label(kind)
         if value is not None:
             msg += tr("   |   measured: %.4f") % value
-        self.statusBar().showMessage(msg, 6000)
+        (window or self).statusBar().showMessage(msg, 6000)
 
     @undo_step("Set annotation")
-    def _set_annotations_visible(self, visible: bool) -> None:
+    def _set_annotations_visible(self, visible: bool, *,
+                                 window=None) -> None:
         self.project.annotations.set_all_visible(visible)
         self.project.is_dirty = True
         self.canvas.refresh_scene()
-        self.statusBar().showMessage(
+        (window or self).statusBar().showMessage(
             tr("%d annotation(s) %s")
             % (len(self.project.annotations),
                tr("shown") if visible else tr("hidden")), 4000)
 
     @undo_step("Delete annotations")
-    def _delete_all_annotations(self) -> None:
+    def _delete_all_annotations(self, *, window=None) -> None:
         n = len(self.project.annotations)
         if not n:
-            self._info(tr("There are no annotations."))
+            self._info(tr("There are no annotations."), window=window)
             return
         from PySide6.QtWidgets import QMessageBox
         # Destructive, so it asks first (and, since v0.1.305, it is an
         # undo step too).
         if QMessageBox.question(
-                self, tr("Delete All Annotations"),
+                window or self, tr("Delete All Annotations"),
                 tr("Delete all %d annotation(s)? The physical model is "
                    "not affected.") % n) != QMessageBox.Yes:
             return
         self.project.annotations.clear()
         self.project.is_dirty = True
         self.canvas.refresh_scene()
-        self.statusBar().showMessage(
+        (window or self).statusBar().showMessage(
             tr("%d annotation(s) deleted") % n, 4000)
 
     @undo_step("Edit annotations")
-    def _manage_annotations(self):
+    def _manage_annotations(self, *, window=None):
         """v0.1.305 (D306) — the dialog edits the layer as the user clicks;
         it had only OK, and Esc kept every change. Now it has Cancel, and
         Cancel or Esc put the layer back."""
         from .dialogs.annotations_dialog import AnnotationsDialog
 
         if not len(self.project.annotations):
-            self._info(tr("There are no annotations."))
+            self._info(tr("There are no annotations."), window=window)
             return None
-        if not AnnotationsDialog(self.project.annotations, self).exec():
+        if not AnnotationsDialog(self.project.annotations,
+                                 window or self).exec():
             return STEP_CANCELLED
         self.project.is_dirty = True
         self.canvas.refresh_scene()
@@ -3000,11 +3023,11 @@ class MainWindow(QMainWindow):
         return True
 
     @undo_step("Set annotation")
-    def _add_image(self) -> None:
+    def _add_image(self, *, window=None) -> None:
 
         from ogr_core.annotations import Annotation, AnnotationKind
         path, _f = get_open_file_name(
-            self, tr("Add Image..."),
+            window or self, tr("Add Image..."),
             tr("Images (*.png *.jpg *.jpeg *.bmp);;All files (*)"))
         if not path:
             return
@@ -3017,7 +3040,7 @@ class MainWindow(QMainWindow):
             points=[(xmin, ymin), (xmax, ymax)], text=path))
         self.project.is_dirty = True
         self.canvas.refresh_scene()
-        self.statusBar().showMessage(
+        (window or self).statusBar().showMessage(
             tr("Image placed over the model extent; use Manage "
                "Annotations to reposition it."), 8000)
 
@@ -4371,9 +4394,11 @@ class MainWindow(QMainWindow):
                  "command does not contact any server: nothing is sent "
                  "from your machine."))
 
-    def _info(self, message: str, title: str = "OGR Slip2D") -> None:
-        """Modal information message (used by the groundwater actions)."""
-        QMessageBox.information(self, tr(title), message)
+    def _info(self, message: str, title: str = "OGR Slip2D", *,
+              window=None) -> None:
+        """Modal information message (used by the groundwater actions),
+        over ``window`` when another one asked."""
+        QMessageBox.information(window or self, tr(title), message)
 
     def _gw_method_is_fea(self) -> bool:
         """True when Project Settings selects a finite-element
