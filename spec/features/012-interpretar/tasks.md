@@ -8,7 +8,7 @@ Se marcan al hacerlas. Nada se sube sin el sí de la propietaria.
 - [x] T2 · RF-1: datos completos de la dovela, cada ausencia con su motivo.
 - [x] T3 · RF-2: ◀ ▶ entre dovelas, con la marca del lienzo.
 - [x] T4 · RF-3: casillas de filas y copiar una fila.
-- [ ] T5 · RF-4: valores dibujados sobre la superficie.
+- [x] T5 · RF-4: valores dibujados sobre la superficie.
 - [ ] T6 · RF-5: anotaciones, tabla de métodos y rótulo anclado; ▽ *(espera a OGR-Core 0.2.37)*.
 - [ ] T7 · RF-6: vista previa con escala y cajetín; «Añadir al informe» *(espera a OGR-Core 0.2.37)*.
 - [ ] T8 · Lista de la guía de interfaz, revisión, suite entera, número y changelog.

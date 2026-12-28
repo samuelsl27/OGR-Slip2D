@@ -1046,6 +1046,11 @@ class InterpretWindow(QMainWindow):
         # v0.1.431 (D398) — a rebuilt scene takes the thrust line and the
         # query label with it
         self.canvas.scene_rebuilt.connect(self._on_scene_rebuilt)
+        #: v0.1.624 (spec 012, RF-4) -- what is drawn on the surface
+        #: (``surface_values.SurfaceValues``), or None
+        self._surface_values = None
+        self._surface_values_dialog = None
+        self.canvas.view_scaled.connect(self._on_view_scaled)
         # v0.1.332 (D329b) — the dimensions this window leaves (D329a), kept
         # apart from the water layers that are drawn with them
         self._dimension_overlays: list = []
@@ -1627,6 +1632,9 @@ class InterpretWindow(QMainWindow):
         m_query.addSeparator()
         m_query.addAction(QAction(tr("Show Values Along Surface..."), self,
                                   triggered=self._show_values_along))
+        # v0.1.624 (spec 012, RF-4)
+        m_query.addAction(QAction(tr("Draw Values on Surface..."), self,
+                                  triggered=self._values_on_surface))
         # v0.1.15 — additional queries the reference offers
         m_query.addAction(QAction(tr("Free Body Diagram of Slice..."), self,
                                   triggered=self._free_body_diagram))
@@ -2090,6 +2098,7 @@ class InterpretWindow(QMainWindow):
         # v0.1.431 (D398) — and the thrust line and the slice lines, which a
         # rebuild took
         self._draw_overlays_again()
+        self._draw_surface_values()
 
     # ------------------------------------------------------------------
     # v0.1.332 (D329b) — what this window draws over the model and does not
@@ -4830,6 +4839,65 @@ class InterpretWindow(QMainWindow):
                                  for _n, values, spec in columns) + "<br>"
             html += "</pre>"
             self._info(html)
+
+    # -- v0.1.624 (spec 012, RF-4): the values on the surface itself -----
+    def _values_on_surface(self) -> None:
+        """Query > Draw Values on Surface."""
+        from .dialogs.surface_values_dialog import SurfaceValuesDialog
+        self._leave_slice_query()
+        if not self._slice_surfaces():
+            self.statusBar().showMessage(tr("No results to query."), 4000)
+            return
+        if self._surface_values_dialog is None:
+            dlg = SurfaceValuesDialog(self._surface_values,
+                                      self._metres_per_pixel, self)
+            dlg.changed.connect(self._set_surface_values)
+            self._surface_values_dialog = dlg
+        self._surface_values_dialog.show()
+        self._surface_values_dialog.raise_()
+
+    def _set_surface_values(self, spec) -> None:
+        self._surface_values = spec
+        self._draw_surface_values()
+
+    def _metres_per_pixel(self) -> float:
+        return 1.0 / (abs(self.canvas.transform().m11()) or 1.0)
+
+    def _on_view_scaled(self) -> None:
+        """A size asked in pixels is one at every zoom."""
+        from .surface_values import PIXELS
+        spec = self._surface_values
+        if spec is not None and spec.size_unit == PIXELS:
+            self._draw_surface_values()
+
+    def _draw_surface_values(self) -> None:
+        """The diagram on every surface Show Slices draws the slices of (the
+        Queries, or the one the Query options act on), all to one scale; not
+        while the geometry is hidden, a view of the slice alone."""
+        from . import surface_values as V
+        scene = self.canvas.scene()
+        for item in list(scene.items()):
+            if getattr(item, "_is_surface_value", False):
+                scene.removeItem(item)
+        spec = self._surface_values
+        if spec is None or getattr(self, "_geometry_hidden", False):
+            return
+        shown = [(res, V.values(res, spec.quantity))
+                 for res in self._slice_surfaces()]
+        top = V.largest([vals for _res, vals in shown])
+        size = spec.size * (self._metres_per_pixel()
+                            if spec.size_unit == V.PIXELS else 1.0)
+        for res, vals in shown:
+            for item in V.diagram_items(
+                    V.diagram(res, spec, vals, top, size),
+                    V.quantity_label(spec.quantity),
+                    res.slices[0].base_x_left, spec):
+                item._is_surface_value = True
+                scene.addItem(item)
+        if self._surface_values_dialog is not None:
+            self._surface_values_dialog.set_note(
+                "" if top > 0.0 else
+                tr("This surface has no value of it to draw."))
 
     def _filter_surfaces(self) -> None:
         """Restrict which surfaces Minimum / All Surfaces draw.

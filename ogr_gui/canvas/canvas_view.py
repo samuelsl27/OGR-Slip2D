@@ -319,6 +319,9 @@ class CanvasView(QGraphicsView):
     # gone with it; whoever keeps one (Interpret's thrust line) draws it again
     # here instead of touching a dead wrapper later.
     scene_rebuilt = Signal()
+    #: v0.1.624 (spec 012, RF-4) -- the scale of the view changed, for what
+    #: a window draws in metres with a size asked in pixels
+    view_scaled = Signal()
     # v0.1.8 — load right-click action (action, kind, index)
     load_action_requested = Signal(str, str, int)
     # v0.1.9 — emitted on Move Boundary drag release (boundary_idx, dx, dy)
@@ -2826,6 +2829,7 @@ class CanvasView(QGraphicsView):
         return BoundaryItem.PICK_PX / ppu if ppu > 0 else 0.0
 
     def _view_scaled(self) -> None:
+        self.view_scaled.emit()
         # the constructor sets the y flip before this list exists
         items = (getattr(self, "_boundary_items", [])
                  + getattr(self, "_focus_items", []))

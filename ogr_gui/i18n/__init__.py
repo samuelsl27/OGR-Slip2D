@@ -9251,6 +9251,51 @@ _DICTS: dict[str, dict[str, str]] = {
             'Copiar tabla',
         'Rows of the slice table':
             'Filas de la tabla de la dovela',
+        # v0.1.624 (spec 012, RF-4) -- the values drawn on the surface
+        'Normal stress on the base':
+            'Tensión normal en la base',
+        'Effective normal stress on the base':
+            'Tensión normal efectiva en la base',
+        'Shear strength of the base':
+            'Resistencia al corte de la base',
+        'Frictional part of the strength':
+            'Parte friccional de la resistencia',
+        'Cohesive part of the strength':
+            'Parte cohesiva de la resistencia',
+        'Pore pressure on the base':
+            'Presión intersticial en la base',
+        'Normal force on the base':
+            'Fuerza normal en la base',
+        'Weight of the slice':
+            'Peso de la dovela',
+        'max {0}':
+            'máx. {0}',
+        'min {0}':
+            'mín. {0}',
+        'Values on the Surface':
+            'Valores sobre la superficie',
+        'Bars':
+            'Barras',
+        'Maximum and minimum':
+            'Máximo y mínimo',
+        'All values':
+            'Todos los valores',
+        'Negative values on the opposite side':
+            'Los valores negativos, al lado contrario',
+        'pixels':
+            'píxeles',
+        'metres':
+            'metros',
+        'Draw as:':
+            'Dibujar como:',
+        'Labels:':
+            'Rótulos:',
+        'Size of the largest:':
+            'Tamaño del mayor:',
+        'Draw Values on Surface...':
+            'Dibujar valores sobre la superficie...',
+        'This surface has no value of it to draw.':
+            'Esta superficie no tiene ningún valor de ese dato que dibujar.',
     },
 }
 
