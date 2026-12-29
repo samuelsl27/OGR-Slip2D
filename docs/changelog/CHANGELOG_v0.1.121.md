@@ -256,7 +256,7 @@ igual que una cobertura completa.
   del `.ogr` (incluido un archivo anterior a esta versión, sin la clave
   `suppressed`).
 - Suite completa en verde.
-- Los 137 tests de validación externa —`slide_validation`,
+- Los 137 tests de validación externa —`reference_validation`,
   `published_cases`, `validation_cases`, `noncircular`, `composite`— sin
   moverse un dígito.
 

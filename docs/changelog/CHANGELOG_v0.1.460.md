@@ -119,7 +119,7 @@ cinco:
 
 - Ningún número: ni en la suite ni en el banco.
 - `slice_store._SCALARS` y su orden.
-- Los `test_slide_validation_*`.
+- Los `test_reference_validation_*`.
 - Ninguna cadena de la interfaz, ajuste ni acción.
 
 ## 4. Verificación
@@ -127,7 +127,7 @@ cinco:
 - El test solo: 6 de 6. Con el árbol de 0.1.459 también pasa, como dice su cabecera. Sus mutantes, arriba.
 - Los vecinos, con cada patrón comprobado con `--list` (D431): `tension_crack slice_store ponded_water
   corps_one_crack weak_layer_tension_crack failure_direction shared_test_caches test_license_v143
-  test_version_consistency slide_validation`: 233 casos, en verde.
+  test_version_consistency reference_validation`: 233 casos, en verde.
 - **La suite entera con `--jobs 4`,** tras los arreglos de la revisión, sola en la máquina:
   - 7784 casos: 7783 en verde y 1 saltado, `Failed: 0`;
   - sin `Leaks` ni `Chunks died`, y sin el aviso `SLOW, NOT IN tests/_slow.txt`;

@@ -14,7 +14,7 @@ estaba escrita en el plan con todas las letras y se dio por hecha.
 El plan de v0.1.82 decía, sobre el descarte por curvatura inversa:
 
 > Si devuelve `False`, `slice_surface` devuelve `None` → **la búsqueda la
-> cuenta como inválida, que es lo que hace Slide**.
+> cuenta como inválida, que es lo que hace la referencia**.
 
 No la contaba. `GridSearch.run` hacía `if res is not None:`, así que un
 círculo que no llegaba a analizarse no entraba ni en `valid_count` ni en
@@ -54,7 +54,7 @@ sale de un lado entra en el otro**, y eso también se comprueba. Es una
 identidad de la referencia, no una captura de lo que imprime el código:
 regla 1.
 
-Para comparar: Slide informa 4851 = 3277 válidas + 1574 inválidas.
+Para comparar: la referencia informa 4851 = 3277 válidas + 1574 inválidas.
 
 `SearchResult` gana `total_count`, que es el denominador honesto. No vale
 `len(evaluations)`: una superficie que no se pudo analizar **no tiene
@@ -85,9 +85,8 @@ consultas se quedaba vacía, la superficie no salía en negro con sus líneas
 radiales, y *Delete Query* respondía «no hay consultas que eliminar» justo
 después de haberla usado.
 
-La referencia es explícita: *«if you select Show Slices before any queries
-have been created, SLIDE will automatically create a Query for the Global
-Minimum»*. `_ensure_a_query()` ya existía y hacía exactamente eso —lo usaba
+La referencia es explícita: si se pide ver las dovelas sin ninguna consulta
+creada, crea ella misma una para el mínimo global. `_ensure_a_query()` ya existía y hacía exactamente eso —lo usaba
 `Graph Query`—; faltaba llamarlo desde los dos sitios.
 
 ---

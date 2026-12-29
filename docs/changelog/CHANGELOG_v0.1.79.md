@@ -11,7 +11,7 @@ llevaba escondida desde v0.1.19.
 
 No hizo falta ninguna captura de pantalla. Las figuras son **imágenes
 rasterizadas incrustadas** (`/Subtype /Image`, FlateDecode, paleta indexada)
-dentro de `Slide_SlopeStabilityVerification_Part1.pdf`, así que se decodifican
+dentro del PDF del manual de verificación de la referencia, parte 1, así que se decodifican
 directamente: objeto XObject → zlib → resolver la paleta → PNG.
 
 Dos detalles del camino que valen para la próxima vez:
@@ -157,7 +157,7 @@ la hipótesis era razonable y descartarla costó lo mismo que confirmarla.
 
 ### Por qué ningún test lo veía
 
-`test_slide_validation_ej1.py` valida los siete métodos con tolerancia 0.5 %…
+`test_reference_validation_ej1.py` valida los siete métodos con tolerancia 0.5 %…
 salvo Spencer y GLE, que tienen **1.0 %**. Los errores reales son 0.64 % y
 0.53 %: por debajo de lo que se les concede y por encima de lo que se le
 exige a todo lo demás. El test pasa desde v0.1.19.

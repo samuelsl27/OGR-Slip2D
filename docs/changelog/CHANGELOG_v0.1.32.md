@@ -15,7 +15,7 @@
 
 ## 🔍 Lo que dice realmente la referencia
 
-La documentación (`Advanced_Project_Settings`) define dos comprobaciones
+La documentación (sus ajustes avanzados del proyecto) define dos comprobaciones
 posteriores al cálculo:
 
 **1. Tensile Stress Check.** Puede aparecer tensión normal efectiva

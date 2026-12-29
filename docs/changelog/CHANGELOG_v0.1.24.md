@@ -140,8 +140,8 @@ invirtiendo el invariante. Ahora se comprueba la **calidad de búsqueda**
 
 ## 📚 Referencias consultadas
 
-- Documentación de referencia del proyecto: `Path_Search.htm`,
-  `Slope_Search.htm`, `Block_Search.htm`, `Optimize_Surfaces.htm`
+- Documentación de referencia del proyecto: sus páginas de las búsquedas por
+  camino, por talud y por bloques, y la de optimización
 - Siegel, Kovacs & Lovell (1981), *Random surface generation in
   stability analysis*, J. Geotech. Eng. 107, 996–1002 — origen del
   generador aleatorio de superficies irregulares (vía XSTABL)

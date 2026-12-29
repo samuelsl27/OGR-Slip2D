@@ -1092,7 +1092,7 @@ class TestRandomVariablesAreShownTranslated:
 
 class TestTheDataTipsSpeakSpanish:
     def test_material_boundary_and_load(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_core.geometry import Vertex
         from ogr_core.loads import DistributedLoad
         from ogr_gui.data_tips import (DataTipMode, boundary_tip, load_tip,

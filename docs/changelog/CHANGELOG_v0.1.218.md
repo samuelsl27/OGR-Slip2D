@@ -27,7 +27,7 @@ Y en el banco, **D214**, abierta y cerrada en esta versión:
 
 Se abren cinco fichas que no se corrigen (sección 3).
 
-Cero filas del banco: ningún `.ogr` de los 7995 del árbol RS2 usa SHANSEP,
+Cero filas: ningún `.ogr` de los 7995 del banco usa SHANSEP,
 Vertical Stress Ratio, Snowden ni la función anisótropa.
 
 Lo que cambia en el banco de verificación (`_tools/`, `_auditoria/`, fichas)

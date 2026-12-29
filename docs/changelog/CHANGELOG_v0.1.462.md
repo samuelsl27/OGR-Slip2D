@@ -210,7 +210,7 @@ frente a 178 kPa).
 
 - Toda superficie sin una base que corra por un contacto, bit a bit (el A/B del banco).
 - El desembalse rápido, bit a bit con las dos reglas.
-- `test_slide_validation_*` y `test_james_bay_v1158`.
+- `test_reference_validation_*` y `test_james_bay_v1158`.
 - Las superficies compuestas sobre el borde exterior.
 - El 0,01 absoluto de la sonda de encima (deuda de D48r y D64) se queda como está.
 

@@ -16,7 +16,7 @@ explican las dos anomalías que la tanda P11d dejó escritas (changelogs 0.1.584
 - **El diálogo redondea la malla, sin corregir (regla 6).** La tabla enseña cada valor con `%g` (seis cifras
   significativas) y al aceptar escribe lo que enseña, así que aceptar sin tocar nada redondea los puntos con más
   cifras. Queda para su ficha; aquí la comparación se hace con los valores tal como se enseñan.
-- **El VM03 de GEO5 (anomalía de la 0.1.584).** El Fellenius de Turnbull y Hvorslev pasó de 1,4759 en la 0.1.547
+- **El VM03, el manual de verificación nº 3 de otra referencia (anomalía de la 0.1.584).** El Fellenius de Turnbull y Hvorslev pasó de 1,4759 en la 0.1.547
   a 1,4797 por la **0.1.565 (D538)**, que integra la sobrecarga sobre el techo de cada dovela.
   - La dovela 24,842–25,833 tiene la carga, que empieza en x = 25, solo sobre 0,833 m.
   - Antes se cargaba entera porque su punto medio quedaba bajo ella: 3,16 kN/m de más.

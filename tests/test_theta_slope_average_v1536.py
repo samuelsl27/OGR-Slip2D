@@ -16,7 +16,7 @@ steep the tangent counts it for more than the angle does.
 
 THE REFERENCE IS EXTERNAL: the inclinations the reference program publishes
 for Ej_2 (its Interslice Data table for Lowe-Karafiath, the circle and the 25
-slices of ``test_slide_validation_ej2_piezo_v194``). Contacts 2 to 25:
+slices of ``test_reference_validation_ej2_piezo_v194``). Contacts 2 to 25:
 
 * with the average of the slopes, every one within 4e-4 deg, the rounding of a
   four-decimal table;
@@ -81,7 +81,7 @@ def _rule(on):
 def _solve(method_id="lowe_karafiath", on=True):
     key = (method_id, on)
     if key not in _CACHE:
-        import test_slide_validation_ej2_piezo_v194 as ej2
+        import test_reference_validation_ej2_piezo_v194 as ej2
         from ogr_slip2d.methods import get_method
         from ogr_slip2d.search import GridSearch
         from ogr_slip2d.surface import SlipCircle

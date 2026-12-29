@@ -96,7 +96,7 @@ def _moved(a, b):
 
 
 def _project(hydraulic):
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
     p = _ej1_project()
     for m in p.materials:
         m.hydraulic = HydraulicProperties.from_dict(hydraulic.to_dict())

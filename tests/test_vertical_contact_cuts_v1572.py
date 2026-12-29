@@ -28,8 +28,8 @@ with the factor it reports (rule 1):
 * the crossing rule itself: strictly between the segment's ends, inside the
   surface, vertical segments only.
 
-The two models are the reference's original files converted by the bank
-(``_tools/slide2_a_ogr.py``), written out here.
+The two models are the reference's original files converted by the
+bank, written out here.
 
 Cost: about a dozen single-surface evaluations. About 1 s.
 """

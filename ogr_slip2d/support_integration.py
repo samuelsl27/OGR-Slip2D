@@ -1162,7 +1162,7 @@ SUPPORT_TIE_TO_MASS_SIDE = True
 #: magnitude, its direction, read at the crossing as before, and its line of
 #: action, through the crossing -- does not change, so neither does its
 #: moment about a centre. It is the convention of the other reference's
-#: verification manual (GEO5 VM03: the anchor's normal part on the base of
+#: verification manual (no. 3, VM03: the anchor's normal part on the base of
 #: slice 9, under the head; 1.534 by hand). With it, the bar holds no
 #: interslice boundary between the crossing and the head: the force enters
 #: the mass at the head, and the soil carries it from there

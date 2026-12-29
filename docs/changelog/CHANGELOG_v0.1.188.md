@@ -280,8 +280,8 @@ Por eso `d113()` **no** se apoya en la comparación contra la instantánea —qu
 lo que la ficha pedía— sino en el A/B, y dice por escrito por qué.
 
 **Balance contra 0.1.187**: 559 → 559 filas, **558 IGUAL**, 0 sin pareja, 0
-cambios de estado y **una sola fila que mueve su número**: la de `FoS Slide =
-1,111`, el 092·spencer, cuyo error de búsqueda pasa de −9,41 % a −10,17 %. Otras
+cambios de estado y **una sola fila que mueve su número**: la del factor de
+referencia 1,111, el 092·spencer, cuyo error de búsqueda pasa de −9,41 % a −10,17 %. Otras
 43 filas cambian **sólo la columna `Version`**, que es exactamente para lo que
 v0.1.187 la puso. El banco queda **mezclado** a propósito: 21 archivos a 0.1.188 y
 el resto a 0.1.173 y posteriores; el balance lo publica por fila y avisa de que en

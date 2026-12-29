@@ -107,7 +107,7 @@ bit. **Mueve el 059**, por decisión de la propietaria.
 
 ## 5. La suite
 
-- **Por áreas, antes de la entera:** agua libre, caras, λ, Sarma, las validaciones `slide_validation`,
+- **Por áreas, antes de la entera:** agua libre, caras, λ, Sarma, las validaciones `reference_validation`,
   desembalse y rebanador, 495 casos en verde.
 - **Entera, con `--jobs 4`**, contra la etiqueta instalada (`shared: ogr_core 0.2.21 … (installed, no git tree)`):
   7903 casos, 7901 pasan, **0 fallos**, 2 saltados, sin fugas ni tramos muertos. README: 7894 → 7901.

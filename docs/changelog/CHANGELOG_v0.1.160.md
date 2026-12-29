@@ -38,31 +38,32 @@ Los tres primeros números son los que la ficha publica. El cuarto no: la
 ficha dice «los tres tests que nombran el producto (`test_block_search_v117`,
 `test_convergence_tolerance_v198`, `test_grid_radius_rule_v188`)». Son
 **veinticinco archivos y 41 líneas**, y además **el tercero de esos tres no
-aparece en la lista**, porque lo que contiene es `Slide2d_Ej_1_General.s01`,
-que su propio patrón no casa. Como el criterio de cierre grepea `tests/`
+aparece en la lista**, porque lo que contiene es el nombre del archivo de
+resultados de Ej_1, que su propio patrón no casa. Como el criterio de cierre grepea `tests/`
 también, el alcance real era 159/55 y no 118/30.
 
 ## 2. El patrón de la ficha tenía dos agujeros, y uno se vio al trabajar
 
-`\bSlide2?\b` **no casa con `Slide2d_Ej_1_General`**: entre la `2` y la `d`
-no hay frontera de palabra. Son 9 líneas en 5 tests. Eso se sabía antes de
+Buscaba el nombre del producto, con un 2 opcional, entre fronteras de palabra,
+y **no casa con el nombre de los archivos de Ej_1 y Ej_2**, que llevan una letra
+detrás del 2: ahí no hay frontera de palabra. Son 9 líneas en 5 tests. Eso se sabía antes de
 empezar y es lo que decidió el alcance (§5).
 
-Lo que no se sabía es que **tampoco casa con `Slide3`**, por la misma razón
-—entre la `e` y el `3` no hay frontera—, y
-`ogr_core/support/support.py:6` decía exactamente «the Slide2/Slide3
-documentation». Una línea que el criterio de cierre habría dado por limpia.
+Lo que no se sabía es que **tampoco casa con el mismo nombre seguido de un 3**,
+el del programa hermano, por la misma razón, y `ogr_core/support/support.py:6`
+nombraba la documentación de los dos. Una línea que el criterio de cierre
+habría dado por limpia.
 
 Y hay una tercera familia que ningún patrón de marcas puede ver: **los
-nombres de archivo de su sistema de ayuda**. `Water_Parameters.htm`,
-`Add_Material_Boundary.htm`, `Define_Tension_Crack.htm`, `Strenght_Type.pdf`
-y `Surface_Options.pdf` aparecían en **10 líneas de 8 archivos**, y **6 de
+nombres de archivo de su sistema de ayuda**. Cinco de ellos, los de agua,
+contornos de material, grieta de tracción, tipos de resistencia y opciones de
+superficie, aparecían en **10 líneas de 8 archivos**, y **6 de
 esas 10 no llevaban la marca en la misma línea**, de modo que eran invisibles
 al grep de la ficha. Citar el nombre de un archivo de su ayuda es una
 referencia a su documentación igual que la marca.
 
-El test usa por eso `\bSlide[0-9]?\b` —que sí coge `Slide`, `Slide2` y
-`Slide3`, y sigue sin coger `Slide2d_Ej_1`— más los cinco nombres de ayuda.
+El test usa por eso el nombre, solo o con cualquier cifra detrás —y sigue sin
+coger los archivos de los ejemplos—, más los cinco nombres de ayuda.
 Con ese patrón el árbol de 0.1.159 tenía **165 líneas en 57 archivos**.
 
 ## 3. La mitad de la regla que nadie había mirado: el texto copiado
@@ -99,8 +100,8 @@ Cada mención se ha clasificado y sustituido por una de cuatro cosas:
   `ogr_core/project/settings.py:749` son el modelo—, de modo que no se ha
   inventado una manera de hablar: se ha terminado de aplicar la que había;
 - **el número y el problema**, en las comparaciones históricas
-  (`ogr_slip2d/methods/janbu.py:400`, «gave +2.9 % vs Slide» → «against the
-  reference»);
+  (`ogr_slip2d/methods/janbu.py:400` decía «gave +2.9 %» frente al producto por
+  su nombre, y dice «against the reference»);
 - **prosa propia** en los nueve pasajes de §3.
 
 Dos citas bibliográficas se recortan sin perder la referencia: Su (2009)
@@ -114,9 +115,9 @@ académico citado como origen del algoritmo de Path Search, no está en
 ## 5. Lo que se ha decidido NO limpiar, y por qué
 
 Los tests de validación nombran los archivos de los que leyeron sus números
-—`Slide2d_Ej_1_General.s01`, `Slide2d_Ej_2_General.htm`, `.slim`—. **Se
-quedan.** Son nombres de archivo en `referencias/`, el banco de verificación,
-que la propia ficha autoriza a nombrar al programa cuyo manual reproduce, y
+—los archivos de resultados, los informes y los modelos de Ej_1 y Ej_2—. **Se
+quedan** (hasta v0.1.628, que los cambió por una procedencia neutra). Son
+nombres de archivo en `referencias/`, el banco de verificación, que la propia ficha autoriza a nombrar al programa cuyo manual reproduce, y
 son la procedencia de un número validado: borrarlos dejaría un factor de
 seguridad sin nada con que comprobarlo, que es apagar la regla 1 para
 satisfacer ésta. El test fija ese límite **por los dos lados**:
@@ -125,24 +126,24 @@ no los caza, y `test_the_provenance_is_still_written_in_the_validation_tests`
 comprueba que siguen escritos, para que una limpieza posterior no se los
 lleve por celo.
 
-Por la misma razón **no se renombran** `tests/test_slide_validation_ej1.py`
-ni `tests/test_slide_validation_ej2_v184.py` (ni su clase
-`TestSlideValidationEj1`): `AGENTS.md` los nombra por ese glob en su lista de
-«No hagas» y el banco los cita igual en una veintena de sitios de sus
-`PROMPTS_RESOLUCION.md`. De esos dos archivos se ha tocado **sólo prosa**:
+Por la misma razón **no se renombran** los dos tests de validación ni la clase
+del primero, que llevaban el nombre del producto: `AGENTS.md` los nombra en su
+lista de «No hagas» y el banco los cita igual en una veintena de sitios de sus
+`PROMPTS_RESOLUCION.md` (los renombró v0.1.628: hoy son
+`tests/test_reference_validation_ej1.py` y `…_ej2_v184.py`). De esos dos archivos se ha tocado **sólo prosa**:
 cuatro líneas de docstring, ni un número ni un assert.
 
 Sí se renombran tres identificadores que ningún patrón de marcas veía, porque
-van en minúscula o pegados:
-`MainWindow._expand_shrink_slide_style` → `_expand_shrink_draw_mode`,
-`TestSlidePDFAlignment` → `TestReferenceDialogAlignment` y
-`TestPowerCurveSlideForm` → `TestPowerCurveReferenceForm`. Los tres son
+llevaban el nombre en minúscula o pegado a otra palabra. Los nuevos son
+`_expand_shrink_draw_mode`, de `MainWindow`,
+`TestReferenceDialogAlignment` y `TestPowerCurveReferenceForm`. Los tres son
 privados o locales y no los cita nadie fuera de su archivo, comprobado
 también contra el banco.
 
 ## 6. La paleta no era un comentario
 
-`"Slide rainbow"` era la **clave** de una paleta en `ogr_gui/contours.py`
+El nombre del producto, seguido de «rainbow», era la **clave** de una paleta en
+`ogr_gui/contours.py`
 —`DEFAULT_PALETTE` y `DISCRETE_PALETTES` incluidos— y a la vez el **rótulo**
 que el combo de Contour Options enseñaba al usuario. Antes de tocarla se
 comprobaron las dos cosas que podían hacerla intocable, y ninguna se cumple:
@@ -186,7 +187,7 @@ seguía encontrando: las marcas que el propio test citaba como dato. Un
 criterio que dice «cero» y devuelve doce es indistinguible de un cierre
 fingido, y el archivo exento habría sido justo el más propenso a criar la
 siguiente excepción. Así que el test **escribe los nombres por trozos**
-(`"Sli" + "de"`), que es el recurso habitual para que un guardia no case con
+(dos cadenas sumadas), que es el recurso habitual para que un guardia no case con
 su propia fuente: la lista de excepciones está vacía, no hay salto, y
 `test_this_file_is_scanned_like_every_other` comprueba que el guardia está
 dentro de lo que vigila.
@@ -201,7 +202,7 @@ los dos lados no vigilaría nada.
 - `grep` del patrón de la ficha sobre los cinco paquetes y `tests/`: **0**, en
   crudo y **sin excluir ningún archivo**.
 - `grep` de los cinco nombres de archivo de su ayuda: **0**, igual.
-- `grep` del patrón ampliado (`Slide[0-9]?`): **0**.
+- `grep` del patrón ampliado, con cualquier cifra detrás del nombre: **0**.
 - **Cero dígitos movidos.** No hay A/B numérico porque no hay nada que medir:
   no se ha tocado una línea ejecutable de cálculo. La evidencia de que las
   ediciones de prosa no han roto nada es la suite completa, que es donde

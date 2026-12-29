@@ -43,7 +43,7 @@ archivada en el banco: `02_…/_auditoria/P5_0264/medida_d250.py` y su JSON.
   - Por la puerta normal (`run_analysis`, ajustes del tutorial) da
     **1,26915**.
   - Con 20 vértices da 1,28693, donde el Monte Carlo daba 1,3640.
-- **El tutorial es de Slide 6.0**, de antes de Surface Altering. Su 1,268 salió
+- **El tutorial es de la versión 6.0 de la referencia**, de antes de Surface Altering. Su 1,268 salió
   de un paseo aleatorio cuyas reglas la referencia no publica, y Greco (1996)
   no está en `Documentacion_Guia`.
 

@@ -190,6 +190,6 @@ Sin cambios:
 | `ogr_slip2d/methods/bishop.py` | A1 — σ' y τ se reportan con signo, por la linealización |
 | `ogr_slip2d/slicer.py` | A2 — `_mean_polyline_y`, `Slice.top_y_mean`, `height`; A4 — la negativa por dovela |
 | `ogr_core/hydraulic/water_surfaces.py` | A4 — `water_surface_defined_at` |
-| `tests/test_slide_validation_ej2_piezo_v194.py` | ancla de pesos; el límite medido de la dovela 23 |
+| `tests/test_reference_validation_ej2_piezo_v194.py` | ancla de pesos; el límite medido de la dovela 23 |
 
 © 2026 Samuel Sáez López — UPCT — AGPL-3.0-or-later

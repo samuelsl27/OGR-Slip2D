@@ -292,7 +292,7 @@ nada [L]. El bloque 21–40 (×4,6) es una anomalía (§9, D-i).
 ## 7. Mapa de dependencias (estático) [M]
 
 - **170 de 443 archivos importan otro archivo de test** (89 módulos distintos):
-  `test_slide_validation_ej1` lo importan 53; `test_supports_all_methods_v164`, 11;
+  `test_reference_validation_ej1` lo importan 53; `test_supports_all_methods_v164`, 11;
   `test_tension_crack_truncation_v1109`, 10. Un reparto por archivos tiene que conservar estas
   importaciones (son de funciones auxiliares; se importan, no se ejecutan sus tests).
 - **242 archivos** hacen `sys.path.insert`; **80** construyen `MainWindow`; **127** tienen

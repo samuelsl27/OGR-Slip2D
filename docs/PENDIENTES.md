@@ -13,7 +13,7 @@ Origen: trabajo sobre los ejemplos Ej_1 y Ej_2 de `referencias/Ejemplos/`
 
 La medición que faltaba se ejecutó
 (`referencias/Ejemplos/00_2026_08_17_Test_Regla_radios`) y la regla quedó
-despejada por lectura directa de los `.s01`, sin ajustar nada. Derivación,
+despejada por lectura directa de los archivos de resultados, sin ajustar nada. Derivación,
 comprobación sobre 949 centros y tablas en
 `docs/audits/grid_radius_rule_v188.md`.
 
@@ -342,8 +342,8 @@ Fuente: `_tools/medir_d20_interdovela.py` en el banco, que no toca ningún
 
 | caso | publicado | `effective` | error | `total` | error |
 |---|---|---|---|---|---|
-| #55 lowe-k (Pockoski y Duncan 2000) | 1,318 · UTEXAS4 1,32 | 1,25346 | **−4,90 %** | 1,31520 | **−0,21 %** |
-| #56 lowe-k | 1,304 · UTEXAS4 1,31 | 1,24936 | −4,19 % | 1,30097 | −0,23 % |
+| #55 lowe-k (Pockoski y Duncan 2000) | 1,318 · programa de Wright 1,32 | 1,25346 | **−4,90 %** | 1,31520 | **−0,21 %** |
+| #56 lowe-k | 1,304 · programa de Wright 1,31 | 1,24936 | −4,19 % | 1,30097 | −0,23 % |
 | Ej_2 piezométrica lowe-k | 0,703504 | 0,62685 | **−10,90 %** | 0,70411 | **+0,09 %** |
 
 Sobre esos mismos círculos Bishop cae a +0,03 % y −0,05 % de su valor
@@ -380,8 +380,8 @@ publicada y gobierna más de media superficie. Su Corps of Engineers #2 pasa de
    las columnas publicadas y **sin restar ningún empuje de cara**: la única
    validación dovela a dovela de este motor es una validación en convenio
    total.
-4. **Tres implementaciones independientes**: la referencia, **UTEXAS4** (el
-   programa de S. G. Wright, coautor del libro del punto 1) y **Zhu (2003)**.
+4. **Tres implementaciones independientes**: la referencia, **el
+   programa de S. G. Wright** (coautor del libro del punto 1) y **Zhu (2003)**.
    Las tres ponen Lowe-Karafiath por encima de Bishop con freática.
 5. **La tabla de arriba**: con totales, tres valores publicados se reproducen
    dentro del 0,25 %.
@@ -606,7 +606,7 @@ al lado de la de OGR sobre el mismo círculo, la normalización queda decidida e
 una lectura, sin conjeturas.
 
 Anotado con su medida en `TestKnownDivergences` de
-`tests/test_slide_validation_ej2_piezo_v194.py`.
+`tests/test_reference_validation_ej2_piezo_v194.py`.
 
 ---
 

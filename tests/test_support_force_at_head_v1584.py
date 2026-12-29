@@ -10,8 +10,8 @@ WHAT INVARIANT THIS PROTECTS.
    is given to the slice under its head (``SupportEffect.slice_index``), and
    everything else -- magnitude, direction, crossing point -- is what it was
    at the crossing. Off, nothing changes.
-2. **The published case (rule 1).** GEO5's verification manual no. 3 (VM03)
-   anchors its slope with 200 kN every 2 m, horizontal, head at (16; 9),
+2. **The published case (rule 1).** Verification manual no. 3 of another
+   reference (VM03) anchors its slope with 200 kN every 2 m, horizontal, head at (16; 9),
    and computes Fellenius by hand with the anchor's normal part on the base
    of slice 9, under the head, and with the side water thrusts: 1.534. OGR
    with both options (the side form, ``test_ordinary_side_water_v1584``)

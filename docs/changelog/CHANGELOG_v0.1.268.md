@@ -27,8 +27,8 @@ Ningún número del motor cambia.
 ### La puerta de medida (en `_auditoria/P6_0268/` del banco)
 
 **Tres almacenamientos no saturados**, contrastados con las figuras publicadas
-(Slide y FlexPDE de Pentland et al. 2001), rasterizadas y digitalizadas a
-30 px/m:
+(la referencia, y el programa general de elementos finitos de Pentland et al.
+2001), rasterizadas y digitalizadas a 30 px/m:
 
 | Medida | vG α 0,036 (banco) | vG α 3,6 | Ss = γw·mv constante |
 |---|---|---|---|

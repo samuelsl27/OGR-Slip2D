@@ -217,7 +217,7 @@ class TestTheReadersFollowTheState:
         from ogr_slip2d.methods import get_method
         from ogr_slip2d.search import GridSearch
         from ogr_slip2d.surface import SlipCircle
-        from test_slide_validation_ej1 import _GRID, _ej1_project
+        from test_reference_validation_ej1 import _GRID, _ej1_project
         p = _ej1_project()
         ev = GridSearch(method=get_method(method_id)(),
                         num_slices=_GRID["num_slices"],

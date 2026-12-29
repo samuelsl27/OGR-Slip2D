@@ -462,7 +462,7 @@ la aritmética se mueve.
   dependencia no desaparece porque el prerrequisito se haya cumplido — el
   mismo trato que v0.1.171 dio a D118.
 - **Selección dirigida** `interslice lambda acads convergence gle spencer janbu
-  slide_validation`: **250/250**.
+  reference_validation`: **250/250**.
 - **Regla 2**: cero texto visible nuevo, cero entradas de i18n, ningún
   presupuesto movido. **Regla 3**: ninguna acción nueva.
 - **Las once probabilísticas NO se re-corren, y es una medición y no una

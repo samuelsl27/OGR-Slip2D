@@ -51,7 +51,7 @@ def _with_water(project):
 
 def _window(seepage):
     import test_interpret_i3_v153 as i3
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
     p = i3.TestGroundwaterEntries()._with_seepage() if seepage \
         else _ej1_project()
     _with_water(p)

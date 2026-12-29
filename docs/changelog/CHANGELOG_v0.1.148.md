@@ -15,7 +15,7 @@ exacta también en un muro con caras verticales.
 El encargo decía que la calibración de v0.1.88 «no distingue el primer
 límite alcanzado del límite del lado de la salida» y que la regla buena era
 «el mayor radio cuyo círculo todavía aflora» (el círculo por el pie). Dos
-cosas comprobables contra los `.s01` de la calibración de agosto, que
+cosas comprobables contra los resultados de la calibración de agosto, que
 listan todos los radios que emite la referencia en 949 + 34 centros:
 
 - **Sí distingue.** En Ej_1 el centro (40 · 120) tiene el límite más
@@ -37,7 +37,7 @@ Refine. **Era la firma de un inset del 0,1 %**, que aún no se conocía.
 El propietario corrió el muro del 87 (`referencias/Ejemplos/
 00_2026_09_06_Test_Muro_D77`) con la rejilla en el centro publicado y
 Radius Increment 1 (A) y 10 (B), la rejilla del banco (C), Auto Refine (D)
-y la rejilla A con **un solo juego** de límites (E). Los `.s01` traen todos
+y la rejilla A con **un solo juego** de límites (E). Los archivos de resultados traen todos
 los radios.
 
 | modelo | centros | regla de v0.1.88 | veredicto |
@@ -98,7 +98,7 @@ gemelo existe.
 
 - `tests/test_grid_radius_two_windows_v1148.py`: extremos de A (5 centros),
   C (6, incluidos un extremo en punto límite, uno en la esquina con la
-  banqueta y = 12 cruzada y uno colapsado) y E (2) leídos del `.s01`; que el
+  banqueta y = 12 cruzada y uno colapsado) y E (2) leídos del archivo de resultados; que el
   camino de un juego es la aritmética de v0.1.88 al bit; los círculos
   publicados de 87, 91 y 94 dentro de la horquilla de su centro; población
   `(nx+1)(ny+1)(rinc+1)` con 0 válidas en la zona sin radio válido; regla 7:

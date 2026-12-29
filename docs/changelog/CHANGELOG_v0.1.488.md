@@ -64,7 +64,7 @@ todas las superficies con pérdidas. La opción A sola (renombrar) dejaba el cí
 
 - En el 002 circular, 32 superficies ganan un factor y 34 lo pierden; en el 003 circular, 24 lo ganan.
 - **El 009 cambia de crítica.** Su superficie es compuesta: un círculo recortado por la capa débil. El 009 se
-  compara con Spencer (no con Sarma: es «la discrepancia del modelo», D357), y su Sarma de Slide, con caras
+  compara con Spencer (no con Sarma: es «la discrepancia del modelo», D357), y su Sarma de la referencia, con caras
   verticales, es 1,438. La referencia de Fredlund y Krahn es 1,432.
 - En el 003 poligonal, las 22 superficies que cambian de número tienen bases que no son un tramo recto de un
   material aunque la división sea uniforme. La crítica no se mueve.

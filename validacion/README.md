@@ -15,7 +15,7 @@ reproduce.
 | `005-arai-tagyo-1985-ej3` | El **agua**: mismo talud que el `004` con nivel freático | Arai & Tagyo (1985), revista |
 
 Los casos que fijan un **método** —evaluando un círculo ya conocido— viven
-por ahora en `tests/test_slide_validation_ej1.py`.
+por ahora en `tests/test_reference_validation_ej1.py`.
 
 Ninguno declara **Spencer ni GLE**, aunque las cuatro fuentes publican
 valores para ellos, mientras siga abierto

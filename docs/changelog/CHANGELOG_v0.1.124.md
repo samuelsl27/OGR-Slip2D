@@ -147,7 +147,7 @@ Dos de ellas de la propia ficha del banco:
 
 1. **«El manual no publica ningún factor de seguridad».** Lo publica: la
    figura 111.2 lleva **2,746** en su recuadro verde, con los dos hilos que
-   Slide2 dibuja desde los extremos de la superficie.
+   la referencia dibuja desde los extremos de la superficie.
 2. **`confianza_geometria: "no aplica"`.** La figura 111.1 está **rotulada
    punto por punto** —(0,0) (15,0) (15,12) (7,5·12) (7,5·5) (0,5), ancla de
    (7,5·7,5) a (12,5·7,5)— y su tabla de propiedades es completa.

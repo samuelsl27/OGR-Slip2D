@@ -98,7 +98,7 @@ MIN_OUTER_ITERATIONS = 60
 #: The steps of the outer iteration, tried in turn. The plain fixed point --
 #: X from the last E, all of it (omega = 1) -- is what the sources describe,
 #: and on their example it converges at once; but it can oscillate and
-#: diverge: on the gravity wall of GEO5's EM08 (bank G5 002, 50 slices on
+#: diverge: on the gravity wall of the bank's G5 002 (EM08, 50 slices on
 #: its Bishop circle) the factor went 1.864, 1.845, 1.880, 1.899, 2.48, 3.53
 #: and then the force balance found no root (with the neighbours' differences
 #: of eq. 6.83; see ``THRUST_HEIGHT_STENCIL``). A damped step moves X by a

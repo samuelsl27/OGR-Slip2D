@@ -9,7 +9,7 @@ names someone wrote down" — that list is the bug.
 
 Why this file exists. Lowe-Karafiath was implemented, registered and
 validated in v0.1.20 (error < 1 % against the reference factor of safety,
-``test_slide_validation_ej1.py``). It nevertheless sat greyed out in
+``test_reference_validation_ej1.py``). It nevertheless sat greyed out in
 Project Settings with the tooltip "Not yet implemented in OGR Slip2D"
 until v0.1.78, because ``_MethodsPage`` carried its own hand-written tuple
 of six ids, frozen at v0.1.7 and never revisited. The user could not

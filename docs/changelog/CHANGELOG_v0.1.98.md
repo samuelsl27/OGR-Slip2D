@@ -37,10 +37,10 @@ embankment slope … usually taken to be the slope of a straight line drawn
 between the crest and toe»*—, o sea una **constante**. Dos fuentes
 independientes dicen que el #2 no es eso:
 
-- la formulación de referencia de SLOPE/W tabula «*inclination of a line from
-  crest to toe*» para el #1 y «*inclination of ground surface at top of slice*»
-  para el #2, y añade la consecuencia que los separa: *«the interslice shear is
-  zero when the ground surface is horizontal»*;
+- la formulación publicada de otro programa tabula para el #1 la inclinación de
+  la recta de la coronación al pie, y para el #2 la del terreno sobre la
+  dovela, y añade la consecuencia que los separa: con el terreno horizontal el
+  cortante entre dovelas es cero;
 - la figura de la ayuda del programa de referencia para el #2 **dibuja las
   flechas cambiando de inclinación** de dovela a dovela: tumbadas bajo el
   terreno suave, empinadas bajo el talud. La del #1 las dibuja todas paralelas.

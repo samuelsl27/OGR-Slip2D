@@ -172,7 +172,7 @@ no más española.
 
 **Probado**: la suite completa, 1541 tests, 1540 en verde a la primera y
 el restante el de presupuesto de i18n descrito arriba, ya corregido. Los
-**24 tests de los casos de validación** (`test_slide_validation_ej1` y
+**24 tests de los casos de validación** (`test_reference_validation_ej1` y
 `test_validation_cases`) se ejecutaron además por separado y pasan: era el
 criterio de parada declarado, y ningún factor de seguridad de referencia
 se ha movido.

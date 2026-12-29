@@ -13,7 +13,7 @@ per-slice arrays. A panel handed only the slice could never reach them,
 so the dashes were structural rather than a missing calculation.
 
 The numbers themselves are checked against the reference's own Slice Data
-table (Slide2d_Ej_2_General.htm), which is what makes this a validation
+table (the report of Ej_2, general run), which is what makes this a validation
 and not a snapshot of what the code prints today. Row 1 of the global
 minimum for ordinary/fellenius:
 
@@ -71,7 +71,7 @@ REFERENCE_ROW_1 = {
 
 def _ej2_reference_result():
     """The reference SMALL critical circle, sliced and solved."""
-    from test_slide_validation_ej2_v184 import _ej2_project, SMALL, NUM_SLICES
+    from test_reference_validation_ej2_v184 import _ej2_project, SMALL, NUM_SLICES
     from ogr_slip2d.methods import get_method
     from ogr_slip2d.search import GridSearch
     from ogr_slip2d.surface import SlipCircle
@@ -92,7 +92,7 @@ def _field(label, s, res):
 
 
 def _interpret():
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
     import ogr_slip2d as M
     from ogr_gui.i18n import set_language
     from ogr_gui.interpret_window import InterpretWindow

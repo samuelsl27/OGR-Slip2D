@@ -29,20 +29,20 @@ cayera el punto medio, y el factor saltaba con el número de dovelas.
   | solo el conversor | −0,64 % | −2,45 % | −0,50 % |
   | conversor y motor | +0,000 % | −0,054 % | +0,006 % |
 
-- **El factor deja de depender del número de dovelas.** GEO5 004, etapa 2, Bishop sobre su círculo:
+- **El factor deja de depender del número de dovelas.** Caso G5 004 del banco, etapa 2, Bishop sobre su círculo:
 
   | dovelas | 25 | 30 | 50 | 100 | 200 | 800 |
   |---|---|---|---|---|---|---|
   | punto medio | 1,3462 | 1,3401 | 1,3284 | 1,3283 | 1,3324 | 1,3314 |
   | por tramos | 1,3328 | 1,3324 | 1,3320 | 1,3318 | 1,3318 | 1,3318 |
 
-  El punto medio salta ±1 % y converge al valor por tramos. Lo mismo en la etapa 3 y en GEO5 002.
+  El punto medio salta ±1 % y converge al valor por tramos. Lo mismo en la etapa 3 y en el G5 002.
 
 - **A/B en todas las superficies guardadas del banco con cargas repartidas:** se mueven 54 de 96.
   - Se acercan: el 9 no circular (de −6,8 / −5,6 / −5,5 % a −4,8 / −3,5 / −3,4 %) y el 37 retroanálisis,
     Bishop sobre el círculo publicado (de −0,80 % a +0,04 %).
   - Se alejan menos de 0,1 punto: 60 Spencer publicado, 93 Bishop y 107.
-  - GEO5 002 Bishop pasa de +0,32 a +0,93 %, y GEO5 004 etapas 2 y 3 suben algo. Era la suerte del punto
+  - G5 002 Bishop pasa de +0,32 a +0,93 %, y G5 004 etapas 2 y 3 suben algo. Era la suerte del punto
     medio con 50 dovelas: el valor al que converge con 800 es el nuevo.
   - Ninguna fila cambia de estado.
 

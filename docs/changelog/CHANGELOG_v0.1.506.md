@@ -69,7 +69,7 @@ paquete `ogr-gui`, que hoy no está en el `.venv` de Slip2D.
     cold»;
   - `tests/test_report_figures_seismic_v1450.py`: `viridis` y `viridis_r` donde daba `RdYlBu` y
     `RdYlBu_r`. El test «red is still the critical end» pasa a «the dark end is the critical one».
-- Áreas `contour`, `report_figures`, `slide_legend`, `interpret` y `render`, con `--jobs 4`: 344 en
+- Áreas `contour`, `report_figures`, `reference_legend`, `interpret` y `render`, con `--jobs 4`: 344 en
   verde.
 
 ## 4. Numeración

@@ -42,7 +42,7 @@ LONG = ("The Water Pressure Grid is read only with a grid groundwater method "
 def _interpret(supports=False):
     """Interpret on a small search of the first worked example: no
     transient run, no statistics, and supports only when asked."""
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
     from ogr_gui.i18n import set_language
     from ogr_gui.interpret_window import InterpretWindow
     from ogr_slip2d import BishopSimplified

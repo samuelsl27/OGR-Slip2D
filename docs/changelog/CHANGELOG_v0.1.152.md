@@ -56,7 +56,7 @@ resultado— con el mismo número que entonces.
 
 ### 2 · Lo que hace el programa de referencia, que decidió la forma del arreglo
 
-Consultada su documentación (`Summary_of_Error_Codes`, y salidas reales
+Consultada su documentación (su lista de códigos de error, y salidas reales
 suyas): cuando no puede calcular un factor **escribe un código de error
 negativo en el lugar del factor de seguridad**, nunca un `nan` ni un `inf`.
 Verificado en una salida real: `Error Code -108 reported for 256 surfaces`.
@@ -196,7 +196,7 @@ fuera de D56** y se anota como defecto nuevo con esta evidencia.
   son las de contexto (que la masa siga siendo simétrica, que el fallo ya se
   declarase).
 - Las cuatro identidades de D10 (I1–I4, a 1e-6), los tres casos
-  `test_slide_validation_*` y la recursión EM 1110-2-1902 de
+  `test_reference_validation_*` y la recursión EM 1110-2-1902 de
   `test_modified_swedish_v198.py`: sin mover un dígito.
 - **Banco, problema 79 re-corrido**: los doce factores idénticos dígito a
   dígito, el círculo publicado en 1,397239 y `caso2_spencer` en 1,44271.
@@ -206,5 +206,5 @@ fuera de D56** y se anota como defecto nuevo con esta evidencia.
 - **Comparativa regenerada: idéntica byte a byte.** 253 OK, 100 REVISAR, 69
   DISCREPANCIA, los mismos de antes. Ninguna fila nueva.
 - Barrido de no-números sobre la corrida vigente: solo
-  `02_Slide2_Problema096/resultados_procedimientos.json`, el registro
+  `resultados_procedimientos.json` del problema 096 del manual 02, el registro
   histórico que el encargo excluye y que no se ha tocado.

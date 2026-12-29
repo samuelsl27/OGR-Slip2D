@@ -20,7 +20,7 @@ THE INVARIANT, in two halves.
 
 THE EXTERNAL REFERENCE (rule 1). The Ej_2 piezometric model, whose report
 publishes the per-slice stresses of every method on one circle (the model
-and the Ordinary column live in ``tests/test_slide_validation_ej2_piezo_v194.py``
+and the Ordinary column live in ``tests/test_reference_validation_ej2_piezo_v194.py``
 and are imported from there, untouched). Which normal to test is not a
 choice either: USACE EM 1110-2-1902 (2003), Appendix C, C-10.a, asks for
 the CALCULATED normal forces of the analysis to be examined, and the base
@@ -135,7 +135,7 @@ _CACHE: dict = {}
 
 # ======================================================================
 def _ej2(method_id):
-    from test_slide_validation_ej2_piezo_v194 import SMALL, _result
+    from test_reference_validation_ej2_piezo_v194 import SMALL, _result
     res = _result(method_id, SMALL)
     assert res is not None and res.is_valid, method_id
     return res
@@ -289,7 +289,7 @@ class TestTheOrdinaryMethodIsJudgedByItsOwnStress:
 
     def test_its_effective_stress_is_the_published_column(self):
         from ogr_slip2d.checks import base_effective_stresses
-        from test_slide_validation_ej2_piezo_v194 import (
+        from test_reference_validation_ej2_piezo_v194 import (
             REF_SIGMA_EFF_ORDINARY,
         )
         got = base_effective_stresses(_ej2("ordinary_fellenius"))
@@ -311,7 +311,7 @@ class TestTheToeIsNotInTension:
 
     def test_the_published_columns_are_in_compression_where_tested(self):
         """Guard: the external fact the next case rests on."""
-        from test_slide_validation_ej2_piezo_v194 import (
+        from test_reference_validation_ej2_piezo_v194 import (
             REF_SIGMA_EFF_ORDINARY,
         )
         cols = dict(PUB_SIGMA_EFF, ordinary_fellenius=REF_SIGMA_EFF_ORDINARY)

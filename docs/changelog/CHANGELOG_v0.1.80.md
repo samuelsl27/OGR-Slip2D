@@ -47,7 +47,7 @@ Los cuatro monstruos:
 ```
 80.2s   35 tests  test_transient_v130.py
 60.0s   22 tests  test_overall_slope_v137.py
-47.1s   17 tests  test_slide_validation_ej1.py
+47.1s   17 tests  test_reference_validation_ej1.py
 32.1s    9 tests  test_validation_cases.py
 ```
 

@@ -300,7 +300,7 @@ sale negativa arreglaba el síntoma del 41 y dejaba la sobreestimación del rest
     escrita en cada archivo: esa estimación sigue siendo la primera pasada y el
     camino apagado.
   - La lectura de la σ′ del solver la fija el test nuevo.
-- **Selección de 70 archivos: 1229 de 1229**, `test_slide_validation_*` incluidos.
+- **Selección de 70 archivos: 1229 de 1229**, `test_reference_validation_*` incluidos.
 
 ## 3. Lo que se reporta y NO se corrige (regla 6)
 

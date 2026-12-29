@@ -104,10 +104,9 @@ bermas la cara más inclinada es una berma y no el talud.
 ## 3 · La ventana de arranque era invención propia, y excluía la respuesta
 
 La referencia define el arranque del Path Search por los **Slope Limits**:
-*«if a single set of Slope Limits is defined, SLIDE will automatically divide
-the range in half, and use the range closest to the toe»*. Y los Slope Limits
-por defecto son *«the left and right limits of the upper surface of the
-External Boundary»*: en el problema 19, [0, 260], mitad del lado del pie
+con un solo juego de límites parte el intervalo por la mitad y usa la del
+lado del pie. Y los Slope Limits por defecto son los extremos izquierdo y
+derecho de la superficie superior del contorno exterior: en el problema 19, [0, 260], mitad del lado del pie
 **[0, 130]**.
 
 OGR usaba una ventana derivada de la cara del talud,
@@ -162,9 +161,9 @@ ningún número existente; el test de regla 7 usa un modelo que sí los estrecha
 
 ## 4 · Path Search, resultado
 
-Problema 19 (publicado: Slide 1,398; Greco 1,40–1,42):
+Problema 19 (publicado: referencia 1,398; Greco 1,40–1,42):
 
-| | FoS | Δ vs Slide | Δ vs Greco 1,42 | vs rejilla 1,433239 |
+| | FoS | Δ vs referencia | Δ vs Greco 1,42 | vs rejilla 1,433239 |
 |---|---|---|---|---|
 | 0.1.97 | 1,697798 | +21,4 % | +19,6 % | +16,7 % |
 | 0.1.117 | 1,448145 | +3,6 % | +2,0 % | +1,04 % |
@@ -174,7 +173,7 @@ Once vértices en vez de ocho, y la superficie va de x = 46,00 a **x = 190,56**
 contra los **191,374** que publica el manual: el extremo de salida coincide al
 0,4 %.
 
-Problema 18 (Baker 1980; publicado Slide 1,010, Baker 1,02), sin optimizar:
+Problema 18 (Baker 1980; publicado, referencia 1,010, Baker 1,02), sin optimizar:
 **1,074928 → 1,062510**.
 
 ---
@@ -268,7 +267,7 @@ Abiertos a la ventana que la propia referencia declara admisible —izquierda
 | 4 | 1,659322 (384) | 1,440964 (78) |
 
 **1,407263 contra los 1,433239 de la rejilla: −1,81 %.** Frente a lo publicado,
-**+0,66 %** sobre el 1,398 de Slide y **−0,90 %** sobre el 1,42 de Greco.
+**+0,66 %** sobre el 1,398 de la referencia y **−0,90 %** sobre el 1,42 de Greco.
 Abrir los ángulos solos ya vale un 7 % (1,597 → 1,484 con dos grupos); el resto
 lo pone la optimización — que es exactamente lo que el manual declara haber
 usado para este problema: *«Random search with Monte-Carlo optimization»*.
@@ -379,7 +378,7 @@ arriba.
 
 `ERRORES_Y_DISCREPANCIAS.md` recoge el cierre de **D21** con las cuatro
 correcciones al enunciado y las cinco causas, cada una con su cita, y abre
-**D21b**. La ficha `02_Slide2_Problema019.md` pasa de **REVISAR** a **OK** y
+**D21b**. La ficha del problema 019 del manual 02 pasa de **REVISAR** a **OK** y
 conserva la tabla de 0.1.97 marcada como lo que es: lo que sostenía la
 anomalía, no una descripción del programa. Cierra de paso **D07c(b)**.
 

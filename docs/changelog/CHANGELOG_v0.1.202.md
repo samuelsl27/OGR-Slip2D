@@ -195,7 +195,7 @@ dos variantes retiradas.
 - **001, 004 y 005 son los tres que usan el modelo *Simple*.** Es el que
   cambió de unidad en v0.1.200:
   - en el 001, x_a pasa de 4,152 a 4,227 m. En la malla del manual se aleja
-    de Slide (+2,3 % → +4,1 %); en la malla fina se acerca a la solución
+    de la referencia (+2,3 % → +4,1 %); en la malla fina se acerca a la solución
     cerrada (−4,0 % → +1,0 %);
   - el 004 no se mueve ni en la última cifra, aunque su kr mínima baja de
     0,954 a 0,634: la superficie libre sigue tocando el dren en su base;
@@ -205,7 +205,7 @@ dos variantes retiradas.
   / 215 sin cifra a **116 / 25 / 16 / 213**:
   - cinco filas desaparecen con las variantes retiradas;
   - **una cambia de estado: 05-001 x_a pasa de REVISAR a DISCREPANCIA**
-    (+4,11 % frente a Slide y +6,00 % frente a la solución cerrada, en la
+    (+4,11 % frente a la referencia y +6,00 % frente a la solución cerrada, en la
     malla del manual). Es un efecto de la corrección de unidades que el
     propietario decidió en v0.1.200, a través del modelo *Simple* (D190).
 - **D121 se cierra** (CUBIERTO POR TEST). Su comprobación buscaba el test por

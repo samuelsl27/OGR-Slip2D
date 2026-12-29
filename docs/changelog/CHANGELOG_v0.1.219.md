@@ -33,7 +33,7 @@ está fuera de git.
 - **Duncan, Wright & Brandon (2014, §10.1)**: la fuerza pseudoestática en el
   centro de gravedad de cada dovela o de la masa de suelo deslizante
   (Terzaghi 1950).
-- **SLOPE/W** (*Stability Modeling with SLOPE/W*, 2022, §10.3): `F = k·W`, con
+- **El libro de formulación de otro programa** (2022, §10.3): `F = k·W`, con
   W el peso de la dovela, y el agua embalsada excluida («the seismic
   coefficient is only applied to the total slice weight minus the surcharge
   water weight»).

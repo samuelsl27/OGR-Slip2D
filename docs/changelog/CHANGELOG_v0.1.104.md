@@ -158,7 +158,7 @@ Dos de las dieciocho no eran eso, y las dos son guardas funcionando:
   El campo ya no existe y `check_analysis_settings` **se niega a correr** — que
   es justo lo que comprueba el último test de ese mismo archivo. Ahora esa
   cuenta es la de siempre sin pedir nada.
-- `test_slide_validation_ej1.py::test_a1_path_search_finds_critical_surface`
+- `test_reference_validation_ej1.py::test_a1_path_search_finds_critical_surface`
   exige que el Path Search caiga entre 0,6 y 1,0 (el mínimo circular es 0,883;
   antes del arreglo de A1 daba 1,60). Sin optimizar da **1,027**. La banda
   **no se toca** —es un caso de validación—: lo que se arregla es que el test
@@ -171,9 +171,9 @@ Dos de las dieciocho no eran eso, y las dos son guardas funcionando:
 
 **Problema 18** (Baker 1980 / Spencer 1969, Ru = 0,5; el manual lo resuelve
 con *«búsqueda aleatoria con optimización Monte-Carlo»*, es decir con esta
-casilla marcada). Publicado: Slide **1,010**, Baker **1,02**.
+casilla marcada). Publicado: referencia **1,010**, Baker **1,02**.
 
-| | FoS | Δ vs Slide | Δ vs Baker |
+| | FoS | Δ vs referencia | Δ vs Baker |
 |---|---|---|---|
 | casilla desmarcada | 1,075138 | +6,4 % | +5,4 % |
 | **casilla marcada** | **1,018200** | **+0,81 %** | **−0,18 %** |
@@ -182,11 +182,11 @@ casilla marcada). Publicado: Slide **1,010**, Baker **1,02**.
 reproduce **desde el propio `.ogr`**, sin el script auxiliar que hacía
 falta hasta ahora.
 
-**Problema 19** (Greco 1996, ejemplo 4). Publicado: Slide **1,398**, Greco
+**Problema 19** (Greco 1996, ejemplo 4). Publicado: referencia **1,398**, Greco
 **1,40–1,42**. Aquí hace falta repartir el mérito con cuidado, porque el
 grueso **no es de esta versión**:
 
-| | FoS | válidas | Δ vs Slide |
+| | FoS | válidas | Δ vs referencia |
 |---|---|---|---|
 | 0.1.97 (lo que decía la ficha) | 1,697798 | 505 | +21,4 % |
 | 0.1.103, optimizando en silencio | 1,370503 | 5005 | −2,0 % |

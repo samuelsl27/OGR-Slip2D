@@ -18,7 +18,7 @@ mientras Bishop se movía un 0,3 %.
 
 La página *Undrained* de la ayuda de la referencia describe **cuatro**
 subtipos de cohesión sin drenar, todos con φ = 0. Las dos ecuaciones están
-en `eq_undrained_depth.gif` y `eq_undrained_datum.gif`:
+en sus imágenes:
 
 | Subtipo | Ley | Profundidad medida desde |
 |---|---|---|

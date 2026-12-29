@@ -19,7 +19,7 @@ verificación.
   deducir (no depende de la familia de superficie ni de que coincida con un contacto o un vértice), así que
   la regla elegida es la mínima: el cruce se suelta **solo** cuando, con él, hay más tramos que dovelas.
 - **Un tramo VERTICAL del freático sigue siendo obligatorio**: es la medida de D541 (41 de 41).
-- **El −4,07 % que apunté al medir el 96 era sobre la polilínea de las bases de Slide2**, no sobre su
+- **El −4,07 % que apunté al medir el 96 era sobre la polilínea de las bases de la referencia**, no sobre su
   círculo. El 96 es circular, y sobre el círculo de la referencia OGR da ahora Bishop 1,4658 frente a 1,4434
   (+1,55 %). Lo que queda es de la familia de D544 (desembalse en varias etapas).
 - **D552, el levantamiento.** `_base_material` pregunta primero 100 celdas por encima de la base (D549), y

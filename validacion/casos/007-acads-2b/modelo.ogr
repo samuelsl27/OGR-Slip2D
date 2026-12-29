@@ -1,7 +1,7 @@
 {
   "format_version": "0.1",
   "id": "102fe466-2412-489c-bc0c-7ab29a41bbd0",
-  "name": "Slide2 verificacion #6 - ACADS 2(b), circulo dado",
+  "name": "Manual 02, problema 006 - ACADS 2(b), circulo dado",
   "settings": {
     "units": {
       "system": "metric",
@@ -158,7 +158,7 @@
       "parallel_cpu_percent": 50
     },
     "summary": {
-      "title": "Slide2 verificacion #5 - ACADS 2(a) presa de Talbingo",
+      "title": "Manual 02, problema 005 - ACADS 2(a) presa de Talbingo",
       "analysis": "",
       "author": "Samuel Sáez López",
       "company": "",

@@ -26,7 +26,7 @@ línea de desembalse.
   OGR-Core (`referencias/_traspaso_ogr_core_0.2.32/`). Con 19,4° el 95 pasa de +4,48 a +7,22 %: su hueco real
   es mayor, y sigue en D544.
 
-`validar_slide2_ogr.py 95–101`, sobre la superficie de la referencia, antes → después:
+El validador de originales del banco, problemas 95–101, sobre la superficie de la referencia, antes → después:
 
 | Problema | Método | Antes | Después |
 |---|---|---|---|

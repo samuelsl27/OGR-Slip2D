@@ -47,7 +47,7 @@ def _ej1():
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
     return _ej1_project()
 
 

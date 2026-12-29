@@ -32,7 +32,7 @@ que antes: `max(lo′, min(hi, x_right))` es `min(hi, x_right)` siempre que la a
 | [0, 0] exacta, 0.1.550 | 0 | 39 983 | — |
 | [0, 0] exacta, 0.1.551 | 2000 | 476 | 1,0340 |
 
-Slide2 da 0,999. El banco, con su número de superficies, daba +0,20 %.
+La referencia da 0,999. El banco, con su número de superficies, daba +0,20 %.
 
 ## 3. Test
 
@@ -42,5 +42,5 @@ el cambio fallan dos de los tres.
 
 ## 4. En el banco (fuera de git)
 
-`_tools/slide2_a_ogr.py` deja la ventana nula exacta cuando la búsqueda es Path o SA. Para Grid, Slope y Block la
+El conversor de los originales del banco deja la ventana nula exacta cuando la búsqueda es Path o SA. Para Grid, Slope y Block la
 sigue abriendo ±0,1 % y lo dice. Pendiente: regenerar el 62 y correrlo.

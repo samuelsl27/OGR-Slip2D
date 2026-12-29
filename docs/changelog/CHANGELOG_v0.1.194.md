@@ -111,7 +111,7 @@ Investigado antes de escribir nada (F0, en `spec/features/008-servidor-mcp/`):
 
 Reportado y NO corregido (regla 6). Al construir Ej_1 por la vía nueva, Spencer
 salía **+0,556 %** sobre su círculo publicado, fuera del 0,5 % que le exige
-`test_slide_validation_ej1`. La vía nueva no tenía la culpa: reproduce
+`test_reference_validation_ej1`. La vía nueva no tenía la culpa: reproduce
 fielmente el camino configurado. Lo que difiere es la tolerancia.
 
 - El test valida construyendo `Spencer()` y `GLEMorgensternPrice()` con la

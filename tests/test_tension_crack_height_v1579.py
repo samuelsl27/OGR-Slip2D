@@ -14,8 +14,8 @@ boundary at the wall of each surface (``slicer`` passes the boundary's
 elevation at the wall as ``crack_bottom_y``).
 
 The external reference (rule 1) is problem 27, analysis 4, of the reference's
-slope stability verification manual: its original file converted by the bank
-(``_tools/slide2_a_ogr.py``), written out here in SI, with the inclined crack
+slope stability verification manual: its original file converted by the
+bank, written out here in SI, with the inclined crack
 boundary from (30.785, 26.822) to (60.96, 30.175) m and 6 ft of water. On the
 reference's own critical circle, four methods within 0.1 % of the factors the
 reference reports (with the crack taken as full, as the bank converted it

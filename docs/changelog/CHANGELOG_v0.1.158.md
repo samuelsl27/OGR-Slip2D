@@ -74,7 +74,7 @@ proyecto ya usa para los dos Corps of Engineers.
 
 **Hasta esta versión el proyecto no tenía ni un solo caso de validación
 externa con φ = 0 ni con superficie no circular**: los tres
-`test_slide_validation_*` son círculos en suelos friccionales, y la tabla
+`test_reference_validation_*` son círculos en suelos friccionales, y la tabla
 de la EM en `test_modified_swedish_v198.py` es `c' = 0, φ' = 30` en todas
 sus dovelas. Las dos anclas se hacen pinza: aquélla es el extremo de sólo
 rozamiento de la misma recursión, ésta el de sólo cohesión.

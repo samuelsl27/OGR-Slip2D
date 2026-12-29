@@ -78,7 +78,7 @@ Cabe en las mismas siete líneas: AGENTS.md sigue en 499 (tope 500, `test_agent_
   otra suite en marcha. Con 32 lógicos el margen es holgado; no se tocan salvo que fallen a ratos.
 - **Dos nombres fijos en la carpeta temporal, preexistentes**, que solo chocan entre dos corridas
   de este programa (lo que la regla prohíbe) y van contra «nunca en una ruta fija»:
-  `test_seepage_serialisation_v178` (`ogr_seepage_roundtrip.ogr`) y `test_slide_validation_ej1`
+  `test_seepage_serialisation_v178` (`ogr_seepage_roundtrip.ogr`) y `test_reference_validation_ej1`
   (`ogr_test_report.pdf`, un caso de validación). Anotados, sin tocar.
 - `%TEMP%/ogr_slices` lo comparten todos los procesos de OGR Slip2D (suite, ventana, banco); sus
   limpiezas no pueden borrar en Windows una carpeta abierta. Tampoco es un choque entre programas.

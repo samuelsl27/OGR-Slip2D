@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-Numerical validation against the reference run Slide2d_Ej_2_General.
+Numerical validation against a reference run (Ej_2, the general run).
 
 WHAT INVARIANT THIS PROTECTS, and why it needed a second benchmark.
 
@@ -27,11 +27,11 @@ has both, so it is the case that pins them down:
    the real 184 m² slope failure away as invalid.
 
 3. A SURFACE THAT LEAVES THE SOIL REGION IS NOT ANALYSED. Documented under
-   Grid Search ("if a circular surface extends past the lower limits of
-   the External Boundary, the surface is discarded") and counted in the
+   Grid Search (a circle that goes below the external boundary is thrown
+   away) and counted in the
    reference report as error code -103, for 287 of these 4840 surfaces.
 
-Reference (Global Minimums, Slide2d_Ej_2_General.htm). Two distinct
+Reference (Global Minimums, report of Ej_2). Two distinct
 critical circles serve all seven methods:
 
   BIG   centre (-3.333, 87.632) R = 60.257, endpoints x = 15.342, 47.323

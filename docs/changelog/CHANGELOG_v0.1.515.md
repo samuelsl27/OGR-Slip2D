@@ -99,7 +99,7 @@ publicarlo y volver a correr el 092.
   no sale en un lienzo sin los menús de edición. Ahora exige «Copy Coordinates» y que no salga «Move
   Vertex». Su invariante, que no salgan las acciones de la superficie del usuario, sigue igual.
 - Áreas `ponded`, `sarma`, `tension_crack`, `end_face`, `interslice`, `drawdown` y
-  `slide_validation`, con `--jobs 4`: 746 casos. Falló uno, el de arriba, antes de cambiarlo. Los otros
+  `reference_validation`, con `--jobs 4`: 746 casos. Falló uno, el de arriba, antes de cambiarlo. Los otros
   seis archivos que leen menús desde un lienzo suelto: 117 casos en verde.
 
 ## 3. Suite

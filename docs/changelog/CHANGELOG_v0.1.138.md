@@ -145,7 +145,7 @@ Por eso la frase enuncia el **hecho geométrico** y no promete un efecto.
 **35 modelos re-corridos** (los 19 problemas con refuerzo: 30, 31, 47, 48, 54,
 59, 60, 85, 86, 87–94, 106 y 111) y comparados contra la instantánea previa al
 cambio: el aviso dispara **cero veces**, ningún factor de seguridad se mueve, y
-`COMPARATIVA_Slide2_vs_OGR.md` sale **idéntica**. Es la comprobación que
+la comparativa del banco sale **idéntica**. Es la comprobación que
 importaba: un aviso que salta en modelos correctos enseña al lector a saltarse
 los avisos.
 

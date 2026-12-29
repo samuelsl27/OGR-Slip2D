@@ -620,7 +620,7 @@ distinta en una dovela de la poligonal de `test_support_noncircular_v1140`.
     `test_support_active_passive_v1115`, con la razón escrita;
   - `test_sigma_seismic_v1191`, `test_support_tangential_v1139` y
     `test_support_arm_v1178`, solo en comentarios;
-  - ningún `test_slide_validation_*`.
+  - ningún `test_reference_validation_*`.
 - **Banco:**
   - los censos de D80 (13 de 59 superficies), D150/D151 (0 y 8 de 116, como mucho
     un 0,002 %) y D166 (ningún SHANSEP; 0 de 7 superficies del 092);

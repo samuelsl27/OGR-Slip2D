@@ -73,7 +73,7 @@ delante: la cara mojada es un corte obligado y su empuje va entero a la dovela d
   - el interruptor mueve el factor de Spencer (regla 7).
 
 - Áreas `ponded`, `sarma`, `tension_crack`, `end_face`, `interior_face`, `slicer`, `slice`,
-  `interslice`, `drawdown`, `slide_validation`, `wall` y `step`, con `--jobs 4`: 938 casos en verde.
+  `interslice`, `drawdown`, `reference_validation`, `wall` y `step`, con `--jobs 4`: 938 casos en verde.
 
 ## 3. Suite
 

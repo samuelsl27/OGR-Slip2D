@@ -52,4 +52,4 @@ propietaria el 2026-12-06; no mueve ningún número.
 ## 3. Lo que queda
 
 Nada de esta versión. Es el Lote 1 de la reevaluación de 2026-12; el estado de los demás lotes vive fuera del
-repositorio, en `referencias/Ejemplos/RS2_Verification Manuals/PROGRESO_REEVALUACION_2026-12.md`.
+repositorio, en `PROGRESO_REEVALUACION_2026-12.md` del banco.

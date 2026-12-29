@@ -2,7 +2,7 @@
 
 **D498 (paquete P11).** Un refuerzo se opone a un sentido de deslizamiento, pero no lo crea. Una superficie que no
 desliza sin sus soportes tampoco desliza con ellos, en ningún método. La búsqueda de Bishop del 85 activo da ahora
-el círculo de Slide2: 1,558010 en (17,556; 32,722) R 22,560, frente a 1,558 R 22,560.
+el círculo de la referencia: 1,558010 en (17,556; 32,722) R 22,560, frente a 1,558 R 22,560.
 
 ## 0. Lo que se encontró
 
@@ -42,7 +42,7 @@ método le da entonces su propio veredicto de superficie sin momento motor, el m
 
 - los seis métodos dan con anclaje el mismo veredicto que sin él, con el anclaje dibujado en los dos sentidos;
 - con el interruptor apagado, algún arco recibe factor (el defecto existe);
-- de control, el círculo crítico de Slide2 sigue notando el anclaje: su factor sube más de un 1 %.
+- de control, el círculo crítico de la referencia sigue notando el anclaje: su factor sube más de un 1 %.
 
 Los 904 tests de soportes, anclajes, retroanálisis, pilotes, helicoidales y Sarma siguen en verde.
 

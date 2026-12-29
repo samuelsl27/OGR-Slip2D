@@ -114,5 +114,5 @@ programa cambia**, salvo el número de versión.
 - **Con esto termina el plan de la auditoría de la suite.** Lo que queda abierto:
   - D370 y D371;
   - la memoria, si limita (liberar las ventanas entre archivos, ficha por proponer);
-  - la auditoría del cómputo, con su prompt en
-    `referencias/Ejemplos/RS2_Verification Manuals/_auditoria/COMPUTO/PROMPT_optimizar_computo_0.1.376.md`.
+  - la auditoría del cómputo, con su prompt en el banco,
+    `_auditoria/COMPUTO/PROMPT_optimizar_computo_0.1.376.md`.

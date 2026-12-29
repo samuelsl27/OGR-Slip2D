@@ -1,7 +1,7 @@
 # OGR Slip2D v0.1.466
 
 **La raíz de Sarma junto a un polo (D451).** Con los ajustes por defecto del método (25 cuñas, la bisectriz), el
-problema 4 saturado del manual 03 daba F = 0,9004 en vez de 0,4347 (Slide 0,434), como factor admisible y sin ninguna
+problema 4 saturado del manual 03 daba F = 0,9004 en vez de 0,4347 (referencia 0,434), como factor admisible y sin ninguna
 nota. Lo arreglan dos cambios:
 - **Un tramo recto sigue recto.** Las cuñas se cortan sobre los extremos que resolvió el rebanado vertical, en una
   poligonal y en un recorte de capa débil de una poligonal.

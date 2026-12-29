@@ -52,7 +52,7 @@ against 0.5.
 DO NOT RAISE THESE CONSTANTS TO MAKE A FAILURE GO AWAY. This project has
 already paid for that once: ``docs/audits/spencer_gle_interslice_v179.md``
 records that Spencer and GLE were given double the margin of every other
-method in ``test_slide_validation_ej1.py`` with no reason written down, and
+method in ``test_reference_validation_ej1.py`` with no reason written down, and
 that the asymmetry *was* the finding — it sat green for sixty versions over a
 real defect. A tolerance loosened so that a test passes stops measuring the
 code and starts measuring the patience of whoever set it. If a method exceeds

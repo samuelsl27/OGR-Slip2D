@@ -186,7 +186,7 @@ fallo**, de modo que el día que GLE funcione la suite se pondrá roja y alguien
 tendrá que venir a borrarlo.
 
 **La auditoría por círculo** (`docs/audits/percircle_fos_v189.md`), hecha con
-los 67 837 valores de referencia de los `.s01`: error mediano por debajo del
+los 67 837 valores de referencia de los archivos de resultados: error mediano por debajo del
 0,08 % en las catorce combinaciones método × modelo, y dos divergencias que sólo
 se ven en la población — masas deslizantes distintas en Ej_2 (6 círculos, con
 los cortes contados) y una cola sin explicar en Ej_1 (49 círculos, donde la

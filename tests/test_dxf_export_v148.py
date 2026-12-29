@@ -49,7 +49,7 @@ try:
 except ImportError:  # pragma: no cover
     _QT = False
 
-from test_slide_validation_ej1 import _ej1_project  # noqa: E402
+from test_reference_validation_ej1 import _ej1_project  # noqa: E402
 
 from ogr_core.dxf import (  # noqa: E402
     BOUNDARY_TO_LAYER,

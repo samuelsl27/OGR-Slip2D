@@ -69,7 +69,7 @@ extrapolación, **[L]** leída en el código.
 
 Todo con herramientas fuera del árbol, en el scratchpad de la sesión
 `C:\Users\samue\AppData\Local\Temp\claude\c--Samuel-OpenGeoRock-Slip2d-OGR-Slip2D\2771176e-8ec9-4cca-82a7-aa63ef945fbd\scratchpad\computo\`
-(copiadas al terminar a `referencias\Ejemplos\RS2_Verification Manuals\_auditoria\COMPUTO\bench\`).
+(copiadas al terminar a `_auditoria\COMPUTO\bench\` del banco).
 Ningún módulo `ogr_*` se ha tocado: `git status` limpio durante toda la medida.
 
 | Herramienta | Qué hace |
@@ -124,8 +124,8 @@ MCP. Las medidas de pool de este informe son con `pythonw.exe` salvo donde se co
 
 Modelos versionados (`validacion/casos/`, constructores de los tests) donde los hay, y del banco de
 verificación para cubrir lo demás. **Reducir una rejilla o cambiar un ajuste se hace en memoria**:
-el manifiesto `sha256` de los modelos no cambió en ningún lote. Ruta del banco:
-`referencias/Ejemplos/RS2_Verification Manuals/` (02 = estabilidad, 05 = aguas).
+el manifiesto `sha256` de los modelos no cambió en ningún lote. El banco está
+fuera del repositorio, en `referencias/Ejemplos/` (02 = estabilidad, 05 = aguas).
 
 | ID | Modelo y entrada | Tamaño | Ejercita | Referencia externa | Reloj [M] |
 |---|---|---|---|---|---:|

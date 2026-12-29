@@ -17,11 +17,11 @@ demostró de la peor manera lo que un punto no ve — durante ochenta versiones
 los siete métodos coincidían al 0,26 % sobre ese círculo mientras el programa
 ni siquiera lo generaba.
 
-El `.s01` de la referencia lleva el factor de seguridad **de los siete
+El archivo de resultados de la referencia lleva el factor de seguridad **de los siete
 métodos** para **cada** círculo generado: 4851 × 7 en Ej_1 y 4840 × 7 en Ej_2,
 67 837 valores de referencia. Comparar contra eso es comparar la población.
 
-Un valor negativo en el `.s01` es un código de error de la referencia (−103
+Un valor negativo en ese archivo es un código de error de la referencia (−103
 superficie fuera del contorno, −108 sin convergencia, −111…), no un factor de
 seguridad; esos círculos se excluyen de los estadísticos y se cuentan aparte.
 
@@ -191,7 +191,7 @@ cálculo; no se ha comprobado.
 
 ## 6 · Círculos que la referencia descarta y OGR no
 
-Hasta **975** en Ej_2 (Bishop). Son círculos con código de error en el `.s01`
+Hasta **975** en Ej_2 (Bishop). Son círculos con código de error en el archivo de resultados
 que OGR sí analiza. No están medidos uno a uno y no se afirma nada sobre
 ellos: hacen falta las tablas de códigos de la referencia para saber si el
 motivo del descarte es uno que OGR debería aplicar. Queda anotado como lo que
@@ -209,7 +209,7 @@ Los scripts no se guardan en el repositorio: son de un solo uso y dependen de
 `referencias/`, que no forma parte de él. Lo que hace falta saber para
 reescribirlos:
 
-- Los `.slim` son ZIP; dentro, el `.s01` es texto.
+- Los modelos son ZIP; dentro, el archivo de resultados es texto.
 - Tras `*   all circles (r,yleft,x1,y1,x2,y2,yright,fs...,b1)`, cada centro es
   una línea `xc yc n` seguida de `n` líneas de círculo. Los campos 8 a 14 son
   los factores de seguridad **en el orden del bloque «Analysis names»**:

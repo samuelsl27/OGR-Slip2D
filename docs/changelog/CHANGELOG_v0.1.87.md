@@ -59,7 +59,7 @@ Es la moraleja de la regla 1 en pequeño: el campo *parecía* correcto, y lo
 No contra lo que imprime el código hoy. Fila 1 de la Slice Data del mínimo
 global de Ej_2 (ordinary/fellenius):
 
-| campo | OGR | Slide | dif |
+| campo | OGR | Referencia | dif |
 |---|---|---|---|
 | Ancho b | 1,047 | 1,04705 | −0,00 % |
 | Peso W | 9,40 | 9,40306 | −0,03 % |

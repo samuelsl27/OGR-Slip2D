@@ -7,7 +7,7 @@ motor de las Fases 0–3 ya expone todo lo que esta interfaz necesita.
 
 Documento obtenido por **ingeniería inversa** de la documentación de la
 referencia (archivos `.htm` del proyecto + páginas públicas de
-documentación de Slide2 y RS2), para que la organización de opciones no
+documentación de ella y de un programa hermano, de elementos finitos), para que la organización de opciones no
 se invente sino que siga un patrón ya validado por uso real.
 
 ---

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-Numerical validation against a reference run (Slide2d_Ej_1_General).
+Numerical validation against a reference run (Ej_1, the general run).
 
 This is the project's first end-to-end numerical benchmark against the
 reference program. Geometry, materials and grid settings are taken
@@ -27,7 +27,7 @@ import math
 
 _GRID_CACHE: dict = {}
 
-# The reference grid, verbatim from Slide2d_Ej_1_General.sli.
+# The reference grid, verbatim from the data file of Ej_1.
 #
 # min_radius is 0 since v0.1.88: the reference has no minimum-radius control,
 # so any floor here samples a different population than the one being
@@ -90,7 +90,7 @@ def _ej1_project():
     return p
 
 
-class TestSlideValidationEj1:
+class TestReferenceValidationEj1:
     def test_three_regions(self):
         p = _ej1_project()
         assert len(p.resolve_regions()) == 3

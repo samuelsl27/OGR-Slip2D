@@ -29,7 +29,7 @@ treinta y una versiones tomada, escrita con su razón y sujeta por
 `test_angles_are_reported_rather_than_guessed`.
 
 **«En el banco, ninguno tiene el campo viejo».** El `grep` del encargo sólo
-miraba el primer nivel de `02_Slide2_Problema*/`. Recorriendo los 563 `.ogr`
+miraba el primer nivel de cada problema del manual 02. Recorriendo los 563 `.ogr`
 del banco: **142 lo llevan**. La conclusión aguanta —los 142 lo llevan en su
 defecto exacto `(-45.0, 45.0, False)`, y los campos supervivientes también en
 el suyo— pero la cifra que la sostenía era otra.
@@ -77,7 +77,7 @@ número sin convertir se quedaba, y ya nada volvía a avisar.
 
 ## 3 · Cuánto costaba
 
-Sobre `02_Slide2_Problema079/modelo_1_path.ogr` y `…081/modelo_1_path.ogr`
+Sobre `modelo_1_path.ogr` de los problemas 079 y 081 del manual 02
 (Path Search, Bishop simplificado, cresta a la derecha, 2 000 superficies):
 
 | configuración | P079 | P081 |

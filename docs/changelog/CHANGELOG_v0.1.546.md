@@ -110,7 +110,7 @@ corte por cara, sin dovelas de más: el número de dovelas lo sigue fijando el u
 
 ## 5. La suite
 
-- **Por áreas, antes de la entera:** validaciones `slide_validation`, λ (`lambda_closure`, `lambda_floor`,
+- **Por áreas, antes de la entera:** validaciones `reference_validation`, λ (`lambda_closure`, `lambda_floor`,
   `lambda_unclosed_refine`, `branch_cycle`, `lambda_state_cache`, `partner_retry`), caras y agua libre, inclinación
   prescrita y Corps. Todo en verde tras los cambios del §2.
 - **Primera corrida entera con `--jobs 4`:** 7910 casos, **1 fallo**, en `test_support_failure_v1161.py`, la guarda

@@ -10,9 +10,8 @@ t = (|α| − A)/(B − A),
 
     c = c1(1 − t) + c2·t        tan φ = tan φ1(1 − t) + tan φ2·t
 
-(its equation images ``eq_aniso_linear5`` and ``eq_aniso_linear9``, and the
-text: "the cohesion and the tangent of the friction angle can be computed
-for any plane orientation"). ``AnisotropicLinear._c_phi_for_angle``
+(its images of the equations, and the text, which says that the cohesion and
+the tangent of the friction angle are what is computed for a plane). ``AnisotropicLinear._c_phi_for_angle``
 interpolated the angle itself, ``phi1 + t·(phi2 − phi1)``. At the ends the
 two agree; between them they do not: with φ1 = 15° and φ2 = 30°, at t = 0.5
 the equations give tan φ = 0.42265, φ = 22.9113°, and OGR gave 22.5°.

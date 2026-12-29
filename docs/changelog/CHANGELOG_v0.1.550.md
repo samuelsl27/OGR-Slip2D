@@ -28,7 +28,7 @@ profundidad d corta una cuerda de 2·sqrt(2Rd). En el 77, la tolerancia equivale
 
 Círculo publicado del 77 con el contorno del original:
 
-| | 25 dovelas | 50 dovelas | Slide2 |
+| | 25 dovelas | 50 dovelas | Referencia |
 |---|---|---|---|
 | Bishop | 1,584156 | 1,582756 | 1,5843 |
 | Spencer | 1,651425 | 1,649712 | 1,6587 |

@@ -168,7 +168,7 @@ class TestInterpretSurfaceMode:
         sys.path.insert(0, os.path.join(os.path.dirname(__file__)))
         from PySide6.QtWidgets import QApplication
         app = QApplication.instance() or QApplication([])
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_slip2d.search import GridSearch
         from ogr_slip2d import BishopSimplified, LoweKarafiath
         p = _ej1_project()

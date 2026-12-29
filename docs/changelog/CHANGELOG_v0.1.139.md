@@ -141,7 +141,7 @@ nada en la suite la sostuviera.
 
 ## 6. Banco
 
-- `02_Slide2_Problema054/referencia.json`: `medido_en` 0.1.113 → 0.1.138, las
+- `referencia.json` del problema 054 del manual 02: `medido_en` 0.1.113 → 0.1.138, las
   cifras de las dos orientaciones, la tabla de convergencia, y **A54-1 pasa a
   CERRADA** con el componente RE-ATRIBUIDO (`bishop.py` y
   `support_vertical_load`, **no** `PileMicropile.force_at`). Los números viejos
@@ -151,7 +151,7 @@ nada en la suite la sostuviera.
   encargo **se conserva íntegro**, con sus números de 0.1.127: es la prueba de
   que un enunciado puede nombrar el componente equivocado con toda la confianza
   del mundo.
-- `02_Slide2_Problema054/construir_modelo.py`: el último párrafo de su cabecera
+- `construir_modelo.py` del problema 054 del manual 02: el último párrafo de su cabecera
   declaraba el defecto abierto.
 
 Los derivados ya estaban bien y **no se re-corren**: `resultados.json` está

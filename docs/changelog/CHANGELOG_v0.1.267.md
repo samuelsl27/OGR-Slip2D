@@ -10,8 +10,8 @@ cambia ningún número.
 
 ### La función *Simple* de la referencia no está publicada
 
-Se buscó en las ayudas de Slide2, RS2 y RS3, en la knowledge base, en los
-manuales de teoría y de verificación de agua de los dos programas, en los
+Se buscó en las ayudas de la referencia y de sus dos programas hermanos, en su base de
+conocimiento, en los manuales de teoría y de verificación de agua, en los
 tutoriales y en un póster de terceros (Turkson, VandenBerge y Boeglin, Dam
 Safety 2020).
 
@@ -72,7 +72,7 @@ Safety 2020).
 - **Los números de antes.** y1 = 0,0101 en todas las versiones. x1 = 2,685 y
   x_fin = 21,835 eran el corte de la rejilla de muestreo de `superficie_libre`.
 - **Rehecho:**
-  - y1 = 0,4395 con 2400 elementos y 0,480 con la ×4, frente a 0,442 de Slide
+  - y1 = 0,4395 con 2400 elementos y 0,480 con la ×4, frente a 0,442 de la referencia
     y 0,481 de Kozeny;
   - con 600 elementos la malla no resuelve el pie e y1 sale 0;
   - la malla de 2400 la eligió la propietaria.
@@ -138,7 +138,7 @@ Safety 2020).
 - **`referencia.json` del 1, el 4 y el 5** con la clave `simple` {fuente,
   razon}. El 4 lleva además la nota del modelo y la de la geometría.
 - **Comparativa de la raíz:**
-  - y1 del 4: de −97,9 % a −8,6 % frente a la cerrada (−0,6 % frente a Slide;
+  - y1 del 4: de −97,9 % a −8,6 % frente a la cerrada (−0,6 % frente a la referencia;
     la malla fina, 0,480, es la cerrada);
   - x1: de +1017 % a +56 %;
   - **ningún recuento de estado cambia:** las dos filas siguen en

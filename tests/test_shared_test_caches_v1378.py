@@ -89,7 +89,7 @@ ALLOWED = {
         "a dry slope and its slices, only read: the methods never write to a slice",
     ("test_core_messages_v1333", "test_no_number_v1152", "_symmetric_results"):
         "the nine methods' results on one circle, only read",
-    ("test_own_base_stress_v1210", "test_slide_validation_ej2_piezo_v194", "_result"):
+    ("test_own_base_stress_v1210", "test_reference_validation_ej2_piezo_v194", "_result"):
         "one method's result on a reference circle, memoised by (method, circle), only read",
     ("test_partial_method_loss_v1170", "test_probabilistic_all_failed_v1169", "_det"):
         "the deterministic surfaces, only read; keyed by the model and the method "
@@ -136,7 +136,7 @@ ALLOWED = {
         "the runtime census's vocabulary, the words of the dictionary's English keys "
         "minus those of its Spanish values: a set computed from the dictionary, which "
         "no test changes, and only read (v0.1.433, D411)",
-    ("test_left_soil_refusal_v1445", "test_slide_validation_ej2_v184", "_grid_search"):
+    ("test_left_soil_refusal_v1445", "test_reference_validation_ej2_v184", "_grid_search"):
         "the reference grid's SearchResult, only read: the owner's readers walk its "
         "evaluations and read total_count and the critical surface, and this one reads "
         "leaves_external and invalid_summary, which does not write (v0.1.445, D420)",

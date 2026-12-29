@@ -305,7 +305,7 @@ lista funciones añadidas ha desperdiciado la mitad de su valor.
 - **No edites `ogr_core` ni lo copies aquí.** Vive en OGR-Core y se cambia
   allí (ver «Un núcleo y varios programas»). Una carpeta `ogr_core/` u
   `ogr_fem2d/` en este árbol sería un segundo núcleo; un test lo impide.
-- **No toques los casos de validación** (`tests/test_slide_validation_*`)
+- **No toques los casos de validación** (`tests/test_reference_validation_*`)
   para hacer pasar un cambio. Si un caso de referencia falla, el fallo
   está en el código.
 
@@ -492,9 +492,12 @@ En `docs/reference/` (fuera del control de versiones) hay documentación de
 software comercial usada como guía de interfaz y de formulación.
 
 **Regla estricta**: puedes leerla para entender **qué** hace una función y
-**cómo debería comportarse la interfaz**, pero **el código no puede
-contener ninguna referencia a esos productos ni a sus marcas**, ni copiar
-su texto. Las fórmulas se citan por su **fuente científica original**
+**cómo debería comportarse la interfaz**, pero **ningún archivo del
+repositorio puede contener una referencia a esos productos ni a sus
+marcas**, ni copiar su texto: tampoco tests, specs ni changelogs. Los nombres
+los vigila `tests/test_no_vendor_names_v1160.py`, con XSTABL (cita
+bibliográfica) como única excepción; el texto copiado no lo ve ningún test. Un número del banco se cita por su manual y su problema
+(«manual 02, problema 091»). Las fórmulas se citan por su **fuente científica original**
 (Bishop 1955, Spencer 1967, Hoek et al. 2002, Greco 1996, Celia et al.
 1990), no por el programa que las implementa.
 

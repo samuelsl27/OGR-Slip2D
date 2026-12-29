@@ -55,7 +55,7 @@ _GLE25 = 1.009
 
 #: The reference's critical surface of problem 25: the bases of its slices,
 #: read from the original file (Prandtl's passive wedge, the 30-degree fan
-#: and the active wedge, ``02_Slide2_Problema025`` of the bank).
+#: and the active wedge; problem 025 of manual 02 of the bank).
 _SURFACE25 = [
     (0.7735, 1.3397), (1.29889230769231, 1.48047692307692),
     (1.82428461538462, 1.62125384615385), (2.34967692307692, 1.76203076923077),

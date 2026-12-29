@@ -36,7 +36,7 @@ THE TWO ANCHORS, both external and both published.
 1. **TOTAL reproduces the published factors of safety.** Pockoski and
    Duncan (2000), test slope 1 — the same case the reference program's
    verification bank numbers 55 — publishes Lowe-Karafiath **1.318** from
-   the reference program and **1.32** from UTEXAS4, against Bishop 1.293.
+   the reference program and **1.32** from S. G. Wright's, against Bishop 1.293.
    Every published implementation puts Lowe-Karafiath ABOVE Bishop; with
    effective forces this program puts it 3 % below. The same table is
    reproduced for test slope 2 (bank problem 56, 1.304 / 1.31) and for the
@@ -103,9 +103,9 @@ P55_CIRCLE = dict(centre_x=23.333, centre_y=192.778, radius=98.2325)
 #: Table 55.2 of the verification manual, itself Pockoski and Duncan (2000).
 P55_PUBLISHED = {"bishop_simplified": 1.293, "spencer": 1.300,
                  "lowe_karafiath": 1.318}
-#: UTEXAS4, same table. Wright's own program, and Wright is the co-author
+#: S. G. Wright's own program, same table; and Wright is the co-author
 #: of the book the other anchor of this file comes from.
-P55_UTEXAS4_LOWE = 1.32
+P55_WRIGHT_LOWE = 1.32
 
 
 def _p55(wet: bool = True) -> Project:
@@ -233,7 +233,7 @@ class TestPublishedLoweKarafiathNeedsTotalForces:
         got = _fos55("lowe_karafiath", TOTAL)
         pub = P55_PUBLISHED["lowe_karafiath"]
         assert abs(got - pub) / pub < 0.01, (got, pub)
-        assert abs(got - P55_UTEXAS4_LOWE) / P55_UTEXAS4_LOWE < 0.01, got
+        assert abs(got - P55_WRIGHT_LOWE) / P55_WRIGHT_LOWE < 0.01, got
 
     def test_effective_is_low_by_several_per_cent(self):
         """Two-sided on purpose. If this ever shrinks to nothing, the

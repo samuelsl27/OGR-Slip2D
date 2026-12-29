@@ -81,7 +81,7 @@ cambia.
 - [ ] Suite entera en serie, sin argumentos (cambia el runner).
 - [ ] Huella del banco, lote `version`: **23 de 23 idénticos** frente a `antes/huella_d48e2b3/`, y
       la procedencia de cada huella dice este árbol y `ogr_core` 0.2.0.
-- [ ] `git diff d48e2b3 -- tests/test_slide_validation_* tests/test_acads_* validacion/` vacío.
+- [ ] `git diff d48e2b3 -- tests/test_reference_validation_* tests/test_acads_* validacion/` vacío.
 - [ ] `python -m ogr_gui` (fuera de pantalla), `python -m ogr_cli --help` y
       `python -m ogr_mcp --help` arrancan.
 - [ ] CI en verde.

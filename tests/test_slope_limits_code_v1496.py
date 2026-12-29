@@ -43,7 +43,7 @@ def _ej1_with_limits():
     """``(result, refused)``: the run, and every circle whose evaluation
     recorded the refusal of the Slope Limits."""
     if not _RUN:
-        from test_slide_validation_ej1 import _GRID, _ej1_project
+        from test_reference_validation_ej1 import _GRID, _ej1_project
         import ogr_slip2d.search as S
         from ogr_slip2d.methods import get_method
         p = _ej1_project()

@@ -360,10 +360,11 @@ class TestNothingMoved:
     # v0.1.480 — next to the repository (``<OGR_Suite>/Slip2D/referencias``)
     # and not a written path: the one of before ``OGR_Suite`` made this case
     # skip everywhere from the reorganisation to this version.
-    BANCO = (Path(__file__).resolve().parents[2] / "referencias"
-             / "Ejemplos" / "RS2_Verification Manuals"
-             / "02_Slide2_Slope_Stability_Verification_Manual"
-             / "02_Slide2_Problema091")
+    # v0.1.628 (D535) -- problem 091 of manual 02, found by its numbers: the
+    # folders of the bank carry the name of a product, and this file may not.
+    BANCO = next(iter(sorted(
+        (Path(__file__).resolve().parents[2] / "referencias" / "Ejemplos")
+        .glob("*/02_*/02_*_Problema091"))), Path("no-bank-here"))
     CIRCULO = (4.658, 15.0, 10.934)
     #: Bishop was the CONTROL of v0.1.172 and did not move then; Spencer was
     #: 0.9641449174231770 until that version. See the class docstring.

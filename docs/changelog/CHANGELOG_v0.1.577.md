@@ -71,7 +71,7 @@ mínimos por debajo de 3) y buscados en OGR con y sin los topes, en el mismo pro
 - **los topes no cambian nada en ninguno:** el enjambre informa de 2 a 4 mínimos por método, nunca más del
   tope. Los 7 mínimos que se anotaron al preparar D495 eran del modelo del banco con 50 iteraciones, no de
   la configuración del original;
-- **103 MMO:** Spencer entre +0,17 y +0,22 % de Slide2 y GLE entre +0,05 y +0,65 %;
+- **103 MMO:** Spencer entre +0,17 y +0,22 % de la referencia y GLE entre +0,05 y +0,65 %;
 - **105 MMO:** Bishop +1,62 %, Janbu +2,18 %, Spencer +2,82 % y GLE +0,92 % (el modelo del banco, con un
   mínimo y 50 iteraciones, daba +1,53, +1,76, +3,81 y +1,35 %). Lo que queda no viene de los topes: es la
   sensibilidad de Surface Altering al arranque, ya medida en D540.

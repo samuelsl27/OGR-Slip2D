@@ -43,7 +43,7 @@ switch's own test is the rule-7 one, which does not depend on rounding.
 The +0.37 % (on) and +4.5 % (off) this header gave before were the luck of
 the one start.
 
-The model is the bank's ``02_Slide2_Problema109/modelo.ogr``, written out
+The model is ``modelo.ogr`` of the bank's problem 109, manual 02, written out
 here, with its settings that differ from the defaults.
 
 Cost: nine Surface Altering runs of 4000 evaluations and two of 200 on a

@@ -86,20 +86,20 @@ No lleva versión —esa carpeta no está bajo control de versiones— pero se h
 en esta tanda.
 
 **`README.md`**: qué es cada ejemplo, de qué raíz sale, qué cambia y qué
-despejó. Incluye **el formato del `.s01`**, que es la llave de todo el trabajo
+despejó. Incluye **el formato del archivo de resultados**, que es la llave de todo el trabajo
 de las últimas cuatro versiones y no estaba escrito en ningún sitio: el orden
 de los siete factores de seguridad, los códigos de error negativos, y que los
-`.sli` son CRLF — detalle que hace que cualquier lectura con expresiones
+archivos de datos son CRLF — detalle que hace que cualquier lectura con expresiones
 regulares ancladas en `\n` devuelva vacío y parezca que el archivo no tiene
 nada.
 
-**Diez `.ogr` generados** desde su `.sli`, campo a campo, uno por escenario y
-junto a su `.slim`. Los diez cargan, resuelven sus tres regiones, y los dos no
+**Diez `.ogr` generados** desde su archivo de datos, campo a campo, uno por escenario y
+junto a su modelo original. Los diez cargan, resuelven sus tres regiones, y los dos no
 circulares llevan la superficie dibujada visible en el lienzo.
 
 ### Dos cosas que aparecieron al hacerlo
 
-**`PGR_Slip2D_Ej_1_General.ogr` no tiene la rejilla de su propio `.sli`**:
+**`PGR_Slip2D_Ej_1_General.ogr` no tiene la rejilla de su propio original**:
 lleva (24,40)-(120,140) 12×12 donde el modelo de referencia dice
 (40,30)-(120,120) 20×20. No ha afectado a ninguna validación —los tests
 construyen la rejilla en código— pero ese archivo no es una copia fiel y ahora

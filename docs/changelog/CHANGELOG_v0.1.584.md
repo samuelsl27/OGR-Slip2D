@@ -18,7 +18,7 @@ sus propias versiones. Ningún valor por defecto cambia un número.
   en `_theta_angles(slices)`, que tiene subclases en tres archivos de tests con esa firma. Cambiarla las
   rompía. El sentido de la superficie (`slide_sign`) lo deja `compute_fos` en el método antes de pedir los
   ángulos. Un método resuelve una superficie a la vez.
-- **VM03 (GEO5, Fellenius a mano), con OGR sobre el círculo publicado y 20 dovelas:**
+- **VM03 (manual de verificación nº 3 de otra referencia, Fellenius a mano), con OGR sobre el círculo publicado y 20 dovelas:**
 
   | Caso | A mano | Turnbull y Hvorslev | Empujes en las caras | Empujes + cabeza |
   |---|---|---|---|---|

@@ -82,7 +82,7 @@ cambian 4, todos del manual 05: tres con *Simple* y uno con curva de
 usuario. van Genuchten y Gardner no se mueven, incluido el 102, el único con
 elementos finitos del banco de taludes.
 
-| Problema | Magnitud | Antes | Ahora | Slide | Analítica |
+| Problema | Magnitud | Antes | Ahora | Referencia | Analítica |
 |---|---|---|---|---|---|
 | 05-001, flujo entre dos ríos con lluvia (*Simple*) | x_a (m) | 4,152 | 4,227 | 4,06 | 3,98 |
 | 05-004, presa con dren de pie (*Simple*) | y1 (m) | 0,01009 | 0,01009 | 0,442 | 0,48 |

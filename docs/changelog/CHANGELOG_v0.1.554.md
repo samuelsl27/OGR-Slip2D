@@ -20,8 +20,8 @@ cubren esos límites. En el 105 la cara era un costado del modelo, y por eso el 
   - **Núcleo:** que `ground_surface` cuente como terreno un costado casi vertical también afecta a las cuerdas de
     los círculos (un círculo que corta ese costado «aflora»). Se pide a OGR-Core por traspaso
     (`referencias/_traspaso_ogr-core_0.1.554/`).
-  - **Marco del talud:** con superficies ya válidas, el 105 queda lejos de Slide2. Slope y PSO construyen el marco
-    alrededor de la cara más empinada, que en el 105 es un solo banco de 33 m (332–366). La superficie de Slide2
+  - **Marco del talud:** con superficies ya válidas, el 105 queda lejos de la referencia. Slope y PSO construyen el marco
+    alrededor de la cara más empinada, que en el 105 es un solo banco de 33 m (332–366). La superficie de la referencia
     recorre el talud entero, de x = 131 a 654. Los límites filtran, pero no deciden dónde se genera (el conversor
     ya lo avisaba para Slope). Candidata a ficha.
 
@@ -41,7 +41,7 @@ caía fuera de los límites: el costado del 034 (como en el 105) y la cara de la
 
 A/B con Spencer y la búsqueda de cada `.ogr`:
 
-| Modelo | 0.1.553 | 0.1.554 | Slide2 |
+| Modelo | 0.1.553 | 0.1.554 | Referencia |
 |---|---|---|---|
 | 034 block | 0 válidas | 876 válidas, 2,9001 | 2,38397 |
 | 046 stage 1 path | 0 de 100 000 | 5000 válidas, 2,7593 | 2,52957 |

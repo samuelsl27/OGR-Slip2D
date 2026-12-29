@@ -269,7 +269,7 @@ class TestWhatNumberOfSurfacesActuallyMeans:
     So "Number of Surfaces" means **surfaces generated** here, while in
     ``PathSearch`` it means surfaces *accepted* — that search keeps
     generating until the requested count of valid ones is reached, and
-    ``test_slide_validation_ej1.py`` pins that meaning explicitly.
+    ``test_reference_validation_ej1.py`` pins that meaning explicitly.
 
     Two searches, two meanings for the same setting, and nothing in the
     interface distinguishes them. These tests fix the CURRENT behaviour

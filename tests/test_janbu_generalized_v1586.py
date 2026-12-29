@@ -30,10 +30,10 @@ WHAT INVARIANT THIS PROTECTS.
 4. **Rule 7.** The line of thrust moves the factor; ``build_method`` hands
    the ratio over; the analysis refuses a ratio outside (0, 1); a surface
    that does not settle is failed with its own code.
-5. **The damped iteration.** On GEO5's EM08 (a gravity wall; the bank's
-   G5 002) the plain iteration of the sources diverges, and a damped attempt
-   converges; on Cheng & Lau's example the damped and the plain iterations
-   reach the same factor.
+5. **The damped iteration.** On the bank's G5 002 (a gravity wall, manual
+   EM08 of another reference) the plain iteration of the sources diverges,
+   and a damped attempt converges; on Cheng & Lau's example the damped and
+   the plain iterations reach the same factor.
 6. **The stencil of one thrust height** (``THRUST_HEIGHT_STENCIL``): with 80
    slices on a deep circle the neighbours' differences of eq. 6.83 have no
    solution and the span of one h_t has, 0.5 % from Spencer; on the book's
@@ -203,8 +203,8 @@ class TestTheSettingMovesTheNumber:
 
 
 # ----------------------------------------------------------------------
-#: GEO5's Engineering Manual 8 (03/2016), a slope with a gravity wall, no
-#: water (the bank's G5 002): the interfaces of its table on p. 3, the wall a
+#: Engineering manual 8 (EM08, 03/2016) of another reference, a slope with a
+#: gravity wall, no water (the bank's G5 002): the interfaces of its table on p. 3, the wall a
 #: rigid body (Infinite Strength, gamma 23), a strip of 10 kPa on 26.00 to
 #: 34.30, the bottom at -18.07 (not published). The circle is the critical
 #: one of OGR's Bishop search of the bank (Bishop 1.859315, as there).

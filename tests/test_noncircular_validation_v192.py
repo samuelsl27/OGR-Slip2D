@@ -11,7 +11,7 @@ through the middle of it (slice boundaries at the surface's own vertices)
 holding on to nothing.
 
 WHERE THE NUMBERS COME FROM. Two models run for this in the reference program,
-each analysing ONE surface drawn by hand — not a search. Their `.s01` reports
+each analysing ONE surface drawn by hand — not a search. Their result file says
 `#surfaces 1` and gives the factor of safety of all seven methods on it, so
 this is a DETERMINISTIC benchmark: no heuristic, no seed, exactly reproducible.
 That is what makes it better than comparing against a stochastic search.
@@ -74,9 +74,9 @@ Author: Samuel Sáez López
 from __future__ import annotations
 
 # ----------------------------------------------------------------------
-# The two surfaces, read from the `surfaces:` block of each .sli, and the
+# The two surfaces, read from the `surfaces:` block of each data file, and the
 # reference factors of safety, read from the `* Global Minimum FS` block of
-# each .s01. The entry and exit of that block match these endpoints exactly,
+# each result file. The entry and exit of that block match these endpoints exactly,
 # which is what identifies the analysed surface as this one.
 EJ1_SURFACE = [(40.0, 50.0), (45.0, 45.0), (50.0, 40.0),
                (55.0, 35.0), (60.0, 30.0), (75.0, 25.0)]
@@ -131,9 +131,9 @@ def _project(tag):
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     if tag == "Ej_1":
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         return _ej1_project()
-    from test_slide_validation_ej2_v184 import _ej2_project
+    from test_reference_validation_ej2_v184 import _ej2_project
     return _ej2_project()
 
 

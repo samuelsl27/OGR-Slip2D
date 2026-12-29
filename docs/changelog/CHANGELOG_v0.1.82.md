@@ -322,7 +322,7 @@ Tres archivos nuevos y dos reescritos:
 - `test_reverse_curvature_v182.py` (11) — geometría de la grieta, los dos
   FS de referencia, las dos ramas de la casilla, y la regresión de que el
   mínimo global no se mueve.
-- `test_slide_legend_v182.py` (14) — los 24 colores medidos, el indexado
+- `test_reference_legend_v182.py` (14) — los 24 colores medidos, el indexado
   por banda, la etiqueta «6.000+», la política de rango por campo y que la
   pluma de cada superficie es el color de su factor de seguridad.
 - `test_interpret_query_v182.py` (13) — que el filtro filtra, que el mínimo

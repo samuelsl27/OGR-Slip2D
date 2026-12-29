@@ -237,7 +237,7 @@ determinista cuyas salidas tempranas no dependen de él.
   a bit**, `|F(1e-3) − F(1e-7)|` sin moverse (Spencer 3,627e-4 contra su
   límite 5e-4). Lo único que se mueve es `Spencer.iterations` **12 → 13**,
   que el test no compara.
-- **Casos de validación**: los tres `test_slide_validation_*`, las dos
+- **Casos de validación**: los tres `test_reference_validation_*`, las dos
   poligonales y los dos ACADS, **todos +0,000e+00**. Con el matiz que
   corrige la premisa: la neutralidad **no** se debe a que el techo no se
   toque —se toca en cuatro círculos validados— sino a que los λ perdidos

@@ -77,7 +77,7 @@ de seguridad para **seis** ángulos de plano de rotura. Eso es lo que
 permite decidir una formulación: **un error de formulación deja tendencia
 a lo largo de la curva y uno de geometría no**.
 
-| ángulo | Slide | Sheahan | horizontal | **T_S** | T_S/cos α |
+| ángulo | Referencia | Sheahan | horizontal | **T_S** | T_S/cos α |
 |---|---|---|---|---|---|
 | 45° | 1,123 | 1,176 | 1,2057 (+7,4 %) | **1,1269 (+0,35 %)** | 1,1728 (+4,4 %) |
 | 50° | 1,043 | 1,070 | 1,1474 (+10,0 %) | **1,0393 (−0,35 %)** | 1,1033 (+5,8 %) |

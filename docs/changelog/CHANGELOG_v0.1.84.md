@@ -161,7 +161,7 @@ De −31 % a **−0,57 %**. La `x` del centro coincide exactamente.
 
 Sobre el **mismo** círculo que la referencia, los siete métodos:
 
-| método | Slide | OGR | dif |
+| método | Referencia | OGR | dif |
 |---|---|---|---|
 | ordinary/fellenius | 1,11442 | 1,11413 | −0,03 % |
 | bishop simplified | 1,15564 | 1,15485 | −0,07 % |
@@ -210,7 +210,7 @@ son `53,72 · 58,83 · 63,94 … 104,83`. El radio crítico, **60,257, no está*
 
 La documentación dice solo que «suitable Minimum and Maximum radii are
 determined, based on the distances from the slip center to the slope
-surface», y su figura `fig_gridsearch2.gif` dibuja el radio mínimo hasta el
+surface», y su figura de la búsqueda por rejilla dibuja el radio mínimo hasta el
 punto más cercano de la cara del talud y el máximo hasta el límite de talud
 más lejano.
 
@@ -236,7 +236,7 @@ vuelva a intentarlo a ciegas.
 ### El experimento que lo cerraría
 
 Cuatro restricciones (dos centros críticos por ejemplo) no bastan para
-despejar la regla. Hacen falta más, y se pueden fabricar en Slide sin
+despejar la regla. Hacen falta más, y se pueden fabricar en la referencia sin
 ajustar nada:
 
 > Un modelo con una rejilla de **pocos centros** y **Radius Increment = 1**
@@ -300,7 +300,7 @@ de la frase corregidas.
 
 ## Verificación
 
-- `tests/test_slide_validation_ej2_v184.py`, nuevo: el segundo banco de
+- `tests/test_reference_validation_ej2_v184.py`, nuevo: el segundo banco de
   pruebas contra la referencia. Los siete métodos sobre los dos círculos
   críticos al 0,5 %, el área de la masa al 0,5 %, la cuerda que debe
   elegirse, que ninguna superficie analizada baje del suelo, y la

@@ -152,7 +152,7 @@ class TestSurfacesCarryTheLegendColour:
     colour its factor of safety has in the legend."""
 
     def _interpret(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
 
         from ogr_gui.i18n import set_language
         from ogr_gui.interpret_window import InterpretWindow

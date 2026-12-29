@@ -78,7 +78,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from test_checks_v132 import _DEGENERATE, _eval_poly  # noqa: E402
-from test_slide_validation_ej1 import _ej1_project  # noqa: E402
+from test_reference_validation_ej1 import _ej1_project  # noqa: E402
 from test_james_bay_v1158 import JB_F729, JB_THETA  # noqa: E402
 
 _ROOT = Path(__file__).resolve().parent.parent
@@ -86,7 +86,7 @@ _ROOT = Path(__file__).resolve().parent.parent
 # ======================================================================
 # The reference's two worked reports, as published. Per method:
 #   (valid, invalid, {error code: count})
-# Read off ``Slide2d_Ej_1_General`` and ``Slide2d_Ej_2_General``. The
+# Read off the reports of Ej_1 and Ej_2, general run of each. The
 # product is not named here or anywhere in the code, per the project's
 # rule on its reference documentation; what is used is the arithmetic.
 # ======================================================================

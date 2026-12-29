@@ -168,7 +168,7 @@ medible.** La medición se añade a esa auditoría; el arreglo va en su versión
 
 ## 5 · El test, y por qué tiene dientes
 
-`tests/test_slide_validation_ej2_piezo_v194.py`, 11 casos, tres anclas en orden
+`tests/test_reference_validation_ej2_piezo_v194.py`, 11 casos, tres anclas en orden
 creciente de fuerza:
 
 1. **u en las 25 dovelas** contra la tabla de la referencia — ancla el modelo de
@@ -216,16 +216,16 @@ decirlo.
   campo que el panel *Assign Piezo Line* tendrá que escribir.
 - **Una piezométrica que no cubre la dovela se lee como talud seco, en
   silencio.** La referencia se niega a calcular la superficie y escribe un
-  error (`Add_Piezometric_Surface.htm`, `Water_Parameters.htm`). Aquí u = 0, del
+  error (lo dice su ayuda de superficies piezométricas y de agua). Aquí u = 0, del
   lado inseguro.
 
 ## 7 · Discrepancias en los archivos del ejemplo
 
 - `Ej_2_Geometria_Piezometric_Line.txt` da la piezométrica con el cuarto
-  vértice en **(60, 50)**. El `.sli` de la referencia
+  vértice en **(60, 50)**. El archivo de datos de la referencia
   (`piezos: 1 vertices: [12,11,15,16,3]`, vértice 16 = `x: 55 y: 50`) y el
   `.ogr` dicen **(55, 50)**. El `.txt` es el que está mal.
-- El `.ogr` lleva `check_m_alpha = False` donde el `.sli` lleva `malpha: 1`.
+- El `.ogr` lleva `check_m_alpha = False` donde el de la referencia lleva `malpha: 1`.
   Por eso los recuentos de válidas no coinciden (3403 frente a 3194 + 233 de
   código −112). Misma clase de infidelidad que la ya anotada sobre la rejilla
   de `Ej_1/PGR_Slip2D_Ej_1_General.ogr`.
@@ -237,7 +237,7 @@ decirlo.
 | archivo | qué |
 |---|---|
 | `ogr_slip2d/methods/ordinary.py` | `u·l·cos²α`; el comentario que justificaba el bug, reescrito |
-| `tests/test_slide_validation_ej2_piezo_v194.py` | el caso con agua entra en la suite, 11 tests |
+| `tests/test_reference_validation_ej2_piezo_v194.py` | el caso con agua entra en la suite, 11 tests |
 | `docs/PENDIENTES.md` | Lowe-Karafiath y Spencer/GLE, con sus medidas |
 | `referencias/Ejemplos/README.md` | el ejemplo nuevo (fuera del repositorio) |
 

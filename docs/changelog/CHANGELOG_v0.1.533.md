@@ -106,7 +106,7 @@ No aplica: no hay acción, diálogo, mensaje ni control nuevos, y ningún texto 
   - **D261.** `_tools/sonda_d261.py 0` revienta con `AnalysisNotConfigured: The Optimize Surfaces tolerance must be a
     positive number, got 0.0`. La sonda pide una tolerancia 0, que 0.1.531 empezó a rechazar a propósito: el criterio
     de cierre lleva roto desde 0.1.531, y no lo vio nadie porque aquella versión no corrió el VC del 02 entero.
-  - **D69.** `02_Slide2_Problema092/resultados_modelo_sin_conexion.json` no declara el borde de
+  - **D69.** `resultados_modelo_sin_conexion.json` del problema 092 del manual 02 no declara el borde de
     `bishop_simplified`. El archivo es del 2026-11-28, anterior a esta tanda.
 - **La fila de Slip2D en `docs/consumidores.md` de OGR-Core** se corrige allí: OGR Slip2D fija v0.2.17 desde su
   v0.1.533.

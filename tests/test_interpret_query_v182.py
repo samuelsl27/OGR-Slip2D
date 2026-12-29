@@ -48,7 +48,7 @@ _WINDOWS = []
 
 
 def _interpret(methods=("bishop_simplified",)):
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
 
     import ogr_slip2d as M
     from ogr_gui.i18n import set_language

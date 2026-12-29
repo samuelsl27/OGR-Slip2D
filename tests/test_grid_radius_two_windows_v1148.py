@@ -16,7 +16,7 @@ above anything the grid could produce there. Defect D77.
 
 WHERE THE NUMBERS COME FROM. Five models of that wall were run in the
 reference program on 2026-09-06 (``referencias/Ejemplos/
-00_2026_09_06_Test_Muro_D77``, models A-E). Their ``.s01`` files list every
+00_2026_09_06_Test_Muro_D77``, models A-E). Their result files list every
 circle generated at every centre, so every bracket below was READ, not
 fitted. Model A (Radius Increment 1, 440 centres) gives the bare bracket; B
 repeats A's ends with Increment 10; C is the bank's own grid (342 centres,
@@ -98,7 +98,7 @@ TWO = (EXIT_WINDOW, ENTRY_WINDOW)
 ONE = (0.0, 24.0)
 
 # ----------------------------------------------------------------------
-# Read from Problema_87_A.s01 (Radius Increment 1: the two radii ARE the
+# Read from the results of model A (Radius Increment 1: the two radii ARE the
 # bracket). Grid corner at the published centre of problem 87.
 A_BRACKETS = {
     # The published centre. The engine emitted [15.142, 15.502] here until
@@ -114,7 +114,7 @@ A_BRACKETS = {
                                              20.0446678600171),
 }
 
-# Read from Problema_87_C.s01 (the bank's grid, Radius Increment 60).
+# Read from the results of model C (the bank's grid, Radius Increment 60).
 C_BRACKETS = {
     # r_min fixed by the corner (7.2, 9) even though the arc then crosses
     # the second bench at y = 12 on its way to the crest: the gap between
@@ -134,7 +134,7 @@ C_BRACKETS = {
                                             29.0987104288951),
 }
 
-# Read from Problema_87_E.s01: the same wall with ONE window.
+# Read from the results of model E: the same wall with ONE window.
 E_BRACKETS = {
     (-5.713, 20.432): (15.1422487674981, 15.5016624184891),
     (-1.713, 24.0): (13.7650022963078, 17.8541515681188),

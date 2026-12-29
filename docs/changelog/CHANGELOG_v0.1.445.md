@@ -52,7 +52,7 @@ factor ni ninguna superficie crítica cambia:** se analizan las mismas masas.
   códigos y el prompt no nombraba).
 - **La referencia del test ya estaba en la suite:** `tests/test_m_alpha_screening_v1189.py` tiene el −103 = 183 de
   Ej_1 para los siete métodos, leído del informe publicado. El test nuevo lo importa. El 287 de Ej_2 está escrito en
-  la cabecera de `tests/test_slide_validation_ej2_v184.py`, y ningún test lo afirmaba.
+  la cabecera de `tests/test_reference_validation_ej2_v184.py`, y ningún test lo afirmaba.
 - **Camino equivocado.** Escribí la forma cerrada del test mirando solo los cortes con la coronación y con el pie; el
   corte derecho de algunos círculos cae en la cara del talud. Ahora corta la circunferencia con cada tramo del
   terreno.
@@ -82,7 +82,7 @@ factor ni ninguna superficie crítica cambia:** se analizan las mismas masas.
   donde pasó lo mismo con tres patrones. Ahora cada patrón se comprueba por separado.
 - **La primera corrida entera tras la revisión dio un fallo:** la guarda de memorias compartidas
   (`tests/test_shared_test_caches_v1378.py`) vio que el test nuevo lee la rejilla de Ej_2 de la memoria de
-  `test_slide_validation_ej2_v184` (`_grid_search`), que en serie le da el objeto que calculó ese archivo y con
+  `test_reference_validation_ej2_v184` (`_grid_search`), que en serie le da el objeto que calculó ese archivo y con
   `--jobs`, uno nuevo. Sus cinco lectores y el nuevo solo leen el resultado, así que entra en `ALLOWED` con esa razón,
   en vez de pagar otra rejilla de 4840 círculos.
 

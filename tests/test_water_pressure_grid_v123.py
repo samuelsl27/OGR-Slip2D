@@ -135,7 +135,7 @@ class TestSerialisation:
 
 class TestPorePressureIntegration:
     def _project_with_grid(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_core.project.settings import GroundwaterMethod
         p = _ej1_project()
         p.settings.groundwater.method = GroundwaterMethod.GRID_TOTAL_HEAD.value
@@ -163,7 +163,7 @@ class TestPorePressureIntegration:
         from ogr_slip2d import BishopSimplified
         from ogr_slip2d.search import GridSearch
         from ogr_slip2d.surface import SlipCircle
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         circ = SlipCircle(centre_x=88.0, centre_y=70.5, radius=47.212)
         ev = GridSearch(method=BishopSimplified(), num_slices=25,
                         min_area=0.0)

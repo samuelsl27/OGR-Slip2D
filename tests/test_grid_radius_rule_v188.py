@@ -14,7 +14,7 @@ were right; the sampling was not, and no method test could see it.
 WHERE THE NUMBERS COME FROM. Not from this program's output — from the
 reference's. The models in
 ``referencias/Ejemplos/00_2026_08_17_Test_Regla_radios`` were run for this,
-and their ``.s01`` result files list every circle generated at every centre
+and their result files list every circle generated at every centre
 as ``(r, yleft, x1, y1, x2, y2, yright, fs..., b1)``. So the radii below were
 READ, not fitted. That distinction is the whole reason this could be settled:
 four fitted numbers can always be made to agree with four parameters, which
@@ -46,9 +46,9 @@ Author: Samuel Sáez López
 from __future__ import annotations
 
 # ----------------------------------------------------------------------
-# Reference brackets, read from the .s01 of the reference runs.
+# Reference brackets, read from the result files of the reference runs.
 #
-# Ej_1 — Slide2d_Ej_1_General.s01, grid (40,30)-(120,120), 20x20, rinc 10.
+# Ej_1 — result file of its general run, grid (40,30)-(120,120), 20x20, rinc 10.
 # Each entry: centre -> (r_first, r_last) of the eleven circles emitted.
 EJ1_BRACKETS = {
     # Perpendicular foot on the 45 deg slope face. This is also the centre
@@ -72,7 +72,7 @@ EJ1_BRACKETS = {
 # implementation ever drifts by more than that it is not mistaken for this.
 EJ1_ON_THE_FACE = ((52.0, 48.0), (2.60192240629104, 49.4365249608866))
 
-# Ej_2 — Slide2d_Ej_2_General.s01, grid (-40,35)-(70,135), 21x19, rinc 10.
+# Ej_2 — result file of its general run, grid (-40,35)-(70,135), 21x19, rinc 10.
 EJ2_BRACKETS = {
     # The centre of the reference's Bishop global minimum. Its 4th radius,
     # 60.2564659, is the other one the old rule could not reach.
@@ -92,7 +92,7 @@ EJ2_BRACKETS = {
 }
 
 # The two reference global-minimum radii, from the "Global Minimum FS" block
-# of each .s01. These are the numbers that were missing from the population.
+# of each result file. These are the numbers that were missing from the population.
 EJ1_CRITICAL = ((88.0, 70.5), 47.2124436389792)
 EJ2_CRITICAL = ((-3.33333333333334, 87.6315789473684), 60.2564659389906)
 
@@ -337,7 +337,7 @@ class TestTheLimitsAreWhereDMaxIsMeasuredTo:
     the profile falls inside the limits at every centre.
     """
 
-    # Read from the .s01 of the two Define-Limits models.
+    # Read from the result files of the two Define-Limits models.
     EJ1_LIMITED = {
         (84.0, 66.0):  (35.7881402148276, 43.5785610138306),
         (84.0, 70.5):  (39.0220142939048, 47.7465192401887),

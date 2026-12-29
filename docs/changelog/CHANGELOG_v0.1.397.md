@@ -118,7 +118,7 @@ gemelos en serie de los 12 casos con pool, que son justo los que pasan por el re
   estado (que en la rejilla no cambia) y los motivos (las superficies de ACADS no dejan ninguno). Cada uno tiene
   ahora su test.
 - **Los tests de validación, casos publicados, superficies de usuario, m-alpha, desembalse, paralelo, rejilla y el
-  censo de notas,** juntos: 509 de 509, incluidos los `test_slide_validation_*`, sin tocarlos.
+  censo de notas,** juntos: 509 de 509, incluidos los `test_reference_validation_*`, sin tocarlos.
 - **El banco:**
   - la huella de los 23 casos frente a 0.1.377: 23 de 23 idénticos (`all identical`, código 0);
   - los gemelos en serie de los 12 casos con pool (`version_serie`), que son los que pasan por el reparto con

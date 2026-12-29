@@ -35,7 +35,7 @@ y Krahn (1977), (120 · 90) R 80, 30 dovelas, la casilla ACTIVADA—:
 |---|---|---|
 | cota mínima del arco | **10,0000** (= `centre_y − radius`) | fondo del modelo **15** |
 | dovelas apoyadas en la capa débil | **2 de 30** | debería recorrerla casi entera |
-| Ordinary / Fellenius | 1,841189 | 1,300 (Slide) · 1,288 (F&K) |
+| Ordinary / Fellenius | 1,841189 | 1,300 (referencia) · 1,288 (F&K) |
 | **Bishop simplificado** | **1,980572** | 1,382 · 1,377 → **+43,3 %** |
 | Spencer | 1,978251 | 1,382 · 1,373 |
 | GLE / M-P | 1,979216 | 1,372 · 1,370 |
@@ -70,7 +70,7 @@ entregara el centro.
 Cuánto vale la diferencia, medido sobre la compuesta del problema 22
 construida a mano, 40 dovelas, caso seco:
 
-| Método | eje construido de polilínea | **eje = centro del círculo** | Slide |
+| Método | eje construido de polilínea | **eje = centro del círculo** | Referencia |
 |---|---|---|---|
 | Ordinary | 1,295993 (−0,31 %) | **1,302984 (+0,23 %)** | 1,300 |
 | **Bishop** | 1,356573 (**−1,84 %**) | **1,383143 (+0,08 %)** | 1,382 |
@@ -219,7 +219,7 @@ Sobre el círculo que publica el artículo, generando la compuesta el programa
 solo, 30 dovelas y la tolerancia de convergencia **de la clase** (0,001), que
 es la que usa el test:
 
-| Método | **OGR 0.1.111** | F&K (1977) | Δ | Slide | Δ |
+| Método | **OGR 0.1.111** | F&K (1977) | Δ | Referencia | Δ |
 |---|---|---|---|---|---|
 | Ordinary / Fellenius | 1,298914 | 1,288 | +0,85 % | 1,300 | −0,08 % |
 | Bishop simplificado | 1,381389 | 1,377 | +0,32 % | 1,382 | −0,04 % |
@@ -228,7 +228,7 @@ es la que usa el test:
 
 Caso 2, Ru = 0,25:
 
-| Método | **OGR 0.1.111** | F&K (1977) | Δ | Slide | Δ |
+| Método | **OGR 0.1.111** | F&K (1977) | Δ | Referencia | Δ |
 |---|---|---|---|---|---|
 | Ordinary / Fellenius | 1,120843 | 1,029 | +8,93 %\* | 1,121 | −0,01 % |
 | Bishop simplificado | 1,122862 | 1,124 | −0,10 % | 1,124 | −0,10 % |
@@ -319,7 +319,7 @@ evidencia del defecto y la más limpia, porque era aritmética: hasta 0.1.110 la
 corrida con la opción daba en los cinco métodos **los mismos seis decimales**
 que la búsqueda circular sin ella.
 
-| Método | 0.1.97 | **0.1.111** | Slide 57.2 | Δ antes | **Δ ahora** |
+| Método | 0.1.97 | **0.1.111** | Referencia, 57.2 | Δ antes | **Δ ahora** |
 |---|---|---|---|---|---|
 | Spencer | 1,434281 | **1,402793** | 1,400 | +2,4 % | **+0,20 %** |
 | Bishop simplificado | 1,435256 | **1,396624** | 1,392 | +3,1 % | **+0,33 %** |

@@ -123,7 +123,7 @@ va primero.
 **Puerta (b), con pilote.** La tendencia se reproduce entera, y el sesgo de
 la puerta (a) explica los extremos pero no el medio:
 
-| D₁/D | Cai y Ugai | Slide2 (manual) | OGR tangencial | OGR horizontal |
+| D₁/D | Cai y Ugai | Referencia (manual) | OGR tangencial | OGR horizontal |
 |---|---|---|---|---|
 | sin pilote | 1,13 | 1,14 | 1,1474 (+1,5 %) | — |
 | 2 | 1,54 | 1,54 | 1,5626 (+1,5 %) | 1,5626 (+1,5 %) |

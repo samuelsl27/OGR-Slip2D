@@ -678,7 +678,7 @@ def _interpret_window(language):
     """The Interpret window of the reference slope, built in ``language``
     (the grid of test_interpret_i1_v149, small)."""
     from PySide6.QtWidgets import QApplication
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
 
     from ogr_gui.i18n import set_language
     from ogr_gui.interpret_window import InterpretWindow
@@ -796,7 +796,7 @@ class TestTheDialogsSpeakSpanish:
 
     def _dialogs(self, language):
         from PySide6.QtWidgets import QApplication
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_core.project.settings import GroundwaterSettings
         from ogr_gui.dialogs.grid_dialogs import (AddGridDialog,
                                                   SurfaceOptionsDialog)

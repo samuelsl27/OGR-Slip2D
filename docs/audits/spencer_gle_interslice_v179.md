@@ -248,7 +248,7 @@ en estos mismos problemas.
    significa nada», pero no porque el criterio esté mal — porque la rama de
    momentos es constante en λ por construcción.
 
-**Y la nota sobre las tolerancias dobles de `test_slide_validation_ej1.py`
+**Y la nota sobre las tolerancias dobles de `test_reference_validation_ej1.py`
 sigue en pie, con un matiz.** Los errores de 0,64 % y 0,53 % que se les
 concedían se midieron a la tolerancia por defecto, así que **parte de esos
 números era ruido de parada** y no error de formulación. Cuando se corrija el
@@ -361,7 +361,7 @@ En orden de sospecha:
 
 Esta es la parte que más merece recordarse.
 
-`tests/test_slide_validation_ej1.py` valida los siete métodos sobre el
+`tests/test_reference_validation_ej1.py` valida los siete métodos sobre el
 círculo de referencia, con una tolerancia por método:
 
 ```python

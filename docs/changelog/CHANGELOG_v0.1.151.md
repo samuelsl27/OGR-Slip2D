@@ -192,7 +192,7 @@ que ya evaluaban:
 
 **Suite entera, sin argumentos: 3188/3188, cero fallos.** Y las áreas
 vecinas por separado, 223/223 (`slicer`, `slice_`, `tangent_surface`,
-`slide_validation`, `license`, `version_consistency`, `material_domain`).
+`reference_validation`, `license`, `version_consistency`, `material_domain`).
 **Ningún test existente necesitó cambiarse**: `test_material_domain_v1143.py`
 pasa sus 15 sin tocarlo.
 

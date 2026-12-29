@@ -19,7 +19,7 @@ extremos que la referencia sí prueba, y a veces el crítico era uno de ellos. F
   (`_auditoria/prueba_085/rejilla_ogr/radios/`): el recorte es 0,05 hasta 10 y 0,51/rinc desde 11, igual por abajo y
   por arriba a 1e-10. Después, para confirmarlo lejos de ese centro, copias de las dos geometrías de
   `00_2026_08_17_Test_Regla_radios` (Ej_1 de izquierda a derecha, Ej_2 de derecha a izquierda), calculadas en la
-  referencia con 11, 25 y 60 incrementos (`RS2_Verification Manuals/_auditoria/prueba_d499/`). Leyendo del `.s01` el
+  referencia con 11, 25 y 60 incrementos (`_auditoria/prueba_d499/` del banco). Leyendo del archivo de resultados el
   primer y el último radio de los 102 centros:
 
   | copia | centros | error con la regla nueva | error con la de v0.1.547 |
@@ -38,7 +38,7 @@ extremos que la referencia sí prueba, y a veces el crítico era uno de ellos. F
   Sus márgenes (1,001 y 0,999) no dependen de rinc, como ya decía el caso C de `test_grid_radius_two_windows_v1148`
   con 60 incrementos.
 - **Un tropiezo de medida, fuera del programa.** El primer guion de comparación estuvo 5 h de CPU sin dar salida: su
-  lector del `.s01` tomaba por cabecera de bloque cualquier línea de tres números, y una con tercer número negativo
+  lector del archivo de resultados tomaba por cabecera de bloque cualquier línea de tres números, y una con tercer número negativo
   (los `-111` del muro) hacía retroceder el índice sin fin. Con el lector corregido, cada copia se mide en menos de
   un segundo. No afecta al programa, pero se apunta porque cinco horas sin salida se habrían podido leer como un
   cálculo largo.
@@ -55,7 +55,7 @@ extremos que la referencia sí prueba, y a veces el crítico era uno de ellos. F
 ## 2. Tests
 
 - `tests/test_grid_radius_inset_v1548.py` (nuevo, 4 casos): el primer, el del medio y el último radio de 12 centros
-  de las copias (Ej_1 y Ej_2, 11/25/60 incrementos), leídos del `.s01` de la referencia, a 1e-9; la regla vale 0,05
+  de las copias (Ej_1 y Ej_2, 11/25/60 incrementos), leídos del archivo de resultados de la referencia, a 1e-9; la regla vale 0,05
   hasta 10 y 0,51/rinc desde 11; y la regla 7: pasar de 10 a 60 incrementos mueve los extremos del abanico más de
   0,5 m en un centro de Ej_1, sin mover su punto medio (mismos `d_min` y `d_max`).
 - `test_grid_radius_rule_v188` y `test_grid_radius_two_windows_v1148` pasan sin cambios: usan 1 y 10 incrementos,
@@ -74,4 +74,4 @@ extremos que la referencia sí prueba, y a veces el crítico era uno de ellos. F
 
 - Recorrer en el banco del 02 las filas de rejilla de los 91 modelos con más de 10 incrementos y volver a medir con
   ellas D496 (descartes), los bordes de D69 y el problema 85 (D498). Vive fuera del repositorio, en
-  `referencias/Ejemplos/RS2_Verification Manuals/PROGRESO_REEVALUACION_2026-12.md`.
+  `PROGRESO_REEVALUACION_2026-12.md` del banco.

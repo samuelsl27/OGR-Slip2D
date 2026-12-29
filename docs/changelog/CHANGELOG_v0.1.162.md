@@ -324,7 +324,7 @@ el banco reserva, y D40 sigue diciendo «dispara en: ninguno».
 ### La trampa de la propia receta de verificación, y un error que cometió
 
 El bloque «CÓMO VERIFICAR TODO» de la ficha manda
-`python _tools/ejecutar_caso.py 02_Slide2_Problema050`, y así se hizo. Esa
+`python _tools/ejecutar_caso.py` con el problema 050, y así se hizo. Esa
 herramienta **no hereda `solo_superficie_publicada`**; `correr_todo.py` sí,
 y de ahí sale el `--solo-publicado` que su `--listar` anota. El 50 es de los
 18 problemas que sólo publican superficies dadas, de modo que la corrida

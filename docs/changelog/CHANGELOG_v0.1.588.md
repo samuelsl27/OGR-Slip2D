@@ -4,7 +4,7 @@
 
 ## 0. Lo que se encontró
 
-D544 se midió dovela a dovela contra el `.s01` de la referencia con la 0.1.587. Los scripts están en
+D544 se midió dovela a dovela contra los resultados de la referencia con la 0.1.587. Los scripts están en
 `_auditoria/P11d/` del banco: `d544_compuesta`, `d544_apendice_g`, `d544_993*` y `d544_tope`. Salieron tres
 causas; esta versión corrige la tercera.
 

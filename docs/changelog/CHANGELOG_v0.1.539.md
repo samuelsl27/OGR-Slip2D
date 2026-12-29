@@ -66,7 +66,7 @@
 Tanda P0 (D137, D138, D139, D192, D236, D239). Antes de tocar nada se re-midió cada ficha con 0.1.539: las seis
 se reproducen como dicen sus prompts.
 
-**D239, un `.ogr` con dos productores.** `02_Slide2_Problema020/construir_modelo_bloque.py` guardaba
+**D239, un `.ogr` con dos productores.** `construir_modelo_bloque.py` del problema 020 del manual 02 guardaba
 `modelo_bloque.ogr` con solo Spencer, y el productor que usa el banco (`_tools/derivar_no_circular.py`, entrada del
 20 en `DERIVAR`) lo escribe con Bishop y Spencer. Re-medido hoy igual que en 0.1.485: `script ['spencer']`,
 `vivo ['bishop_simplified', 'spencer']`, `save` en el script.

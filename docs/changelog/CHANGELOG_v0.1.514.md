@@ -23,7 +23,7 @@ fijación.
 
 Las unidades que ya eran correctas se quedan: kN/m³ de los pesos específicos, kPa de las tensiones,
 kN·m de los momentos. La referencia titula «Weight [kN]» en su tabla de dovelas (lo cita el comentario
-de `tests/test_slide_validation_ej2_piezo_v194.py:111`, que no se toca). Aquí manda el contrato del
+de `tests/test_reference_validation_ej2_piezo_v194.py:111`, que no se toca). Aquí manda el contrato del
 programa.
 
 ## 1. Qué cambia

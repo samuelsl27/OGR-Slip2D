@@ -100,7 +100,7 @@ Ningún factor de seguridad se mueve: el cambio solo afecta al camino en que la 
 
 ## 3. El banco
 
-- **`02_Slide2_Problema010/construir_modelo.py`:** la regla de las condiciones sale a `condiciones_fem(mesh)`, y
+- **`construir_modelo.py` del problema 010 del manual 02:** la regla de las condiciones sale a `condiciones_fem(mesh)`, y
   `construir_fem` guarda `p.seepage_bcs = b`.
 - **`modelo_fem.ogr`, con una migración puntual** (`_auditoria/P8_interfaz/d388_migrar_010.py`), no con el
   productor:

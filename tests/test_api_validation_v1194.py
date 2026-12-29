@@ -21,13 +21,13 @@ never re-typed:
 * ACADS 1(a), Giam & Donald (1989): mean of 33 programs 0.991, ±2 %
   (``test_acads_validation_v178._MEAN_33`` / ``_TOL``).
 * Ej_1 reference run: the six methods on their published critical circles,
-  0.5 % (``test_slide_validation_ej1.TestAllMethodsValidationEj1._REF``),
+  0.5 % (``test_reference_validation_ej1.TestAllMethodsValidationEj1._REF``),
   and the published grid (``_GRID``, ``_EXPECTED_TOTAL``) finding the
   published critical centre and radius. The radii are quoted from that
   file's docstring, where they are literals too.
 
 THE TOLERANCE IS SET EXPLICITLY, AND THAT IS A FINDING (v0.1.194, reported
-and not changed). ``test_slide_validation_ej1`` builds ``Spencer()`` and
+and not changed). ``test_reference_validation_ej1`` builds ``Spencer()`` and
 ``GLEMorgensternPrice()`` with the CLASS default tolerance, 0.001. A
 project carries ``methods.tolerance = 0.005``, and through the configured
 path Spencer on its published circle comes out +0.556 % — outside the
@@ -48,11 +48,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 import test_acads_validation_v178 as acads  # noqa: E402
-import test_slide_validation_ej1 as ej1  # noqa: E402
+import test_reference_validation_ej1 as ej1  # noqa: E402
 
 _CACHE: dict = {}
 
-# Published critical radii (test_slide_validation_ej1.py, docstring lines
+# Published critical radii (test_reference_validation_ej1.py, docstring lines
 # 12-13: "R = 47.2124436" and "R = 41.5014358").
 _BISHOP = (88.0, 70.5, 47.2124436, 0.882889)
 _JANBU = (84.0, 66.0, 41.5014358, 0.842548)

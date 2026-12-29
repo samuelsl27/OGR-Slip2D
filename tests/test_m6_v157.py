@@ -28,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from test_slide_validation_ej1 import _ej1_project  # noqa: E402
+from test_reference_validation_ej1 import _ej1_project  # noqa: E402
 
 from ogr_core.materials import (  # noqa: E402
     DISTURBANCE_GUIDANCE,
@@ -304,7 +304,7 @@ class TestParameterCalculatorDialog:
     def test_button_only_for_generalised_hoek_brown(self):
         """mb, s and a are derived quantities; for Mohr-Coulomb the
         calculator would be meaningless."""
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
 
         from ogr_gui.dialogs.material_properties_dialog import (
             MaterialPropertiesDialog,

@@ -205,7 +205,7 @@ Quedan dos pistas nuevas, y las dos apuntan a la **masa deslizante** y no a σ�
 
 - `tests/test_janbu_base_forces_v1107.py` — 22 de 22, con el ancla nueva.
 - **I5** (`test_spencer_base_normal_v1141.py`), **I1–I4**
-  (`test_gle_interslice_v1106.py`) y los tres `test_slide_validation_*`: 77 de
+  (`test_gle_interslice_v1106.py`) y los tres `test_reference_validation_*`: 77 de
   77, sin mover una tolerancia ni un dígito.
 - Suite entera sin filtrar.
 - Producción sin tocar: los únicos archivos con cambio de comportamiento son el

@@ -163,7 +163,7 @@ Discriminación: sobre el `git archive` de 0.1.457, sin el buscador editable y c
 - Ninguna superficie con cortes obligados: esa rama no se tocó, y el A/B lo mide (0 de 201).
 - Ninguna superficie crítica de los 23 casos del banco de cómputo, bit a bit.
 - El número de dovelas pedido: el arreglo no quita ni añade ninguna.
-- Los `test_slide_validation_*` y `test_noncircular_validation_v192`, en verde.
+- Los `test_reference_validation_*` y `test_noncircular_validation_v192`, en verde.
 - Ninguna cadena de la interfaz, ajuste ni acción.
 
 **Sí cambian:**
@@ -177,7 +177,7 @@ Discriminación: sobre el `git archive` de 0.1.457, sin el buscador editable y c
 - El test solo: 8 de 8. Su discriminación y sus mutantes, arriba.
 - Los vecinos, con cada patrón comprobado con `--list` (D431): `yield_acceleration newmark_user_surfaces
   user_surfaces_v1157 slicer_budget slice_cuts weak_layer noncircular_validation line_load_boundary janbu_wedge
-  disjoint_masses slide_validation slice_last_cut`, la guarda de memorias compartidas y la de cabeceras: 302 casos en
+  disjoint_masses reference_validation slice_last_cut`, la guarda de memorias compartidas y la de cabeceras: 302 casos en
   19 archivos, en verde. La revisión corrió además `test_ground_envelope_v1114`, `test_tangent_surface_v1100` y
   `test_efp_wall_v1122`: 65 de 65.
 - El censo de la rama sin motivo, arriba: 1019 casos en 64 archivos, en verde, con el censo puesto.

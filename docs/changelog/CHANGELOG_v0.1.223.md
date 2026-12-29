@@ -13,7 +13,7 @@ matemático». La evaluación tiene cinco partes (secciones 0 a 3):
 2. análisis de la discretización;
 3. un estudio numérico de simetría, orden y consistencia;
 4. anclas externas: el 027, publicado por la referencia y por XSTABL, y el 055
-   y el 056, publicados por UTEXAS4;
+   y el 056, publicados por el programa de S. G. Wright;
 5. el censo del banco.
 
 Este cambio **mueve factores**: los de Corps #2 y Lowe-Karafiath. En el banco
@@ -43,7 +43,7 @@ está fuera de git.
     terreno: «interslice force here is parallel to average slope here».
   - Esa figura es la que la documentación de la referencia usa para su Corps
     #2.
-- **El libro de SLOPE/W (2022, Tabla 2-2)** lo enuncia por dovela («ground
+- **El libro de formulación de otro programa (2022, Tabla 2-2)** lo enuncia por dovela («ground
   surface at top of slice», «average of ground surface and slice base
   inclination»). No dice cómo lo lleva al contacto.
 - **El procedimiento gráfico del propio EM** (§C-4b, pasos 4 y 5) traza una
@@ -172,10 +172,10 @@ Lowe-Karafiath respecto de ese desfase, en %:
 | grieta seca | −0,06 | +0,09 | +0,01 | +0,03 |
 | grieta con agua | −0,08 | +0,07 | −0,01 | +0,01 |
 
-**El 055 y el 056** (Pockoski y Duncan 2000) publican además Lowe-Karafiath de
-UTEXAS4, el programa de S. G. Wright, coautor de DW&B y del apéndice C del EM:
+**El 055 y el 056** (Pockoski y Duncan 2000) publican además Lowe-Karafiath
+del programa de S. G. Wright, coautor de DW&B y del apéndice C del EM:
 
-| Problema | UTEXAS4 | intervalo de redondeo | OGR izq | OGR promedio |
+| Problema | Programa de Wright | intervalo de redondeo | OGR izq | OGR promedio |
 |---|---|---|---|---|
 | 055 | 1,32 | [1,315, 1,325) | 1,3135 ✗ | 1,3179 ✓ |
 | 056 | 1,31 | [1,305, 1,315) | 1,3018 ✗ | 1,3056 ✓ |
@@ -187,15 +187,15 @@ El 055 tiene además el círculo con el que `test_interslice_split_v1117` fija
 Bishop, que reproduce su 1,293 a +0,025 %. Sobre ese círculo, Lowe-Karafiath
 con fuerzas totales pasa de 1,31520 a **1,32040**:
 
-- frente al 1,32 de UTEXAS4, de −0,36 % a **+0,03 %**;
+- frente al 1,32 del programa de Wright, de −0,36 % a **+0,03 %**;
 - frente al 1,318 de la referencia, de −0,21 % a +0,18 %.
 
 **El 057**: la referencia (1,414) queda más cerca de la regla vieja (−0,19 %)
-que de la nueva (+0,23 %). Su UTEXAS4 publicado (1,12) no es coherente con
+que de la nueva (+0,23 %). El valor publicado de ese otro programa (1,12) no es coherente con
 nada del problema, así que no puede desempatar.
 
 En resumen: dos programas independientes de la referencia (XSTABL en el 027,
-UTEXAS4 en el 055 y el 056) excluyen la regla vieja y admiten el promedio. La
+el de Wright en el 055 y el 056) excluyen la regla vieja y admiten el promedio. La
 propia referencia coincide con el promedio en el 027 y el 055, y queda cerca
 en el 056.
 

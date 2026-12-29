@@ -11,7 +11,7 @@ Interruptor `FACE_TOE_IN_LIMITS` para el A/B.
 ## 0. Lo que se encontró
 
 - **En el 042 la búsqueda por caminos leía la cara de la presa que no era.** El original declara dos
-  ventanas: 99,7–143,2 en la coronación y 204,3–265 en el pie derecho. La superficie de Slide2 entra en
+  ventanas: 99,7–143,2 en la coronación y 204,3–265 en el pie derecho. La superficie de la referencia entra en
   116,7 y sale en 262,1. La cara izquierda, (0; 0)–(110; 54), se solapa con el conjunto de las ventanas
   por sus 10 m de arriba y es más empinada que la derecha (0,49 frente a 0,40), así que se tomaba esa.
   Medido con una sonda (banco, `_auditoria/P11c/d548_sonda.*`):

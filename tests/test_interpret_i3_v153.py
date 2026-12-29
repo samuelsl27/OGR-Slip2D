@@ -74,7 +74,7 @@ _SPEC = {
 
 
 def _interpret(project=None):
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
 
     from ogr_gui.i18n import set_language
     from ogr_gui.interpret_window import InterpretWindow
@@ -130,7 +130,7 @@ class TestConditionalEnabling:
         assert "transient" in w._act_sf_time.toolTip().lower()
 
     def test_transient_entry_enabled_with_results(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         p = _ej1_project()
         p.transient_results = [object()]
         _p, _r, w = _interpret(p)
@@ -272,7 +272,7 @@ class TestQueryPoints:
 @_requires_qt
 class TestGroundwaterEntries:
     def _with_seepage(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
 
         from ogr_core.hydraulic import HydraulicProperties
         from ogr_core.fem.generator import generate_mesh_for_project
@@ -366,7 +366,7 @@ class TestDataEntries:
 @_requires_qt
 class TestStatisticsEntries:
     def _with_stats(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
 
         from ogr_core.statistics import (
             Distribution,

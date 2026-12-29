@@ -37,9 +37,9 @@ The references (rule 1)
 * **Published:** the reference's report of the worked example Ej_1 gives −103
   to 183 of its 4851 circles, for every method (``EJ1`` of
   ``test_m_alpha_screening_v1189``, read off that report). Its grid
-  (``test_slide_validation_ej1``) is run here IN PARALLEL, because the count
+  (``test_reference_validation_ej1``) is run here IN PARALLEL, because the count
   has to come back from the workers (D255). The report of Ej_2 gives it to
-  287 of 4840 (the header of ``test_slide_validation_ej2_v184``, whose grid
+  287 of 4840 (the header of ``test_reference_validation_ej2_v184``, whose grid
   run this file shares when both are in one process). Those references are
   why this file takes several seconds.
 * **Closed form:** on the demo slope (floor y = 0, crest y = 25 up to x = 25,
@@ -58,7 +58,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from test_m_alpha_screening_v1189 import EJ1  # noqa: E402
-from test_slide_validation_ej1 import _GRID, _ej1_project  # noqa: E402
+from test_reference_validation_ej1 import _GRID, _ej1_project  # noqa: E402
 
 #: Measured with 0.1.444 (7ac4a6b), not by this code: the critical surfaces
 #: of the two grids and the composite factor of the circle below. The change
@@ -80,7 +80,7 @@ _SIDE = (40.0, 30.0, 41.26036921299639)
 _FALSE = ("Minimum Area", "meet the ground twice", "does not cut the model",
           "Área mínima", "corta dos veces", "no corta el modelo")
 #: The −103 of the reference's report of Ej_2, written in the header of
-#: ``test_slide_validation_ej2_v184`` (not a constant there).
+#: ``test_reference_validation_ej2_v184`` (not a constant there).
 _EJ2_PUBLISHED_103 = 287
 #: The counters the census reads, named here and not imported.
 _CENSUS = ("_leaves_external", "_misses_ground", "_outside_slope_limits")
@@ -313,7 +313,7 @@ class TestTheReferences:
             assert used == [True], used
 
     def test_ej2_counts_the_published_minus_103(self):
-        from test_slide_validation_ej2_v184 import _grid_search
+        from test_reference_validation_ej2_v184 import _grid_search
 
         from ogr_slip2d.interpretation import invalid_summary
         sr = _grid_search("bishop_simplified")
@@ -493,12 +493,12 @@ class TestOneAnswerPerCircle:
     No circle of the grids measured (Ej_1, Ej_2, the demo slope) has a mass
     that leaves the model beside one that is analysed, so the case is made by
     hand on the reference circle of Ej_2 that defines two masses (the lens
-    beyond the toe and the slope failure, ``test_slide_validation_ej2_v184``):
+    beyond the toe and the slope failure, ``test_reference_validation_ej2_v184``):
     the lens is ruled out of the soil by a stand-in for the containment rule.
     """
 
     def _run(self, *, lens_leaves, slope_in_crack=False):
-        from test_slide_validation_ej2_v184 import BIG, _ej2_project
+        from test_reference_validation_ej2_v184 import BIG, _ej2_project
 
         import ogr_slip2d.slicer as SL
         import ogr_slip2d.surface as SU

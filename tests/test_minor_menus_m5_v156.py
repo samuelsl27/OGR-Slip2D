@@ -37,7 +37,7 @@ _WINDOWS = []
 
 
 def _window():
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
 
     from ogr_gui.i18n import set_language
     from ogr_gui.main_window import MainWindow

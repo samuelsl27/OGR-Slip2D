@@ -204,7 +204,7 @@ Los dos fallos de la primera corrida:
 - solo difiere en lo que esta versión añade a propósito (*Acerca de*, docstrings, la v0.1.472);
 - y en de dónde importan tres archivos los datos de la filtración, que son los mismos objetos.
 
-`git diff d48e2b3 -- tests/test_slide_validation_* tests/test_acads_* validacion/`: vacío.
+`git diff d48e2b3 -- tests/test_reference_validation_* tests/test_acads_* validacion/`: vacío.
 
 ### La huella del banco de cómputo (fase 5 de la spec)
 

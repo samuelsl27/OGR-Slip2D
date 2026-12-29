@@ -216,7 +216,7 @@ def _ej2_polyline():
     from ogr_core.geometry import Polyline, Vertex
     from ogr_slip2d.slicer import slice_surface
     from ogr_slip2d.surface import SlipCircle, SlipSurface
-    from test_slide_validation_ej2_piezo_v194 import SMALL, _project
+    from test_reference_validation_ej2_piezo_v194 import SMALL, _project
     cx, cy, r = SMALL
     sl = slice_surface(_project(), SlipCircle(centre_x=cx, centre_y=cy,
                                               radius=r), num_slices=200)
@@ -235,7 +235,7 @@ def _ordinary_ej2(kind, on):
         from ogr_slip2d.methods import method_registry
         from ogr_slip2d.slicer import slice_surface
         from ogr_slip2d.surface import SlipCircle
-        from test_slide_validation_ej2_piezo_v194 import (NUM_SLICES, SMALL,
+        from test_reference_validation_ej2_piezo_v194 import (NUM_SLICES, SMALL,
                                                           _project)
         p = _project()
         surf = (SlipCircle(*SMALL) if kind == "circle" else _ej2_polyline())
@@ -263,7 +263,7 @@ class TestTheOrdinaryMethodsColumn:
     def test_and_the_published_effective_normal_stress(self):
         """Through the interpretation's slice table, the reader."""
         from ogr_slip2d.interpretation import slice_rows
-        from test_slide_validation_ej2_piezo_v194 import (
+        from test_reference_validation_ej2_piezo_v194 import (
             REF_SIGMA_EFF_ORDINARY)
         rows = slice_rows(_ordinary_ej2("circle", True))
         got = [r["sigma_n_eff"] for r in rows]

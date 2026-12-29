@@ -38,7 +38,7 @@ contra Cheng y Lau (2014), fig. 2.4 y tabla 2.6.
   **Janbu generalizado da 1,0285 frente a 1,024 (+0,44 %).** Su cociente con Janbu simplificado, 1,0285, es el
   del libro (1,0235/0,9971 = 1,0265) al 0,2 %. Converge en 7 iteraciones exteriores; el libro lista 8 después
   de las tres de Janbu simplificado.
-- **La iteración de las fuentes puede diverger.** En el EM08 de GEO5 (muro de gravedad, banco G5 002, 50
+- **La iteración de las fuentes puede diverger.** En el EM08, el manual de ingeniería nº 8 de otra referencia (muro de gravedad, banco G5 002, 50
   dovelas sobre el círculo de Bishop de OGR) el factor fue 1,864, 1,845, 1,880, 1,899, 2,48 y 3,53, y después
   el equilibrio de fuerzas no encontró raíz. Es la «convergencia relativamente pobre» que avisan Cheng y Lau.
   - Se probó primero una relajación adaptativa (dividir ω cuando crecía el cambio del factor) y se descartó:
@@ -81,7 +81,7 @@ contra Cheng y Lau (2014), fig. 2.4 y tabla 2.6.
 - **Converge linealmente.** El EM08 pide 50–80 equilibrios de fuerzas y el ejemplo de Cheng 7, frente a uno de
   Janbu simplificado. Con tolerancia 1e-10 no llega en sus iteraciones; con 1e-8, sí. Una búsqueda de miles de
   superficies con este método es decenas de veces más lenta que con los otros de la familia.
-- **G5 002 frente a la cifra publicada.** GEO5 publica «Janbu» 1,80 sobre su crítico de Bishop (1,82). El
+- **G5 002 frente a la cifra publicada.** El manual publica «Janbu» 1,80 sobre su crítico de Bishop (1,82). El
   círculo de OGR es otro (Bishop 1,8593), así que solo se comparan cocientes:
   - Janbu/Bishop, 0,992 en OGR frente a 0,989 publicado;
   - Spencer/Bishop, 0,9863 frente a 0,9835.

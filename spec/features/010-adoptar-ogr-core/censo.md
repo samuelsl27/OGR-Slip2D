@@ -177,7 +177,7 @@ es el normal. `test_child_model_v1388` sale (§1).
 
 ## 6. El banco (fuera de git)
 
-En `referencias/Ejemplos/RS2_Verification Manuals/`:
+En la raíz del banco, dentro de `referencias/Ejemplos/`:
 
 | Archivo | Qué tiene |
 |---|---|
@@ -186,7 +186,7 @@ En `referencias/Ejemplos/RS2_Verification Manuals/`:
 | `_auditoria/COMPUTO/bench/LEEME.md`, `datos/manifiesto.json` | rutas viejas |
 | `_tools/banco.py` | `REPO_OGR` viejo |
 | `05_…/05_Groundwater_Problema004/construir_modelo.py`, `…Problema015/…` | importan `ogr_fem2d` (K15 y K16 de la huella) |
-| `02_…/02_Slide2_Problema010/construir_modelo.py` (l. 128, 129, 159), `…038/…` (l. 183, 184), `…102/…` (l. 135, 173, 183) | importan `ogr_fem2d` (Q3: entran) |
+| `02_…/…Problema010/construir_modelo.py` (l. 128, 129, 159), `…038/…` (l. 183, 184), `…102/…` (l. 135, 173, 183) | importan `ogr_fem2d` (Q3: entran) |
 | `02_…/_tools/elegibilidad_critica_d155.py` | siete interruptores por su ruta `ogr_fem2d.solvers.seepage.*` y `ogr_fem2d.mesh.generator.*` (Q3: entra) |
 
 Menciones que no se tocan: las copias de `Evaluaciones/<versión>/` (instantáneas de su versión) y
@@ -202,5 +202,5 @@ texto o listas en herramientas viejas del 02 (`_auditoria/D202_etapa1/verificar_
    Decidido (Q3): entran.
 3. «Un test `async` falla» no tiene test en OGR-Core (§4).
 4. Seis tests que se quedan cargan por ruta dos de los que salen (§1).
-5. Error propio al hacer este censo: un `grep` recursivo sobre `RS2_Verification Manuals` pasó de
+5. Error propio al hacer este censo: un `grep` recursivo sobre la raíz del banco pasó de
    dos minutos y se paró. No corría ninguna suite.

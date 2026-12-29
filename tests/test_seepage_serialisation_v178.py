@@ -47,7 +47,7 @@ from ogr_slip2d.surface import SlipCircle  # noqa: E402
 
 # The reference-validated circle of the Ej_1 model the fixture is built
 # on, so the factors of safety below are comparable with the numbers in
-# test_slide_validation_ej1.py.
+# test_reference_validation_ej1.py.
 _CIRCLE = SlipCircle(centre_x=88.0, centre_y=70.5, radius=47.212)
 
 # Solving seepage and meshing are the expensive part of the suite, so the

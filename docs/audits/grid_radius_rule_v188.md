@@ -29,8 +29,8 @@ porque el resultado pasa el test que se construyó para que lo pase.
 ## 2 · El experimento
 
 En `referencias/Ejemplos/00_2026_08_17_Test_Regla_radios`, seis modelos
-ejecutados en el programa de referencia. Los `.slim` son ZIP; dentro, el
-`.sli` es texto (rejilla, Slope Limits, `rinc`) y el `.s01` lleva, por cada
+ejecutados en el programa de referencia. Cada uno es un ZIP; dentro, el
+archivo de datos es texto (rejilla, Slope Limits, `rinc`) y el de resultados lleva, por cada
 centro, **todos los círculos generados**:
 
 ```
@@ -268,7 +268,7 @@ legítima de querer, con su test de que mueve el número (regla 7).
 
 ## Reproducir esto
 
-Los `.s01` son texto dentro de los ZIP `.slim`. El formato de cada centro es
+Los archivos de resultados son texto dentro del ZIP de cada modelo. El formato de cada centro es
 `xc yc n` seguido de `n` líneas cuyo primer campo es el radio. Comparar contra
 la implementación no necesita nada más que `GridSearch._radius_bracket` y el
 perfil que devuelve `GridSearch._slope_surface`.

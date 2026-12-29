@@ -12,7 +12,7 @@ lo guarda, sus dos extremos y, en una sección nueva, «Global Minimum Coordinat
 | la polilínea de Path Search (13 vértices) y la del usuario de D404 (4) | factor y área | eje, extremos, área y vértices |
 | un círculo, una compuesta (problema 22) y una capa débil | factor, centro y radio si los tiene, extremos y área | igual, carácter a carácter, y sin sección |
 
-La referencia (`Slide2d_Ej_1_Block_Search.htm`) da por método el eje (82.500, 72.500), los extremos (40.000, 50.000) y
+La referencia (el informe de la polilínea dibujada a mano en Ej_1) da por método el eje (82.500, 72.500), los extremos (40.000, 50.000) y
 (75.000, 25.000) y «Total Slice Area=225 m2», y después los seis vértices.
 
 **La revisión encontró además** que un encabezado que se queda con su tabla se la llevaba entera a la página
@@ -78,7 +78,7 @@ informe. Es la vigésima versión de la tanda P10 y la última del plan aprobado
 
 - **`tests/test_report_global_minimums_v1447.py`** (20 casos, unos 5 s: los barridos maquetan 16 informes, y la
   cabecera lo dice):
-  - **la referencia publicada** de la polilínea de Ej_1 (el modelo de `test_slide_validation_ej1` y la superficie de
+  - **la referencia publicada** de la polilínea de Ej_1 (el modelo de `test_reference_validation_ej1` y la superficie de
     `test_noncircular_validation_v192`, sin tocarlos), sus números escritos en el test: Bishop y el Ordinario con eje,
     extremos y área; Janbu y Spencer sin eje; los seis vértices de cada método; y en castellano;
   - una polilínea de la búsqueda (Path, 13 vértices), y tres métodos con sus propios vértices;

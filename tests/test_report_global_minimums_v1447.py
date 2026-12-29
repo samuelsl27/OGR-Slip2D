@@ -35,8 +35,8 @@ page's foot, measured, and a coarser sweep proved nothing.
 The reference (rule 1)
 ----------------------
 The reference's report of the polyline drawn by hand on the worked example
-Ej_1 (``Slide2d_Ej_1_Block_Search.htm``; the model of
-``test_slide_validation_ej1`` and the surface of
+Ej_1 (its block-search report; the model of
+``test_reference_validation_ej1`` and the surface of
 ``test_noncircular_validation_v192``, imported untouched) gives, for every
 method: Axis Location 82.500, 72.500; Left Slip Surface Endpoint 40.000,
 50.000; Right Slip Surface Endpoint 75.000, 25.000; Total Slice Area 225 m²;
@@ -144,7 +144,7 @@ def _ej1():
     """Ej_1 with its hand-drawn polyline, Bishop, Janbu and Spencer, once."""
     if "ej1" not in _CACHE:
         from test_noncircular_validation_v192 import EJ1_SURFACE
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
 
         from ogr_core.geometry.user_polyline import UserPolylineSurface
         from ogr_slip2d.analysis_runner import run_analysis
@@ -165,7 +165,7 @@ def _long():
     five segments, Bishop, 100 slices, once."""
     if "long" not in _CACHE:
         from test_noncircular_validation_v192 import EJ1_SURFACE
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
 
         from ogr_core.geometry.user_polyline import UserPolylineSurface
         from ogr_slip2d.analysis_runner import run_analysis
@@ -587,7 +587,7 @@ class TestThePageRules:
         heading fits and its table does not (measured)."""
         key = ("slice_data", slices)
         if key not in _CACHE:
-            from test_slide_validation_ej1 import _ej1_project
+            from test_reference_validation_ej1 import _ej1_project
             p = _ej1_project()
             s = p.settings.search
             s.grid_nx = s.grid_ny = s.radius_increment = 3

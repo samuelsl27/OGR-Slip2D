@@ -108,9 +108,8 @@ reglas válido. Lo preguntan la API, el análisis y el diálogo.
 
 Entre A y B la documentación de la referencia define
 c = c1(1 − t) + c2·t y tan φ = tan φ1(1 − t) + tan φ2·t, con
-t = (|α| − A)/(B − A) (imágenes `eq_aniso_linear5` y `eq_aniso_linear9`, y
-el texto: «the cohesion and the tangent of the friction angle can be
-computed»). OGR interpolaba el ángulo: con φ1 = 15° y φ2 = 30°, a t = 0,5 daba
+t = (|α| − A)/(B − A) (sus imágenes de las ecuaciones, y el texto, que
+dice que se calculan la cohesión y la tangente del ángulo de rozamiento). OGR interpolaba el ángulo: con φ1 = 15° y φ2 = 30°, a t = 0,5 daba
 22,5° donde las ecuaciones dan 22,9113369°.
 
 - **Sin rechazo de archivo viejo**, a diferencia de D209: los parámetros

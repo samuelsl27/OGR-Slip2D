@@ -49,7 +49,7 @@ Círculo (23,333 · 192,778) R 98,2325, 30 dovelas.
 | janbu_simplified | 1,17566 | 1,17566 | 1,151 |
 | spencer | 1,29854 | 1,29854 | **1,300** |
 | gle_morgenstern_price | 1,29926 | 1,29926 | — |
-| **lowe_karafiath** | **1,25346** | **1,31520** | **1,318** (UTEXAS4 1,32) |
+| **lowe_karafiath** | **1,25346** | **1,31520** | **1,318** (programa de Wright 1,32) |
 | corps_engineers_1 | 1,27437 | 1,33909 | — |
 | corps_engineers_2 | 1,29452 | 1,37478 | — |
 
@@ -117,7 +117,7 @@ Cinco líneas independientes, y las cinco dicen **totales**:
    convenio **total**.
 
 4. **Lo publicado no es sólo de la referencia.** El #55 y el #56 traen columna
-   de **UTEXAS4** (1,32 y 1,31), que es el programa de S. G. Wright, coautor
+   de otro programa (1,32 y 1,31), **el de S. G. Wright**, coautor
    del libro que cita el punto 1; el #51 viene de **Zhu (2003)**, un artículo.
    Tres implementaciones independientes ponen Lowe-Karafiath por encima de
    Bishop con freática.
@@ -241,8 +241,8 @@ excluía de su lista `RIGOROUS`, sin decir por qué.
      reproducen sus valores dentro del 0,5 % **sobre ese mismo círculo**, que
      es lo que convierte la comparación de Lowe-Karafiath en una afirmación
      sobre el **método** y no sobre la búsqueda;
-  2. que con totales Lowe-Karafiath reproduce el 1,318 publicado y el 1,32 de
-     UTEXAS4 dentro del 1 %;
+  2. que con totales Lowe-Karafiath reproduce el 1,318 publicado y el 1,32 del
+     programa de Wright dentro del 1 %;
   3. que con efectivas se queda corto entre el 2 % y el 10 % — **tripwire de
      dos caras**: falla si crece y falla si desaparece, porque desaparecer
      significaría que alguien cambió el predeterminado sin actualizar §7;
@@ -256,7 +256,7 @@ excluía de su lista `RIGOROUS`, sin decir por qué.
      **ninguno** de los cinco que no.
 - `docs/PENDIENTES.md` §7, reescrito entero.
 - Ficha **D20** del banco (`ERRORES_Y_DISCREPANCIAS.md`) y la anomalía A55-1 de
-  `02_Slide2_Problema055/referencia.json`, remedidas y con el criterio de cierre
+  `referencia.json` del problema 055 del manual 02, remedidas y con el criterio de cierre
   rectificado.
 - `_tools/medir_d20_interdovela.py` en el banco, que es de donde salen todas las
   tablas de aquí y no toca ningún `.ogr`.

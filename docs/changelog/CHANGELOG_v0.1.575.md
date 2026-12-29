@@ -9,17 +9,17 @@ D479 hizo con el foco tangente en v0.1.558. Interruptor `GRID_POINT_GENERATES` p
 ## 0. Lo que se encontró
 
 - **En el 37 el abanico de un centro se reducía a un solo radio.** El original lleva un foco de punto en
-  (5; 5) con tolerancia 0,5. Slide2 da Bishop 0,764136 en un círculo que pasa por el foco. En el nodo de
+  (5; 5) con tolerancia 0,5. La referencia da Bishop 0,764136 en un círculo que pasa por el foco. En el nodo de
   la rejilla más cercano a su centro, `_radius_bracket` devolvía un intervalo degenerado: un solo radio, a
   2,147 del que pasa por el punto. El filtro no dejaba ningún círculo cerca y la búsqueda se quedaba en
   0,8595 (+12,5 %). Con la generación, el 37 adoptado da **0,7682 (+0,5 %)**.
 - **A/B sobre todas las rejillas del banco con un solo foco de punto** (banco, `_auditoria/P11c/ab_d551.*`;
-  24 modelos, en el mismo proceso, apagado → encendido). En las 36 filas de los originales de Slide2 que
-  tienen el mínimo del propio Slide2:
+  24 modelos, en el mismo proceso, apagado → encendido). En las 36 filas de los originales de la referencia que
+  tienen el mínimo de la propia referencia:
 
   | | Apagado | Encendido |
   |---|---|---|
-  | Filas a ±1 % de Slide2 | 18 | **27** |
+  | Filas a ±1 % de la referencia | 18 | **27** |
   | Se acercan / se alejan | — | 30 / 6 |
 
   Algunas que se acercan:
@@ -28,20 +28,20 @@ D479 hizo con el foco tangente en v0.1.558. Interruptor `GRID_POINT_GENERATES` p
   - 059: Fellenius de −47 % a +0,08 %, Janbu de −9,8 % a 0,00 %, Lowe-Karafiath de −33 % a +0,12 %;
   - 037-1: Bishop de +14,9 % a −3,7 %;
   - 020, 061 y 062 seco: a 0,00–0,01 %.
-- **Las seis que se alejan quedan POR DEBAJO de Slide2, y la causa no es la generación** (regla 6). Al
-  generar el círculo que Slide2 también genera, OGR prueba círculos que antes no llegaba a ver:
+- **Las seis que se alejan quedan POR DEBAJO de la referencia, y la causa no es la generación** (regla 6). Al
+  generar el círculo que la referencia también genera, OGR prueba círculos que antes no llegaba a ver:
   - **052-1 seco y con freático** (Fellenius −11 % en seco; los cuatro métodos de −8 a −22 % con
     freático). El original no declara rejilla y cada programa usa su rejilla automática, que no es la
     misma. La de OGR baja hasta la cota de la coronación. Su crítica tiene el centro en (18,5; 15), a esa
-    cota, y sale por la coronación con la base vertical. Slide2 no tiene ese centro: el suyo es
+    cota, y sale por la coronación con la base vertical. La referencia no tiene ese centro: el suyo es
     (6,12; 34,30). Queda en **D553**.
   - **059 Bishop (−52 %) y 037-1/037-2 Bishop (−3,7/−3,5 %).** OGR admite círculos por el punto que
-    Slide2 descarta:
+    la referencia descarta:
     - en el 059, uno diminuto en el pie (R 4,4 m, 1,7 m de largo, salida a 85°), con 0,28 frente a 0,58.
       Ya con el filtro de antes, el 059 estaba en −27 % (Bishop) y −47 % (Fellenius);
     - en el 037-1, uno corto desde el centro del borde de la rejilla.
 
-    La regla de Slide2 que los descarta queda en **D554**.
+    La regla de la referencia que los descarta queda en **D554**.
 
   Las dos fichas se abren por decisión de la propietaria (2026-12-17), que pidió publicar la generación y
   medir aparte lo que destapa.

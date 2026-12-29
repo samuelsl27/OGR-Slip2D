@@ -74,7 +74,7 @@ OK de la propietaria antes de cada fase; una a la vez.
 - [x] 5.3 Huella del banco, lote `version`: 23 de 23 idénticos bit a bit frente a `antes/huella_d48e2b3`; la
       procedencia de las 23 dice Slip2D 0.1.473 de este árbol, `ogr_core` 0.2.0 de OGR-Core y las mismas
       librerías que la de partida.
-- [x] 5.4 Diff vacío de `tests/test_slide_validation_*`, `tests/test_acads_*` y `validacion/`.
+- [x] 5.4 Diff vacío de `tests/test_reference_validation_*`, `tests/test_acads_*` y `validacion/`.
 - [x] 5.5 `python -m ogr_gui` (fuera de pantalla, 15 s sin errores), `python -m ogr_cli --help`,
       `python -m ogr_mcp --help` y sus ejecutables, con el `.venv`.
 - [ ] 5.6 CI en verde (tras el push que autorice la propietaria).

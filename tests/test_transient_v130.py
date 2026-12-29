@@ -369,7 +369,7 @@ def _requires_qt(cls):
 @_requires_qt
 class TestTransientGui:
     def _setup(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_core.project.settings import GroundwaterMethod
         from ogr_core.fem.generator import generate_mesh_for_project
         from ogr_gui.main_window import MainWindow
@@ -488,7 +488,7 @@ class TestStageFactorsOfSafety:
     history into a stability history."""
 
     def _drawdown(self, times=(1e4, 1e6), calc_sf=True):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_core.materials import PorePressureType
         from ogr_core.project.settings import GroundwaterMethod
         from ogr_core.fem.generator import generate_mesh_for_project
@@ -609,7 +609,7 @@ class TestInterpretStageNavigation:
         assert "FoS" in iw.status.text()
 
     def test_no_selector_for_steady_runs(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_core.fem.seepage import SeepageResult
         from ogr_gui.interpret_groundwater_window import (
             InterpretGroundwaterWindow,

@@ -22,7 +22,7 @@ superficies a un talud de una sola cara.
 - **Con la regla en el motor, el banco reproduce dígito a dígito la variante que la medía**
   (`_auditoria/P11d/d555_motor_1.out`, frente a `P11c/d555_regla107.*`):
   - 005: 1,97721 / 1,97722 / 1,97717 / 1,98689 (Bishop, Spencer, GLE, Janbu corregido), en la cara izquierda
-    (207,15–315,92). Slide2 da 1,94753 (+1,5 %).
+    (207,15–315,92). La referencia da 1,94753 (+1,5 %).
   - 028 ej5: 1,16327 (publicado 1,16; +0,28 %).
   - 074: los mismos seis factores, ahora en la cara de la superficie publicada (100,56–189,0).
 - **Decisión de la propietaria (2026-12-17 y 2026-12-18): llevar la regla al motor, con excepción.** La

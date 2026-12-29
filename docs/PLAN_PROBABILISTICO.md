@@ -5,13 +5,10 @@
 **Estado:** ✅ P0 completa (v0.1.33) · ✅ P1 completa (v0.1.34) · ✅ P2 completa (v0.1.35) · ✅ P4 completa (v0.1.36) · ✅ P3 completa (v0.1.37) · ✅ P5 completa (v0.1.38). **MÓDULO PROBABILÍSTICO COMPLETO: las 6 fases terminadas.**
 
 Obtenido por ingeniería inversa de la documentación de referencia
-(`Probabilistic_Analysis_Overview`, `Probabilistic_Analysis`,
-`Random_Variables`, `Statistical_Distributions_Overview`, las siete
-páginas de distribuciones, `Material_Statistics`, `Load_Statistics`,
-`Support_Statistics`, `Water_Table_Statistics`, `Piezo_Line_Statistics`,
-`Seismic_Load_Statistics`, `Tension_Crack_Statistics`,
-`Sensitivity_Analysis_Overview`, `Statistics_Settings`,
-`Random_Numbers`).
+(sus páginas de análisis probabilístico, variables aleatorias, las siete
+distribuciones, la estadística de materiales, cargas, soportes, freático,
+piezométricas, sismo y grieta de tracción, el análisis de sensibilidad, los
+ajustes de estadística y los números aleatorios).
 
 ---
 

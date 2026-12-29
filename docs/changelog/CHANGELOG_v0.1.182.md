@@ -271,7 +271,7 @@ una columna del banco vacía en silencio.
   banco y la primera corrida NO se solaparon a propósito —dos procesos
   peleándose por los mismos núcleos es el ruido que AGENTS.md ya tiene
   documentado—.
-- `generar_comparativa.py` regenerado: `COMPARATIVA_Slide2_vs_OGR.md` y
+- `generar_comparativa.py` regenerado: la comparativa del banco y
   `PROGRESO.md` salen **byte a byte idénticos** a los de antes del cambio, que
   es la forma más fuerte de la identidad de arriba: no es que no se haya
   mirado, es que no hay nada que mirar.

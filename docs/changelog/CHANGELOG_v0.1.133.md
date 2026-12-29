@@ -26,8 +26,7 @@ correcta sigue siendo una cota superior.
 
 De la propia guía de la referencia, que publica las dos fórmulas como
 imágenes junto al texto (`Documentacion_Guia/Search_Option_Surface/`, y las
-mismas en `WebHelp/image/model/equations/eq_autoref1.gif` y
-`eq_autoref2.gif`):
+mismas en su ayuda local, en dos imágenes):
 
 | | |
 |---|---|
@@ -131,7 +130,7 @@ tocado más que para llevar la cuenta de sus propios intentos, que no pasa
 por `valid_count` ni por `invalid_count`. Los siete problemas del banco que
 usan Auto Refine (14 a 20) conservan sus `generadas` exactas —14 → 3300,
 15 → 3584/3474/3587, 16 → 3300, 17 → 3365, 18 → 8619, 19 → 6589,
-20 → 18491— y `COMPARATIVA_Slide2_vs_OGR.md` y `PROGRESO.md` quedan
+20 → 18491— y la comparativa del banco y `PROGRESO.md` quedan
 idénticos byte a byte.
 
 Coste del `attempts += 1`: un incremento entero por candidato, frente a la

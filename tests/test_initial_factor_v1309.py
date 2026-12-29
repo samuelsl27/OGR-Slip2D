@@ -46,7 +46,7 @@ def _drawdown(stages=(1e4,), calc_sf=True, t0_stage=False):
     """The drawdown of ``test_transient_v130``: full (45 / 30 m) at t = 0,
     the stages at 28 / 26 m. ``t0_stage`` adds a zero-span stage at t = 0
     flagged Calculate SF, written directly as the bank's 02-102 does."""
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
     from ogr_core.hydraulic import HydraulicProperties, PermeabilityModel
     from ogr_core.materials import PorePressureType
     from ogr_core.project.settings import GroundwaterMethod

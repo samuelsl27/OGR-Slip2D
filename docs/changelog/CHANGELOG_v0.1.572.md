@@ -46,7 +46,7 @@ las cuñas de Sarma. La grieta de tracción, que también lee `_surface_crossing
 
 ## 2. Pruebas
 
-- **A/B del banco** (`validar_slide2_ogr.py` entero, los originales del 02 sobre la superficie crítica
+- **A/B del banco** (el validador de originales entero, los del 02 sobre la superficie crítica
   de la referencia, en el mismo proceso; `_auditoria/P11c/d541_ab_validar.*`):
   - cambian 41 filas método/superficie: 32 se acercan a la referencia y 9 se alejan;
   - las filas fuera de ±1 % pasan de 167 a 166;

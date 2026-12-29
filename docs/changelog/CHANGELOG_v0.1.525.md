@@ -40,11 +40,11 @@ Ningún número cambia.
   materiales que se pueden cortar. Lo que sí dicen:
   - la resistencia es la del suelo del centro de la base (EM 1110-2-1902, ec. C-12 y §F, paso 13);
   - los límites de dovela se ponen donde la superficie **cruza** un contacto (Duncan, Wright & Brandon
-    2014, §14.5.2; SLOPE/W 2022, §5.3);
+    2014, §14.5.2; el libro de formulación de otro programa, 2022, §5.3);
   - en el desembalse, si la dovela drena lo decide el suelo de su base (EM 1110-2-1902, G-2b, G-2c y
     G-11a);
   - «el material inmediatamente encima» aparece solo para un contorno que no se atraviesa: el tramo de una
-    superficie compuesta sobre el contorno exterior y, en SLOPE/W, §4.3, la capa impenetrable;
+    superficie compuesta sobre el contorno exterior y, en ese mismo libro, §4.3, la capa impenetrable;
   - ninguna fuente dice si la etapa 2 hereda el material de la etapa 1. Duncan, Wright y Wong (1990) y
     Lowe y Karafiath (1960) no están en local.
 - **Banco.** Ningún desembalse del banco tiene una base sobre un contacto, ni datos dovela a dovela de la

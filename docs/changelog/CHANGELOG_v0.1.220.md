@@ -76,7 +76,7 @@ f0·F0 (2,4·10⁻² de diferencia). La propietaria eligió C.
   equilibrium shear stress», la tensión tangencial que mantiene el talud justo
   en equilibrio. Por tanto su F es el de las ecuaciones de equilibrio, que en
   Janbu corregido es F0.
-- **El manual de SLOPE/W (2022)** lo dice igual: la cortante de la base de una
+- **El libro de formulación de otro programa (2022)** lo dice igual: la cortante de la base de una
   dovela es la movilizada, «the shear strength divided by the factor of
   safety», la que cierra el diagrama de cuerpo libre. Su Janbu es «without any
   empirical correction».

@@ -43,7 +43,7 @@ def _app():
 
 
 def _fea_project(with_mesh=False, elements=140):
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
     from ogr_core.project.settings import GroundwaterMethod
     p = _ej1_project()
     p.settings.groundwater.method = GroundwaterMethod.FEA_STEADY.value
@@ -96,7 +96,7 @@ class TestMenuDependencies:
 
     def test_all_disabled_without_fea_method(self):
         _app()
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         w = _window(_ej1_project())
         st = self._state(w)
         assert st["gw_hydraulic"] is False
@@ -394,7 +394,7 @@ class TestMaterialDialogUnsaturatedFields:
         from ogr_gui.dialogs.material_properties_dialog import (
             MaterialPropertiesDialog,
         )
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         p = _ej1_project()
         d = MaterialPropertiesDialog(p.materials, None, gw_method="none")
         assert d.dsp_phi_b.isEnabled() is False

@@ -13,8 +13,8 @@ WHAT INVARIANT THIS PROTECTS.
    (W + P_v) cos a - u l cos^2 a, the Turnbull-Hvorslev form, exactly. On a
    slope under still water, with every face wet, the two forms give the
    same factor to rounding, on the circular path and on the general one.
-2. **The published case (rule 1).** GEO5's verification manual no. 3 (VM03,
-   04/2016) computes Fellenius by hand with the side thrusts on an inclined
+2. **The published case (rule 1).** Verification manual no. 3 of another
+   reference (VM03, 04/2016) computes Fellenius by hand with the side thrusts on an inclined
    water table: 1.424. With its own tables the side form gives 1.4216 and
    the Turnbull-Hvorslev form 1.4719 (``G5_Problema001.md`` of the bank).
    OGR on the published circle gives 1.4304 and 1.4797: each about 0.5 %
@@ -39,7 +39,7 @@ from __future__ import annotations
 
 import math
 
-#: GEO5 VM03 -- all from the manual's text (see ``G5_Problema001.md``)
+#: VM03 -- all from the manual's text (see ``G5_Problema001.md``)
 VM03_EXT = [(0.0, 0.0), (40.0, 0.0), (40.0, 15.0), (25.0, 15.0),
             (10.0, 5.0), (0.0, 5.0)]
 VM03_WT = [(0.0, 5.0), (10.0, 5.0), (25.0, 12.0), (40.0, 12.0)]

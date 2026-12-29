@@ -209,7 +209,7 @@ class TestFormattingAndSerialisation:
 
 class TestAvailableFields:
     def test_fos_offered_when_a_search_exists(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
 
         from ogr_slip2d import BishopSimplified
         from ogr_slip2d.search import GridSearch
@@ -223,7 +223,7 @@ class TestAvailableFields:
     def test_hydraulic_fields_only_with_a_seepage_result(self):
         """Offering a field with no data behind it is worse than not
         offering it."""
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         p = _ej1_project()
         assert "pore_pressure" not in available_fields(p, None)
 
@@ -301,7 +301,7 @@ class TestDialog:
 @_requires_qt
 class TestInterpretIntegration:
     def _window(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
 
         from ogr_gui.i18n import set_language
         from ogr_gui.interpret_window import InterpretWindow

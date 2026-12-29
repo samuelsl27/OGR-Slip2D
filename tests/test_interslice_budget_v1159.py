@@ -485,7 +485,7 @@ class TestTheFallbackStillCompetesForTheMinimum:
         root = str(Path(__file__).resolve().parent)
         if root not in sys.path:
             sys.path.insert(0, root)
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_slip2d import Spencer
         from ogr_slip2d.search import BlockSearch
         return BlockSearch(method=Spencer(), num_surfaces=120, num_slices=18,

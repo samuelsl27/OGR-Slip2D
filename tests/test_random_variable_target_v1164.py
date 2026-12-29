@@ -61,7 +61,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from test_slide_validation_ej1 import _ej1_project  # noqa: E402
+from test_reference_validation_ej1 import _ej1_project  # noqa: E402
 
 from ogr_core.statistics import (
     Distribution,

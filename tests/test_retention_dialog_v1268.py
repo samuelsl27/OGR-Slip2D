@@ -57,7 +57,7 @@ CURVE_KPA = [(0.0, 1e-5), (10.0, 1e-6), (100.0, 1e-8)]
 
 
 def _project(transient=True):
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
     from ogr_core.hydraulic import HydraulicProperties, PermeabilityModel
     from ogr_core.project.settings import GroundwaterMethod
     p = _ej1_project()

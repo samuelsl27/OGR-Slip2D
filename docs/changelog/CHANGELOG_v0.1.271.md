@@ -55,13 +55,13 @@ corrida dentro de una arista. En el banco no hizo falta ninguna partición.
 **02-038, Bishop.** La malla vieja reproduce al dígito los factores
 archivados en 0.1.173.
 
-| Altura | Slide | Antes | Ahora | Cambio |
+| Altura | Referencia | Antes | Ahora | Cambio |
 |---|---|---|---|---|
 | H61 | 1,621 | 2,2971 | 2,3398 | +1,86 % |
 | H62 | 1,538 | 2,2704 | 2,3160 | +2,01 % |
 | H63 | 1,407 | 2,2491 | 2,2926 | +1,93 % |
 
-La discrepancia del 38 frente a Slide (+42 a +60 %) **no venía de aquí**. La
+La discrepancia del 38 frente a la referencia (+42 a +60 %) **no venía de aquí**. La
 fila sigue NO CONCLUYENTE por su propia causa, y ahora sobre un campo
 convergido.
 

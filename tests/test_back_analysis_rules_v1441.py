@@ -556,7 +556,7 @@ class TestTheRun:
         import sys
         from pathlib import Path
         sys.path.insert(0, str(Path(__file__).parent))
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_slip2d import BishopSimplified
         from ogr_slip2d.back_analysis import run_back_analysis
         from ogr_slip2d.search import GridSearch

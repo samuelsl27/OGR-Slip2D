@@ -381,7 +381,7 @@ class TestAddQueryPicksAwayFromTheGrid:
     """D252."""
 
     def _window(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
 
         from ogr_gui.i18n import set_language
         from ogr_gui.interpret_window import InterpretWindow

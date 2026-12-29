@@ -278,7 +278,7 @@ verdad sobre él.
 | Spencer | 0,876917 | 0,64 % | **0,343 %** |
 | GLE | 0,878343 | 0,53 % | **0,158 %** |
 
-`test_slide_validation_ej1.py` llevaba desde v0.1.19 concediendo a estos dos
+`test_reference_validation_ej1.py` llevaba desde v0.1.19 concediendo a estos dos
 **el doble de tolerancia** que a todo lo demás — 1,0 % contra 0,5 %— sin que
 nadie hubiera documentado la decisión. La auditoría de v0.1.79 identificó esa
 asimetría como el hallazgo: los dos únicos métodos que necesitaban el doble de
@@ -476,8 +476,8 @@ misma λ y el mismo F a seis cifras, y la acoplada llega en 15 a 52 pasadas.
 - `validacion/casos/007-acads-2b/` — **nuevo**.
 - `tests/test_gle_interslice_v1106.py` — **nuevo**, las cuatro identidades.
 - `tests/test_validation_cases.py` — modo «superficie declarada».
-- Revalidados y actualizados: `test_slide_validation_ej1.py`,
-  `test_slide_validation_ej2_piezo_v194.py`, `test_noncircular_validation_v192.py`,
+- Revalidados y actualizados: `test_reference_validation_ej1.py`,
+  `test_reference_validation_ej2_piezo_v194.py`, `test_noncircular_validation_v192.py`,
   `test_ponded_water_v161.py`, `test_lambda_range_v190.py`,
   `test_project_settings_wiring_v174.py`, `test_published_cases_v179.py`.
 - `docs/audits/spencer_gle_interslice_v179.md` — **cerrado**.

@@ -394,7 +394,7 @@ class TestProjectIntegration:
         """The default BCs alone are a pure-Neumann problem; the driver
         must say so instead of returning a bogus field."""
         from ogr_core.fem.seepage import solve_project_seepage
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         p = _ej1_project()
         for m in p.materials:
             m.hydraulic = HydraulicProperties(ks=1e-6)
@@ -409,7 +409,7 @@ class TestProjectIntegration:
             SeepageBoundaryConditions as SBC,
             solve_project_seepage,
         )
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         p = _ej1_project()
         for m in p.materials:
             m.hydraulic = HydraulicProperties(ks=1e-6)

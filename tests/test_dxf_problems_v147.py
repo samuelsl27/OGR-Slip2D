@@ -332,7 +332,7 @@ class TestAreaMismatchInjection:
 class TestCanvasZoomToPoint:
     def test_centres_and_keeps_orientation(self):
         QApplication.instance() or QApplication([])
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_gui.main_window import MainWindow
         w = MainWindow()
         p = _ej1_project()
@@ -347,7 +347,7 @@ class TestCanvasZoomToPoint:
 
     def test_half_width_controls_the_zoom(self):
         QApplication.instance() or QApplication([])
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_gui.main_window import MainWindow
         w = MainWindow()
         p = _ej1_project()

@@ -247,7 +247,7 @@ evaluaciones más, todas contadas como válidas.
 O sea que aquí «Number of Surfaces» son **superficies generadas**, mientras
 que en `PathSearch` son superficies **aceptadas** — esa búsqueda sigue
 generando hasta alcanzar el número pedido de válidas, y
-`test_slide_validation_ej1.py:302` fija ese significado explícitamente.
+`test_reference_validation_ej1.py:302` fija ese significado explícitamente.
 `attempts` lo remata: PathSearch lo informa, SlopeSearch lo deja en cero.
 
 Dos búsquedas, dos significados del mismo ajuste, y nada en la interfaz los

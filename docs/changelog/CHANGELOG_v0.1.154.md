@@ -207,7 +207,7 @@ sólo por `ImportError` (la función de rechazo no existía) y ocho fallan por
 | `verificar_cierres.py D36 D53` | `SE SOSTIENE`, 1.4065765613393215 las dos veces |
 | `verificar_cierres.py D49` | `PENDIENTE DE CORRIDA` — sólo porque los JSON dicen 0.1.153 y lo instalado es 0.1.154; su contenido está verificado en la fila de arriba |
 | `auditoria_invariantes` del banco | **ERROR = 0** (705 hallazgos: 487 AVISO, 218 INFO) |
-| `tests/test_slide_validation_*` y `test_surface_purity_v1131.py` | sin tocar una tolerancia |
+| `tests/test_reference_validation_*` y `test_surface_purity_v1131.py` | sin tocar una tolerancia |
 
 El 036 se comparó en A/B contra el código y no contra su JSON **a propósito**:
 ese archivo está congelado en **0.1.147**, así que no sirve de base para juzgar

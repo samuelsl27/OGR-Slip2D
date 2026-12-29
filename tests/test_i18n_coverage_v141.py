@@ -434,7 +434,7 @@ class TestLanguageSwitching:
         except ImportError:
             return
         QApplication.instance() or QApplication([])
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
 
         from ogr_gui.dialogs.random_variables_dialog import (
             RandomVariablesDialog,

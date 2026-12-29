@@ -23,7 +23,7 @@ una polilínea con los dos extremos sobre él, da un plano o el propio tramo.
 
 ## 2. Medido (110, Spencer, 5000 superficies)
 
-| Modelo | Válidas | FS | Plano | Slide2 |
+| Modelo | Válidas | FS | Plano | Referencia |
 |---|---|---|---|---|
 | original (Distributed Load) | 645 | 2,56382 (−0,10 %) | (−3,951; 6,895) → (15,626; 20,424) | 2,56631, hasta (15,33; 20,41) |
 | `modelo.ogr` del banco | 633 | 2,56640 (+0,003 %) | → (15,343; 20,413) | |

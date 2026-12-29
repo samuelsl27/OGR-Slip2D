@@ -53,7 +53,7 @@ cara vertical seca del terreno dentro de una dovela, la media de las pendientes 
   |---|---|---|---|
   | 027, Corps #2 − Corps #1 | +0,003 | +0,0023 | +0,0023 |
   | 027, Lowe-Karafiath − Corps #1 | 0,000 | −0,0005 | −0,0004 |
-  | 055, Lowe-Karafiath, totales | 1,32 (UTEXAS4) | 1,32040 | 1,32047 |
+  | 055, Lowe-Karafiath, totales | 1,32 (programa de Wright) | 1,32040 | 1,32047 |
   | 055, Lowe-Karafiath, efectivas | — | 1,25665 | 1,25669 |
 
 - **La revisión adversaria vio dos cosas más, y las dos están corregidas:**

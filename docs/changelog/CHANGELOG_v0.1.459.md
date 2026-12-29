@@ -200,7 +200,7 @@ partes, `design_actions` sin las partes y sin los extremos, y un interruptor que
   cada número de cada dovela);
 - el 047, bit a bit, en sus dos modelos;
 - las cuñas de `test_line_load_boundary_v1199` y `test_janbu_wedge_v1142`;
-- los `test_slide_validation_*`;
+- los `test_reference_validation_*`;
 - la API y el JSON del agente de las cargas;
 - ninguna cadena de la interfaz, ajuste del usuario ni acción.
 
@@ -210,7 +210,7 @@ partes, `design_actions` sin las partes y sin los extremos, y un interruptor que
 - Los vecinos, con cada patrón comprobado con `--list` (D431): `line_load_ends support_projection support_orientation
   line_load janbu_wedge load_actions back_analysis_loads excess_pore ordinary_ponded design_weight_factors
   design_anchors design_pore_pressure failure_direction efp_wall support_arm upward_load overburden_in_core
-  seismic_surcharge test_loads slice_last_cut slide_validation tension_crack`: 475 casos, en verde.
+  seismic_surcharge test_loads slice_last_cut reference_validation tension_crack`: 475 casos, en verde.
 - **La suite entera con `--jobs 4`,** tras los arreglos de la revisión, sola en la máquina:
   - 7778 casos: 7777 en verde y 1 saltado, `Failed: 0`;
   - sin `Leaks` ni `Chunks died`, y sin el aviso `SLOW, NOT IN tests/_slow.txt`;

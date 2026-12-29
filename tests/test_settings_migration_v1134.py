@@ -24,8 +24,8 @@ the typed value ``v``, the twin got ``-abs(v)`` — so
     its default and got NO warning at all. That is the case this file
     exists for, and it is the commonest one.
 
-Measured while writing it, on ``02_Slide2_Problema079/modelo_1_path.ogr``
-(Path Search, Bishop simplified, crest on the right): reading the stored
+Measured while writing it, on ``modelo_1_path.ogr`` of the bank's problem
+079, manual 02 (Path Search, Bishop simplified, crest on the right): reading the stored
 45° as absolute yields ZERO valid surfaces, while the converted −45°
 reproduces the run digit for digit (FS 1.252165634249679, 391 valid).
 The failure is loud rather than silent on that model, but "no result at

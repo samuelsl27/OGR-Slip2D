@@ -196,7 +196,7 @@ Dos campos, siete incrementos y dos frases, y ninguno mueve un número.
 generación**. No entra en `valid_count`/`invalid_count` porque eso rompería la
 identidad `total_count == válidas + inválidas` sobre la que descansa la
 población documentada del grid, que diecisiete tests fijan y dos de ellos son
-`test_slide_validation_*`. Se incrementa en **cinco sitios de llamada** —Grid,
+`test_reference_validation_*`. Se incrementa en **cinco sitios de llamada** —Grid,
 Slope (muestreo), Auto Refine, Block, Path— y en el de Particle Swarm, y **no**
 en el refinamiento local de Slope ni en la propuesta del recocido, que son
 paseos y no población; cada uno de esos dos sitios lo dice donde se salta.

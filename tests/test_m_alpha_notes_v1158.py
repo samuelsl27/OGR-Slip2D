@@ -337,7 +337,7 @@ class TestTheRefutedTranslationIsGone:
         used, the reference-validated critical circle has a minimum
         m_alpha of +0.93, not the -0.01 the removed sentence rested on."""
         sys.path.insert(0, str(Path(__file__).parent))
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_slip2d.checks import base_m_alphas, check_surface
         from ogr_slip2d.methods.bishop import BishopSimplified
         from ogr_slip2d.slicer import slice_surface

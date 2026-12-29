@@ -246,7 +246,7 @@ tocar Bishop. Era el ancla y no se ha movido.
 | `ogr_slip2d/methods/ordinary.py` | **sin cambio numérico**; por qué conserva la forma cruda |
 | `tests/test_support_normal_v1137.py` | nuevo: la ecuación reconstruida, el control de Fellenius, y la separación Bishop/Spencer que no crece con la capacidad |
 | `tests/test_efp_wall_v1122.py` | el test que congelaba el desacuerdo de Bishop ahora afirma el acuerdo; el de Janbu congela el suyo |
-| banco · `02_Slide2_Problema059/construir_modelo.py` | la rejilla de la figura |
+| banco · `construir_modelo.py` del problema 059 del manual 02 | la rejilla de la figura |
 
 ## 8.bis El problema 86 pasa de OK a DISCREPANCIA, y eso es lo correcto
 

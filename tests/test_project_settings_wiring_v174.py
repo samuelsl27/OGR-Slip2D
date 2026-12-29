@@ -272,7 +272,7 @@ class TestTheLambdaRangeClipsACalibratedGrid:
         # wrapper now): the same function, the same meaning
         from ogr_core.testing.runner import _load_module
         val = _load_module(
-            Path(__file__).resolve().parent / "test_slide_validation_ej1.py")
+            Path(__file__).resolve().parent / "test_reference_validation_ej1.py")
 
         from ogr_slip2d import SlipCircle, slice_surface
         from ogr_slip2d.methods import GLEMorgensternPrice
@@ -352,7 +352,7 @@ class TestTheTensileCheckReachesTheSearch:
         # wrapper now): the same function, the same meaning
         from ogr_core.testing.runner import _load_module
         val = _load_module(
-            Path(__file__).resolve().parent / "test_slide_validation_ej1.py")
+            Path(__file__).resolve().parent / "test_reference_validation_ej1.py")
 
         from ogr_slip2d import BishopSimplified
         from ogr_slip2d.search import GridSearch
@@ -406,7 +406,7 @@ class TestTheMAlphaCheckIsReachableButOff:
         # wrapper now): the same function, the same meaning
         from ogr_core.testing.runner import _load_module
         val = _load_module(
-            Path(__file__).resolve().parent / "test_slide_validation_ej1.py")
+            Path(__file__).resolve().parent / "test_reference_validation_ej1.py")
         from ogr_slip2d import SlipCircle, slice_surface
         from ogr_slip2d.methods import BishopSimplified
         p = val._ej1_project()

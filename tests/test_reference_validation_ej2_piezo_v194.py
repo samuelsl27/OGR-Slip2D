@@ -48,7 +48,7 @@ Three anchors, in increasing order of strength:
    where the true separation between Bishop and a rigorous method is bigger
    than the noise. Only Lowe-Karafiath is still pinned.
 
-Reference: Slide2d_Ej_2_Piezo_Line.htm / .slim, in
+Reference: report and model of the piezometric-line run of Ej_2, in
 ``referencias/Ejemplos/Ej_2/Ej_2_Piezometric_Line/``. That directory is NOT
 part of the repository, so every number below is written out by hand with its
 provenance, and the model is built in code — the suite has to run from a clean
@@ -60,12 +60,12 @@ from __future__ import annotations
 
 import math
 
-# --- The model, verbatim from the reference .sli ----------------------
+# --- The model, verbatim from the reference data file ----------------
 # piezos: 1  vertices: [12, 11, 15, 16, 3]
 #   12 = (-50, 30)   11 = (15, 30)   15 = (35, 50)
 #   16 = (55, 50)    3  = (100, 55)
 # NOTE: Ej_2_Geometria_Piezometric_Line.txt says (60, 50) for the fourth
-# vertex. The .sli and the .ogr both say (55, 50); the .txt is wrong.
+# vertex. The data file and the .ogr both say (55, 50); the .txt is wrong.
 PIEZO = [(-50.0, 30.0), (15.0, 30.0), (35.0, 50.0), (55.0, 50.0), (100.0, 55.0)]
 
 # material types:  soil1 water: 1 wtable: 0     -> no water surface
@@ -346,7 +346,7 @@ class TestOrdinaryUsesTheCorrectedPorePressure:
         for s in res.slices:
             assert s.pore_pressure == 0.0
         # 1.114420 is the DRY reference value for this circle, from
-        # Slide2d_Ej_2_General.htm — a different run of the same geometry.
+        # the report of its general run — a different run of the same geometry.
         assert abs(res.fos - 1.114420) / 1.114420 < 0.005, res.fos
 
 

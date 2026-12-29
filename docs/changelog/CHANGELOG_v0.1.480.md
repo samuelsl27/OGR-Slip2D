@@ -31,7 +31,7 @@
   AGENTS.md. El resto de la guía (rutas de ejemplo, nombres de carpetas del espacio de trabajo) no
   se ha revisado en esta versión.
 - Fuera de git: `comun.py` del banco de cómputo
-  (`referencias\Ejemplos\RS2_Verification Manuals\_auditoria\COMPUTO\bench`) deduce ahora `REPO` y
+  (`_auditoria\COMPUTO\bench`) deduce ahora `REPO` y
   `BANK` de su propia ruta. Comprobado con el `.venv`: `REPO`, `BANK`, `B02` y `B05` existen. No
   entra en ningún commit.
 

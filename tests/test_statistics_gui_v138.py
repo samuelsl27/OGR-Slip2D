@@ -45,7 +45,7 @@ def _app():
 
 
 def _project(prob=True, sens=False, n=20, atype="global_minimum"):
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
     p = _ej1_project()
     st = p.settings.statistics
     st.probabilistic_analysis = prob
@@ -343,7 +343,7 @@ class TestSettings:
         from ogr_core.project import Project
         p = _project() if _QT else None
         if p is None:
-            from test_slide_validation_ej1 import _ej1_project
+            from test_reference_validation_ej1 import _ej1_project
             p = _ej1_project()
             p.settings.statistics.analysis_type = "overall_slope"
             p.settings.statistics.seed = 42

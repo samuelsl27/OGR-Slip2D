@@ -55,10 +55,10 @@ después: [OGR-Core 0.2.0] ogr_core (con fem) ─► [Slip2D] ogr_slip2d ─► 
 
 | Archivo | Qué cambia |
 |---|---|
-| `Ejemplos/RS2_Verification Manuals/_auditoria/COMPUTO/bench/{comun.py,casos.py,LEEME.md,datos/manifiesto.json}` | rutas de `OGR_Suite`; importaciones a `ogr_core.fem` |
+| `_auditoria/COMPUTO/bench/{comun.py,casos.py,LEEME.md,datos/manifiesto.json}` | rutas de `OGR_Suite`; importaciones a `ogr_core.fem` |
 | `…/_tools/banco.py` | `REPO_OGR` |
 | `05_…/05_Groundwater_Problema004/construir_modelo.py`, `…Problema015/…` | importaciones |
-| `02_…/02_Slide2_Problema{010,038,102}/construir_modelo.py` | importaciones |
+| `02_…/…Problema{010,038,102}/construir_modelo.py` | importaciones |
 | `02_…/_tools/elegibilidad_critica_d155.py` | rutas de los siete interruptores |
 
 Diff a la propietaria antes de escribir ninguno.

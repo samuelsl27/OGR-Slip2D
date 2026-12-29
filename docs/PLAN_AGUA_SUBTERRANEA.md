@@ -8,10 +8,10 @@
 
 ## 0. Ingeniería inversa de la referencia
 
-Del análisis de la documentación (Groundwater_Overview, Groundwater_Methods,
-Hydraulic_Properties, Set_Boundary_Conditions, Mesh_Overview/Setup,
-Compute/Interpret_Groundwater, Water_Pressure_Grid, Add_Discharge_Section,
-Transient_Groundwater, Advanced_Groundwater) se extrae la arquitectura
+Del análisis de la documentación (sus páginas de métodos de agua subterránea,
+propiedades hidráulicas, condiciones de contorno, malla, cálculo e
+interpretación, rejilla de presiones, secciones de descarga, transitorio y
+opciones avanzadas) se extrae la arquitectura
 funcional completa del módulo de referencia:
 
 **Principios de diseño observados:**
@@ -67,8 +67,8 @@ funcional completa del módulo de referencia:
 - **Transitorio:** añade término de almacenamiento m_w·γ_w·∂H/∂t
   (m_w de la curva de retención); integración temporal implícita
   (Euler hacia atrás), etapas con FoS bajo demanda.
-- **Validación:** la propia `Slide_GroundwaterVerification.pdf` del
-  proyecto contiene los casos con resultados numéricos (presas de
+- **Validación:** el manual de verificación de agua de la referencia
+  contiene los casos con resultados numéricos (presas de
   tierra homogéneas/zonificadas, flujo confinado/no confinado, seepage
   faces) — es nuestro banco de pruebas natural, igual que hicimos con
   los 7 métodos LEM.

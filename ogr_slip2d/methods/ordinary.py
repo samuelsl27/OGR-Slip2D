@@ -137,7 +137,7 @@ SIGNED_EFFECTIVE_NORMAL = True
 #: (``external_forces.interslice_water_thrust``), the water on its top and in
 #: a tension crack whole -- with only the EFFECTIVE interslice forces
 #: neglected: N' = W cos a - u l + (U_L - U_R) sin a. It is the form of the
-#: other reference's verification manual (GEO5 VM03, its Fellenius by hand,
+#: other reference's verification manual (no. 3, VM03, its Fellenius by hand,
 #: 1.424). Under a hydrostatic field the water forces on the closed boundary
 #: of a slice add up to its buoyancy, which makes (U_L - U_R) sin a equal to
 #: u l sin^2 a and the two forms identical; they part where the field is not

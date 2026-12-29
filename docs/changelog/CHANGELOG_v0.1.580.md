@@ -59,6 +59,6 @@ del 111) y dos barras que pasan por el vértice, una con el extremo de la masa a
 ## 3. Verificación
 
 - `support` y `anchor` con `--jobs 4`: 503 de 503.
-- Banco: `validar_slide2_ogr.py` de los 21 problemas con soporte (030 … 111), antes y después:
+- Banco: el validador de originales sobre los 21 problemas con soporte (030 … 111), antes y después:
   - los 96 factores sin cambio (`_auditoria/P11d/d547_validar_antes.json` y `_despues.json`);
   - con la regla «a la derecha», la que se probó y se descartó, se movían el 030-1, el 030-2 y el 111.

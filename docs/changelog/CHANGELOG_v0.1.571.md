@@ -66,8 +66,8 @@ linealmente. Se elige en el API y en Ajustes del proyecto → Métodos, con una 
     en silencio; la coma vale como separador decimal;
   - cambiar a otra forma conserva los puntos guardados.
 - **`pyproject.toml`:** OGR-Core v0.2.29.
-- **Banco:** `_tools/slide2_a_ogr.py` traslada la función por puntos de un original cuando el núcleo
-  tiene el campo. El 25 deja de llevar ese pendiente: `validar_slide2_ogr.py 25` da GLE 1,0087 →
+- **Banco:** el conversor de archivos de la referencia traslada su función por puntos cuando el núcleo
+  tiene el campo. El 25 deja de llevar ese pendiente: el validador de originales da GLE 1,0087 →
   1,0087 y su peor diferencia es +0,03 % (Spencer).
 
 ## 2. Pruebas

@@ -141,7 +141,7 @@ _KEPT: list = []
 def _results():
     """The reference slope and a small grid search on it, once."""
     if not _RESULTS:
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_slip2d import BishopSimplified
         from ogr_slip2d.search import GridSearch
         p = _ej1_project()

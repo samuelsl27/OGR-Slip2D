@@ -25,7 +25,7 @@ entered the population as inadmissible at the lower factor, and its
 admissible mechanism never competed.
 
 THE WITNESS IS NATURAL. The reference grid of Ej_2
-(``test_slide_validation_ej2_v184``, built in code there) contains the
+(``test_reference_validation_ej2_v184``, built in code there) contains the
 circle (33.333333, 92.894737, 42.958327), which cuts the ground into two
 masses. With Spencer (1967), the lower mass, at 3.0395, is declared
 inadmissible by the method itself, and the other mass is admissible at
@@ -66,7 +66,7 @@ _CACHE: dict = {}
 
 def _ej2():
     if "p" not in _CACHE:
-        from test_slide_validation_ej2_v184 import NUM_SLICES, _ej2_project
+        from test_reference_validation_ej2_v184 import NUM_SLICES, _ej2_project
         _CACHE["p"] = _ej2_project()
         _CACHE["n"] = NUM_SLICES
     return _CACHE["p"], _CACHE["n"]

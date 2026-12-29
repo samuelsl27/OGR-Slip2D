@@ -169,8 +169,9 @@ def _said(case: str) -> dict:
                     raise
                 path = Path(tmp) / name / "said.json"
                 _SAID[name] = (json.loads(path.read_text(encoding="utf-8"))
-                               if path.is_file()
-                               else {"error": err[-3000:]})
+                               if path.is_file() and proc.returncode == 0
+                               else {"error": "exit code %s\n%s" % (
+                                   proc.returncode, err[-3000:])})
     said = _SAID[case]
     assert "error" not in said, said["error"]
     return said

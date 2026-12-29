@@ -33,7 +33,7 @@ sitio: la referencia lo declara por escrito citando a Duncan, Wright y
 Brandon §6.8.1; EM §C-4a lo recomienda para esta hipótesis; §G-5a dice que
 su propio ejemplo resuelto está en fuerzas totales — y ese ejemplo es el
 que este motor reproduce **dovela a dovela** desde v0.1.98; tres
-implementaciones independientes (la referencia, UTEXAS4 y Zhu 2003) ponen
+implementaciones independientes (la referencia, el programa de Wright y Zhu 2003) ponen
 Lowe-Karafiath por encima de Bishop con freática; y con totales tres
 valores publicados salen dentro del 0,25 %.
 
@@ -45,8 +45,8 @@ mueven, ni un dígito:
 
 | caso | método | `effective` | `total` | publicado |
 |---|---|---|---|---|
-| 55 | lowe_karafiath | 1,25346 | **1,31520** | 1,318 · UTEXAS4 1,32 |
-| 56 | lowe_karafiath | 1,24744 | **1,30259** | 1,304 · UTEXAS4 1,31 |
+| 55 | lowe_karafiath | 1,25346 | **1,31520** | 1,318 · programa de Wright 1,32 |
+| 56 | lowe_karafiath | 1,24744 | **1,30259** | 1,304 · programa de Wright 1,31 |
 | 56 | corps #1 / #2 | 1,25477 / 1,27754 | 1,30949 / 1,34740 | — |
 
 Bishop, Spencer, Janbu y GLE dan el mismo número en las dos columnas, en
@@ -311,7 +311,7 @@ dos.
   lado; y el método deja de instanciarse a pelo desde el registro.
 - `tests/test_ponded_water_v161.py` — la identidad boyante de Duncan y
   Wright pide `effective` explícitamente: es un enunciado en efectivas.
-- `tests/test_slide_validation_ej2_piezo_v194.py` — la divergencia de
+- `tests/test_reference_validation_ej2_piezo_v194.py` — la divergencia de
   lowe-karafiath, **−10,9 % desde v0.1.94, pasa a +0,09 %** y se muda a
   `CLOSED`. Es la tercera de las tres que abrió ese archivo.
 
@@ -321,7 +321,7 @@ dos.
 
 - Suite entera, sin filtro: **3066 tests, 3066 pasan**.
 - Banco: los nueve modelos re-guardados y recorridos con 0.1.144;
-  `COMPARATIVA_Slide2_vs_OGR.md` regenerada (97/111 analizados, 19
+  la comparativa del banco regenerada (97/111 analizados, 19
   anomalías). El 55 y el 56 pasan de REVISAR a **OK**.
 - Lo que NO se pudo verificar y se dice: el diagnóstico
   `thrust_reversal` no llega a los modelos con desembalse (el envoltorio

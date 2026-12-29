@@ -41,7 +41,7 @@ _WINDOWS = []      # keep references: Qt destroys child widgets otherwise
 
 
 def _interpret(methods=("bishop_simplified", "spencer")):
-    from test_slide_validation_ej1 import _ej1_project
+    from test_reference_validation_ej1 import _ej1_project
 
     from ogr_gui.i18n import set_language
     from ogr_gui.interpret_window import InterpretWindow

@@ -262,4 +262,4 @@ class TestCasesReproduceTheirReference:
         case lives in the test suite. This asserts it is still there, so
         the project is never left with zero validated cases."""
         assert (_ROOT / "tests"
-                / "test_slide_validation_ej1.py").is_file()
+                / "test_reference_validation_ej1.py").is_file()

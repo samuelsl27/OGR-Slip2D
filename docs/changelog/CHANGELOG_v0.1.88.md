@@ -36,7 +36,7 @@ La derivación completa, con todas las tablas, en
 v0.1.18 puso un intervalo de radios inventado y razonable: mínimo a la
 distancia al vértice más cercano del perfil, máximo a la distancia al pie más
 un 8 %. v0.1.84 midió que no era el de la referencia, probó a leer
-literalmente la figura de la documentación (`fig_gridsearch2.gif`), obtuvo
+literalmente la figura de la documentación, obtuvo
 **mejor en un modelo y el doble de malo en el otro** —Ej_1 pasaba de +0,18 % a
 +1,99 %— y **lo revirtió** dejando escrito por qué. Aquella decisión fue la
 correcta: las restricciones disponibles eran cuatro números frente a un
@@ -47,7 +47,7 @@ Lo que desbloqueó esto fue el experimento pedido en `docs/PENDIENTES.md` y
 ejecutado en `referencias/Ejemplos/00_2026_08_17_Test_Regla_radios`. La clave
 está en el diseño: pares del mismo modelo con **Radius Increment 1 y 10** sobre
 la misma rejilla. Con incremento 1 salen exactamente dos círculos, que son el
-intervalo desnudo, y **se leen** del `.s01` en vez de deducirse.
+intervalo desnudo, y **se leen** del archivo de resultados en vez de deducirse.
 
 El detalle que hizo el experimento concluyente en lugar de sólo útil: los dos
 radios del `rinc = 1` coinciden con los extremos de los once del `rinc = 10`.
@@ -210,11 +210,11 @@ hacia dentro a una `x` que **no** sea vértice del perfil.
   interpolando, `min_radius` 2,0 → 0,0, dos huecos del recuento tapados.
 - `ogr_slip2d/analysis_runner.py` — `min_radius` 3,0 → 0,0.
 - `tests/test_grid_radius_rule_v188.py` — nuevo, 19 casos.
-- `tests/test_slide_validation_ej1.py` — tolerancias 1 % → 0,5 %, asertos
+- `tests/test_reference_validation_ej1.py` — tolerancias 1 % → 0,5 %, asertos
   nuevos de centro y radio críticos y de población, y las seis corridas de
   rejilla del archivo compartidas en una caché por método (dos en lugar de
   cuatro; el test de informe PDF ya no lanza las suyas).
-- `tests/test_slide_validation_ej2_v184.py` — tolerancia 2 % → 0,5 %, aserto
+- `tests/test_reference_validation_ej2_v184.py` — tolerancia 2 % → 0,5 %, aserto
   nuevo de centro y radio críticos, `min_radius` 2,0 → 0,0.
 - `docs/audits/grid_radius_rule_v188.md` — nuevo, la derivación completa.
 - `docs/PENDIENTES.md` — se borra la entrada 1, cerrada.
@@ -223,7 +223,7 @@ hacia dentro a una `x` que **no** sea vértice del perfil.
 
 - **Suite entera sin argumentos: 1861 / 1861, cero fallos.**
 - `tests/test_grid_radius_rule_v188.py` — 19/19.
-- `tests/_runner.py slide_validation` — 34/34 con las tolerancias apretadas.
+- `tests/_runner.py reference_validation` — 34/34 con las tolerancias apretadas.
 - `tests/_runner.py validation_cases published_cases acads` — 35/35; los cinco
   casos publicados dentro de tolerancia.
 - Los siete métodos sobre las dos rejillas de referencia completas, población

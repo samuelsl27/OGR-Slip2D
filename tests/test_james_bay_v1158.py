@@ -12,7 +12,7 @@ m-alpha check imposes on such soil.
 
 Why this case, and why now. Until this version every externally validated
 case in this project had ``phi > 0`` and a CIRCULAR surface: the three
-``test_slide_validation_*`` files are circles through frictional soils, and
+``test_reference_validation_*`` files are circles through frictional soils, and
 the USACE table in ``test_modified_swedish_v198.py`` is ``c' = 0,
 phi' = 30`` on every slice. The two anchors bracket each other — that one is
 the friction-only end of the same recursion, this one the cohesion-only end.

@@ -18,7 +18,7 @@ Truncating the list right after that sign change therefore leaves the very
 bracket it would have returned — so the same bracket, the same bisection,
 the same root. This file pins the control flow that makes the argument
 hold; the factors of safety themselves are pinned against the published
-reference in ``test_slide_validation_ej1`` and ``..._ej2_v184``.
+reference in ``test_reference_validation_ej1`` and ``..._ej2_v184``.
 
 The two paths that still need the whole shape are the reason the cut is
 conditional, and both are checked below:

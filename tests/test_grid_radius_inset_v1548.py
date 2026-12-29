@@ -17,8 +17,8 @@ WHERE THE NUMBERS COME FROM. Not from this program. The two geometries of
 ``referencias/Ejemplos/00_2026_08_17_Test_Regla_radios`` (Ej_1 failing
 left to right, Ej_2 right to left) were copied and re-run in the reference
 with Radius Increment 11, 25 and 60 on small grids
-(``RS2_Verification Manuals/_auditoria/prueba_d499``); every radius below
-was READ from the copies' ``.s01`` result files, which list each circle as
+(``_auditoria/prueba_d499`` of the bank); every radius below was READ from
+the copies' result files, which list each circle as
 ``(r, yleft, x1, y1, x2, y2, yright, fs..., b1)``. Over all 102 centres of
 the six copies the rule agrees to 6e-14; the old constant missed by up to
 1.9 m. The centre coordinates are the ones the reference printed, at its

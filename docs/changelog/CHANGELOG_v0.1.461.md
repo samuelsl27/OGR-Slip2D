@@ -209,7 +209,7 @@ en P10, sin versión, para después de Sarma (0.1.461–0.1.467).
 
 - Los nueve métodos y sus números. El registro, la ventana, el API, la CLI y el `.ogr` no se tocan, así que las
   huellas tampoco.
-- `test_slide_validation_*`.
+- `test_reference_validation_*`.
 - `cunas_sarma.py` no se importa desde el motor ni se copia en él.
 
 ## 4. Verificación

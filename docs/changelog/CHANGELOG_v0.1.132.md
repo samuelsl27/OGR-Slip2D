@@ -154,7 +154,7 @@ se toca aquí.
   (Yamagami y Ueta 1,338–1,348; Greco 1,327–1,333):
   `test_annealing_inequality_v1119` pasa.
 - Banco de verificación: `generar_comparativa.py` deja
-  `COMPARATIVA_Slide2_vs_OGR.md` y `PROGRESO.md` **idénticos byte a byte**
+  la comparativa del banco y `PROGRESO.md` **idénticos byte a byte**
   (mismo md5 antes y después). Conviene decir qué prueba y qué no: esa
   herramienta **reconstruye la tabla desde los `resultados.json`
   guardados**, no vuelve a ejecutar el motor, así que lo que garantiza es

@@ -195,7 +195,7 @@ class TestShapeFunctions:
 # ======================================================================
 class TestReferenceModelMesh:
     def test_mesh_of_reference_slope(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         p = _ej1_project()
         m = generate_mesh_for_project(p, target_elements=600)
         q = m.quality_stats()
@@ -207,7 +207,7 @@ class TestReferenceModelMesh:
         assert abs(m.total_area() - m.notes["region_area"]) < 1e-6
 
     def test_materials_resolved_from_project(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         p = _ej1_project()
         m = generate_mesh_for_project(p, target_elements=400)
         mats = {e.material_id for e in m.elements}
@@ -215,7 +215,7 @@ class TestReferenceModelMesh:
         assert len(mats) == 3, mats
 
     def test_area_invariant_across_refinement(self):
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         p = _ej1_project()
         areas = []
         for n in (200, 800, 2000):
@@ -283,7 +283,7 @@ class TestProjectAndGuiIntegration:
         except ImportError:
             return
         app = QApplication.instance() or QApplication([])
-        from test_slide_validation_ej1 import _ej1_project
+        from test_reference_validation_ej1 import _ej1_project
         from ogr_gui.main_window import MainWindow
         p = _ej1_project()
         w = MainWindow()
