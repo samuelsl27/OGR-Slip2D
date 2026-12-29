@@ -931,13 +931,10 @@ class MainWindow(QMainWindow):
             mode=ToolMode.DRAW_ANN_AXES), None)
         self._mk("add_image", "Add Image...", self._add_image, None)
         # v0.1.624 (spec 012, RF-5) -- one more annotation: a symbol, and
-        # not a water table. A core before 0.2.37 has no such kind.
+        # not a water table
         self._mk("add_water_level", "Water Level Symbol",
                  lambda: self._start_annotation(
                      mode=ToolMode.DRAW_ANN_WATER_LEVEL), None)
-        gate(self._actions["add_water_level"],
-             ToolMode.DRAW_ANN_WATER_LEVEL.is_drawing_annotation,
-             tr("It needs OGR Core 0.2.37 or later."))
         self._mk("convert_tool", "Convert Tool to Boundary...",
                  self._convert_tool_to_boundary, None)
         self._mk("ann_show_all", "Show All Annotations",

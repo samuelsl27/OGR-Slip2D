@@ -78,7 +78,10 @@ dependencies = [
     # v0.1.571 -- v0.2.29: MethodsSettings.interslice_points, the points of
     # the interslice function defined by points that GLE reads with
     # interslice_function "points" (D481); not written when None.
-    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.36",
+    # v0.1.623 -- v0.2.37: a new project has no author (D529), the report
+    # takes figures with their own caption and the annotations have a water
+    # level symbol (spec 012); and its runner works with NumPy 2.6.
+    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.37",
     "numpy>=1.26",
     "scipy>=1.14",
     "shapely>=2.0",

@@ -149,9 +149,7 @@ class ToolMode(Enum):
             ToolMode.DRAW_ANN_DIM_X: K.DIMENSION_X,
             ToolMode.DRAW_ANN_DIM_Y: K.DIMENSION_Y,
             ToolMode.DRAW_ANN_AXES: K.AXES,
-            # None with a core before 0.2.37, which has no such kind: its
-            # menu entry is disabled then, saying so
-            ToolMode.DRAW_ANN_WATER_LEVEL: getattr(K, "WATER_LEVEL", None),
+            ToolMode.DRAW_ANN_WATER_LEVEL: K.WATER_LEVEL,
         }.get(self)
 
     @property

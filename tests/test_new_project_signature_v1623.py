@@ -84,19 +84,17 @@ class TestTheWindow:
             finally:
                 _done(w)
 
-    def test_without_preference_it_is_as_the_core_makes_it(self):
-        from ogr_core.project import Project
+    def test_without_preference_nobody_signs_it(self):
         with _fresh():
             w = _window()
             try:
-                assert _signature(w.project) == _signature(Project("x"))
+                assert _signature(w.project) == ("", "")
             finally:
                 _done(w)
 
 
 class TestTheApi:
     def test_does_not_read_them(self):
-        from ogr_core.project import Project
         from ogr_api.ops.project import project_new
         from ogr_api.workspace import Workspace
         with _fresh():
@@ -104,7 +102,7 @@ class TestTheApi:
             ws = Workspace()
             project_new(ws, name="x")
             project = ws.get(None).project
-            assert _signature(project) == _signature(Project("x"))
+            assert _signature(project) == ("", "")
 
 
 class TestTheDialog:

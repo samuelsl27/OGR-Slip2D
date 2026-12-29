@@ -1973,13 +1973,9 @@ class InterpretWindow(QMainWindow):
                 (m_dim, tr("Dimension X"), ToolMode.DRAW_ANN_DIM_X),
                 (m_dim, tr("Dimension Y"), ToolMode.DRAW_ANN_DIM_Y),
                 (m_tools, tr("Add Axes"), ToolMode.DRAW_ANN_AXES)):
-            act = QAction(
+            menu.addAction(QAction(
                 name, self,
-                triggered=lambda _c=False, m=mode: self._annotate(m))
-            # the water level, with a core before 0.2.37
-            gate(act, mode.is_drawing_annotation,
-                 tr("It needs OGR Core 0.2.37 or later."))
-            menu.addAction(act)
+                triggered=lambda _c=False, m=mode: self._annotate(m)))
         m_tools.addAction(QAction(tr("Add Image..."), self,
                                   triggered=self._add_image))
         # v0.1.331 (D329a) — two clicks on this canvas, nothing written

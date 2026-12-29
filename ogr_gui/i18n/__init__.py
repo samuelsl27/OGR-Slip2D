@@ -4394,8 +4394,6 @@ _DICTS: dict[str, dict[str, str]] = {
             "Símbolo de nivel de agua: pulsa donde va su punta, Esc para "
             "cancelar. Solo se dibuja: el cálculo no lo lee",
         "Water Level Symbol": "Símbolo de nivel de agua",
-        "It needs OGR Core 0.2.37 or later.":
-            "Necesita OGR Core 0.2.37 o posterior.",
         # v0.1.325 (D318) — two keys of their own and the parameter keys by symbol
         'Interface':
             'Interfaz',
@@ -8174,6 +8172,8 @@ _DICTS: dict[str, dict[str, str]] = {
             'Empresa',
         'Critical Surface by Method':
             'Superficie crítica por método',
+        'Interpretation Views':
+            'Vistas de la interpretación',
         'Date Created':
             'Fecha de creación',
         'Disabled':

@@ -13,8 +13,6 @@ INVARIANT.
 * It is a drawing. The model has no water because of it, no result is of an
   earlier model, and it cannot be converted to a boundary.
 * An agent places it with one point and may give it a text.
-* With a core that has no such kind (before 0.2.37) its entry is disabled in
-  both windows, saying why: a tool that does nothing is not offered.
 """
 from __future__ import annotations
 
@@ -28,14 +26,8 @@ import pytest  # noqa: E402
 from ogr_core.annotations import Annotation, AnnotationKind  # noqa: E402
 from ogr_core.annotations import drawing as d  # noqa: E402
 
-#: The condition goes, with the skips, when the pin reaches core 0.2.37.
-KIND = getattr(AnnotationKind, "WATER_LEVEL", None)
+KIND = AnnotationKind.WATER_LEVEL
 NAME = "Water Level Symbol"
-
-
-def _needs_the_kind():
-    if KIND is None:
-        pytest.skip("this core has no water level annotation")
 
 
 def _symbol(at=(12.0, 20.0), text=""):
@@ -47,16 +39,7 @@ def _corners() -> list:
 
 
 class TestTheTool:
-    def test_it_is_offered_only_with_a_core_that_has_it(self):
-        from test_interpret_annotations_v1624 import _entry, _Windows
-        with _Windows() as t:
-            for w in (t.main, t.interpret):
-                act = _entry(w, "Tools", "Draw", NAME)
-                assert act.isEnabled() == (KIND is not None), w
-                assert bool(act.statusTip()) == (KIND is None), w
-
     def test_one_click_in_either_window(self):
-        _needs_the_kind()
         import json
 
         from ogr_core.project import Project
@@ -97,7 +80,6 @@ class TestTheCanvas:
         return annotation_items(annotation)
 
     def test_the_cores_shape_upright_with_its_tip_on_the_point(self):
-        _needs_the_kind()
         from PySide6.QtWidgets import QGraphicsItem
         (item,) = self._items(_symbol())
         assert (item.pos().x(), item.pos().y()) == (12.0, 20.0)
@@ -113,7 +95,6 @@ class TestTheCanvas:
         assert box.top() < 0 < box.bottom() < -box.top()
 
     def test_its_text_beside_it(self):
-        _needs_the_kind()
         from PySide6.QtWidgets import QGraphicsSimpleTextItem
         items = self._items(_symbol(text="N.F."))
         texts = [i for i in items if isinstance(i, QGraphicsSimpleTextItem)]
@@ -126,7 +107,6 @@ class TestTheCanvas:
 
 class TestThePicture:
     def test_the_cores_shape_in_pixels_of_the_figure(self):
-        _needs_the_kind()
         from matplotlib.backends.backend_agg import FigureCanvasAgg
         from matplotlib.figure import Figure
 
@@ -158,7 +138,6 @@ class TestThePicture:
 
 class TestTheAgent:
     def test_one_point_and_a_text(self):
-        _needs_the_kind()
         from ogr_api import Workspace, call
         from ogr_api.errors import OgrApiError
         ws = Workspace()

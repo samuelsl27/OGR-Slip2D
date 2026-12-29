@@ -97,9 +97,8 @@ class TestEveryKindIsDrawnAndHidden:
             K.DIMENSION_Y: ([(0, 0), (12, 3)], ""),
             K.AXES: ([(0, 0), (50, 25)], ""),
             K.IMAGE: ([(0, 0), (20, 10)], _png()),
+            K.WATER_LEVEL: ([(10, 20)], ""),
         }
-        if hasattr(K, "WATER_LEVEL"):       # core 0.2.37 (spec 012)
-            cases[K.WATER_LEVEL] = ([(10, 20)], "")
         assert set(cases) == set(K), "a kind with no case"
         w = _window()
         try:
