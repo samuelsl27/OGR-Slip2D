@@ -506,7 +506,9 @@ class TestNothingIsPending:
         # user_surface_delete. v0.1.465 (D357): 118 -> 119, Sarma Data per
         # Vertex..., mapped to user_surface_edit. v0.1.469 (D357): 119 -> 121,
         # Set and Remove Sarma Face Angles, mapped to user_surface_edit too.
-        assert coverage()["mapped"] == 121
+        # v0.1.624 (spec 012): 121 -> 122, Water Level Symbol, mapped to
+        # annotation_set.
+        assert coverage()["mapped"] == 122
 
 
 def _qt():

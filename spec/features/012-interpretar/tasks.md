@@ -13,7 +13,7 @@ Se marcan al hacerlas. Nada se sube sin el sí de la propietaria.
 - [x] T6b · RF-5: ▽ (`test_water_level_symbol_v1624.py`).
 - [x] T7 · RF-6: vista previa con escala y cajetín (`test_print_title_block_v1624.py`).
 - [x] T7b · RF-6: «Añadir al informe», en la vista previa (`test_interpret_report_views_v1624.py`).
-- [ ] T8 · Lista de la guía de interfaz, revisión, suite entera, número y changelog.
+- [x] T8 · Lista de la guía de interfaz, revisión, suite entera, número y changelog.
 
 ## Versión B (0.1.625)
 
@@ -23,4 +23,4 @@ Se marcan al hacerlas. Nada se sube sin el sí de la propietaria.
 - [x] T12 · RF-11: test del factor en el combo (`test_interpret_comparisons_v1625.py`).
 - [x] T13 · RF-12: leyenda en cualquier esquina y con fondo (`test_interpret_view_v1625.py`).
 - [x] T14 · RF-13: Ver → Restablecer la vista (`test_interpret_view_v1625.py`).
-- [ ] T15 · Lista de la guía de interfaz, revisión, suite entera, número y changelog.
+- [x] T15 · Lista de la guía de interfaz, revisión, suite entera, número y changelog.

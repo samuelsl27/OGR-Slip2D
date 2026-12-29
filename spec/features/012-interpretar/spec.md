@@ -1,6 +1,6 @@
 # Spec 012 — Mejoras de la ventana Interpretar
 
-> Estado: **aprobada** (2026-12-08), sin implementar. Se hará en **dos versiones** (decisión de la propietaria):
+> Estado: **implementada** (2026-12-29), publicada con v0.1.626. Se hizo en **dos versiones** (decisión de la propietaria):
 > la **A** con RF-1 a RF-6 y RF-10 (datos de dovela, valores sobre la superficie, anotaciones, impresión con
 > cajetín, *data tips*), la **B** con RF-7 a RF-9 y RF-11 a RF-13. El prompt para resolverla es la ficha **D530**
 > del banco de la reevaluación (`_auditoria/doc/prompts_largos/D530.md`). Sale del Lote 12 de la reevaluación de
