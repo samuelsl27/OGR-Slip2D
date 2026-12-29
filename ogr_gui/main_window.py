@@ -325,7 +325,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.630"
+    VERSION = "0.1.631"
 
     def __init__(self) -> None:
         super().__init__()
@@ -6582,6 +6582,8 @@ class MainWindow(QMainWindow):
             self._on_assign_material_selected
         )
         self.assign_panel.closed_by_user.connect(self._on_assign_panel_closed)
+        # the material it opens on is the active one from the first click
+        self.assign_panel.announce_selection()
         self.assign_panel.setFloating(True)
         self.assign_panel.resize(260, 340)
         self.assign_panel.show()

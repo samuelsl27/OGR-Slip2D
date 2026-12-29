@@ -4512,7 +4512,10 @@ class CanvasView(QGraphicsView):
         if snap is not None and snap.kind != SnapKind.NONE:
             sx, sy = snap.point.x, snap.point.y
             painter.resetTransform()
-            screen_pt = self.mapFromScene(QPointF(sx, sy))
+            # v0.1.631 — a QPointF from here on: mapFromScene gives a QPoint,
+            # and adding the QPointF offsets below to one raises in PySide6
+            # 6.12.0, so four of the glyphs were never painted
+            screen_pt = QPointF(self.mapFromScene(QPointF(sx, sy)))
             pen = QPen(QColor("#ffa500"), 2.0)
             pen.setCosmetic(False)
             painter.setPen(pen)

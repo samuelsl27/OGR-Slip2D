@@ -16,7 +16,7 @@ Public API:
 
 Author: Samuel Sáez López
 """
-__version__ = "0.1.630"
+__version__ = "0.1.631"
 
 from .methods import (
     BishopSimplified,

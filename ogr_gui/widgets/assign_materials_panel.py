@@ -83,7 +83,7 @@ class AssignMaterialsPanel(QDockWidget):
         self.list.insertItem(0, none_item)
         if self.list.count() > 1:
             self.list.setCurrentRow(1)  # first material by default
-        self.list.itemSelectionChanged.connect(self._emit_selected)
+        self.list.itemSelectionChanged.connect(self.announce_selection)
         vbox.addWidget(self.list, 1)
 
         btn_row = QHBoxLayout()
@@ -97,9 +97,15 @@ class AssignMaterialsPanel(QDockWidget):
         vbox.addLayout(btn_row)
 
         self.setWidget(container)
-        self._emit_selected()
+        self.announce_selection()
 
-    def _emit_selected(self) -> None:
+    def announce_selection(self) -> None:
+        """Say which material is active, in the panel and by the signal.
+
+        The constructor calls it for the text alone: nobody can be connected
+        yet. Whoever opens the panel calls it again once connected
+        (v0.1.631), or the panel shows a material the window does not have.
+        """
         item = self.list.currentItem()
         if item is None:
             return
