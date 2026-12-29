@@ -4356,8 +4356,9 @@ _DICTS: dict[str, dict[str, str]] = {
             'Pulsa un contorno y arrástralo para moverlo, Esc para salir',
         'Click a boundary to duplicate it, Esc to exit':
             'Pulsa un contorno para duplicarlo, Esc para salir',
-        'Click a material boundary to assign the current material, Esc to exit':
-            'Pulsa un contorno de material para asignarle el material actual, Esc para salir',
+        # v0.1.630 (D516)
+        'Click a region to paint it, or a weak layer to choose its material, Esc to exit':
+            'Pulsa una región para pintarla, o una capa débil para elegir su material, Esc para salir',
         'Click a boundary to convert its type, Esc to exit':
             'Pulsa un contorno para convertir su tipo, Esc para salir',
         'Click a vertex and drag to move it, Esc to exit':

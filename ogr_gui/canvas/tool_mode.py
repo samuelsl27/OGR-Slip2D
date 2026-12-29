@@ -298,7 +298,7 @@ class ToolMode(Enum):
             ToolMode.DELETE_BOUNDARY: "Click a boundary to delete it, Esc to exit",
             ToolMode.MOVE_BOUNDARY: "Click a boundary and drag to move it, Esc to exit",
             ToolMode.COPY_BOUNDARY: "Click a boundary to duplicate it, Esc to exit",
-            ToolMode.ASSIGN_MATERIAL: "Click a material boundary to assign the current material, Esc to exit",
+            ToolMode.ASSIGN_MATERIAL: "Click a region to paint it, or a weak layer to choose its material, Esc to exit",
             ToolMode.CONVERT_BOUNDARY: "Click a boundary to convert its type, Esc to exit",
             ToolMode.MOVE_VERTEX: "Click a vertex and drag to move it, Esc to exit",
             ToolMode.INSERT_VERTEX: "Click on an edge to insert a new vertex, Esc to exit",

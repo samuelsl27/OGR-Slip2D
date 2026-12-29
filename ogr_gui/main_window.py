@@ -325,7 +325,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.629"
+    VERSION = "0.1.630"
 
     def __init__(self) -> None:
         super().__init__()
@@ -7159,9 +7159,11 @@ class MainWindow(QMainWindow):
         return " ".join([said.rstrip(".") + "."] + notes)
 
     def _do_assign_material(self, index: int) -> None:
-        """Deprecated fallback — kept for legacy menu entries.
+        """Ask for the material of a boundary and give it to it.
 
-        The modern flow is Properties → Assign Materials (floating panel).
+        The canvas sends here the click of Assign Material by Clicking on a
+        weak layer (v0.1.630, D516); a region is painted by
+        ``_on_canvas_assign_click`` with the material of the panel.
         """
         if not (0 <= index < len(self.project.boundaries)):
             return
@@ -7176,6 +7178,14 @@ class MainWindow(QMainWindow):
                    "Materials Panel to paint regions."),
                 3000,
             )
+            return
+        # v0.1.630 -- with nothing to choose the dialog offered only
+        # «(none)»; the Assign panel already says this, in a message box
+        if not self.project.materials:
+            self.ogr_status.showMessage(
+                tr("No materials defined yet.\n"
+                   "Use Properties → Define Materials… first."
+                   ).replace("\n", " "), 5000)
             return
         dlg = AssignMaterialDialog(self.project.materials, b.material_id, self)
         if dlg.exec():

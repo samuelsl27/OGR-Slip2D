@@ -367,7 +367,8 @@ class CanvasView(QGraphicsView):
     drawing_state_changed = Signal(bool)    # True while a draw is in progress
     vertex_drag_finished = Signal(int, object)  # (boundary_idx, Boundary snapshot BEFORE drag)
 
-    # v0.1.4 — raw canvas click (scene coords) emitted in ASSIGN_MATERIAL mode
+    # v0.1.4 — raw canvas click (scene coords) emitted in ASSIGN_MATERIAL mode,
+    # except on a weak layer, which goes by ``boundary_clicked`` (v0.1.630)
     canvas_click_xy = Signal(float, float)
 
     # ------------------------------------------------------------------
@@ -2630,11 +2631,14 @@ class CanvasView(QGraphicsView):
                 self._draw_preview_items.append(ring)
 
     # ----- Hit testing --------------------------------------------------
-    def _pick_boundary(self, x: float, y: float, tolerance_px: float = 8.0) -> int:
+    def _pick_boundary(self, x: float, y: float, tolerance_px: float = 8.0,
+                       only: Optional[BoundaryType] = None) -> int:
         """Return the index of the nearest boundary within tolerance, or -1.
 
         Respects :attr:`selection_filter`: boundaries whose type is
-        disabled are skipped.
+        disabled are skipped. ``only`` looks at one type: a weak layer often
+        runs along a contact, and at the same distance the first of the list
+        would win.
         """
         if self.project is None:
             return -1
@@ -2647,6 +2651,8 @@ class CanvasView(QGraphicsView):
         best_idx = -1
         best_dist = float("inf")
         for i, b in enumerate(self.project.boundaries):
+            if only is not None and b.btype is not only:
+                continue
             verts = b.polyline.vertices
             n = len(verts)
             if n == 1:
@@ -3269,9 +3275,19 @@ class CanvasView(QGraphicsView):
 
             # v0.1.4 — Assign material: emit RAW xy, MainWindow uses
             # shapely region_at_point to pick the region under the cursor.
+            # v0.1.630 (D516) — a weak layer first, when it is drawn: the
+            # status bar sends here whoever left one with no material, and
+            # the click painted the region under it instead.
             if mode == ToolMode.ASSIGN_MATERIAL:
                 scene_pt = self.mapToScene(event.position().toPoint())
-                self.canvas_click_xy.emit(scene_pt.x(), scene_pt.y())
+                idx = -1
+                if self._type_visible(BoundaryType.WEAK_LAYER):
+                    idx = self._pick_boundary(scene_pt.x(), scene_pt.y(),
+                                              only=BoundaryType.WEAK_LAYER)
+                if idx >= 0:
+                    self.boundary_clicked.emit(idx)
+                else:
+                    self.canvas_click_xy.emit(scene_pt.x(), scene_pt.y())
                 event.accept()
                 return
 

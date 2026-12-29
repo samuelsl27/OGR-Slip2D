@@ -11,7 +11,7 @@ Workflow:
        the "active paint".
     4. Canvas enters ASSIGN_MATERIAL mode. Every click on a material
        region (or a closed material boundary) paints it with the
-       active material.
+       active material; one on a weak layer asks for the layer's own.
 
 Closing the panel returns the canvas to SELECT mode.
 
