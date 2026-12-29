@@ -10,6 +10,10 @@ INVARIANT.
 * The canvas and the PNG draw the core's own shape
   (``water_level_strokes``), upright, its tip on the point, and the same
   size at every zoom; its text, when it has one, is beside it.
+* A label placed "above_right" is to the right of the triangle and wholly
+  over the point, so the water line does not strike it through (D530). The
+  core asks for that place from 0.2.39 on; the tests ask for it themselves,
+  and hold with the core before it too.
 * It is a drawing. The model has no water because of it, no result is of an
   earlier model, and it cannot be converted to a boundary.
 * An agent places it with one point and may give it a text.
@@ -104,6 +108,19 @@ class TestTheCanvas:
         assert left > max(x for x, y in _corners() if y <= 0), left
         assert mark.pos() == texts[0].pos()
 
+    def test_a_label_above_right_clears_the_triangle_and_the_line(self):
+        self._items(_symbol())                      # the QApplication
+        from PySide6.QtWidgets import QGraphicsItem
+        from ogr_gui.canvas.annotation_items import _label
+        (item,) = _label(d.Label("N.F. 18,00", (12.0, 20.0), "above_right"),
+                         _symbol(), False)
+        assert (item.pos().x(), item.pos().y()) == (12.0, 20.0)
+        assert item.flags() & QGraphicsItem.ItemIgnoresTransformations
+        box = item.transform().mapRect(item.boundingRect())
+        assert box.left() > max(x for x, _y in _corners()), box
+        # the screen's y runs down: over the point is below zero
+        assert box.bottom() < 0.0, box
+
 
 class TestThePicture:
     def test_the_cores_shape_in_pixels_of_the_figure(self):
@@ -134,6 +151,25 @@ class TestThePicture:
                 assert abs(got - want) < 1e-6, (dpi, got, want)
             # an outline: a filled one would hide the line it stands on
             assert patch.get_facecolor()[3] == 0.0
+
+    def test_a_label_above_right_clears_the_triangle_and_the_line(self):
+        from matplotlib.backends.backend_agg import FigureCanvasAgg
+        from matplotlib.figure import Figure
+
+        from ogr_api.render_annotations import _label
+        for dpi in (96, 192):
+            fig = Figure(figsize=(6, 4), dpi=dpi)
+            renderer = FigureCanvasAgg(fig).get_renderer()
+            ax = fig.add_subplot(111)
+            ax.set_xlim(0, 50)
+            ax.set_ylim(0, 30)
+            (text,) = _label(ax, d.Label("N.F. 18,00", (12.0, 20.0),
+                                         "above_right"), _symbol(), 1.0)
+            tip = ax.transData.transform((12.0, 20.0))
+            box = text.get_window_extent(renderer)
+            k = dpi / 96.0
+            assert box.x0 > tip[0] + k * max(x for x, _y in _corners()), box
+            assert box.y0 > tip[1], (dpi, box, tip)
 
 
 class TestTheAgent:

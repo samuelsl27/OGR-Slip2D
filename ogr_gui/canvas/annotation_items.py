@@ -167,6 +167,13 @@ def _mark(m: d.Mark, annotation: Annotation, on_paper: bool) -> list:
     return [_screen_item(item, m.at)]
 
 
+# (right, up) in pixels from the point of an "above_right" label to the text's
+# bottom-left corner. OGR Core names it from 0.2.39 on; until this program pins
+# that version, the same number is written here for a core without the name.
+_ABOVE_RIGHT_PX = getattr(d, "ABOVE_RIGHT_PX",
+                          (d.WATER_LEVEL_PX / 2 + 4.0, 2.0))
+
+
 def _label(lab: d.Label, annotation: Annotation, on_paper: bool) -> list:
     item = QGraphicsSimpleTextItem(lab.text)
     font = QFont()
@@ -175,11 +182,14 @@ def _label(lab: d.Label, annotation: Annotation, on_paper: bool) -> list:
     item.setBrush(QBrush(_ink(annotation.style.colour, on_paper)))
     r = item.boundingRect()
     w, h = r.width(), r.height()
+    right, up = _ABOVE_RIGHT_PX
     offsets = {"at": None,
                "above": (-w / 2, -h),
                "below": (-w / 2, TICK_PX),
                "left": (-w - TICK_PX, -h / 2),
-               "beside": (TICK_PX, -h / 2)}
+               "beside": (TICK_PX, -h / 2),
+               # an item in screen units has its y down
+               "above_right": (right, -h - up)}
     offset = offsets.get(lab.place)
     if offset is not None:
         item.setTransform(QTransform.fromTranslate(*offset))

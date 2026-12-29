@@ -139,11 +139,18 @@ def _mark(ax, m: d.Mark, a, z) -> list:
     return [patch]
 
 
+# (right, up) in pixels from the point of an "above_right" label to the text's
+# bottom-left corner. OGR Core names it from 0.2.39 on; until this program pins
+# that version, the same number is written here for a core without the name.
+_ABOVE_RIGHT_PX = getattr(d, "ABOVE_RIGHT_PX",
+                          (d.WATER_LEVEL_PX / 2 + 4.0, 2.0))
+
 _PLACES = {"at": ("left", "top", (0.0, 0.0)),
            "above": ("center", "bottom", (0.0, 0.0)),
            "below": ("center", "top", (0.0, -d.TICK_PX)),
            "left": ("right", "center", (-d.TICK_PX, 0.0)),
-           "beside": ("left", "center", (d.TICK_PX, 0.0))}
+           "beside": ("left", "center", (d.TICK_PX, 0.0)),
+           "above_right": ("left", "bottom", _ABOVE_RIGHT_PX)}
 
 
 def _label(ax, lab: d.Label, a, z) -> list:
