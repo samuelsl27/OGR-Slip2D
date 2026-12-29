@@ -15,7 +15,7 @@
 
 ## Web
 
-- [ ] T8 · Páginas de teoría y de guía, en español e inglés, con la versión publicada.
+- [x] T8 · Páginas de teoría y de guía, en español e inglés, con la versión publicada (`caf12c4` de OGR-Web).
 
 ## Lista de comprobación de la guía de interfaz
 
