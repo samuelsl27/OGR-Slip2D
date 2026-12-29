@@ -997,7 +997,15 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
                          params: Annotated[Optional[dict[str, Any]], Field(
                              description="Class parameters (kN, kN/m, kPa,"
                                          " m, %); unknown names are "
-                                         "refused with the valid ones.")
+                                         "refused with the valid ones. "
+                                         "helical_anchor plate_bearing: "
+                                         "'critical_depth' (default; the "
+                                         "friction part of each plate stops "
+                                         "growing at 2 helix diameters of "
+                                         "soil) | 'overburden' (whole "
+                                         "vertical stress, unlimited with "
+                                         "depth: over the load tests in "
+                                         "sand).")
                          ] = None,
                          force_application: Annotated[Optional[Literal[
                              "active", "passive"]], Field(

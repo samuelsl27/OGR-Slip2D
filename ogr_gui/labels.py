@@ -916,6 +916,12 @@ SUPPORT_CHOICES: dict = {
         ("Round", "round"),
         ("Square", "square"),
     ],
+    # v0.1.629 (spec 013) -- what the bearing of each plate grows with. The
+    # new anchor's value first; a file that says nothing is the second.
+    "plate_bearing": [
+        ("Capped at 2 diameters", "critical_depth"),
+        ("Whole vertical stress", "overburden"),
+    ],
 }
 
 

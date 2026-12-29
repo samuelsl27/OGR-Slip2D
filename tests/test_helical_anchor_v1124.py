@@ -79,12 +79,18 @@ SURFACE = [(7.5, 5.0), (11.0, 7.5), (12.4, 12.0)]
 
 
 def _anchor(**kw):
-    """The support type of figure 111.1."""
+    """The support type of figure 111.1.
+
+    v0.1.629 (spec 013) -- with the whole vertical stress on its plates,
+    which is the formula the published numbers were produced with: a new
+    anchor caps it at two diameters since OGR Core 0.2.38.
+    """
     from ogr_core.support import HelicalAnchor
     args = dict(tensile_capacity=85.0, head_assembly_capacity=80.0,
                 shear_capacity=0.0, out_of_plane_spacing=1.0,
                 shaft_type="round", shaft_width=0.1, number_of_helices=3,
-                average_helix_diameter=0.2, helix_spacing=1.0)
+                average_helix_diameter=0.2, helix_spacing=1.0,
+                plate_bearing="overburden")
     args.update(kw)
     return HelicalAnchor(**args)
 
@@ -765,7 +771,11 @@ class TestTheModelNotes:
         return settings_warnings(_project(**kw), ["bishop_simplified"])
 
     def test_the_published_model_says_nothing(self):
-        assert self._notes() == []
+        """Nothing of its geometry. What it does say, since v0.1.629 (spec
+        013, RF-6), is the formula it is computed with, and only that."""
+        assert [n.code for n in self._notes()] == [
+            "model.helical_whole_overburden"]
+        assert self._notes(plate_bearing="critical_depth") == []
 
     def test_a_spacing_outside_the_recommended_band_is_reported(self):
         assert any("5 to 12" in n

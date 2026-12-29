@@ -135,6 +135,8 @@ PILES_NEGATIVE = "model.piles_negative"
 HELICAL_NO_PLATE = "model.helical_no_plate"
 HELICAL_RESPACED = "model.helical_respaced"
 HELICAL_SPACING_RATIO = "model.helical_spacing_ratio"
+#: v0.1.629 (spec 013, RF-6) -- a property set placed without the cap.
+HELICAL_WHOLE_OVERBURDEN = "model.helical_whole_overburden"
 SUPPORT_AMBIGUOUS_SET = "model.support_ambiguous_set"
 SUPPORT_ORPHAN_REPLACED = "model.support_orphan_replaced"
 SUPPORT_ORPHAN_DROPPED = "model.support_orphan_dropped"
@@ -423,6 +425,12 @@ NOTES = {s.code: s for s in (
                 "the average helix diameter. Design guides recommend 5 to "
                 "12.",
                 kinds=_SUPPORT),
+    MessageSpec(HELICAL_WHOLE_OVERBURDEN,
+                "The plates of the helical anchor '{name}' are computed with "
+                "the whole vertical stress. In sand, deeper than some 5 "
+                "diameters, that gives more than the load tests measure. "
+                "Properties > Define Support can cap it at 2 diameters.",
+                kinds=(("name", "set_names"),)),
     MessageSpec(SUPPORT_AMBIGUOUS_SET, "{n} supports" + _AMBIGUOUS,
                 one="1 support" + _AMBIGUOUS, count="n",
                 kinds=(("cls", "support_class"), ("sets", "set_names"),

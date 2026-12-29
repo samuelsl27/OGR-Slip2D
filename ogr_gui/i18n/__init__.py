@@ -2898,6 +2898,9 @@ _DICTS: dict[str, dict[str, str]] = {
             "descabezamiento, y el diagrama escalona al pasar cada placa.",
         "Round": "Redondo",
         "Square": "Cuadrado",
+        # v0.1.629 (spec 013)
+        "Capped at 2 diameters": "Con tope a 2 diámetros",
+        "Whole vertical stress": "Con toda la tensión vertical",
 
         "Support Force Diagram...": "Diagrama de fuerza del soporte...",
         # v0.1.513 (D456) -- Interpret's vertex menu
@@ -4153,6 +4156,9 @@ _DICTS: dict[str, dict[str, str]] = {
             'Capacidad última a tracción del tendón',
         'Uniform profile only: the pressure, constant over the whole height of the wall':
             'Solo perfil uniforme: la presión, constante en toda la altura del muro',
+        # v0.1.629 (spec 013) -- what the bearing of a helical plate grows with
+        'What the friction part of the bearing of each plate grows with: critical_depth | overburden. With a critical depth it stops growing at the weight of two helix diameters of soil, as uplift tests in sand show. With the whole overburden it grows with depth without limit and gives more than those tests measured.':
+            'Con qué crece la parte del rozamiento en el apoyo de cada placa. Con tope, deja de crecer al llegar al peso de dos diámetros de suelo, como muestran los ensayos de arrancamiento en arena. Con toda la tensión vertical, crece sin límite con la profundidad y da más de lo que midieron esos ensayos.',
         'Where the resultant acts: at the point the slip surface cuts the wall, or at the centroid of the pressure diagram above that point. Only the methods that write a moment equation can tell the two apart':
             'Dónde actúa la resultante: en el punto donde la superficie de rotura corta el muro, o en el centroide del diagrama de presiones por encima de ese punto. Solo los métodos que plantean una ecuación de momentos distinguen los dos',
         'Where the resultant acts: intersection | centroid. Only the four methods with a moment equation can tell the two apart.':
@@ -4255,6 +4261,10 @@ _DICTS: dict[str, dict[str, str]] = {
             'Resistencia a cortante del pilote:',
         'pile shear strength':
             'resistencia a cortante del pilote',
+        'Plate Bearing:':
+            'Apoyo de las placas:',
+        'plate bearing':
+            'apoyo de las placas',
         'Plate Capacity:':
             'Capacidad de la placa:',
         'plate capacity':
@@ -5221,6 +5231,16 @@ _DICTS: dict[str, dict[str, str]] = {
             'La separación de hélices del soporte «{name}» es {ratio:.2f} '
             'veces el diámetro medio de hélice. Las guías de diseño '
             'recomiendan de 5 a 12.',
+        # v0.1.629 (spec 013, RF-6)
+        "The plates of the helical anchor '{name}' are computed with the "
+        'whole vertical stress. In sand, deeper than some 5 diameters, that '
+        'gives more than the load tests measure. Properties > Define Support '
+        'can cap it at 2 diameters.':
+            'Las placas del anclaje helicoidal «{name}» se calculan con toda '
+            'la tensión vertical. En arena, a más de unos 5 diámetros de '
+            'profundidad, eso da más de lo que miden los ensayos. En '
+            'Propiedades > Definir soporte se puede poner el tope a 2 '
+            'diámetros.',
         'This model has water standing over the ground, and the '
         'prescribed-inclination methods (Lowe-Karafiath, Corps of Engineers '
         '#1 and #2) are set to TOTAL inter-slice forces. That is the '

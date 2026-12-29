@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ogr-slip2d"
-version = "0.1.628"
+version = "0.1.629"
 description = "OGR Slip2D — open-source slope stability and groundwater analysis (OpenGeoRock Suite)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -81,7 +81,10 @@ dependencies = [
     # v0.1.623 -- v0.2.37: a new project has no author (D529), the report
     # takes figures with their own caption and the annotations have a water
     # level symbol (spec 012); and its runner works with NumPy 2.6.
-    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.37",
+    # v0.1.629 -- v0.2.38: a new helical anchor caps the bearing of its
+    # plates at two diameters, and a file that says nothing does not
+    # (HelicalAnchor.plate_bearing, spec 013).
+    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.38",
     "numpy>=1.26",
     "scipy>=1.14",
     "shapely>=2.0",

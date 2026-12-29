@@ -53,7 +53,7 @@ Una carga lineal «normal al contorno» o «con ángulo respecto al contorno» t
 
 | Herramienta | C | Para qué |
 |---|---|---|
-| `support_type_set` | | Definir o cambiar un tipo de soporte (conjunto de propiedades de una clase). |
+| `support_type_set` | | Definir o cambiar un tipo de soporte (conjunto de propiedades de una clase). En `helical_anchor`, `plate_bearing` elige el apoyo de las placas: `critical_depth` (con tope a 2 diámetros, el de un ancla nueva) u `overburden` (con toda la tensión vertical, el de los archivos que no dicen nada). |
 | `support_type_delete` | | Borrar un tipo (se niega mientras haya soportes que lo usan). |
 | `support_set` | | Colocar un soporte (cabeza en la cara del talud, cola dentro) o moverlo, estirarlo o editarlo. |
 | `support_pattern_add` | | Una fila de soportes a lo largo de un segmento. |

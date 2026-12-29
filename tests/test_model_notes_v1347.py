@@ -437,6 +437,12 @@ _V1346 = [('model.seismic_statistics',
   {'name': 'H1', 'ratio': 3.4567},
   "The helix spacing of support 'H1' is 3.46 times the average helix "
   'diameter. Design guides recommend 5 to 12.'),
+ ('model.helical_whole_overburden',
+  {'name': 'Type 1'},
+  "The plates of the helical anchor 'Type 1' are computed with the whole "
+  'vertical stress. In sand, deeper than some 5 diameters, that gives more '
+  'than the load tests measure. Properties > Define Support can cap it at 2 '
+  'diameters.'),
  ('model.support_ambiguous_set',
   {'cls': 'Grouted Tieback',
    'first': 'Tie A',
