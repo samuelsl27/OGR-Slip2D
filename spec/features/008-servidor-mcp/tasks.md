@@ -54,9 +54,10 @@ tarea: es un deseo.
       presupuesto de `compact`, stdio de extremo a extremo, seguridad HTTP,
       inventario de acciones.
 - [~] 2.7 Prueba manual: `mcpo` real (en su propio entorno con `mcp<2`) y
-      los clientes stdio y HTTP del SDK; Claude Code, LM Studio, Open WebUI
-      y ChatGPT (con un túnel HTTPS, desde v0.1.204) quedan para el
-      propietario (tocan su configuración y su cuenta).
+      los clientes stdio y HTTP del SDK; Claude Code, Claude Desktop y LM
+      Studio, el 2026-12-08 con 0.1.548; Open WebUI 0.14.3 y `mcpo` 0.0.23,
+      el 2026-12-29 con 0.1.626 (D534). Quedan ChatGPT (con un túnel HTTPS,
+      desde v0.1.204; toca la cuenta del propietario) y BionicGPT.
 - [x] 2.8 Suite completa (4328/4328) y changelog.
 
 ## F2 · cargas, soportes, búsqueda, anotaciones, archivos (v0.1.196)

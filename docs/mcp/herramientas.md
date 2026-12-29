@@ -1,6 +1,6 @@
 # Herramientas
 
-Las 74 herramientas del perfil `full`. Las marcadas con **C** están también
+Las 75 herramientas del perfil `full`. Las marcadas con **C** están también
 en el perfil `compact`. Los parámetros y sus descripciones exactas los
 publica el propio servidor (`tools/list`); aquí va para qué sirve cada una.
 

@@ -160,7 +160,7 @@ Un **servidor MCP** permite a un agente de IA montar un modelo, calcularlo,
 leer los resultados y ver una imagen de ellos: una herramienta por operación,
 por stdio o por HTTP con token. Si el programa está abierto, el agente
 trabaja en *su* ventana y cada cambio se ve y se puede deshacer. Se ha usado
-desde Claude Code, Claude Desktop y LM Studio. Se instala desde el código
+desde Claude Code, Claude Desktop, LM Studio y Open WebUI. Se instala desde el código
 fuente con el extra `[mcp]` y se lanza con `ogr-slip2d-mcp`; la puesta en
 marcha con cada cliente, la seguridad y la lista de herramientas están en
 [docs/mcp/](docs/mcp/README.md).

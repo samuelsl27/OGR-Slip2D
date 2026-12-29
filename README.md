@@ -150,7 +150,7 @@ An **MCP server** lets an AI agent build a model, analyse it, read the
 results and see a picture of them: one tool per operation, over stdio or
 HTTP with a token. If the program is open, the agent works in *its* window
 and every edit can be seen and undone. It has been used from Claude Code,
-Claude Desktop and LM Studio. Install it from the source code with the
+Claude Desktop, LM Studio and Open WebUI. Install it from the source code with the
 `[mcp]` extra and run `ogr-slip2d-mcp`; setup for each client, security and
 the tool list are in [docs/mcp/](docs/mcp/README.md) (in Spanish).
 

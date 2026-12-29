@@ -4,6 +4,17 @@ En todos los ejemplos, sustituye `C:\ruta\a\mis\proyectos` por tu carpeta de
 trabajo. Si `ogr-slip2d-mcp` no está en el `PATH`, usa como comando la ruta
 completa de tu Python con los argumentos `-m ogr_mcp ...`.
 
+**Qué está probado**, y con qué. Los demás clientes de esta página se
+describen por su documentación, no por una prueba:
+
+| Cliente | Probado con | Cuándo |
+|---|---|---|
+| Claude Code, Claude Desktop | OGR 0.1.548 | 2026-12-08 |
+| LM Studio, con Qwen3.6 35B A3B | OGR 0.1.548 | 2026-12-08 |
+| Open WebUI 0.14.3, con el mismo modelo local | OGR 0.1.626 | 2026-12-29 |
+| Clientes OpenAPI, con `mcpo` 0.0.23 | OGR 0.1.626 | 2026-12-29 |
+| BionicGPT | **no probado** | — |
+
 ## Claude Code
 
 ```bash
@@ -51,7 +62,7 @@ macOS y Linux. Mismo formato que Cursor:
 ```
 
 **Usa `--profile compact` con modelos pequeños.** Publica 14 herramientas en
-vez de 74; `model_define` hace la geometría en una sola llamada y
+vez de 75; `model_define` hace la geometría en una sola llamada y
 `python_exec` cubre el resto. Un modelo pequeño se pierde entre muchas
 herramientas, y cada descripción ocupa contexto en cada petición.
 
@@ -74,9 +85,20 @@ Open WebUI sólo acepta MCP por **HTTP** (*Streamable HTTP*, desde la v0.6.31).
 
    Sin `--token-file` ni `OGR_MCP_TOKEN` el servidor genera uno y lo escribe
    en su salida de errores al arrancar.
-2. En Open WebUI: *Settings → Admin → Integrations → External Tool Servers →
-   + Add Connection*. Type **MCP (Streamable HTTP)**, URL
+2. En Open WebUI, en los ajustes de administración: *Integrations →
+   Connectors* (hasta la 0.13 se llamaba *External Tool Servers*), y añade una
+   conexión. Type **MCP (Streamable HTTP)**, URL
    `http://127.0.0.1:8765/mcp`, Auth **Bearer** y el token en *Key*.
+3. En el chat, activa la herramienta antes de preguntar.
+
+**Probado el 2026-12-29** con Open WebUI 0.14.3 (Python 3.12) y OGR Slip2D
+0.1.626, los dos en la misma máquina. La conexión se verificó, se guardó y se
+usó por la API de Open WebUI, la misma que usa su página; los nombres de los
+menús salen de su registro de cambios. Con el token bueno ve las 14
+herramientas de `--profile compact`; con uno malo, el servidor contesta 401 y
+Open WebUI dice *Failed to create MCP client*. Un modelo local (Qwen3.6 35B
+A3B, servido por LM Studio) creó un talud y lo calculó en 101 s: Bishop
+1,091433, el mismo factor que la llamada directa al servidor.
 
 Si Open WebUI corre en Docker, `127.0.0.1` es el contenedor, no tu máquina:
 usa `http://host.docker.internal:8765/mcp` y arranca el servidor con
@@ -87,20 +109,24 @@ usa `http://host.docker.internal:8765/mcp` y arranca el servidor con
 BionicGPT integra herramientas por **OpenAPI**. [`mcpo`](https://github.com/open-webui/mcpo)
 convierte un servidor MCP en una API OpenAPI sin código propio.
 
-**`mcpo` va en su propio entorno, con `mcp<2`.** Medido el 2026-09-24:
-`mcpo` 0.0.20 no arranca con el SDK `mcp` 2.x (importa
-`streamablehttp_client`, que la 2.0 renombró), y no fija la versión. En un
-entorno aparte con `mcp` 1.30 funciona, y de paso demuestra que este servidor
-atiende a los clientes antiguos del protocolo de 2025:
+**`mcpo` va en su propio entorno.** Usa el SDK `mcp` 1.x y OGR Slip2D el 2.x,
+así que no caben juntos. Desde la 0.0.23, `mcpo` pide él mismo la versión que
+necesita; la 0.0.20 no la fijaba y no arrancaba con la 2.x:
 
 ```bash
 python -m venv mcpo-env
-mcpo-env\Scripts\pip install mcpo "mcp<2"
+mcpo-env\Scripts\pip install "mcpo>=0.0.23"
 mcpo-env\Scripts\mcpo --port 8000 --api-key "tu-clave" -- ogr-slip2d-mcp --workdir "C:\ruta\a\mis\proyectos"
 ```
 
 (En Linux y macOS, `mcpo-env/bin/...`.) `ogr-slip2d-mcp` sigue siendo el de tu
 entorno normal, el que tiene OGR Slip2D.
+
+**Probado el 2026-12-29** con `mcpo` 0.0.23 (`mcp` 1.30.0) delante de OGR
+Slip2D 0.1.626 (`mcp` 2.3.0): publica las 75 herramientas, rechaza una clave
+mala con un 403 y calcula el talud de prueba con los mismos factores que la
+llamada directa (Bishop 1,091433 y Spencer 1,087696). Eso prueba la API que
+recibe el cliente, no el cliente: **BionicGPT no se ha probado**.
 
 La especificación OpenAPI queda en `http://localhost:8000/openapi.json` y la
 documentación interactiva en `http://localhost:8000/docs`. Da esa URL y la

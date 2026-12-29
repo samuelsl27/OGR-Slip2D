@@ -1,7 +1,7 @@
 # Servidor MCP de OGR Slip2D
 
-Un agente de IA —Claude, un modelo local en LM Studio u Ollama, Open WebUI,
-BionicGPT, OpenAI— puede manejar OGR Slip2D sin abrir la interfaz: construir el
+Un agente de IA —Claude, un modelo local en LM Studio u Open WebUI, o
+cualquier cliente del protocolo— puede manejar OGR Slip2D sin abrir la interfaz: construir el
 modelo, calcularlo, leer los resultados y verlos en una imagen. Lo hace a
 través del **Model Context Protocol** (MCP), el estándar abierto para conectar
 modelos de lenguaje con programas.
@@ -49,7 +49,7 @@ Opciones completas: `ogr-slip2d-mcp --help`.
 
 ## Qué puede hacer hoy
 
-74 herramientas, descritas en [herramientas.md](herramientas.md):
+75 herramientas, descritas en [herramientas.md](herramientas.md):
 
 - abrir, crear (vacío o el talud de demostración), guardar y describir
   modelos;
@@ -99,7 +99,8 @@ por qué. **No queda ninguna pendiente** desde v0.1.201.
 Ver [clientes.md](clientes.md): Claude Desktop, Claude Code, LM Studio,
 clientes de Ollama, Open WebUI, BionicGPT y otros clientes OpenAPI (con
 `mcpo`), OpenAI Agents SDK y ChatGPT (HTTPS remoto con OAuth 2.1, desde
-v0.1.204).
+v0.1.204). La tabla del principio dice cuáles se han probado, con qué versión
+y cuándo.
 
 ## Cómo trabaja un agente con él
 
