@@ -13,16 +13,27 @@ An option that cannot change the report is greyed and says why (rule 7):
 the search-area frame without a grid of slip centres, the annotations
 without a visible one.
 
+v0.1.624 (spec 012, RF-6) -- and the views kept from *Interpret*, each with
+its caption, which is changed here. One of an earlier computation starts
+unticked: its numbers are not the ones of the report.
+
 Author: Samuel Sáez López
 """
 from __future__ import annotations
 
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QIcon, QImage, QPixmap
 from PySide6.QtWidgets import (
+    QAbstractItemView,
     QButtonGroup,
     QCheckBox,
     QDialog,
     QDialogButtonBox,
     QGroupBox,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
     QRadioButton,
     QVBoxLayout,
 )
@@ -33,7 +44,7 @@ from ogr_gui.i18n import tr
 class ReportDialog(QDialog):
     """Choose the figures of the PDF report."""
 
-    def __init__(self, project, results, parent=None):
+    def __init__(self, project, results, parent=None, views=()):
         super().__init__(parent)
         from ogr_api.report_figures import has_centres
         from ogr_core.dxf.annotation_export import visible_annotations
@@ -87,6 +98,7 @@ class ReportDialog(QDialog):
             self.chk_annotations.setToolTip(tr(
                 "The model has no visible annotation."))
         self.chk_figures.toggled.connect(self._figures_toggled)
+        v.addWidget(self._views_group(results, list(views)))
         v.addStretch(1)
 
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -94,6 +106,76 @@ class ReportDialog(QDialog):
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
         v.addWidget(bb)
+
+    # ------------------------------------------------------------------
+    def _views_group(self, results, views) -> QGroupBox:
+        self.gb_views = QGroupBox(tr("Views from Interpret"))
+        box = QVBoxLayout(self.gb_views)
+        self.lst_views = QListWidget()
+        self.lst_views.setIconSize(QSize(96, 64))
+        self.lst_views.setMinimumWidth(420)
+        self.lst_views.setMaximumHeight(220)
+        self.lst_views.setWordWrap(True)
+        self.lst_views.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self._views = {}
+        old = False
+        for n, view in enumerate(views):
+            thumb = QImage.fromData(view.png).scaled(
+                self.lst_views.iconSize(), Qt.KeepAspectRatio,
+                Qt.SmoothTransformation)
+            item = QListWidgetItem(QIcon(QPixmap.fromImage(thumb)),
+                                   view.caption)
+            item.setFlags(item.flags() | Qt.ItemIsUserCheckable
+                          | Qt.ItemIsEditable)
+            current = view.is_of(results)
+            old = old or not current
+            item.setCheckState(Qt.Checked if current else Qt.Unchecked)
+            item.setData(Qt.UserRole, n)
+            self._views[n] = view
+            self.lst_views.addItem(item)
+        self.lbl_views = QLabel(
+            tr("Double-click a caption to change it.") if views else
+            tr("In Interpret, File > Print Preview > Add to Report keeps the "
+               "view here."))
+        if old:
+            self.lbl_views.setText(self.lbl_views.text() + "\n" + tr(
+                "The unticked ones are of an earlier computation."))
+        self.lbl_views.setWordWrap(True)
+        self.btn_remove = QPushButton(tr("Remove"))
+        self.btn_remove.setAutoDefault(False)
+        self.btn_remove.clicked.connect(self._remove_views)
+        self.lst_views.itemSelectionChanged.connect(self._gate_remove)
+        self.lst_views.setVisible(bool(views))
+        self.btn_remove.setVisible(bool(views))
+        self._gate_remove()
+        box.addWidget(self.lbl_views)
+        box.addWidget(self.lst_views)
+        box.addWidget(self.btn_remove, 0, Qt.AlignLeft)
+        return self.gb_views
+
+    def _gate_remove(self) -> None:
+        self.btn_remove.setEnabled(bool(self.lst_views.selectedItems()))
+
+    def _remove_views(self, _checked=False) -> None:
+        for item in self.lst_views.selectedItems():
+            self.lst_views.takeItem(self.lst_views.row(item))
+
+    def _items(self) -> list:
+        return [self.lst_views.item(i) for i in range(self.lst_views.count())]
+
+    def accept(self) -> None:
+        for item in self._items():
+            self._views[item.data(Qt.UserRole)].caption = item.text().strip()
+        super().accept()
+
+    def kept_views(self) -> list:
+        """The views not removed, in their order."""
+        return [self._views[i.data(Qt.UserRole)] for i in self._items()]
+
+    def chosen_views(self) -> list:
+        """The ticked ones: what the report prints."""
+        return [self._views[i.data(Qt.UserRole)] for i in self._items()
+                if i.checkState() == Qt.Checked]
 
     def _figures_toggled(self, on: bool) -> None:
         self.gb_framing.setEnabled(on)

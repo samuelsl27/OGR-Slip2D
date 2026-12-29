@@ -26,13 +26,16 @@ from ogr_gui.widgets.number_box import NumberBox
 
 class PrintFigureDialog(QDialog):
     """``paint(printer, options)`` draws the page and returns its
-    :class:`~ogr_gui.printing.Printed`, or None when there is nothing."""
+    :class:`~ogr_gui.printing.Printed`, or None when there is nothing.
+    ``add(options)`` keeps the figure for the PDF report and returns what to
+    say of it; without it there is no such button."""
 
-    def __init__(self, printer, paint, options=None, parent=None) -> None:
+    def __init__(self, printer, paint, options=None, parent=None,
+                 add=None) -> None:
         super().__init__(parent)
         self.setWindowTitle(tr("Print Preview"))
         self.resize(1000, 640)
-        self._printer, self._paint = printer, paint
+        self._printer, self._paint, self._add = printer, paint, add
         options = options or PrintOptions()
 
         form = QFormLayout()
@@ -82,15 +85,28 @@ class PrintFigureDialog(QDialog):
         self.btn_print = QPushButton(tr("Print..."))
         self.btn_setup = QPushButton(tr("Page Setup..."))
         self.btn_refresh = QPushButton(tr("Refresh"))
-        for button, slot in ((self.btn_refresh, self.refresh),
-                             (self.btn_setup, self._page_setup),
-                             (self.btn_print, self._print)):
+        self.btn_report = QPushButton(tr("Add to Report"))
+        self.btn_report.setToolTip(tr(
+            "Keeps this figure, without its title block and its scale, for "
+            "File > Generate Report of the main window."))
+        buttons = [(self.btn_refresh, self.refresh),
+                   (self.btn_setup, self._page_setup),
+                   (self.btn_print, self._print)]
+        if add is not None:
+            buttons.append((self.btn_report, self._add_to_report))
+        for button, slot in buttons:
             box.addButton(button, QDialogButtonBox.ActionRole)
             button.clicked.connect(slot)
             button.setAutoDefault(False)
         box.rejected.connect(self.close)
         vbox = QVBoxLayout(self)
         vbox.addLayout(middle, 1)
+        # what was added to the report, on its own line: the note above is
+        # of the page, and is written again each time the page is drawn
+        self.lbl_added = QLabel()
+        self.lbl_added.setWordWrap(True)
+        self.lbl_added.hide()
+        vbox.addWidget(self.lbl_added)
         vbox.addWidget(box)
 
         self._gate()
@@ -148,6 +164,10 @@ class PrintFigureDialog(QDialog):
             self.spn_scale.blockSignals(True)
             self.spn_scale.setValue(printed.denominator)
             self.spn_scale.blockSignals(False)
+
+    def _add_to_report(self, _checked=False) -> None:
+        self.lbl_added.setText(self._add(self.options()))
+        self.lbl_added.show()
 
     def _page_setup(self, _checked=False) -> None:
         if QPageSetupDialog(self._printer, self).exec():

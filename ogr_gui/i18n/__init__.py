@@ -2048,6 +2048,30 @@ _DICTS: dict[str, dict[str, str]] = {
         "Export DXF...": "Exportar DXF...",
         "Import Properties...": "Importar propiedades...",
         "Print Preview": "Vista previa de impresión",
+        # v0.1.624 (spec 012, RF-6)
+        "Add to Report": "Añadir al informe",
+        "Keeps this figure, without its title block and its scale, for "
+        "File > Generate Report of the main window.":
+            "Guarda esta figura, sin su cajetín ni su escala, para Archivo > "
+            "Generar informe de la ventana principal.",
+        "The main window no longer has this model open, and the report is of "
+        "the model it has.":
+            "La ventana principal ya no tiene abierto este modelo, y el "
+            "informe es del que tiene.",
+        "Added to the report: «{0}». File > Generate Report of the main "
+        "window prints it, and lets you change its caption.":
+            "Añadida al informe: «{0}». Archivo > Generar informe de la "
+            "ventana principal la imprime, y allí puedes cambiarle el pie.",
+        "Figure {0}": "Figura {0}",
+        "Views from Interpret": "Vistas de Interpretar",
+        "Double-click a caption to change it.":
+            "Haz doble clic en un pie para cambiarlo.",
+        "In Interpret, File > Print Preview > Add to Report keeps the view "
+        "here.":
+            "En Interpretar, Archivo > Vista previa de impresión > Añadir al "
+            "informe guarda aquí la vista.",
+        "The unticked ones are of an earlier computation.":
+            "Las que no están marcadas son de un cálculo anterior.",
         "Print...": "Imprimir...",
         "Page Setup...": "Configurar página...",
         "Print Scale...": "Escala de impresión...",

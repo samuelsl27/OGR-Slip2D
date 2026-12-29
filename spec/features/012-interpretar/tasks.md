@@ -12,7 +12,7 @@ Se marcan al hacerlas. Nada se sube sin el sí de la propietaria.
 - [x] T6 · RF-5: anotaciones, tabla de métodos y rótulo anclado (`test_interpret_annotations_v1624.py`).
 - [x] T6b · RF-5: ▽ (`test_water_level_symbol_v1624.py`).
 - [x] T7 · RF-6: vista previa con escala y cajetín (`test_print_title_block_v1624.py`).
-- [ ] T7b · RF-6: «Añadir al informe» *(espera a OGR-Core 0.2.37)*.
+- [x] T7b · RF-6: «Añadir al informe», en la vista previa (`test_interpret_report_views_v1624.py`).
 - [ ] T8 · Lista de la guía de interfaz, revisión, suite entera, número y changelog.
 
 ## Versión B (0.1.625)

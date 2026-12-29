@@ -353,6 +353,9 @@ class MainWindow(QMainWindow):
         self.active_theme = saved_theme() or "light"
         self.last_search_result = None
         self.last_search_results: dict = {}
+        # v0.1.624 (spec 012, RF-6) -- the views Interpret keeps for the
+        # PDF report (``report_views.ReportView``)
+        self.report_views: list = []
         # v0.1.155 — the notes of the last run, kept beside its results
         # because they belong to the same run and are cleared with it.
         self.last_compute_warnings: list[str] = []
@@ -1634,10 +1637,14 @@ class MainWindow(QMainWindow):
             return
         # v0.1.339 (D336) — the figures of the report, asked before the file
         from .dialogs.report_dialog import ReportDialog
-        dlg = ReportDialog(self.project, results, self)
+        views = self.report_views
+        dlg = ReportDialog(self.project, results, self, views=views)
         if not dlg.exec():
             return
         options = dlg.options
+        # v0.1.624 (spec 012, RF-6) -- the views of Interpret, those ticked
+        if views:
+            self.report_views, views = dlg.kept_views(), dlg.chosen_views()
         # v0.1.370 (D344) -- the proposed name and the filters in the
         # interface's language ("Demo slope_report.pdf" in Spanish).
         # v0.1.433 (D411) -- and a default project name translated
@@ -1677,6 +1684,7 @@ class MainWindow(QMainWindow):
                 title=summary.title or None,
                 factor_report=factor_report, figures=figures,
                 translate=note_text, method_name=method_name,
+                extra_figures=[(v.caption, v.png) for v in views] or None,
                 # v0.1.434 (D412) -- the standard by its name
                 standard_name=design_standard_label,
                 # v0.1.436 (D415) -- an unnamed load by the run's magnitude
@@ -5908,6 +5916,7 @@ class MainWindow(QMainWindow):
         self._results_model_hash = None
         self.last_search_result = None
         self.last_search_results = {}
+        self.report_views = []
         self.last_compute_warnings = []
         self.last_statistics_notes = []
         self.last_statistics_variables = []

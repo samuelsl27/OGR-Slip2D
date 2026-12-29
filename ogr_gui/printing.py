@@ -221,10 +221,56 @@ def paint_legend(painter, printer, legend, room: QRectF) -> None:
     dpi = min(FIGURE_DPI, printer.resolution())
     dots = printer.resolution() / dpi
     image = legend.paper_image(dpi / SCREEN_DPI)
-    width, height = image.width() * dots, image.height() * dots
-    _draw(painter, image, dots, QPointF(
+    _draw(painter, image, dots, _in_corner(
+        corner, room, image.width() * dots, image.height() * dots))
+
+
+def _in_corner(corner: str, room: QRectF, width: float,
+               height: float) -> QPointF:
+    return QPointF(
         room.left() if corner.endswith("left") else room.right() - width,
-        room.top() if corner.startswith("top") else room.bottom() - height))
+        room.top() if corner.startswith("top") else room.bottom() - height)
+
+
+#: The width of a view for the report, in pixels: 17 cm, the frame of its
+#: page, at ``FIGURE_DPI``.
+VIEW_WIDTH = 2000
+
+
+def view_image(canvas, legend=None, area: str = WHOLE):
+    """The figure for a page of text, ``VIEW_WIDTH`` wide, with the legend
+    that stands over a corner; None when the canvas shows nothing.
+
+    The report sets it to the width of its page, so it has no scale to
+    keep: it is drawn as large as fits."""
+    ratio = FIGURE_DPI / SCREEN_DPI
+    corner = legend.corner() if legend is not None else None
+    over = (legend.paper_image(ratio)
+            if corner is not None and not legend.isHidden() else None)
+    if area == VIEW:
+        shown = canvas.viewport().rect()
+        view = canvas.mapToScene(shown).boundingRect()
+        height = max(1, round(VIEW_WIDTH * shown.height()
+                              / max(shown.width(), 1)))
+    else:
+        view = None
+        image = figure_image(canvas, VIEW_WIDTH, ratio=ratio)
+        if image is None:
+            return None
+        height = max(image.height(), over.height() if over is not None else 0)
+    if view is not None or height > image.height():
+        scale = fitting_scale(canvas, VIEW_WIDTH, height, ratio, view)
+        if scale is None:
+            return None
+        image = figure_image(canvas, VIEW_WIDTH, height, ratio, scale=scale,
+                             centre=None if view is None else view.center())
+    if over is not None:
+        painter = QPainter(image)
+        room = QRectF(0.0, 0.0, image.width() / ratio, image.height() / ratio)
+        painter.drawImage(_in_corner(corner, room, over.width() / ratio,
+                                     over.height() / ratio), over)
+        painter.end()
+    return image
 
 
 def paint_sheet(printer, canvas, options: PrintOptions,

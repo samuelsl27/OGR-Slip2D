@@ -4492,7 +4492,8 @@ class InterpretWindow(QMainWindow):
         if dlg is None:
             self._printer = new_printer(landscape=True)
             dlg = self._print_dialog = PrintFigureDialog(
-                self._printer, self._paint_sheet, parent=self)
+                self._printer, self._paint_sheet, parent=self,
+                add=self._add_to_report)
         dlg.show()
         dlg.raise_()
         dlg.refresh()
@@ -4503,6 +4504,51 @@ class InterpretWindow(QMainWindow):
             printer, self.canvas, options,
             lambda scale: self.title_block(options.figure_number, scale),
             legend=self.legend)
+
+    def _add_to_report(self, options) -> str:
+        """Keep the figure for the PDF report of the main window, which is
+        of the model it has open; what to say of it."""
+        from PySide6.QtCore import QBuffer, QIODevice
+
+        from .printing import view_image
+        from .report_views import ReportView
+        main = self.parent()
+        views = getattr(main, "report_views", None)
+        if views is None or getattr(main, "project", None) is not self.project:
+            return tr("The main window no longer has this model open, and "
+                      "the report is of the model it has.")
+        image = view_image(self.canvas, self.legend, options.area)
+        if image is None:
+            return tr("The view shows nothing to print.")
+        data = QBuffer()
+        data.open(QIODevice.OpenModeFlag.WriteOnly)
+        image.save(data, "PNG")
+        caption = self.report_caption(options.figure_number)
+        views.append(ReportView(caption, bytes(data.data()),
+                                self.search_result))
+        return tr("Added to the report: «{0}». File > Generate Report of "
+                  "the main window prints it, and lets you change its "
+                  "caption.").format(caption)
+
+    def report_caption(self, figure_number: str = "") -> str:
+        """What a view is of: the method and its critical result, the field
+        drawn, and whether the model has changed since."""
+        parts = []
+        if self.search_result is not None:
+            parts.append(method_name(self.active_algorithm()))
+        value = self.critical_label_text()
+        if value:
+            parts.append("%s = %s" % (_reported_quantity(
+                self.search_result, self.factor_report)[1], value))
+        if self.contours.field != "fos":
+            parts.append(self._field_title())
+        if not self.results_are_current():
+            parts.append(tr("Results of an earlier version of the model"))
+        text = " · ".join(parts)
+        if figure_number:
+            text = tr("Figure {0}").format(figure_number) + (
+                ". " + text if text else "")
+        return text
 
     def title_block(self, figure_number: str = "", scale: str = "") -> list:
         """The rows of the title block of the run shown, without the fields
