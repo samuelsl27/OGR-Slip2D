@@ -169,11 +169,16 @@ class TestWhatTheCanvasDraws:
         bad = [FocusObject(kind=FocusKind.LINE, points=[(1, 2, 3), (4, 5, 6)]),
                FocusObject(kind=FocusKind.POINT, points=[(1,)]),
                FocusObject(kind="line", points=[(1, 2), (3, 4)])]
+        bare = _view(lambda p: None)
+        whole = len(bare.scene().items())
+        bare.close()
         for focus in bad:
             view = _view(lambda p: p.focus_objects.append(focus))
             try:
                 assert view._focus_items == []
-                assert len(view.scene().items()) > 100
+                # v0.1.642 -- as many as without it, and not "over 100":
+                # the grid of centres is one item now
+                assert len(view.scene().items()) == whole > 5
             finally:
                 view.close()
 

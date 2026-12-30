@@ -274,29 +274,28 @@ class TestTheOperation:
 
 class TestOnePlaceSaysWhereTheyAre:
     def test_the_canvas_draws_the_same_centres_and_limits(self):
-        from PySide6.QtWidgets import (QApplication, QGraphicsLineItem,
-                                       QGraphicsPolygonItem, QGraphicsScene)
+        from PySide6.QtWidgets import (QApplication, QGraphicsPolygonItem,
+                                       QGraphicsScene)
         from ogr_api import model_marks
         from ogr_gui.canvas.canvas_view import CanvasView
+        from ogr_gui.canvas.screen_marks import CentreCrosses
         QApplication.instance() or QApplication([])
         view = CanvasView()
         view.project = project = _demo(lambda p: (_limits(p), _grid(p)))
 
         scene = QGraphicsScene()
         view._draw_slip_search_grid(scene)
-        level = [i.line() for i in scene.items()
-                 if isinstance(i, QGraphicsLineItem)
-                 and i.line().dy() == 0.0]
+        crosses, = [i for i in scene.items() if isinstance(i, CentreCrosses)]
         s = project.settings.search
-        assert sorted((round((l.x1() + l.x2()) / 2, 9), round(l.y1(), 9))
-                      for l in level) == sorted(
+        assert sorted((round(x, 9), round(y, 9))
+                      for x, y in crosses.centres) == sorted(
             (round(x, 9), round(y, 9)) for x, y in model_marks.grid_centres(
                 *model_marks.defined_grid(project), s.grid_nx, s.grid_ny))
 
         scene = QGraphicsScene()
         view._draw_slope_limits(scene)
-        apex = sorted((i.polygon()[2].x(), i.polygon()[2].y())
-                      for i in scene.items()
+        # v0.1.642 (D577) -- the triangle is in pixels, around its apex
+        apex = sorted((i.pos().x(), i.pos().y()) for i in scene.items()
                       if isinstance(i, QGraphicsPolygonItem))
         # the ground of the demo at x = 10 and x = 40, by its vertices
         assert apex == model_marks.slope_limit_points(project) == [

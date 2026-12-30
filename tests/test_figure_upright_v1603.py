@@ -217,7 +217,7 @@ class TestTheFigureIsOfTheModel:
         view = self._view(annotate=True)
         before = len(view.scene().items())
         first = figure_image(view, 700)
-        assert len(view.scene().items()) == before > 100
+        assert len(view.scene().items()) == before > 10
         assert figure_image(view, 700) == first
 
     def test_an_empty_canvas_has_no_figure(self):

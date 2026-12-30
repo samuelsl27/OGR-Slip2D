@@ -4134,38 +4134,14 @@ class CanvasView(QGraphicsView):
         model has not made. Defect D50 added the second window, so there
         may be two markers or four.
         """
-        from PySide6.QtGui import QPen, QPolygonF
-        from PySide6.QtCore import QPointF
-        from PySide6.QtWidgets import QGraphicsPolygonItem
-
         from ogr_api.model_marks import slope_limit_points
-        points = slope_limit_points(self.project)
-        if not points:
-            return
-
-        # Marker half-width in PIXELS converted to model units, not a
-        # fraction of the scene rect: the scene grows as the user pans,
-        # and a marker derived from it would swell with it. Same reasoning
-        # (and the same v0.1.85 lesson) as the search-grid crosses above.
-        half = 1.0
-        try:
-            ppu = self._pixels_per_unit()
-            if ppu > 0:
-                half = max(0.4, 5.0 / ppu)
-        except Exception:  # noqa: BLE001
-            pass
-
+        from .screen_marks import LIMIT_SHAPE, triangle
         pen = QPen(QColor(30, 140, 60), 0.9)
         pen.setCosmetic(True)
         brush = QBrush(QColor(60, 190, 90, 200))
-        for x, y in points:
-            # A triangle sitting ON the profile, apex down at the limit.
-            tri = QPolygonF([QPointF(x - half, y + 2.2 * half),
-                             QPointF(x + half, y + 2.2 * half),
-                             QPointF(x, y)])
-            item = QGraphicsPolygonItem(tri)
-            item.setPen(pen)
-            item.setBrush(brush)
+        for x, y in slope_limit_points(self.project):
+            # v0.1.642 (D577) -- in pixels, whatever the zoom
+            item = triangle(x, y, LIMIT_SHAPE, pen, brush)
             item.setZValue(12)
             item.setToolTip(tr("Slope limit at x = %.4f") % x)
             scene.addItem(item)
@@ -4176,10 +4152,10 @@ class CanvasView(QGraphicsView):
         If the user has defined a grid (Add Grid), uses those bounds.
         Otherwise falls back to the auto-computed grid (above the slope).
         """
-        from PySide6.QtGui import QPen
-        from PySide6.QtWidgets import QGraphicsLineItem, QGraphicsRectItem
+        from PySide6.QtWidgets import QGraphicsRectItem
 
         from ogr_api.model_marks import defined_grid, grid_centres
+        from .screen_marks import CentreCrosses
         s = self.project.settings.search
         defined = defined_grid(self.project)
         is_auto = defined is None
@@ -4215,29 +4191,16 @@ class CanvasView(QGraphicsView):
             0.7,
         )
         cross_pen.setCosmetic(True)
-        # Cross half-size: a constant number of PIXELS, expressed in scene
-        # units. v0.1.85 — this used to be derived from the scene rect,
-        # which is now allowed to grow as the user pans; the crosses would
-        # have swollen with it. Pixels per unit is the quantity that was
-        # meant all along, and it does not depend on how far anyone has
-        # scrolled.
-        sz = 0.8
-        try:
-            ppu = self._pixels_per_unit()
-            if ppu > 0:
-                sz = max(0.5, 4.0 / ppu)
-        except Exception:  # noqa: BLE001
-            pass
-
-        for xc, yc in grid_centres(gx, gy, s.grid_nx, s.grid_ny):
-            line1 = QGraphicsLineItem(xc - sz, yc, xc + sz, yc)
-            line2 = QGraphicsLineItem(xc, yc - sz, xc, yc + sz)
-            line1.setPen(cross_pen)
-            line2.setPen(cross_pen)
-            line1.setZValue(2)
-            line2.setZValue(2)
-            scene.addItem(line1)
-            scene.addItem(line2)
+        # v0.1.642 (D577) -- in pixels, whatever the zoom
+        centres = grid_centres(gx, gy, s.grid_nx, s.grid_ny)
+        steps = (abs(gx[1] - gx[0]) / max(2, s.grid_nx),
+                 abs(gy[1] - gy[0]) / max(2, s.grid_ny))
+        # a grid of one column or one row has no pitch across it
+        crosses = CentreCrosses(
+            centres, min((d for d in steps if d > 0.0), default=math.inf),
+            cross_pen)
+        crosses.setZValue(2)
+        scene.addItem(crosses)
 
     # ==================================================================
     # v0.1.7 — Tension Crack zone visualisation
