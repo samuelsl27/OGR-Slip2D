@@ -88,11 +88,11 @@ def _held_writes(log, gate=None):
     import ogr_gui.background as bg
     real = bg.write_results_file
 
-    def held(path, result, project_id):
+    def held(path, result, project_id, fingerprint=None):
         log.append(("start", Path(path).name))
         if gate is not None:
             gate.wait(10)
-        out = real(path, result, project_id)
+        out = real(path, result, project_id, fingerprint)
         log.append(("end", Path(path).name))
         return out
     bg.write_results_file = held
@@ -102,10 +102,13 @@ def _held_writes(log, gate=None):
         bg.write_results_file = real
 
 
-def _reference_bytes(result, folder: Path, project_id: str) -> bytes:
+def _reference_bytes(result, folder: Path, w) -> bytes:
+    # v0.1.636 (D560) -- with what the file says of the model since then
+    from ogr_api.results_file import file_meta
     from ogr_core.project import save_results
     ref = folder / "reference.h5"
-    save_results(ref, result, project_id=project_id)
+    save_results(ref, result, project_id=w.project.id,
+                 extra_meta=file_meta(w._results_model_hash))
     return ref.read_bytes()
 
 
@@ -135,7 +138,7 @@ class TestTheWindowWritesOffItsThread:
                 assert path.exists()
                 assert not (Path(tmp) / "model.h5.tmp").exists()
                 assert path.read_bytes() == _reference_bytes(
-                    first, Path(tmp), w.project.id)
+                    first, Path(tmp), w)
         finally:
             gate.set()
             _done(w)
@@ -203,7 +206,7 @@ class TestAFailedWriteIsSaid:
         w = _window(threaded=False)
         real = project_pkg.save_results
 
-        def failing(path, result, project_id=""):
+        def failing(path, result, project_id="", extra_meta=None):
             Path(path).write_bytes(b"half a file")
             raise OSError("disk full")
         try:
@@ -237,6 +240,6 @@ class TestWithoutADisplayNothingChanges:
                 w._on_compute_done(results)
                 assert w._results_writer is None
                 assert path.read_bytes() == _reference_bytes(
-                    first, Path(tmp), w.project.id)
+                    first, Path(tmp), w)
         finally:
             _done(w)

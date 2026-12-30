@@ -51,7 +51,8 @@ def _setup(with_window: bool, model_changed: bool = False):
     if model_changed:
         fingerprint = "an earlier model"
     job = SimpleNamespace(id="j_test", model_hash=fingerprint,
-                          load_results=load_results, result_id=None)
+                          load_results=load_results, result_id=None,
+                          status=dict)
     if with_window:
         ws.host = SimpleNamespace(
             handle_id=handle.id,

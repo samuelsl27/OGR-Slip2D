@@ -325,7 +325,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.635"
+    VERSION = "0.1.636"
 
     def __init__(self) -> None:
         super().__init__()
@@ -3608,6 +3608,7 @@ class MainWindow(QMainWindow):
         self.canvas.display_search_result(new)
         self.statusBar().showMessage(self._with_notes_hint(
             tr("Optimised: %s") % note_text(rep.summary()), n_notes), 15000)
+        self.save_shown_result(new)
 
     # v0.1.335 (D142a) — on the canvas, as the reference does it: the
     # centre, then a point on the circle, or Enter to type the radius.
@@ -5036,8 +5037,19 @@ class MainWindow(QMainWindow):
         # v0.1.607 (D508) — the file of the method shown, with or without a
         # critical surface: written only with one, a run without it left on
         # disk the file of the previous run beside the new model
-        if self.project.results_path:
-            self._write_results(self.project.results_path, first_result)
+        self.save_shown_result(first_result)
+
+    def save_shown_result(self, result) -> None:
+        """The results file beside a saved project, of ``result``, which the
+        window has just begun to show.
+
+        v0.1.636 (D560) — the one door, for whoever changes the result
+        shown: a Compute, an agent's analysis and Optimize Surfaces. Only
+        the first wrote it, and the other two left the file of the run
+        before. Called after ``_remember_results_model``: the file carries
+        the fingerprint of the model as the run started."""
+        if self.project.results_path and result is not None:
+            self._write_results(self.project.results_path, result)
 
     def _write_results(self, path, result) -> None:
         """The results file of a Compute, written off this thread
@@ -5053,9 +5065,11 @@ class MainWindow(QMainWindow):
         self._wait_results_writer()
         if runs_inline(self):
             self._on_results_written(
-                write_results_file(path, result, self.project.id))
+                write_results_file(path, result, self.project.id,
+                                   self._results_model_hash))
             return
-        writer = ResultsWriter(path, result, self.project.id)
+        writer = ResultsWriter(path, result, self.project.id,
+                               self._results_model_hash)
         writer.written.connect(self._on_results_written)
         self._results_writer = writer
         writer.start()

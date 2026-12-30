@@ -210,26 +210,15 @@ def wait_for_results_file(window) -> None:
         writer.finished.disconnect(loop.quit)
 
 
-def write_results_file(path, result, project_id: str) -> str:
-    """``save_results`` into ``<path>.tmp``, then moved over ``path``: ''
-    when written, otherwise what went wrong (v0.1.400, D385).
-
-    The temporary file is there so that a write cut short never leaves half
-    a file under the results file's name. A failed write removes it."""
-    import os
-    from pathlib import Path
-    from ogr_core.project import save_results
-    path = Path(path)
-    tmp = path.with_name(path.name + ".tmp")
+def write_results_file(path, result, project_id: str,
+                       fingerprint=None) -> str:
+    """The results file (``ogr_api.results_file``, v0.1.636): '' when
+    written, otherwise what went wrong (v0.1.400, D385)."""
+    from ogr_api.results_file import write_results
     try:
-        save_results(tmp, result, project_id=project_id)
-        os.replace(tmp, path)
+        write_results(path, result, project_id, fingerprint)
         return ""
     except Exception as exc:  # noqa: BLE001 - said by the window
-        try:
-            tmp.unlink(missing_ok=True)
-        except OSError:
-            pass
         # v0.1.434 (D412) -- its type kept (D74), its text through its code
         from ogr_gui.core_messages import error_text
         return f"{type(exc).__name__}: {error_text(exc)}"
@@ -253,12 +242,13 @@ class ResultsWriter(QThread):
 
     written = Signal(str)
 
-    def __init__(self, path, result, project_id: str) -> None:
+    def __init__(self, path, result, project_id: str,
+                 fingerprint=None) -> None:
         super().__init__()
-        self._job = (path, result, project_id)
+        self._job = (path, result, project_id, fingerprint)
 
     def run(self) -> None:                       # noqa: D102
-        path, result, project_id = self._job
+        job = self._job
         # the result is not kept past the write: the thread can outlive it
         self._job = None
-        self.written.emit(write_results_file(path, result, project_id))
+        self.written.emit(write_results_file(*job))

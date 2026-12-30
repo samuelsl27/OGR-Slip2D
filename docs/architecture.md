@@ -51,7 +51,12 @@ my_project.h5     →  HDF5 numerical results (dense, compressed)
 
 - The JSON file is the source of truth and what the user commits to
   version control.
-- The HDF5 file is rebuilt automatically by every `Compute` run.
+- The HDF5 file is of the last result shown: `Compute`, *Optimize Surfaces*
+  and an agent's analysis rewrite it, and so does an agent's `analysis_run`
+  without a window (v0.1.636). It holds one method, the one shown first.
+- The program never reads it back. Its `model_hash` is the fingerprint of the
+  model analysed (`ogr_api.snapshot.model_hash`): when it is not the one of
+  the `.ogr` beside it, the model has changed since.
 - Stem matches: if you rename one, rename the other.
 
 ## Plugin registries (all three auto-discoverable)

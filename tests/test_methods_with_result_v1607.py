@@ -156,6 +156,7 @@ class TestNoMethodSolved:
 class TestTheResultsFile:
 
     def test_it_is_written_and_is_of_the_method_shown(self):
+        from ogr_api.results_file import file_meta
         from ogr_core.project import save_results
         run = _run()
         run[_FIRST] = _without_critical(run[_FIRST])
@@ -168,7 +169,8 @@ class TestTheResultsFile:
                 w._on_compute_done(run)
                 w._wait_results_writer()
                 ref = Path(tmp) / "ref.h5"
-                save_results(ref, run[_FIRST], project_id=w.project.id)
+                save_results(ref, run[_FIRST], project_id=w.project.id,
+                             extra_meta=file_meta(w._results_model_hash))
                 assert path.read_bytes() == ref.read_bytes()
         finally:
             _done(w)

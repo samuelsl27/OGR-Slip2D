@@ -53,11 +53,16 @@ def store_job_result(ws, job, handle, summary, kind: str):
     return res
 
 
+def _on_the_window(ws, handle) -> bool:
+    host = getattr(ws, "host", None)
+    return host is not None and handle.id == host.handle_id
+
+
 def _finish_analysis(ws, job, handle, summary) -> dict:
     res = store_job_result(ws, job, handle, summary, "analysis")
-    host = getattr(ws, "host", None)
-    if host is not None and handle.id == host.handle_id and \
-            model_hash(handle.project) == job.model_hash:
+    if model_hash(handle.project) != job.model_hash:
+        return {}
+    if _on_the_window(ws, handle):
         # v0.1.203 — attached to a window, and the model is still the one
         # analysed: the result is shown there, as a Compute would be.
         # v0.1.402 (D387) — loaded through the stored result, which keeps
@@ -65,11 +70,30 @@ def _finish_analysis(ws, job, handle, summary) -> dict:
         # at the first question left two full copies, slices and all, in the
         # window's process. The window holds these objects anyway.
         payload = res.payload()
-        host.show_analysis(payload.get("results", {}),
-                           payload.get("factor_report"),
-                           payload.get("warnings", []))
+        ws.host.show_analysis(payload.get("results", {}),
+                              payload.get("factor_report"),
+                              payload.get("warnings", []))
         return {"shown_in_window": True}
-    return {}
+    return _place_results_file(job, handle)
+
+
+def _place_results_file(job, handle) -> dict:
+    """Without a window, the results file beside a saved project is of the
+    last analysis too (v0.1.636, D560; the owner's decision): the one of an
+    earlier run stayed there. Not that of a model that has changed since."""
+    error = job.status().get("results_file_error")
+    if error:
+        return {"results_file_error": error}
+    path = handle.project.results_path
+    if path is None or not job.results_file.exists():
+        return {}
+    from ..results_file import place
+    try:
+        place(job.results_file, path)
+    except OSError as exc:
+        return {"results_file_error": f"{type(exc).__name__}: {exc}"}
+    job.results_file.unlink(missing_ok=True)
+    return {"results_file": str(path)}
 
 
 JOB_FINISHERS["analysis"] = _finish_analysis
@@ -157,8 +181,11 @@ def analysis_run(ws, project_id: Optional[str] = None,
         method_ids = _check_runnable(project, methods)
         copy = detached_copy(project)
         fingerprint = model_hash(project)
-    job = ws.jobs.start("analysis", copy, handle.id, fingerprint,
-                        {"method_ids": method_ids})
+        saved = project.results_path is not None
+    params = {"method_ids": method_ids}
+    if saved and not _on_the_window(ws, handle):    # the window writes its own
+        params["results_file_of"] = fingerprint
+    job = ws.jobs.start("analysis", copy, handle.id, fingerprint, params)
     job.wait(wait)
     return _job_answer(ws, job, raise_on_failure=True)
 

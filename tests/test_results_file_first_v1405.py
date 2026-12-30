@@ -74,9 +74,9 @@ def _held_writes(log, gate):
     import ogr_gui.background as bg
     real = bg.write_results_file
 
-    def held(path, result, project_id):
+    def held(path, result, project_id, fingerprint=None):
         gate.wait(10)
-        out = real(path, result, project_id)
+        out = real(path, result, project_id, fingerprint)
         log.append("file written")
         return out
     bg.write_results_file = held

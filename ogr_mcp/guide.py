@@ -222,6 +222,8 @@ water surface when use_sat_unit_weight is true.
 * analysis_run runs every enabled method as a background job and waits up
   to wait_seconds. If it answers state 'running', call job_get with the
   job_id (and a wait) until 'done'; job_cancel stops it for real.
+* When the project is saved, the run also rewrites the results file beside
+  it (model.h5, the first method's) and answers its path in results_file.
 * The answer carries a result_id: results_get(result_id, view=...) with
   'summary', 'critical' (with slices), 'top', 'minima' or 'warnings';
   model_render(result_id=...) draws the critical surfaces.

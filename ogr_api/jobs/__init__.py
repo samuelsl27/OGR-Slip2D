@@ -17,7 +17,8 @@ search would fall back to sequential in silence).
 
 The child writes four files into its job folder, each replaced atomically:
 ``progress.json`` while running; then ``result.pkl`` (the full results),
-``summary.json`` (what a caller reads) and ``status.json`` last. A process
+``summary.json`` (what a caller reads), ``results.h5`` when an analysis is of
+a saved project (v0.1.636), and ``status.json`` last. A process
 that ends without ``status.json`` crashed, and the tail of its
 ``stderr.log`` says how.
 
@@ -159,6 +160,11 @@ class Job:
         except OSError:
             return ""
         return text[-n:]
+
+    @property
+    def results_file(self) -> Path:
+        """The results file the child wrote, if the job asked for one."""
+        return self.folder / "results.h5"
 
     def summary(self) -> Optional[dict]:
         return _read_json(self.folder / "summary.json")

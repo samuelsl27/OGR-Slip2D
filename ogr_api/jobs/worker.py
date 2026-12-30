@@ -223,9 +223,30 @@ def _run(folder: Path) -> None:
     payload, summary = runner(project, params, progress)
     _write_pickle(folder / "result.pkl", payload)
     _write_json(folder / "summary.json", summary)
+    run_s = round(time.time() - started, 2)
+    failed = _results_file(folder, project, params, payload)
     _write_json(folder / "status.json",
-                {"state": "done", "run_s": round(time.time() - started, 2),
+                {"state": "done", "run_s": run_s, **failed,
                  "provenance": _provenance()})
+
+
+def _results_file(folder: Path, project, params, payload) -> dict:
+    """The results file of a saved project (v0.1.636, D560), in the job's
+    folder: written here, where the results already are in memory, and put
+    beside the project by the parent, which knows whether the model is still
+    this one. A failure is told and never costs the analysis."""
+    fingerprint = params.get("results_file_of")
+    if fingerprint is None:
+        return {}
+    from ..results_file import shown_result, write_results
+    try:
+        result = shown_result(payload["results"])
+        if result is not None:
+            write_results(folder / "results.h5", result, project.id,
+                          fingerprint)
+        return {}
+    except Exception as exc:  # noqa: BLE001 - told, not raised
+        return {"results_file_error": f"{type(exc).__name__}: {exc}"}
 
 
 def main(argv=None) -> int:

@@ -133,7 +133,7 @@ Los tres cálculos pasan por la misma puerta que `analysis_run`: sin norma de di
 
 | Herramienta | C | Para qué |
 |---|---|---|
-| `analysis_run` | C | Lanza el análisis en segundo plano; devuelve el resultado o un `job_id`. |
+| `analysis_run` | C | Lanza el análisis en segundo plano; devuelve el resultado o un `job_id`. Desde v0.1.636, con el proyecto guardado y sin cambios desde que se lanzó, deja junto al `.ogr` el archivo de resultados `.h5` del primer método y dice su ruta en `results_file` (o por qué no pudo, en `results_file_error`); con el programa abierto lo escribe la ventana. Si el análisis terminó con un `job_id`, el archivo se coloca al recogerlo con `job_get`. |
 | `job_get` | C | Estado y progreso de un trabajo; su resultado al terminar. |
 | `job_cancel` | C | Detiene un análisis y todos los procesos que arrancó. |
 | `job_list` | | Los trabajos de la sesión. |

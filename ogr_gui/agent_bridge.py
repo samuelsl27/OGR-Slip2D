@@ -151,6 +151,9 @@ class WindowHost:
             w._results_model_hash = None
         if first is not None:
             w.canvas.display_search_result(first)
+            # v0.1.636 (D560) — and the file beside the project: it stayed
+            # that of the run before, with nothing in it to notice
+            w.save_shown_result(first)
 
     def capture(self, width: int, height: int) -> bytes:
         """The canvas as it is on screen, as PNG bytes."""
