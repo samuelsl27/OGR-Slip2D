@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-The model view as a figure on white paper, for Export Image and Print.
+The model view as a figure on white paper, for Export Image and Print; and
+as an SVG, on that paper or as it is on the screen (v0.1.638, D562).
 
 v0.1.603 (D512, D513). Both rendered the SCENE, whose y grows downwards for
 Qt; what turns it upwards is the transformation of the VIEW, so the exported
@@ -18,7 +19,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QBuffer, QIODevice, QPointF, QRectF, QSize, Qt
 from PySide6.QtGui import QImage, QPainter, QTransform
 
 from .graphics_items import FocusItem
@@ -243,19 +244,75 @@ def figure_image(canvas, width: int, height: Optional[int] = None,
         # White, not transparent: a transparent figure pasted into a report
         # shows whatever is behind it, which is rarely wanted.
         image.fill(Qt.GlobalColor.white)
-        # The page, in the pixels of ``_Extent.at``, and back to the model
-        sheet = QRectF(drawn.center().x() - page_w / 2.0,
-                       drawn.center().y() - page_h / 2.0, page_w, page_h)
-        back, _ok = QTransform.fromScale(scale, -scale).inverted()
-        source = back.mapRect(sheet)
         painter = QPainter(image)
         try:
-            painter.setRenderHint(QPainter.Antialiasing, True)
-            # y upwards, as the view's own transformation has it
-            painter.translate(QPointF(0.0, page_h))
-            painter.scale(1.0, -1.0)
-            scene.render(painter, QRectF(0.0, 0.0, page_w, page_h), source,
-                         Qt.AspectRatioMode.IgnoreAspectRatio)
+            _paint_page(painter, scene, scale, drawn, page_w, page_h)
         finally:
             painter.end()
     return image
+
+
+def _paint_page(painter, scene, scale: float, drawn: QRectF,
+                page_w: float, page_h: float) -> None:
+    """The scene at ``scale``, with the middle of ``drawn`` (in the pixels
+    of ``_Extent.at``) in the middle of a page of ``page_w`` × ``page_h``."""
+    # The page, in the pixels of ``_Extent.at``, and back to the model
+    sheet = QRectF(drawn.center().x() - page_w / 2.0,
+                   drawn.center().y() - page_h / 2.0, page_w, page_h)
+    back, _ok = QTransform.fromScale(scale, -scale).inverted()
+    source = back.mapRect(sheet)
+    painter.setRenderHint(QPainter.Antialiasing, True)
+    # y upwards, as the view's own transformation has it
+    painter.translate(QPointF(0.0, page_h))
+    painter.scale(1.0, -1.0)
+    scene.render(painter, QRectF(0.0, 0.0, page_w, page_h), source,
+                 Qt.AspectRatioMode.IgnoreAspectRatio)
+
+
+# ----------------------------------------------------------------------
+# v0.1.638 (D562) -- the same drawings as an SVG
+def _svg(width: float, height: float, paint) -> bytes:
+    """What ``paint(painter)`` draws on ``width`` × ``height`` pixels of a
+    screen, as an SVG: its lines are lines, and its texts texts."""
+    from PySide6.QtSvg import QSvgGenerator
+    data = QBuffer()
+    data.open(QIODevice.OpenModeFlag.WriteOnly)
+    svg = QSvgGenerator()
+    svg.setOutputDevice(data)
+    svg.setResolution(int(SCREEN_DPI))
+    svg.setSize(QSize(max(1, round(width)), max(1, round(height))))
+    svg.setViewBox(QRectF(0.0, 0.0, width, height))
+    painter = QPainter(svg)
+    try:
+        paint(painter)
+    finally:
+        painter.end()
+    return bytes(data.data())
+
+
+def view_svg(canvas) -> bytes:
+    """The view as it is on the screen, zoom, paper and ruler included."""
+    shown = canvas.viewport().rect()
+    return _svg(shown.width(), shown.height(), canvas.paint_view)
+
+
+def figure_svg(canvas) -> Optional[bytes]:
+    """The figure of :func:`figure_image`, as an SVG; None when the canvas
+    shows nothing. As wide as the view: a drawing in lines has no pixels to
+    choose, only how large its texts are beside it, and that is what one
+    sees."""
+    width = max(float(canvas.viewport().width()), 600.0)
+    scene = canvas.scene()
+    with canvas.on_paper():
+        extent = _Extent([i for i in scene.items() if i.isVisible()])
+        if extent.empty:
+            return None
+        scale = extent.scale_for(width - 2.0 * MARGIN_PX, None)
+        drawn = extent.at(scale)
+        height = drawn.height() + 2.0 * MARGIN_PX
+
+        def paint(painter):
+            painter.fillRect(QRectF(0.0, 0.0, width, height),
+                             Qt.GlobalColor.white)
+            _paint_page(painter, scene, scale, drawn, width, height)
+        return _svg(width, height, paint)

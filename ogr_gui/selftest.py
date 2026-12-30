@@ -15,7 +15,7 @@ and the one thing it must never lose, the number:
 * ``icons``: every file of the program icon (v0.1.547) and the theme icons
   the toolbar draws from its icon font;
 * ``libraries``: each library the program writes or draws with does its
-  smallest job (a PNG, a PDF, a DXF, an HDF5 file) in memory, because a
+  smallest job (a PNG, a PDF, a DXF, an HDF5 file, an SVG) in memory, because a
   freeze drops data files and plugins without a word at import time;
 * ``window``: Qt's Spanish catalogue loads, the program's own Spanish
   answers, and the main window opens and closes without its agent bridge.
@@ -130,6 +130,21 @@ def _check_libraries() -> str:
     with h5py.File(io.BytesIO(), "w") as f:
         f["x"] = np.arange(3.0)
     done.append("h5py")
+
+    # v0.1.638 (D562) -- Copy Image and Export Image write SVG with it
+    from PySide6.QtCore import QBuffer, QIODevice
+    from PySide6.QtGui import QPainter
+    from PySide6.QtSvg import QSvgGenerator
+    data = QBuffer()
+    data.open(QIODevice.OpenModeFlag.WriteOnly)
+    svg = QSvgGenerator()
+    svg.setOutputDevice(data)
+    painter = QPainter(svg)
+    painter.drawLine(0, 0, 10, 10)
+    painter.end()
+    if b"<svg" not in bytes(data.data()):
+        raise AssertionError("QtSvg writes no SVG")
+    done.append("QtSvg")
 
     from shapely.geometry import Polygon
     if abs(Polygon([(0, 0), (1, 0), (1, 1)]).area - 0.5) > 1e-12:

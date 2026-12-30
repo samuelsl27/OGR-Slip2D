@@ -209,6 +209,9 @@ EXCEPTIONS: dict = {
         "the extension of the file a message names",
     ("main_window.py", ".png"):
         "the extension of the file a message names",
+    # v0.1.638 (D562)
+    ("main_window.py", ".svg"):
+        "the extension of the file a message names",
     # v0.1.547 -- the program icon: the name of a file inside the package,
     # never shown
     ("resources/app_icon.py", "ogr-slip2d-{}.png"):

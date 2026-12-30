@@ -4465,6 +4465,13 @@ class CanvasView(QGraphicsView):
         finally:
             painter.end()
 
+    def paint_view(self, painter: QPainter) -> None:
+        """What is on the screen, on another device (v0.1.638, D562): the
+        view, and the ruler, which ``render`` does not know."""
+        self.render(painter)
+        if self.display_options.show_ruler:
+            self._draw_ruler(painter)
+
     # v0.1.3 — overlay: snap glyphs and OSNAP extension lines
     def drawForeground(self, painter: QPainter, rect: QRectF) -> None:  # noqa: N802
         super().drawForeground(painter, rect)

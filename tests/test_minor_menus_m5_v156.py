@@ -128,6 +128,9 @@ class TestEditMenu:
         tell which the clipboard will get."""
         _p, w = _window()
         w._pic_vector()
+        # v0.1.638 (D562) -- the attribute was all this looked at, and
+        # nothing read it: what the clipboard gets is in
+        # test_svg_figure_v1638.py
         assert w.picture_format == "vector"
         assert w._actions["pic_bitmap"].isChecked() is False
         assert w._actions["pic_vector"].isChecked() is True

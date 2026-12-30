@@ -325,7 +325,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.637"
+    VERSION = "0.1.638"
 
     def __init__(self) -> None:
         super().__init__()
@@ -434,6 +434,8 @@ class MainWindow(QMainWindow):
         self.assign_panel: Optional[AssignMaterialsPanel] = None
         # the id, "" for the panel's «(None — unassign)», None with no panel
         self._assign_active_material_id: Optional[str] = None
+        #: Edit > Picture Format: what Copy Image places, "bitmap" or "vector"
+        self.picture_format = "bitmap"
 
         # Central canvas
         self.canvas = CanvasView(self.project, self)
@@ -1905,9 +1907,25 @@ class MainWindow(QMainWindow):
                 pass
 
     def act_copy_image(self) -> None:
+        """The view, as the Picture Format chosen asks for it."""
         pix = self.canvas.grab()
-        QApplication.clipboard().setPixmap(pix)
-        self.ogr_status.showMessage(tr("Canvas image copied to clipboard."), 2000)
+        if self.picture_format != "vector":
+            QApplication.clipboard().setPixmap(pix)
+            self.ogr_status.showMessage(
+                tr("Canvas image copied to clipboard."), 2000)
+            return
+        # v0.1.638 (D562) — the SVG AND the bitmap: who pastes takes the one
+        # it understands. The choice was stored and nothing read it
+        from PySide6.QtCore import QMimeData
+
+        from .canvas.figure import view_svg
+        data = QMimeData()
+        data.setData("image/svg+xml", view_svg(self.canvas))
+        data.setImageData(pix.toImage())
+        QApplication.clipboard().setMimeData(data)
+        self.ogr_status.showMessage(
+            tr("Canvas image copied to clipboard as SVG, and as a bitmap "
+               "for the programs that do not paste SVG."), 6000)
 
     # ==================================================================
     # View
@@ -4049,7 +4067,7 @@ class MainWindow(QMainWindow):
             tr("Copy Image will use a bitmap."), 4000)
 
     def _pic_vector(self) -> None:
-        """Copy Image will place vector data on the clipboard.
+        """Copy Image will place an SVG on the clipboard, with the bitmap.
 
         Worth having because a bitmap enlarged in a report goes soft,
         and a section drawing is exactly the kind of figure a reader
@@ -4059,7 +4077,7 @@ class MainWindow(QMainWindow):
         self._actions["pic_bitmap"].setChecked(False)
         self._actions["pic_vector"].setChecked(True)
         self.statusBar().showMessage(
-            tr("Copy Image will use vector data, which stays sharp when "
+            tr("Copy Image will copy an SVG, which stays sharp when "
                "the figure is enlarged."), 6000)
 
     def _import_properties(self) -> None:
@@ -4170,18 +4188,24 @@ class MainWindow(QMainWindow):
         return rep
 
     def _export_image(self) -> None:
-        """The model view as a PNG."""
+        """The model view as a PNG or, since v0.1.638 (D562), an SVG."""
         from PySide6.QtWidgets import QInputDialog
 
         from .canvas.figure import figure_image
 
-        path, _f = get_save_file_name(
+        path, chosen = get_save_file_name(
             self, tr("Export Image..."),
-            tr("PNG (*.png);;All files (*)"))
+            tr("PNG (*.png);;SVG (*.svg);;All files (*)"))
         if not path:
             return
-        if not path.lower().endswith(".png"):
-            path += ".png"
+        if not path.lower().endswith((".png", ".svg")):
+            if "*.svg" in (chosen or ""):
+                path += ".svg"
+            else:
+                path += ".png"
+        if path.lower().endswith(".svg"):
+            self._export_svg(path)
+            return
         width, ok = QInputDialog.getInt(
             self, tr("Export Image"), tr("Width in pixels:"),
             1920, 200, 12000)
@@ -4202,6 +4226,23 @@ class MainWindow(QMainWindow):
             # what an image can be
             said = tr("Narrower than asked for: the model is too tall. ") + said
         self.statusBar().showMessage(said, 10000)
+
+    def _export_svg(self, path: str) -> None:
+        """The figure of Export Image in lines: no width to ask for."""
+        from pathlib import Path
+
+        from .canvas.figure import figure_svg
+        svg = figure_svg(self.canvas)
+        if svg is None:
+            self._info(tr("There is nothing to export."))
+            return
+        try:
+            Path(path).write_bytes(svg)
+        except OSError:
+            self._info(tr("Could not write the image."))
+            return
+        self.statusBar().showMessage(
+            tr("Image exported as SVG to {0}").format(path), 10000)
 
     def _printer_of_this_window(self):
         """Page Setup, Print Preview and Print share one, kept while the
