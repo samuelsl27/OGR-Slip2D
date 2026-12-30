@@ -997,6 +997,7 @@ class TestTheWindowSaysItInSpanish:
         class _Dialog:
             options = {"figures": False, "framing": "model",
                        "annotations": False}
+            kept_surfaces = chosen_surfaces = staticmethod(list)
 
             def __init__(self, *a, **k):
                 pass

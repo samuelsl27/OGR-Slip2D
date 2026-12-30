@@ -325,7 +325,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.634"
+    VERSION = "0.1.635"
 
     def __init__(self) -> None:
         super().__init__()
@@ -356,6 +356,9 @@ class MainWindow(QMainWindow):
         # v0.1.624 (spec 012, RF-6) -- the views Interpret keeps for the
         # PDF report (``report_views.ReportView``)
         self.report_views: list = []
+        #: v0.1.635 (D533) -- and the surfaces whose slices it prints
+        #: (``report_views.ReportSurface``)
+        self.report_surfaces: list = []
         # v0.1.155 — the notes of the last run, kept beside its results
         # because they belong to the same run and are cleared with it.
         self.last_compute_warnings: list[str] = []
@@ -1640,10 +1643,16 @@ class MainWindow(QMainWindow):
         # v0.1.339 (D336) — the figures of the report, asked before the file
         from .dialogs.report_dialog import ReportDialog
         views = self.report_views
-        dlg = ReportDialog(self.project, results, self, views=views)
+        factor_report = getattr(self, "last_factor_report", None)
+        dlg = ReportDialog(self.project, results, self, views=views,
+                           surfaces=self.report_surfaces,
+                           factor_report=factor_report,
+                           current_model=self._results_are_current())
         if not dlg.exec():
             return
         options = dlg.options
+        self.report_surfaces = dlg.kept_surfaces()
+        surfaces = dlg.chosen_surfaces()
         # v0.1.624 (spec 012, RF-6) -- the views of Interpret, those ticked
         if views:
             self.report_views, views = dlg.kept_views(), dlg.chosen_views()
@@ -1661,7 +1670,6 @@ class MainWindow(QMainWindow):
             return
         if not path.lower().endswith(".pdf"):
             path += ".pdf"
-        factor_report = getattr(self, "last_factor_report", None)
         # v0.1.355 (D335) -- the report in the interface's language: its
         # fixed texts and its coded messages through ``note_text``, the
         # methods by their names; the API writes it in English
@@ -1687,6 +1695,7 @@ class MainWindow(QMainWindow):
                 factor_report=factor_report, figures=figures,
                 translate=note_text, method_name=method_name,
                 extra_figures=[(v.caption, v.png) for v in views] or None,
+                surfaces=surfaces or None,
                 # v0.1.434 (D412) -- the standard by its name
                 standard_name=design_standard_label,
                 # v0.1.436 (D415) -- an unnamed load by the run's magnitude
@@ -5925,6 +5934,7 @@ class MainWindow(QMainWindow):
         self.last_search_result = None
         self.last_search_results = {}
         self.report_views = []
+        self.report_surfaces = []
         self.last_compute_warnings = []
         self.last_statistics_notes = []
         self.last_statistics_variables = []

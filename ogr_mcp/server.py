@@ -1417,12 +1417,23 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
             ] = "model",
             annotations: Annotated[bool, Field(
                 description="Draw the annotation layer in the figures.")
-            ] = True) -> dict[str, Any]:
-        """A PDF report of an analysis."""
+            ] = True,
+            user_surfaces: Annotated[bool, Field(
+                description="Also the slice table of every surface the "
+                            "user drew, in each method (the critical "
+                            "surface's is always there).")] = True,
+            ranks: Annotated[Optional[list[int]], Field(
+                description="Also the slice tables of these surfaces of "
+                            "each method, by their place in results_get's "
+                            "'top' (2 is the second).")] = None
+            ) -> dict[str, Any]:
+        """A PDF report of an analysis; slice_tables lists the surfaces
+        whose slices it prints besides the critical ones."""
         return run("report_generate", path=path, result_id=result_id,
                    overwrite=overwrite, author=author, company=company,
                    title=title, figures=figures, framing=framing,
-                   annotations=annotations)
+                   annotations=annotations, user_surfaces=user_surfaces,
+                   ranks=ranks)
 
     @tool("properties_import", _EDIT)
     def properties_import(path: Annotated[str, Field(

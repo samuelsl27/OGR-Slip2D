@@ -1729,6 +1729,9 @@ class InterpretWindow(QMainWindow):
         # surface, with the method's numbers.
         m_data.addAction(QAction(tr("Export Slice Data (CSV)..."), self,
                                  triggered=self._export_slice_data_csv))
+        # v0.1.635 (D533)
+        m_data.addAction(QAction(tr("Add Slice Table to Report"), self,
+                                 triggered=self._add_slices_to_report))
         m_data.addAction(QAction(tr("Summary of Invalid Surfaces..."), self,
                                  triggered=self._query_invalid_summary))
         # v0.1.625 (spec 012, RF-8)
@@ -4529,6 +4532,63 @@ class InterpretWindow(QMainWindow):
         return tr("Added to the report: «{0}». File > Generate Report of "
                   "the main window prints it, and lets you change its "
                   "caption.").format(caption)
+
+    def _add_slices_to_report(self, _checked: bool = False) -> None:
+        """Keep the surface chosen, whose slices the PDF report of the main
+        window then prints (v0.1.635, D533)."""
+        from ogr_api.report_surfaces import name_surface, user_surfaces
+
+        from .report_views import ReportSurface
+        main = self.parent()
+        kept = getattr(main, "report_surfaces", None)
+        if kept is None or getattr(main, "project", None) is not self.project:
+            self._info(tr("The main window no longer has this model open, "
+                          "and the report is of the model it has."))
+            return
+        target = self._query_target()
+        if target is None or not getattr(target, "slices", None):
+            self._info(tr("No slices available — run a compute first."))
+            return
+        # What the report prints already, asked of ITS results: this window
+        # can show those of an earlier computation
+        printed = getattr(main, "last_search_results", None) or {}
+        if any(target is getattr(r, "critical", None)
+               for r in printed.values()):
+            self._info(tr(
+                "This is the critical surface of its method, and the report "
+                "always prints its slices. Click another surface first."))
+            return
+        if any(target is ev for _m, ev in user_surfaces(printed)):
+            self._info(tr(
+                "This surface was defined by the user, and Generate Report "
+                "already offers its slices."))
+            return
+        if any(s.evaluation is target for s in kept):
+            self._info(tr("The slices of this surface are already in the "
+                          "report."))
+            return
+        # A Query outlives a change of method, so the surface is named after
+        # the method that solved it, which need not be the one shown
+        mid, run = next(
+            ((m, r) for m, r in self.results_by_method.items()
+             if getattr(r, "method_id", None)
+             == getattr(target, "method_id", None)),
+            (self.active_algorithm(), self.search_result))
+        # out of the run's file on disk, which would last as long as this
+        from ogr_slip2d.slice_store import rehydrate
+        rehydrate(target)
+        surface = ReportSurface(
+            name_surface(self.project, run, target, method=mid,
+                         factor_report=self.factor_report), target)
+        kept.append(surface)
+        text = (tr("Slices added to the report: «{0}». File > Generate "
+                   "Report of the main window prints them.")
+                if surface.is_of(printed) else
+                tr("Slices kept for the report: «{0}». File > Generate "
+                   "Report of the main window prints them if you tick "
+                   "them there."))
+        self.statusBar().showMessage(
+            text.format(surface.caption(printed)), 8000)
 
     def report_caption(self, figure_number: str = "") -> str:
         """What a view is of: the method and its critical result, the field

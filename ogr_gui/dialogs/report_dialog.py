@@ -17,6 +17,10 @@ v0.1.624 (spec 012, RF-6) -- and the views kept from *Interpret*, each with
 its caption, which is changed here. One of an earlier computation starts
 unticked: its numbers are not the ones of the report.
 
+v0.1.635 (D533) -- and the surfaces whose slices the report prints besides
+each critical surface's: the ones the user drew, and the ones kept from
+*Interpret*, which can be removed.
+
 Author: Samuel Sáez López
 """
 from __future__ import annotations
@@ -44,7 +48,8 @@ from ogr_gui.i18n import tr
 class ReportDialog(QDialog):
     """Choose the figures of the PDF report."""
 
-    def __init__(self, project, results, parent=None, views=()):
+    def __init__(self, project, results, parent=None, views=(),
+                 surfaces=(), factor_report=None, current_model=True):
         super().__init__(parent)
         from ogr_api.report_figures import has_centres
         from ogr_core.dxf.annotation_export import visible_annotations
@@ -99,6 +104,13 @@ class ReportDialog(QDialog):
                 "The model has no visible annotation."))
         self.chk_figures.toggled.connect(self._figures_toggled)
         v.addWidget(self._views_group(results, list(views)))
+        v.addWidget(self._surfaces_group(project, results, list(surfaces),
+                                         factor_report, current_model))
+        if views and self._surfaces:
+            # the two lists full made the dialog 750 px high in Spanish, over
+            # the 728 of a 1366×768 screen
+            for lst in (self.lst_views, self.lst_surfaces):
+                lst.setMaximumHeight(120)
         v.addStretch(1)
 
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -175,6 +187,94 @@ class ReportDialog(QDialog):
     def chosen_views(self) -> list:
         """The ticked ones: what the report prints."""
         return [self._views[i.data(Qt.UserRole)] for i in self._items()
+                if i.checkState() == Qt.Checked]
+
+    # ------------------------------------------------------------------
+    def _surfaces_group(self, project, results, kept,
+                        factor_report, current_model) -> QGroupBox:
+        from ogr_api.report_surfaces import (captioned, user_surfaces,
+                                             without_slices)
+        from ogr_gui.core_messages import note_text
+        from ogr_gui.labels import method_name
+
+        gb = QGroupBox(tr("Slice Tables"))
+        box = QVBoxLayout(gb)
+        self.lst_surfaces = QListWidget()
+        self.lst_surfaces.setMinimumWidth(420)
+        self.lst_surfaces.setMaximumHeight(140)
+        self.lst_surfaces.setWordWrap(True)
+        self.lst_surfaces.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        # Each row's ``(caption, evaluation, what Interpret kept or None)``
+        self._surfaces = [
+            (caption, ev, None) for caption, ev in captioned(
+                project, results, user_surfaces(results),
+                factor_report=factor_report, translate=note_text,
+                method_name=method_name)]
+        self._surfaces += [(k.caption(results), k.evaluation, k)
+                           for k in kept]
+        old = False
+        for n, (caption, _ev, k) in enumerate(self._surfaces):
+            item = QListWidgetItem(caption)
+            item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
+            current = k is None or k.is_of(results)
+            old = old or not current
+            item.setCheckState(Qt.Checked if current else Qt.Unchecked)
+            item.setData(Qt.UserRole, n)
+            self.lst_surfaces.addItem(item)
+        text = tr("Besides the critical surface of each method, which is "
+                  "always there. In Interpret, Data > Add Slice Table to "
+                  "Report keeps a surface here.")
+        missing = without_slices(project, results) if current_model else []
+        if missing:
+            text += "\n" + tr(
+                "Surfaces defined by the user that could not be divided into "
+                "slices: {0}. The analysis notes say why.").format(", ".join(
+                    "%s (%d)" % (method_name(m), n) for m, n in missing))
+        if old:
+            text += "\n" + tr("The unticked ones are of an earlier "
+                              "computation.")
+        self.lbl_surfaces = QLabel(text)
+        self.lbl_surfaces.setWordWrap(True)
+        self.btn_remove_surface = QPushButton(tr("Remove"))
+        self.btn_remove_surface.setAutoDefault(False)
+        self.btn_remove_surface.clicked.connect(self._remove_surfaces)
+        self.lst_surfaces.itemSelectionChanged.connect(
+            self._gate_remove_surface)
+        self.lst_surfaces.setVisible(bool(self._surfaces))
+        # only what Interpret kept can be taken away: a surface the user
+        # drew is of the model
+        self.btn_remove_surface.setVisible(bool(kept))
+        self._gate_remove_surface()
+        box.addWidget(self.lbl_surfaces)
+        box.addWidget(self.lst_surfaces)
+        box.addWidget(self.btn_remove_surface, 0, Qt.AlignLeft)
+        return gb
+
+    def _surface_items(self) -> list:
+        return [self.lst_surfaces.item(i)
+                for i in range(self.lst_surfaces.count())]
+
+    def _removable(self) -> list:
+        return [i for i in self.lst_surfaces.selectedItems()
+                if self._surfaces[i.data(Qt.UserRole)][2] is not None]
+
+    def _gate_remove_surface(self) -> None:
+        self.btn_remove_surface.setEnabled(bool(self._removable()))
+
+    def _remove_surfaces(self, _checked=False) -> None:
+        for item in self._removable():
+            self.lst_surfaces.takeItem(self.lst_surfaces.row(item))
+
+    def kept_surfaces(self) -> list:
+        """What Interpret kept and was not removed, in its order."""
+        rows = [self._surfaces[i.data(Qt.UserRole)]
+                for i in self._surface_items()]
+        return [k for _c, _ev, k in rows if k is not None]
+
+    def chosen_surfaces(self) -> list:
+        """The ticked ones, as ``generate_report`` takes them."""
+        return [self._surfaces[i.data(Qt.UserRole)][:2]
+                for i in self._surface_items()
                 if i.checkState() == Qt.Checked]
 
     def _figures_toggled(self, on: bool) -> None:

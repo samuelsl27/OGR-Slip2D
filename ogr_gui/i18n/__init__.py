@@ -2083,6 +2083,46 @@ _DICTS: dict[str, dict[str, str]] = {
             "informe guarda aquí la vista.",
         "The unticked ones are of an earlier computation.":
             "Las que no están marcadas son de un cálculo anterior.",
+        # v0.1.635 (D533)
+        "Slice Tables": "Tablas de dovelas",
+        "Besides the critical surface of each method, which is always there. "
+        "In Interpret, Data > Add Slice Table to Report keeps a surface "
+        "here.":
+            "Además de la superficie crítica de cada método, que va siempre. "
+            "En Interpretar, Datos > Añadir tabla de dovelas al informe "
+            "guarda aquí una superficie.",
+        "Add Slice Table to Report": "Añadir tabla de dovelas al informe",
+        "This is the critical surface of its method, and the report always "
+        "prints its slices. Click another surface first.":
+            "Esta es la superficie crítica de su método, y el informe trae "
+            "siempre sus dovelas. Pulsa antes otra superficie.",
+        "The slices of this surface are already in the report.":
+            "Las dovelas de esta superficie ya están en el informe.",
+        "Slices added to the report: «{0}». File > Generate Report of the "
+        "main window prints them.":
+            "Dovelas añadidas al informe: «{0}». Archivo > Generar informe "
+            "de la ventana principal las imprime.",
+        "Slices kept for the report: «{0}». File > Generate Report of the "
+        "main window prints them if you tick them there.":
+            "Dovelas guardadas para el informe: «{0}». Archivo > Generar "
+            "informe de la ventana principal las imprime si las marcas allí.",
+        "This surface was defined by the user, and Generate Report already "
+        "offers its slices.":
+            "Esta superficie la definió el usuario, y Generar informe ya "
+            "ofrece sus dovelas.",
+        "Surfaces defined by the user that could not be divided into "
+        "slices: {0}. The analysis notes say why.":
+            "Superficies del usuario que no se han podido dividir en "
+            "dovelas: {0}. Las notas del análisis dicen por qué.",
+        # what the report calls a surface (``ogr_api.report_surfaces``)
+        "centre ({0:.3f}, {1:.3f}) m, radius {2:.3f} m":
+            "centro ({0:.3f}, {1:.3f}) m, radio {2:.3f} m",
+        "from ({0:.3f}, {1:.3f}) to ({2:.3f}, {3:.3f}) m":
+            "de ({0:.3f}, {1:.3f}) a ({2:.3f}, {3:.3f}) m",
+        "following a weak layer": "siguiendo una capa débil",
+        "cut by the bottom of the model": "cortado por el fondo del modelo",
+        "without a valid result": "sin resultado válido",
+        "of an earlier computation": "de un cálculo anterior",
         "Print...": "Imprimir...",
         "Page Setup...": "Configurar página...",
         "Print Scale...": "Escala de impresión...",
@@ -8379,6 +8419,11 @@ _DICTS: dict[str, dict[str, str]] = {
             'Resist. al corte',
         'Slice Data (Global Minimum Query)':
             'Datos de las dovelas (consulta del mínimo global)',
+        # v0.1.635 (D533)
+        'Slice Data of Chosen Surfaces':
+            'Datos de las dovelas de las superficies elegidas',
+        'This surface could not be divided into slices.':
+            'Esta superficie no se ha podido dividir en dovelas.',
         'Standard':
             'Norma',
         'Surface Type':

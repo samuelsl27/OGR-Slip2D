@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-The views of Interpret kept for the PDF report (spec 012, RF-6).
+What Interpret keeps for the PDF report: views (spec 012, RF-6) and, since
+v0.1.635 (D533), surfaces whose slices the report prints.
 
 *Print Preview > Add to Report* keeps the picture of the view, as it is
 then, with a caption; *Generate Report* offers them and prints the ticked
 ones in a section of their own. They live as long as the model is open in
-the main window and are not saved with it.
+the main window and are not saved with it. *Data > Add Slice Table to
+Report* keeps the surface chosen in the same way.
 
 Author: Samuel Sáez López
 """
@@ -35,3 +37,26 @@ class ReportView:
         run = self._run() if self._run is not None else None
         return run is not None and any(r is run
                                        for r in (results or {}).values())
+
+
+@dataclass(eq=False)
+class ReportSurface:
+    """An evaluated surface and what the report calls it
+    (``ogr_api.report_surfaces.SurfaceName``)."""
+
+    name: object
+    evaluation: object = field(repr=False)
+
+    def is_of(self, results) -> bool:
+        """Whether it is a surface of ``results``, whichever object holds
+        them: Optimize Surfaces publishes a new one with the same
+        surfaces."""
+        from ogr_api.report_surfaces import has
+        return has(results, self.evaluation)
+
+    def caption(self, results) -> str:
+        """Its caption beside ``results``, in the language of now."""
+        from .core_messages import note_text
+        from .labels import method_name
+        return self.name.text(note_text, method_name,
+                              earlier=not self.is_of(results))

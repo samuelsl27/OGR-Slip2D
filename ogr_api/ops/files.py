@@ -207,19 +207,30 @@ def report_generate(ws, path: str, result_id: str,
                     title: Optional[str] = None,
                     figures: bool = True,
                     framing: str = "model",
-                    annotations: bool = True) -> dict:
+                    annotations: bool = True,
+                    user_surfaces: bool = True,
+                    ranks: Optional[list] = None) -> dict:
     """A PDF report of an analysis result.
 
     v0.1.339 (D336) -- with ``figures``, one figure per method: its critical
     surface, the annotation layer (``annotations``) and the contours of the
     grid of centres, framed on the ``"model"`` or on the ``"search_area"``.
+
+    v0.1.635 (D533) -- the slices of the surfaces the user drew
+    (``user_surfaces``) and of the ones at ``ranks`` of each method's order,
+    besides the slices of each critical surface, which are always there.
     """
     from ogr_core.report.report_generator import generate_report
 
+    from .. import report_surfaces as RS
     from ..report_figures import FRAMINGS, method_figures
     if framing not in FRAMINGS:
         raise unknown("framing", framing, list(FRAMINGS))
 
+    ranks = [] if ranks is None else coerce_value(ranks, list[int], "ranks")
+    user_surfaces = coerce_value(user_surfaces, bool, "user_surfaces")
+    if any(not 1 <= k <= 1000 for k in ranks):
+        raise InvalidArgument("ranks must be between 1 and 1000.")
     handle, results, stale = _search_results(ws, result_id, None)
     # v0.1.242 (D226a) — the run's own factor report, stored with it: the
     # report says what was factored and calls the number what it is.
@@ -233,18 +244,42 @@ def report_generate(ws, path: str, result_id: str,
             annotations=bool(annotations),
             factored=bool(getattr(factor_report, "applied", False)))
             if figures else None)
+        chosen = RS.captioned(
+            project, results,
+            (RS.user_surfaces(results) if user_surfaces else [])
+            + RS.ranked_surfaces(results, ranks),
+            factor_report=factor_report)
+        missing = RS.without_slices(project, results)
         try:
             written = generate_report(project, results, str(target),
                                       author=author, company=company,
                                       title=title,
                                       factor_report=factor_report,
-                                      figures=shown)
+                                      figures=shown,
+                                      surfaces=chosen or None)
         except RuntimeError as exc:  # reportlab missing
             raise Conflict(str(exc)) from None
-    out = {"path": str(written)}
+    out = {"path": str(written),
+           "slice_tables": [caption for caption, _ev in chosen]}
+    notes = []
+    if user_surfaces and not stale:
+        # drawn, and with no slices to print: said, or the list would pass
+        # for all of them
+        notes += ["%d of the surfaces the user drew could not be divided "
+                  "into slices with %s and have no table: results_get "
+                  "view='warnings' says why." % (n, mid)
+                  for mid, n in missing]
     if stale:
-        out["notes"] = ["The result is stale: the model changed after it "
-                        "was computed; the report shows the old numbers."]
+        notes.append("The result is stale: the model changed after it "
+                     "was computed; the report shows the old numbers.")
+    # a place no method has a surface for would be left out in silence
+    beyond = [k for k in dict.fromkeys(ranks)
+              if not any(len(sr.top_n(k)) >= k for sr in results.values())]
+    if beyond:
+        notes.append("No method has a surface at rank %s."
+                     % ", ".join(str(k) for k in beyond))
+    if notes:
+        out["notes"] = notes
     return out
 
 
