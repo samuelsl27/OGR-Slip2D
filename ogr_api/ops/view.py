@@ -34,8 +34,14 @@ def model_render(ws, project_id: Optional[str] = None,
     """A PNG of the model, optionally with a result's critical surface
     or the groundwater field (contours and free surface); or, attached to
     a window, a capture of its canvas (``source="window"``).
-    ``annotations`` (v0.1.338) draws the model's annotation layer."""
-    from ..render import render_png
+    ``annotations`` (v0.1.338) draws the model's annotation layer.
+
+    v0.1.641 (D565) -- and always the focus objects, the explicit slope
+    limits, the user's surfaces, a grid of centres placed by hand, the
+    points of a pressure grid and ponded water: ``drawn`` counts them, and
+    ``partly_outside`` names those with a part outside the frame, which is the
+    model's."""
+    from ..render import render_model
 
     if source not in ("model", "window"):
         raise unknown("source", source, ["model", "window"])
@@ -82,15 +88,15 @@ def model_render(ws, project_id: Optional[str] = None,
         overlay, fs = _field_overlay(project, field, stage)
         if overlay is not None:
             title += f" — {overlay[0]}"
-        png = render_png(project, surfaces=surfaces, width=width,
-                         height=height, labels=bool(labels), title=title,
-                         field=overlay, free_surface=fs,
-                         annotations=bool(annotations))
+        png, marked = render_model(
+            project, surfaces=surfaces, width=width, height=height,
+            labels=bool(labels), title=title, field=overlay, free_surface=fs,
+            annotations=bool(annotations), search_marks=True)
     if target is not None:
         target.write_bytes(png)
     return {"project_id": handle.id, "png": png,
             "saved_to": str(target) if target else None,
-            "surfaces": [label for label, _ in surfaces]}
+            "surfaces": [label for label, _ in surfaces], **marked}
 
 
 #: The groundwater quantities a picture can show, with their units.

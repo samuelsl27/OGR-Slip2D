@@ -137,13 +137,19 @@ def _draw_grid(fig, ax, grid) -> None:
                                           "critical centre"))
 
 
-def render_png(project, *, surfaces: Iterable = (), width: int = 900,
-               height: int = 600, dpi: int = 100, labels: bool = True,
-               title: Optional[str] = None,
-               slice_lines: bool = True, field=None,
-               free_surface=None, annotations: bool = True,
-               extent=None, grid=None) -> bytes:
-    """PNG bytes of ``project`` with ``surfaces`` drawn on it.
+def render_png(project, **options) -> bytes:
+    """PNG bytes of ``project``: :func:`render_model` with its options."""
+    return render_model(project, **options)[0]
+
+
+def render_model(project, *, surfaces: Iterable = (), width: int = 900,
+                 height: int = 600, dpi: int = 100, labels: bool = True,
+                 title: Optional[str] = None,
+                 slice_lines: bool = True, field=None,
+                 free_surface=None, annotations: bool = True,
+                 extent=None, grid=None, search_marks: bool = False) -> tuple:
+    """``(PNG bytes, what was marked)`` of ``project`` with ``surfaces``
+    drawn on it.
 
     ``surfaces`` is a sequence of ``(label, LEMResult)``; each is drawn as
     the base of its slices, which is the surface the engine priced —
@@ -164,6 +170,12 @@ def render_png(project, *, surfaces: Iterable = (), width: int = 900,
     v0.1.450, the minimum Ky or the maximum Newmark displacement), drawn as
     filled contours with their scale, the centres as dots and the critical
     one marked.
+
+    ``search_marks`` (v0.1.641, D565) draws what narrows the search and what
+    stands on the slope (``model_marks``), inside the model's framing. The
+    second value says it: ``drawn``, how many of each kind, and
+    ``partly_outside``, the kinds that do not fit in the frame. The report
+    does not ask for them: its figures are of a result.
     """
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
@@ -299,13 +311,20 @@ def render_png(project, *, surfaces: Iterable = (), width: int = 900,
 
     ax.margins(0.05)
     ax.autoscale_view()
-    if annotations:
+    marks = None
+    if annotations or search_marks:
         # v0.1.338 (D336) — the layer the user drew, over the model and in
         # its framing: an annotation far away does not shrink the slope
         from .render_annotations import draw_annotations
         xlim, ylim = ax.get_xlim(), ax.get_ylim()
         model_data = ax.dataLim.frozen()
-        draw_annotations(ax, project)
+        if search_marks:
+            # v0.1.641 (D565) -- the same framing: the grid of centres
+            # stands above the slope and is often cut
+            from .model_marks import draw_marks
+            marks = draw_marks(ax, project)
+        if annotations:
+            draw_annotations(ax, project)
         # the equal aspect with adjustable data limits re-frames the axes
         # from their DATA limits when drawn, and an annotation far away is
         # in them: measured, a line to (1000, 1000) re-framed the whole
@@ -327,4 +346,9 @@ def render_png(project, *, surfaces: Iterable = (), width: int = 900,
     fig.tight_layout()
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=dpi)
-    return buf.getvalue()
+    said = {}
+    if marks is not None:
+        # after drawing: the equal aspect widens one side then
+        said = {"drawn": marks.count,
+                "partly_outside": marks.cut_by(ax.get_xlim(), ax.get_ylim())}
+    return buf.getvalue(), said

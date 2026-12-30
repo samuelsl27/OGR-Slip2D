@@ -30,6 +30,7 @@ from ogr_core.geometry import Boundary, BoundaryType
 from ogr_core.loads import DistributedLoad, LineLoad
 from ogr_core.materials import Material
 from ogr_core.support import SupportInstance
+from ogr_api import model_marks
 from ogr_gui.i18n import tr
 from ogr_gui.labels import (force_application_label, force_orientation_label,
                             load_distribution_label, load_orientation_label,
@@ -281,37 +282,28 @@ class FocusItem(QGraphicsPathItem):
     side. One that is disabled filters nothing, and is drawn grey and
     dashed. One item per object, whatever it takes to draw it."""
 
-    #: Apart from the purple of the user's surfaces, the green of the slope
-    #: limits, the red of the critical surface and the blue of the water.
-    COLOUR = "#c2185b"
-    DISABLED = "#8a8a8a"
+    COLOUR = model_marks.FOCUS_COLOUR
+    DISABLED = model_marks.FOCUS_DISABLED
 
     def __init__(self, focus, pick: float = 0.0,
                  parent: QGraphicsItem | None = None) -> None:
         super().__init__(parent)
         self.focus = focus
         self._pick = pick
-        pts = [QPointF(float(x), float(y)) for x, y in focus.points]
-        #: The tolerance of a point or a tangent, drawn thinner.
-        self._zone = QPainterPath()
-        path = QPainterPath()
         kind = focus.kind.value
+        # v0.1.641 (D565) -- where it goes is ``model_marks``', which the
+        # picture of an agent asks too
+        #: ``_zone``: the tolerance of a tangent, drawn thinner.
+        path, self._zone = QPainterPath(), QPainterPath()
+        for strokes, into in zip(model_marks.focus_strokes(focus),
+                                 (path, self._zone)):
+            for pts, closed in strokes:
+                into.addPolygon(QPolygonF([QPointF(*p) for p in pts]))
+                if closed:
+                    into.closeSubpath()
         if kind == "point":
-            path.addEllipse(pts[0], focus.tolerance, focus.tolerance)
-        elif kind == "window":
-            path.addPolygon(QPolygonF(pts))
-            path.closeSubpath()
-        else:
-            a, b = pts[0], pts[1]
-            path.moveTo(a)
-            path.lineTo(b)
-            length = math.hypot(b.x() - a.x(), b.y() - a.y())
-            if kind == "tangent" and length > 0.0:
-                k = focus.tolerance / length
-                off = QPointF(-(b.y() - a.y()) * k, (b.x() - a.x()) * k)
-                for side in (off, -off):
-                    self._zone.moveTo(a + side)
-                    self._zone.lineTo(b + side)
+            path.addEllipse(QPointF(*map(float, focus.points[0])),
+                            focus.tolerance, focus.tolerance)
         self.setPath(path)
         pen = QPen(QColor(self.COLOUR if focus.enabled else self.DISABLED),
                    2.0)

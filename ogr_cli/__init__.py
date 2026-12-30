@@ -5,4 +5,4 @@ OGR Slip2D — command-line interface (Typer).
 
 Author: Samuel Sáez López
 """
-__version__ = "0.1.640"
+__version__ = "0.1.641"

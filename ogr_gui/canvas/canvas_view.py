@@ -4042,9 +4042,12 @@ class CanvasView(QGraphicsView):
         from PySide6.QtWidgets import (QGraphicsEllipseItem, QGraphicsLineItem,
                                        QGraphicsPathItem)
 
-        surfaces = getattr(self.project, "user_surfaces", None) or ()
-        polylines = getattr(self.project, "user_polylines", None) or ()
-        colour = QColor("#7b2cbf")
+        # v0.1.641 (D565) -- which have something to draw is ``model_marks``',
+        # which the picture of an agent asks too
+        from ogr_api import model_marks
+        surfaces = model_marks.user_circles(self.project)
+        polylines = model_marks.drawable_polylines(self.project)
+        colour = QColor(model_marks.USER_SURFACE_COLOUR)
         # v0.1.469 -- the ground the stored rays reach, read once
         context = None
         if any(getattr(up, "vertex_data", None) for up in polylines):
@@ -4062,19 +4065,7 @@ class CanvasView(QGraphicsView):
         # nearly every QGraphicsItem setter loses one, the path item's too.
         # What protects the user is the exclusion of 6.12.0 below 3.12 in
         # ``pyproject.toml`` (tests/test_pyside_none_refcount_v1483.py).
-        # A stored polyline that is not a surface (a hand-edited file) is
-        # drawn as given, so the user sees what the run refuses; one with
-        # fewer than two points, or a coordinate that is not a finite
-        # number, has nothing to draw.
         for up in polylines:
-            try:
-                drawable = len(up.points) >= 2 and all(
-                    math.isfinite(float(c)) for pt in up.points
-                    for c in (pt[0], pt[1]))
-            except (TypeError, ValueError, IndexError):
-                drawable = False
-            if not drawable:
-                continue
             path = QPainterPath()
             path.moveTo(*up.points[0])
             for x, y in up.points[1:]:
@@ -4121,22 +4112,13 @@ class CanvasView(QGraphicsView):
         """Draw each focus object of the search where it is.
 
         v0.1.604 (D514) -- they were stored, listed and applied, and drawn
-        nowhere: the user could not see what was narrowing the search. One
-        the engine does not read (``valid``), or with a coordinate that is
-        not a finite number, has nothing to draw."""
+        nowhere: the user could not see what was narrowing the search."""
+        from ogr_api.model_marks import drawable_focus
         pick = self._boundary_pick_tolerance()
-        for focus in getattr(self.project, "focus_objects", None) or ():
-            try:
-                drawable = focus.valid and all(
-                    len(pt) == 2 and all(math.isfinite(float(c))
-                                         for c in (*pt, focus.tolerance))
-                    for pt in focus.points)
-            except (AttributeError, KeyError, TypeError, ValueError):
-                drawable = False
-            if drawable:
-                item = FocusItem(focus, pick)
-                scene.addItem(item)
-                self._focus_items.append(item)
+        for focus in drawable_focus(self.project):
+            item = FocusItem(focus, pick)
+            scene.addItem(item)
+            self._focus_items.append(item)
 
     def _draw_slope_limits(self, scene) -> None:
         """Draw the Slope Limit markers on the ground profile.
@@ -4156,29 +4138,9 @@ class CanvasView(QGraphicsView):
         from PySide6.QtCore import QPointF
         from PySide6.QtWidgets import QGraphicsPolygonItem
 
-        s = self.project.settings.search
-        if s.slope_limit_left is None or s.slope_limit_right is None:
-            return
-        xs = [s.slope_limit_left, s.slope_limit_right]
-        if s.slope_limit_left_2 is not None and s.slope_limit_right_2 is not None:
-            xs += [s.slope_limit_left_2, s.slope_limit_right_2]
-
-        try:
-            from ogr_core.geometry.ground import ground_surface
-            from ogr_core.geometry import BoundaryType
-            ext = None
-            for b in self.project.boundaries:
-                if b.btype == BoundaryType.EXTERNAL:
-                    ext = b
-                    break
-            if ext is None:
-                return
-            # ``ground_surface`` returns a Polyline; the vertices are what
-            # the interpolation below walks.
-            top = list(ground_surface(ext).vertices)
-        except Exception:  # noqa: BLE001
-            return
-        if not top or len(top) < 2:
+        from ogr_api.model_marks import slope_limit_points
+        points = slope_limit_points(self.project)
+        if not points:
             return
 
         # Marker half-width in PIXELS converted to model units, not a
@@ -4196,10 +4158,7 @@ class CanvasView(QGraphicsView):
         pen = QPen(QColor(30, 140, 60), 0.9)
         pen.setCosmetic(True)
         brush = QBrush(QColor(60, 190, 90, 200))
-        for x in xs:
-            y = self._ground_y_at(top, x)
-            if y is None:
-                continue
+        for x, y in points:
             # A triangle sitting ON the profile, apex down at the limit.
             tri = QPolygonF([QPointF(x - half, y + 2.2 * half),
                              QPointF(x + half, y + 2.2 * half),
@@ -4211,19 +4170,6 @@ class CanvasView(QGraphicsView):
             item.setToolTip(tr("Slope limit at x = %.4f") % x)
             scene.addItem(item)
 
-    @staticmethod
-    def _ground_y_at(top, x: float):
-        """Elevation of the ground profile at ``x``, or None if off it."""
-        if x < top[0].x or x > top[-1].x:
-            return None
-        for a, b in zip(top, top[1:]):
-            if a.x <= x <= b.x:
-                if abs(b.x - a.x) < 1e-12:
-                    return max(a.y, b.y)
-                t = (x - a.x) / (b.x - a.x)
-                return a.y + t * (b.y - a.y)
-        return None
-
     def _draw_slip_search_grid(self, scene) -> None:
         """Draw the rectangular search grid as small × markers.
 
@@ -4233,8 +4179,11 @@ class CanvasView(QGraphicsView):
         from PySide6.QtGui import QPen
         from PySide6.QtWidgets import QGraphicsLineItem, QGraphicsRectItem
 
+        from ogr_api.model_marks import defined_grid, grid_centres
         s = self.project.settings.search
-        if s.grid_x_min is None or s.grid_x_max is None:
+        defined = defined_grid(self.project)
+        is_auto = defined is None
+        if is_auto:
             # Auto grid — derive from bbox
             try:
                 xmin, ymin, xmax, ymax = self.project.bounding_box()
@@ -4243,14 +4192,8 @@ class CanvasView(QGraphicsView):
             dx, dy = xmax - xmin, ymax - ymin
             gx = (xmin + 0.2 * dx, xmax - 0.2 * dx)
             gy = (ymax, ymax + 0.8 * dy)
-            is_auto = True
         else:
-            gx = (s.grid_x_min, s.grid_x_max)
-            gy = (s.grid_y_min, s.grid_y_max)
-            is_auto = False
-
-        nx = max(2, s.grid_nx)
-        ny = max(2, s.grid_ny)
+            gx, gy = defined
 
         # Outline rectangle
         rect_pen = QPen(
@@ -4286,22 +4229,15 @@ class CanvasView(QGraphicsView):
         except Exception:  # noqa: BLE001
             pass
 
-        # v0.1.17 — grid_nx/grid_ny are the number of INTERVALS (the
-        # reference's convention), so there are (nx+1)·(ny+1) centre points.
-        nxp = nx + 1
-        nyp = ny + 1
-        for i in range(nxp):
-            for j in range(nyp):
-                xc = gx[0] + (gx[1] - gx[0]) * i / (nxp - 1)
-                yc = gy[0] + (gy[1] - gy[0]) * j / (nyp - 1)
-                line1 = QGraphicsLineItem(xc - sz, yc, xc + sz, yc)
-                line2 = QGraphicsLineItem(xc, yc - sz, xc, yc + sz)
-                line1.setPen(cross_pen)
-                line2.setPen(cross_pen)
-                line1.setZValue(2)
-                line2.setZValue(2)
-                scene.addItem(line1)
-                scene.addItem(line2)
+        for xc, yc in grid_centres(gx, gy, s.grid_nx, s.grid_ny):
+            line1 = QGraphicsLineItem(xc - sz, yc, xc + sz, yc)
+            line2 = QGraphicsLineItem(xc, yc - sz, xc, yc + sz)
+            line1.setPen(cross_pen)
+            line2.setPen(cross_pen)
+            line1.setZValue(2)
+            line2.setZValue(2)
+            scene.addItem(line1)
+            scene.addItem(line2)
 
     # ==================================================================
     # v0.1.7 — Tension Crack zone visualisation
@@ -4331,103 +4267,38 @@ class CanvasView(QGraphicsView):
         Ponded water is what a water table (or a drawdown line) defines
         when it is drawn above the external boundary — the body of still
         water resting on the slope. It is NOT created by a piezometric
-        line, which is why this only looks at the ponding boundary types.
+        line. Where it is, ``model_marks.ponds`` says (v0.1.641, D565).
         """
         from PySide6.QtGui import QBrush, QPen, QPolygonF
         from PySide6.QtCore import QPointF
         from PySide6.QtWidgets import QGraphicsLineItem, QGraphicsPolygonItem
 
-        from ogr_core.hydraulic.ponded_water import (
-            PONDING_BOUNDARY_TYPES,
-            _FEA_METHODS,
-            _fea_level_at,
-        )
-        from ogr_core.geometry import envelope_y_at
-        from ogr_core.hydraulic.pore_pressure import _interp_y_on_polyline
+        from ogr_api.model_marks import POND_COLOUR, pond_hatch, ponds
 
-        ground = self._ground_polyline()
-        if ground is None:
-            return
-        surfaces = [b for b in self.project.boundaries
-                    if b.btype in PONDING_BOUNDARY_TYPES
-                    and b.visible and self._type_visible(b.btype)]
-        # v0.1.65 — a seepage analysis prescribes its reservoir through the
-        # boundary conditions instead of a drawn polyline. It loads the
-        # slope exactly like a drawn one, so it has to be visible like one:
-        # a load the user cannot see is a load the user cannot check.
-        levels = [(lambda x, wb=wb: _interp_y_on_polyline(wb.polyline, x))
-                  for wb in surfaces]
-        if self.project.settings.groundwater.method in _FEA_METHODS:
-            from ogr_core.hydraulic.ponded_water import _fea_ponding_polyline
-            if _fea_ponding_polyline(self.project):
-                levels.append(lambda x: _fea_level_at(self.project, x))
-        if not levels:
-            return
-
-        gx = [v.x for v in ground.vertices]
-        x_min, x_max = min(gx), max(gx)
-        if x_max <= x_min:
-            return
-
-        blue = QColor(60, 130, 220)
+        blue = QColor(POND_COLOUR)
         pen = QPen(blue, 0.8)
         pen.setCosmetic(True)
-        # Sample densely enough that the region outline follows both the
-        # ground breaks and the water surface.
-        n = max(60, int((x_max - x_min) / 1.0))
-        step = (x_max - x_min) / n
-
-        for level_at in levels:
-            # Walk the sampled columns, collecting maximal runs where the
-            # water surface is above the ground; each run is one pond.
-            run: list[tuple[float, float, float]] = []
-            for i in range(n + 1):
-                x = x_min + step * i
-                # v0.1.114 — el perfil escalona en una cara vertical,
-                # y ahi interpolar el primer tramo da la rama que toque.
-                y_g = envelope_y_at(ground, x)
-                y_w = level_at(x)
-                wet = (y_g is not None and y_w is not None and y_w > y_g)
-                if wet:
-                    run.append((x, y_g, y_w))
-                    continue
-                self._emit_pond_run(scene, run, opts, blue, pen,
-                                    QPolygonF, QPointF, QBrush,
-                                    QGraphicsPolygonItem, QGraphicsLineItem)
-                run = []
-            self._emit_pond_run(scene, run, opts, blue, pen,
-                                QPolygonF, QPointF, QBrush,
-                                QGraphicsPolygonItem, QGraphicsLineItem)
-
-    @staticmethod
-    def _emit_pond_run(scene, run, opts, blue, pen, QPolygonF, QPointF,
-                       QBrush, QGraphicsPolygonItem, QGraphicsLineItem):
-        """Render one contiguous ponded stretch."""
-        if len(run) < 2:
-            return
-        if getattr(opts, "ponded_water_fill", False):
-            poly = QPolygonF([QPointF(x, yw) for x, _, yw in run]
-                             + [QPointF(x, yg) for x, yg, _ in reversed(run)])
-            item = QGraphicsPolygonItem(poly)
-            fill = QColor(blue)
-            fill.setAlpha(60)
-            item.setBrush(QBrush(fill))
-            item.setPen(QPen(Qt.NoPen))
-            item.setZValue(1)
-            scene.addItem(item)
-        if getattr(opts, "ponded_water_hatch", True):
-            # Same vertical-line idiom as the tension-crack pattern, so
-            # the two water regions read alike.
-            span = run[-1][0] - run[0][0]
-            n_lines = max(4, int(span / 2.0))
-            for k in range(n_lines + 1):
-                t = k / n_lines
-                idx = min(len(run) - 1, int(t * (len(run) - 1)))
-                x, y_g, y_w = run[idx]
-                line = QGraphicsLineItem(x, y_g, x, y_w)
-                line.setPen(pen)
-                line.setZValue(2)
-                scene.addItem(line)
+        for run in ponds(self.project, lambda b: (
+                b.visible and self._type_visible(b.btype))):
+            if getattr(opts, "ponded_water_fill", False):
+                poly = QPolygonF([QPointF(x, yw) for x, _, yw in run]
+                                 + [QPointF(x, yg)
+                                    for x, yg, _ in reversed(run)])
+                item = QGraphicsPolygonItem(poly)
+                fill = QColor(blue)
+                fill.setAlpha(60)
+                item.setBrush(QBrush(fill))
+                item.setPen(QPen(Qt.NoPen))
+                item.setZValue(1)
+                scene.addItem(item)
+            if getattr(opts, "ponded_water_hatch", True):
+                # Same vertical-line idiom as the tension-crack pattern, so
+                # the two water regions read alike.
+                for x, y_g, y_w in pond_hatch(run):
+                    line = QGraphicsLineItem(x, y_g, x, y_w)
+                    line.setPen(pen)
+                    line.setZValue(2)
+                    scene.addItem(line)
 
     def _draw_tension_crack_pattern(self, scene, tc_boundary) -> None:
         """Draw the vertical-line pattern of the Tension Crack zone.
