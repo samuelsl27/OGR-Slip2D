@@ -204,7 +204,8 @@ class TestEveryLabelIsTranslated:
     _NEW = ("Copy", "Zoom Slice", "Hide Geometry", "Show Geometry",
             "Copy the table to the clipboard",
             "Centre the view on the selected slice",
-            "Show only the selected slice, for a clean capture",
+            "Show only the selected slice and its slip surface, for a "
+            "clean capture",
             "─ Interslice forces ─", "Resolved by this method",
             "E left (kN/m)", "E right (kN/m)", "X left (kN/m)", "X right (kN/m)",
             "no — this method does not resolve them")

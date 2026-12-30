@@ -401,6 +401,14 @@ class CanvasView(QGraphicsView):
         self._snap_settings = SnapSettings()
         self.snap_engine = SnapEngine(self._snap_settings)
         self.display_options = DisplayOptions()
+        # v0.1.639 (D563) -- Interpret's Hide Geometry: of everything this
+        # view knows how to draw, one slip surface (``alone``, an evaluation
+        # or None) and what the window puts over it. Asked where the drawing
+        # starts and not by each thing drawn, so one added tomorrow is
+        # hidden too: the list of options it was turned off by left loads,
+        # limits, focus objects, notes and the map of centres in the capture
+        self.result_only = False
+        self.alone = None
         self._result_items: list = []
         #: v0.1.625 (spec 012, RF-9) -- the evaluations drawn
         self.drawn_surfaces: list = []
@@ -622,6 +630,7 @@ class CanvasView(QGraphicsView):
         held the canvas of every Interpret window ever opened, and with it
         the result it showed, for the rest of the session."""
         self._stop_listening()
+        self.alone = None
         self.display_search_result(None)
 
     def _stop_listening(self) -> None:
@@ -793,6 +802,10 @@ class CanvasView(QGraphicsView):
         # keeps its colours, the paper under it follows the window
         self.setBackgroundBrush(QBrush(QColor(_bg(opts.grayscale))))
 
+        if self.result_only:
+            self.viewport().update()
+            return
+
         # v0.1.6 — Material regions.
         # Regions emerge from the planar subdivision of
         # External ∪ Material Boundaries. Water Table, Piezometric Lines,
@@ -923,18 +936,20 @@ class CanvasView(QGraphicsView):
         # v0.1.604 — the focus objects that narrow the search (defect D514)
         self._draw_focus_objects(scene)
 
-        # Loads
-        for load in self.project.distributed_loads:
+        # Loads. v0.1.639 (D563) -- ``show_loads`` was read by nobody
+        distributed = self.project.distributed_loads if opts.show_loads else ()
+        line_loads = self.project.line_loads if opts.show_loads else ()
+        for load in distributed:
             scene.addItem(DistributedLoadItem(load))
         # v0.1.199 — a line load normal (or at an angle) to the boundary
         # points along the ground surface's frame, so the item is handed
         # the profile once per redraw.
         _ground = None
         _ext = self.project.external_boundary()
-        if _ext is not None and self.project.line_loads:
+        if _ext is not None and line_loads:
             from ogr_core.geometry.ground import ground_surface
             _ground = ground_surface(_ext)
-        for load in self.project.line_loads:
+        for load in line_loads:
             scene.addItem(LineLoadItem(load, ground=_ground))
 
         # Supports — v0.1.15 honours DisplayOptions.show_supports
@@ -976,7 +991,7 @@ class CanvasView(QGraphicsView):
             except RuntimeError:     # the scene was rebuilt: the item is gone
                 pass
         self._annotation_items.clear()
-        if self.project is None:
+        if self.project is None or self.result_only:
             return
         from .annotation_items import annotation_items
         for annotation in (list(self.project.annotations.ordered())
@@ -1116,8 +1131,14 @@ class CanvasView(QGraphicsView):
         caption = reported_caption(search_result)
         seismic = caption in (KY, NEWMARK)
 
+        only = self.result_only
+        if only:
+            # v0.1.639 (D563) -- one surface, whatever the view was of
+            error_filter = hover_surface_dict = None
+            extra_surface_dicts = probabilistic_surface_dict = None
+
         # FoS heat-map of the centres grid, as the reference draws it
-        if self.centre_map_shown:
+        if self.centre_map_shown and not only:
             self._draw_fos_heatmap(scene, search_result, caption)
 
         critical_id = None
@@ -1137,7 +1158,9 @@ class CanvasView(QGraphicsView):
             return
 
         # Choose the set of surfaces to render according to the mode.
-        if surface_mode == "global_min":
+        if only:
+            surfaces, surface_mode = [self.alone] if self.alone else [], ""
+        elif surface_mode == "global_min":
             surfaces = [search_result.critical] if search_result.critical else []
         elif surface_mode == "all":
             surfaces = list(search_result.valid())
@@ -1152,7 +1175,7 @@ class CanvasView(QGraphicsView):
         # survives the display mode and the filter alike. Without this,
         # switching to Global Minimum silently erased it.
         query_ids = set(query_ids or ())
-        if query_ids:
+        if query_ids and not only:
             shown = {r.surface.to_dict().get("id") for r in surfaces}
             surfaces = surfaces + [
                 r for r in search_result.valid()
@@ -1175,7 +1198,7 @@ class CanvasView(QGraphicsView):
                 v = value_of.get(id(r))
                 return (-math.inf if v is None else sign * v)
             surfaces = sorted(surfaces, key=_order)
-        else:
+        elif not only:          # an invalid one has no factor to sort by
             surfaces = sorted(surfaces, key=lambda r: -r.fos)
         self.last_surface_count = len(surfaces)
         self.drawn_surfaces = list(surfaces)
@@ -1214,8 +1237,9 @@ class CanvasView(QGraphicsView):
         # Radial lines: the reference draws them for the Global Minimum
         # and for every Query. They locate the centre of rotation and give
         # a Query something clickable when the arc is buried.
-        radii_for = list(query_ids)
-        if search_result.critical is not None and critical_id is not None:
+        radii_for = [] if only else list(query_ids)
+        if (search_result.critical is not None and critical_id is not None
+                and not only):
             radii_for.append(critical_id)
         for r in surfaces:
             sd = r.surface.to_dict()
@@ -4437,8 +4461,13 @@ class CanvasView(QGraphicsView):
 
     def drawBackground(self, painter: QPainter, rect: QRectF) -> None:  # noqa: N802
         super().drawBackground(painter, rect)
-        if self.display_options.show_grid:
+        if self.display_options.show_grid and not self.result_only:
             self._draw_grid(painter, rect)
+
+    @property
+    def ruler_shown(self) -> bool:
+        """Whether the ruler is over the drawing."""
+        return self.display_options.show_ruler and not self.result_only
 
     def paintEvent(self, event) -> None:  # noqa: N802
         """Scene first, then the ruler on top of it, in viewport space.
@@ -4457,7 +4486,7 @@ class CanvasView(QGraphicsView):
         the constructor.
         """
         super().paintEvent(event)
-        if not self.display_options.show_ruler:
+        if not self.ruler_shown:
             return
         painter = QPainter(self.viewport())
         try:
@@ -4469,7 +4498,7 @@ class CanvasView(QGraphicsView):
         """What is on the screen, on another device (v0.1.638, D562): the
         view, and the ruler, which ``render`` does not know."""
         self.render(painter)
-        if self.display_options.show_ruler:
+        if self.ruler_shown:
             self._draw_ruler(painter)
 
     # v0.1.3 — overlay: snap glyphs and OSNAP extension lines

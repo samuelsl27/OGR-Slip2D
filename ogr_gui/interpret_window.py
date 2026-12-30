@@ -535,7 +535,8 @@ class _SliceDataDock(QDockWidget):
         self.btn_geometry = QPushButton(tr("Hide Geometry"))
         self.btn_geometry.setCheckable(True)
         self.btn_geometry.setToolTip(
-            tr("Show only the selected slice, for a clean capture"))
+            tr("Show only the selected slice and its slip surface, for a "
+               "clean capture"))
         self.btn_geometry.toggled.connect(self._on_geometry_toggled)
         # v0.1.624 (spec 012, RF-2 and RF-3)
         self.btn_previous = QToolButton()
@@ -1102,8 +1103,6 @@ class InterpretWindow(QMainWindow):
         self.slice_dock.geometry_hidden_changed.connect(
             self._set_geometry_hidden)
         self.slice_dock.step_requested.connect(self._step_slice)
-        self._geometry_hidden = False
-        self._saved_display_options = None
 
         self.summary_dock.btn_load_latest.clicked.connect(
             lambda _=False: self.load_latest_run())
@@ -1293,7 +1292,7 @@ class InterpretWindow(QMainWindow):
         self.legend_dock.hide()
         self.legend.stick_to(
             self.canvas, self._legend_place,
-            self.canvas.RULER_PX if self.canvas.display_options.show_ruler
+            self.canvas.RULER_PX if self.canvas.ruler_shown
             else (0, 0))
         self.legend.setVisible(shown)
 
@@ -1344,7 +1343,7 @@ class InterpretWindow(QMainWindow):
             self._contours_edited = False
             self._refresh_legend()
             return None
-        if getattr(self, "_geometry_hidden", False):
+        if self._geometry_hidden:
             return None         # the slice alone, for a capture
         self._refresh_legend()
         of = (found[0], getattr(self.project, "seepage_result", None))
@@ -2208,7 +2207,7 @@ class InterpretWindow(QMainWindow):
         to (x, y), look up its best evaluated radius among
         ``search_result.evaluations`` and draw a dashed grey arc.
         """
-        if not self.search_result:
+        if not self.search_result or self._geometry_hidden:
             return
         # v0.1.82 — while Add Query is active the hover means something
         # different: it previews the surface a click would keep, anywhere
@@ -2279,7 +2278,7 @@ class InterpretWindow(QMainWindow):
         (``_set_geometry_hidden``), and putting it back draws them again."""
         if not getattr(self, "_overlays_lost", False):
             return
-        if getattr(self, "_geometry_hidden", False):
+        if self._geometry_hidden:
             return
         self._overlays_lost = False
         if getattr(self, "_thrust_visible", False):
@@ -2298,6 +2297,8 @@ class InterpretWindow(QMainWindow):
         views and not others.
         """
         self._result_lost = False
+        self.canvas.alone = (self._surface_alone() if self._geometry_hidden
+                             else None)
         self.canvas.display_search_result(
             self.search_result,
             selected_id=self._selected_surface_id,
@@ -2631,7 +2632,7 @@ class InterpretWindow(QMainWindow):
             if (getattr(item, "_is_note_box", False)
                     or getattr(item, "_note_line", None) is not None):
                 scene.removeItem(item)
-        if getattr(self, "_geometry_hidden", False):
+        if self._geometry_hidden:
             return
         if self._methods_table_at is not None:
             scene.addItem(self._methods_box(*self._methods_table_at))
@@ -3603,8 +3604,7 @@ class InterpretWindow(QMainWindow):
         from PySide6.QtGui import QBrush, QColor, QFont, QPen
         from PySide6.QtWidgets import (QGraphicsRectItem,
                                        QGraphicsSimpleTextItem)
-        if (getattr(self, "_geometry_hidden", False)
-                or getattr(self, "_error_filter", None) is not None):
+        if getattr(self, "_error_filter", None) is not None:
             return                  # a view without the critical surface
         crit = self.search_result.critical if self.search_result else None
         text = self.critical_label_text()
@@ -3637,6 +3637,8 @@ class InterpretWindow(QMainWindow):
         from PySide6.QtWidgets import QGraphicsSimpleTextItem
 
         self._clear_persistent_query_labels()
+        if self._geometry_hidden:
+            return
         queries = self._queries()
         scene = self.canvas.scene()
         crit_id = None
@@ -4855,6 +4857,9 @@ class InterpretWindow(QMainWindow):
         self._thrust_items = []
         if not getattr(self, "_thrust_visible", False):
             return
+        if self._geometry_hidden:
+            self._overlays_lost = True      # drawn when the model is back
+            return
 
         target = self._query_target()
         if target is None or not target.slices:
@@ -5047,6 +5052,9 @@ class InterpretWindow(QMainWindow):
                 scene.removeItem(item)
         if not self._slices_visible:
             return
+        if self._geometry_hidden:
+            self._overlays_lost = True      # drawn when the model is back
+            return
 
         pen = QPen(QColor("#e63946"), 0.8)
         pen.setCosmetic(True)
@@ -5121,39 +5129,34 @@ class InterpretWindow(QMainWindow):
         self.canvas.zoom_to_point(x, y, half_width=max(span, 1e-6) * 2.0)
 
     def _set_geometry_hidden(self, hidden: bool) -> None:
-        """Show only the slice, for a capture — and put it all back.
+        """Show only the slice, its forces and its slip surface, for a
+        capture — and put it all back.
 
-        The flags are restored from a SAVED copy rather than by setting
-        them all back to True: the user may have turned some off in
-        Display Options before pressing this, and coming back with
-        everything on would be the panel silently changing their view.
+        v0.1.639 (D563) — a state of the canvas (``CanvasView.result_only``)
+        and not eleven Display Options turned off and put back: what had no
+        option of its own (loads, limits, focus objects, annotations, the
+        centres) stayed in the capture, and an option changed meanwhile was
+        lost on the way back. The options are the user's, and this does not
+        touch them.
         """
-        import copy
-        opts = getattr(self.canvas, "display_options", None)
-        if opts is None:
-            return
-        if hidden:
-            if self._saved_display_options is None:
-                self._saved_display_options = copy.copy(opts)
-            hidden_opts = copy.copy(opts)
-            for flag in ("show_external", "show_material", "show_water_table",
-                         "show_piezometric", "show_tension_crack",
-                         "show_boundary_vertices", "show_fem_mesh",
-                         "show_supports", "show_loads", "show_grid",
-                         "show_ruler"):
-                if hasattr(hidden_opts, flag):
-                    setattr(hidden_opts, flag, False)
-            self._geometry_hidden = True
-            self.canvas.set_display_options(hidden_opts)
-        else:
-            self._geometry_hidden = False
-            if self._saved_display_options is not None:
-                self.canvas.set_display_options(self._saved_display_options)
-                self._saved_display_options = None
-        # set_display_options rebuilds the scene, which drops the overlay.
+        self.canvas.result_only = bool(hidden)
+        # the scene again, without the model or with it; the result after
+        self.canvas.refresh_scene()
         self._refresh_canvas_with_highlights()
         if self.legend.corner() is not None:
             self._place_legend()    # clear of the ruler, or of none
+
+    @property
+    def _geometry_hidden(self) -> bool:
+        return self.canvas.result_only
+
+    def _surface_alone(self):
+        """The surface Hide Geometry leaves: the one of the slice in the
+        panel, or with no slice there the one the Query options act on, so
+        the view is never an empty sheet."""
+        dock = getattr(self, "slice_dock", None)    # not while it is built
+        shown = dock.current()[1] if dock is not None else None
+        return shown if shown is not None else self._query_target()
 
     def _clear_slice_highlight(self) -> None:
         scene = self.canvas.scene()
@@ -5434,7 +5437,10 @@ class InterpretWindow(QMainWindow):
         gave the panel its first slice WITHOUT the result, and every row of
         the method read «—»."""
         self.slice_dock.show_slice(s, res)
-        self._highlight_slice(s, res)
+        if self._geometry_hidden and res is not self.canvas.alone:
+            self._refresh_canvas_with_highlights()  # of another surface
+        else:
+            self._highlight_slice(s, res)
 
     def _step_slice(self, step: int) -> None:
         """The slice beside the one shown, from the panel's ◀ and ▶."""
@@ -5564,7 +5570,7 @@ class InterpretWindow(QMainWindow):
             if getattr(item, "_is_surface_value", False):
                 scene.removeItem(item)
         spec = self._surface_values
-        if spec is None or getattr(self, "_geometry_hidden", False):
+        if spec is None or self._geometry_hidden:
             return
         shown = [(res, V.values(res, spec.quantity))
                  for res in self._slice_surfaces()]

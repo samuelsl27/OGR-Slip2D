@@ -697,8 +697,8 @@ _DICTS: dict[str, dict[str, str]] = {
             'Centrar la vista en la dovela seleccionada',
         'Hide Geometry': 'Ocultar geometría',
         'Show Geometry': 'Mostrar geometría',
-        'Show only the selected slice, for a clean capture':
-            'Mostrar solo la dovela seleccionada, para una captura limpia',
+        'Show only the selected slice and its slip surface, for a clean capture':
+            'Mostrar solo la dovela seleccionada y su superficie de rotura, para una captura limpia',
         'active: %.2f %s': 'activa: %.2f %s',
         'capacity %.2f kN': 'capacidad %.2f kN',
         'capacity not defined': 'capacidad no definida',

@@ -254,12 +254,15 @@ class TestResetView:
             w._set_data_tips_mode(DataTipMode.NONE)
             w._set_surface_values(SurfaceValues())
             w.slice_dock.set_hidden_rows({w.slice_dock.FIELDS[1][0]})
+            drawn = w.canvas.last_surface_count
+            # v0.1.639 (D563) -- which leaves one surface whatever the mode
+            # and the filters, as many as the opening
             w.slice_dock.btn_geometry.setChecked(True)
             for dock in (w.summary_dock, w.results_dock, w.slice_dock):
                 dock.hide()
             w.canvas.scale(3.0, 3.0)
             QApplication.processEvents()
-            changed = self._state(w)
+            changed = dict(self._state(w), drawn=drawn)
             same = [k for k in opened if opened[k] == changed[k]]
             assert not same, same
             w._reset_view()
