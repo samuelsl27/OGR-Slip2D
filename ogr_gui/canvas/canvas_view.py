@@ -1051,7 +1051,8 @@ class CanvasView(QGraphicsView):
 
     @contextmanager
     def on_paper(self):
-        """Draw the annotations with their stored colours for the block.
+        """Draw what is ink in its colour of paper for the block: the
+        annotations, and the strokes of ``inks`` (v0.1.644, D578).
 
         v0.1.413 (D350) — Export Image and Print render the scene on white
         paper, so the ink the dark theme gives a default-coloured annotation
@@ -1061,13 +1062,23 @@ class CanvasView(QGraphicsView):
         """
         self._annotations_on_paper = True
         self._draw_annotations()
+        self._dress(on_paper=True)
         self.paper_changed.emit(True)
         try:
             yield
         finally:
             self._annotations_on_paper = False
             self._draw_annotations()
+            self._dress()
             self.paper_changed.emit(False)
+
+    def _dress(self, on_paper: bool = False) -> None:
+        """The ink of the active theme, or the one of white paper, for what
+        this canvas and the window over it draw with ``inks``."""
+        for item in self.scene().items():
+            dress = getattr(item, "dress", None)
+            if dress is not None:
+                dress(on_paper)
 
     def _type_visible(self, btype: BoundaryType) -> bool:
         opts = self.display_options
@@ -1293,8 +1304,9 @@ class CanvasView(QGraphicsView):
             sd = r.surface.to_dict()
             if sd.get("id") not in radii_for:
                 continue
-            colour = "#e63946" if sd.get("id") == critical_id else "#000000"
-            radii = SlipRadiiItem(sd, colour=colour)
+            is_crit = sd.get("id") == critical_id
+            radii = SlipRadiiItem(sd, colour="#e63946" if is_crit
+                                  else "#000000", ink=not is_crit)
             scene.addItem(radii)
             self._result_items.append(radii)
 
@@ -1325,9 +1337,7 @@ class CanvasView(QGraphicsView):
                 probabilistic_surface_dict, float("inf"),
                 is_critical=False, is_selected=False, is_query=True,
             )
-            pen = item.pen()
-            pen.setColor(QColor(PROBABILISTIC_SURFACE_COLOUR))
-            item.setPen(pen)
+            item.use_colour(PROBABILISTIC_SURFACE_COLOUR)
             item.setToolTip(tr("Critical probabilistic surface"))
             scene.addItem(item)
             self._result_items.append(item)
@@ -1340,7 +1350,8 @@ class CanvasView(QGraphicsView):
             )
             scene.addItem(preview)
             self._result_items.append(preview)
-            radii = SlipRadiiItem(hover_surface_dict, colour="#505050")
+            radii = SlipRadiiItem(hover_surface_dict, colour="#505050",
+                                  ink=True)
             scene.addItem(radii)
             self._result_items.append(radii)
 
@@ -4607,12 +4618,13 @@ class CanvasView(QGraphicsView):
 
     def retheme(self) -> None:
         """The paper, the grid and the ruler of the active theme (v0.1.316,
-        D301). What is drawn on them keeps its colours — except an
-        annotation with the default colour, which is the theme's ink
-        (v0.1.413, D350)."""
+        D301). What is drawn on them keeps its colours — except what is
+        ink: an annotation with the default colour (v0.1.413, D350), and a
+        queried surface, its radii and its label (v0.1.644, D578)."""
         self.setBackgroundBrush(
             QBrush(QColor(_bg(self.display_options.grayscale))))
         self._draw_annotations()
+        self._dress()
         self.viewport().update()
 
 

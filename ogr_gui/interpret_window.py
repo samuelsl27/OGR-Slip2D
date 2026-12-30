@@ -3545,16 +3545,15 @@ class InterpretWindow(QMainWindow):
         A scene item, not a dialog: modal boxes cannot follow a cursor,
         and a project rule forbids them on any path a test may execute.
         """
-        from PySide6.QtGui import QBrush, QColor, QFont
-        from PySide6.QtWidgets import QGraphicsSimpleTextItem
+        from PySide6.QtGui import QFont
+        from ogr_gui.canvas.inks import EdgedText
 
         self._clear_query_label()
         if not self._act_query_text.isChecked():
             return
-        item = QGraphicsSimpleTextItem(text)
+        item = EdgedText(text, "#101010")
         font = QFont(); font.setPointSizeF(8.0)
         item.setFont(font)
-        item.setBrush(QBrush(QColor("#101010")))
         item.setFlag(item.GraphicsItemFlag.ItemIgnoresTransformations, True)
         item.setPos(x, y)
         item.setZValue(20.0)
@@ -3633,8 +3632,8 @@ class InterpretWindow(QMainWindow):
         self.canvas.scene().addItem(box)
 
     def _draw_persistent_query_labels(self) -> None:
-        from PySide6.QtGui import QBrush, QColor, QFont
-        from PySide6.QtWidgets import QGraphicsSimpleTextItem
+        from PySide6.QtGui import QFont
+        from ogr_gui.canvas.inks import EdgedText
 
         self._clear_persistent_query_labels()
         if self._geometry_hidden:
@@ -3652,14 +3651,14 @@ class InterpretWindow(QMainWindow):
             anchor = self._label_anchor(sd)
             if anchor is None:
                 continue
-            item = QGraphicsSimpleTextItem(f"{q.fos:.3f}")
-            font = QFont(); font.setPointSizeF(8.5); font.setBold(True)
-            item.setFont(font)
             # The Global Minimum is drawn in red by the canvas; a Query on
             # it keeps that identity so the two never look like different
             # surfaces sitting on top of each other.
             is_crit = sd.get("id") == crit_id
-            item.setBrush(QBrush(QColor("#c0392b" if is_crit else "#101010")))
+            item = EdgedText(f"{q.fos:.3f}",
+                             "#c0392b" if is_crit else "#101010", own=is_crit)
+            font = QFont(); font.setPointSizeF(8.5); font.setBold(True)
+            item.setFont(font)
             item.setFlag(item.GraphicsItemFlag.ItemIgnoresTransformations,
                          True)
             item.setPos(anchor[0], anchor[1])
@@ -5268,6 +5267,8 @@ class InterpretWindow(QMainWindow):
         its two barbs, as highlight items."""
         from PySide6.QtGui import QColor, QPen
         from PySide6.QtWidgets import QGraphicsLineItem
+        from ogr_gui.canvas.inks import ArrowsEdge
+        segments = []
         for x0, y0, dx, dy, colour in arrows:
             if abs(dx) < 1e-12 and abs(dy) < 1e-12:
                 continue
@@ -5276,6 +5277,7 @@ class InterpretWindow(QMainWindow):
             shaft.setPen(apen); shaft.setZValue(7.5)
             shaft._is_slice_highlight = True
             scene.addItem(shaft)
+            segments.append((x0, y0, x0 + dx, y0 + dy))
             # Arrow head: two short strokes at the tip, 25° either side.
             mag = math.hypot(dx, dy)
             head = 0.18 * mag
@@ -5289,6 +5291,14 @@ class InterpretWindow(QMainWindow):
                 barb.setPen(apen); barb.setZValue(7.5)
                 barb._is_slice_highlight = True
                 scene.addItem(barb)
+                line = barb.line()
+                segments.append((line.x1(), line.y1(), line.x2(), line.y2()))
+        if segments:
+            # v0.1.644 (D578) -- seen over the dark paper only
+            edge = ArrowsEdge(segments, 1.4)
+            edge.setZValue(7.45)
+            edge._is_slice_highlight = True
+            scene.addItem(edge)
 
     def _query_slice(self) -> None:
         """Activate click-to-pick mode for slice interrogation.

@@ -31,6 +31,7 @@ from ogr_core.loads import DistributedLoad, LineLoad
 from ogr_core.materials import Material
 from ogr_core.support import SupportInstance
 from ogr_api import model_marks
+from ogr_gui.canvas.inks import InkedPath
 from ogr_gui.i18n import tr
 from ogr_gui.labels import (force_application_label, force_orientation_label,
                             load_distribution_label, load_orientation_label,
@@ -797,7 +798,7 @@ class SupportForceArrow(QGraphicsPathItem):
 
 
 # ======================================================================
-class SlipSurfaceItem(QGraphicsPathItem):
+class SlipSurfaceItem(InkedPath):
     """Slip circle / non-circular surface with its FoS label.
 
     v0.1.12 — supports both ``type='circle'`` (SlipCircle) and
@@ -807,7 +808,8 @@ class SlipSurfaceItem(QGraphicsPathItem):
     Visual states:
         - Critical (lowest FoS in the result set): bold red
         - Selected (clicked in the surface list): bold purple
-        - Queried (v0.1.82): black, as in the reference
+        - Queried (v0.1.82): black, as in the reference; the ink of the
+          theme over the dark paper (v0.1.644, D578), as the hover-preview
         - Hover-preview: dashed grey (lower z-order, transient)
         - Default: the legend colour of its factor of safety, or faint
           green when no colour function is supplied
@@ -969,6 +971,8 @@ class SlipSurfaceItem(QGraphicsPathItem):
             pen = QPen(QColor(0, 150, 0, 120), 1.2)
         pen.setCosmetic(True)
         self.setPen(pen)
+        if (is_query or is_hover) and not (is_critical or is_selected):
+            self.use_ink()
         # Z-order: hover < default < critical < query < selected (top)
         if is_selected:
             self.setZValue(9.5)
@@ -990,7 +994,7 @@ class SlipSurfaceItem(QGraphicsPathItem):
 
 
 # ======================================================================
-class SlipRadiiItem(QGraphicsPathItem):
+class SlipRadiiItem(InkedPath):
     """The two radial lines joining a slip centre to the surface ends.
 
     v0.1.82 — the reference draws these for the Global Minimum and for
@@ -1001,7 +1005,8 @@ class SlipRadiiItem(QGraphicsPathItem):
     """
 
     def __init__(self, surface_dict: dict, colour: str = "#e63946",
-                 width: float = 1.0, parent: QGraphicsItem | None = None):
+                 width: float = 1.0, parent: QGraphicsItem | None = None,
+                 ink: bool = False):
         super().__init__(parent)
         self.surface_dict = surface_dict
         path = QPainterPath()
@@ -1043,4 +1048,6 @@ class SlipRadiiItem(QGraphicsPathItem):
         pen = QPen(QColor(colour), width)
         pen.setCosmetic(True)
         self.setPen(pen)
+        if ink:
+            self.use_ink()
         self.setZValue(8.8)
