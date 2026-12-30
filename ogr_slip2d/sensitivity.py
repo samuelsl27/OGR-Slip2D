@@ -379,7 +379,8 @@ def run_sensitivity(
         # as in ``run_global_minimum`` (the same helper)
         from ogr_slip2d.methods.sarma import freeze_faces
         freeze_faces(method, det)
-        # v0.1.202 — only admissible points (``counts_as_sample``).
+        # v0.1.202 — only admissible points (``counts_as_sample``), or every
+        # valid one when the project says so (v0.1.634).
         # v0.1.235 (D92) — and the search the PROJECT configures, filters,
         # limits, focus, seismic mode and Minimum Area included, from the
         # same door as ``run_global_minimum``: see the note there.
@@ -436,7 +437,7 @@ def run_sensitivity(
                     r = _evaluate_on(clone, search, surface)
                 except Exception:  # noqa: BLE001
                     r = None
-                if counts_as_sample(r):
+                if counts_as_sample(r, search.critical_includes_inadmissible):
                     vs.values.append(x)
                     vs.fos.append(r.fos)
                     if switches.see(r):

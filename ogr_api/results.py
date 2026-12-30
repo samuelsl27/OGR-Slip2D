@@ -348,6 +348,14 @@ def search_summary(method_id: str, search_result, factor_report=None,
     low = getattr(search_result, "lower_inadmissible_critical", None)
     if low is not None:
         out["lowest_inadmissible"] = summary_in_search(search_result, low)
+    # v0.1.634 (D492) -- and the other way round: the project publishes the
+    # lowest whatever its admissibility and the published one is rejected, so
+    # the critical one among the admissible goes beside it
+    if (getattr(search_result, "includes_inadmissible", False)
+            and crit is not None and not getattr(crit, "admissible", True)):
+        other = search_result.admissible_critical
+        if other is not None:
+            out["critical_admissible"] = summary_in_search(search_result, other)
     minima = getattr(search_result, "minima", None) or []
     if minima:
         out["minima"] = [lem_summary(m) for m in minima[:10]]

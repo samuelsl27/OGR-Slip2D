@@ -560,6 +560,28 @@ _LATER = [
               'y0': 25.0,
               'x1': 40.123456,
               'y1': 15.0}},
+    # v0.1.634 (D492): where the project lets it be the critical one
+    {'code': 'search.user_polyline_rejected',
+     'english': 'The user-defined non-circular surface 2 (4 vertices, from '
+                '(18, 25) to (40.12, 15)) has a factor of safety of 0.223, '
+                'but the post-analysis checks reject it: no reason declared.',
+     'args': {'k': 2,
+              'nv': 4,
+              'x0': 18.0,
+              'y0': 25.0,
+              'x1': 40.123456,
+              'y1': 15.0,
+              'factor': 0.222976,
+              'reason': {'$code': 'search.no_reason_stop', '$args': {}}}},
+    {'code': 'search.user_rejected',
+     'english': 'The user-defined surface at centre (32, 16) with radius 5 '
+                'has a factor of safety of 3.002, but the post-analysis '
+                'checks reject it: no reason declared.',
+     'args': {'x': 32.0,
+              'y': 16.0,
+              'r': 5.0,
+              'factor': 3.0019,
+              'reason': {'$code': 'search.no_reason_stop', '$args': {}}}},
     {'code': 'search.user_polyline_inadmissible',
      'english': 'The user-defined non-circular surface 2 (4 vertices, from '
                 '(18, 25) to (40.12, 15)) has a factor of safety of 0.223, '

@@ -670,9 +670,10 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
             view: Annotated[Literal["summary", "critical", "top", "minima",
                                     "warnings"], Field(
                 description="summary; critical (surface with its slice "
-                            "table); top (the n most critical surfaces: "
-                            "the admissible ones first, as the critical is "
-                            "chosen, each with its 'admissible'); minima; "
+                            "table); top (the n most critical surfaces, "
+                            "admissible first unless advanced."
+                            "critical_includes_inadmissible, each with its "
+                            "'admissible'); minima; "
                             "warnings.")] = "summary",
             method_id: Annotated[Optional[str], Field(
                 description="One method only.")] = None,
@@ -1794,7 +1795,8 @@ def build_server(ws, *, profile: str = "full", toolsets=None,
                                 wait_seconds: WaitSeconds = 30.0
                                 ) -> dict[str, Any]:
         """The horizontal support force needed to reach a target factor of
-        safety, over the admissible surfaces of the configured run, the
+        safety, over the admissible surfaces of the configured run (every
+        valid one with advanced.critical_includes_inadmissible), the
         user's included, that are below the target and that the force
         touches (a job). With none left there is no force: required_force is
         null and notes.error says why. The force is horizontal on purpose:

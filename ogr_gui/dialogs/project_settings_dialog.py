@@ -1985,9 +1985,27 @@ class _AdvancedPage(QWidget):
             "which screens surfaces with it. Surfaces it rejects are "
             "marked inadmissible: they keep their factor of safety and "
             "stay in the results; they are only barred from being the "
-            "critical surface. Switch it off to see them compete."))
+            "critical surface, unless the next box says otherwise."))
         note.setWordWrap(True)
         form.addRow("", note)
+
+        # v0.1.634 (D492, the owner's decision of 2026-12-13; OGR-Core
+        # 0.2.39) -- which surface is published as the critical one. Off, the
+        # lowest admissible: what the program always did.
+        self.chk_any_critical = QCheckBox(tr(
+            "Let an inadmissible surface be the critical one"))
+        self.chk_any_critical.setChecked(
+            bool(self.s.critical_includes_inadmissible))
+        self.chk_any_critical.setToolTip(tr(
+            "Off, the critical surface is the lowest of the admissible ones, "
+            "and the analysis notes say when a lower inadmissible surface was "
+            "passed over. On, it is the lowest of all the valid ones, "
+            "whichever check rejects it (m-alpha, tension on the bases or "
+            "between slices), and the notes say so and give the critical one "
+            "among the admissible, if any. The statistics, the sensitivity and the back analysis "
+            "follow it. Optimize Surfaces still walks through admissible "
+            "surfaces only."))
+        form.addRow("", self.chk_any_critical)
         self._refresh()
 
     def _refresh(self) -> None:
@@ -2058,3 +2076,5 @@ class _AdvancedPage(QWidget):
         self.s.max_lambda = kept_value(self.sp_lmax)
         self.s.max_base_angle_deg = kept_value(self.sp_base_angle)
         self.s.pso_enhanced = self.chk_pso_enhanced.isChecked()
+        self.s.critical_includes_inadmissible = (
+            self.chk_any_critical.isChecked())

@@ -325,7 +325,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.633"
+    VERSION = "0.1.634"
 
     def __init__(self) -> None:
         super().__init__()
@@ -2331,6 +2331,7 @@ class MainWindow(QMainWindow):
                                           "envelope_not_settled",
                                           "not_circular_skipped",
                                           "inadmissible_governed",
+                                          "inadmissible_governs",
                                           "user_governs")
                if res.notes.get(key)]
         # v0.1.616 (D527) — and the result itself, first: the status bar is
@@ -3488,8 +3489,10 @@ class MainWindow(QMainWindow):
             if not ok:
                 return
             mid = ids[names.index(choice)] if choice in names else choice
-        crit = candidates[mid].critical
-        surface = crit.surface
+        # v0.1.634 (D492) — not from an inadmissible one the project
+        # publishes: the walk is among the admissible
+        from ogr_slip2d.optimize import walk_from
+        surface = walk_from(candidates[mid]).surface
         # v0.1.252 (D251) — the engine's one question (``optimisation_
         # refusal``), which tells a weak-layer surface from a circle.
         # v0.1.528 (D260) — a weak-layer surface over a polyline base is
@@ -3580,6 +3583,8 @@ class MainWindow(QMainWindow):
         # details and admissibility from the old surface — and every open
         # Interpret window shares that object.
         new = copy.copy(candidates[mid])
+        from ogr_slip2d.search import as_published
+        res = as_published(res, getattr(new, "includes_inadmissible", False))
         new.evaluations = list(new.evaluations) + [res]
         new.optimized = res
         # v0.1.237 (D87) — a NEW list too: ``copy.copy`` shares the old one.

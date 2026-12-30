@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ogr-slip2d"
-version = "0.1.633"
+version = "0.1.634"
 description = "OGR Slip2D — open-source slope stability and groundwater analysis (OpenGeoRock Suite)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -84,7 +84,12 @@ dependencies = [
     # v0.1.629 -- v0.2.38: a new helical anchor caps the bearing of its
     # plates at two diameters, and a file that says nothing does not
     # (HelicalAnchor.plate_bearing, spec 013).
-    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.38",
+    # v0.1.634 -- v0.2.39: AdvancedSettings.critical_includes_inadmissible,
+    # which SearchResult.critical applies (D492); excess_at reads a
+    # distributed load as its mean over the slice (D538), which was a
+    # correction of the slicer's; the label "above_right" of the water level
+    # symbol (D530); and the surfaces a report is given (D533, v0.1.635).
+    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.39",
     "numpy>=1.26",
     "scipy>=1.14",
     "shapely>=2.0",

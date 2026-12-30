@@ -293,6 +293,14 @@ _LATER = [
              'left out: a surface that cannot be the critical one cannot '
              'govern the support either.',
   'args': {'n': 1}},
+ # v0.1.634 (D492): where the project lets it be the critical one
+ {'cat': 'run',
+  'code': 'run.back_governed_by_inadmissible',
+  'english': 'The surface that needs the most force is one the post-analysis '
+             'checks reject (m-alpha, tension): the project lets an '
+             'inadmissible surface be the critical one, and the back '
+             'analysis follows it.',
+  'args': {}},
  {'cat': 'run',
   'code': 'run.back_user_governs',
   'english': 'The surface that needs the most force is one the user defined '

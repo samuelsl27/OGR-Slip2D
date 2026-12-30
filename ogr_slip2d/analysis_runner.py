@@ -50,6 +50,7 @@ from .support_integration import (reversed_support_notes,
 from .yield_acceleration import DEFAULT_K_MAX
 
 from . import method_note_messages as MN
+from . import search_note_messages as SN
 from . import setting_messages as SM
 from . import note_messages as N
 from .note_messages import nested_note as _nested
@@ -1981,6 +1982,34 @@ def lower_inadmissible_note(result) -> list[str]:
                    x0=s_list[0].base_x_left, x1=s_list[-1].base_x_right)]
 
 
+def published_inadmissible_note(result) -> list[str]:
+    """Say so when the published surface is one the checks reject, because
+    the project publishes the lowest valid one whatever they say (v0.1.634,
+    D492: ``critical_includes_inadmissible``), and give the factor of the
+    critical surface among the admissible ones.
+
+    Nothing with the setting off, nor when no surface is admissible: the
+    published surface is then the same with it off."""
+    if not getattr(result, "includes_inadmissible", False):
+        return []
+    crit = getattr(result, "critical", None)
+    if crit is None or crit.fos is None or getattr(crit, "admissible", True):
+        return []
+    other = result.admissible_critical
+    if other is None or other.fos is None:
+        return []
+    if getattr(result, "objective", "fos") == "ky":
+        # a Ky or a Newmark run ranks its surfaces by their Ky: the factors
+        # would compare numbers that decided nothing
+        low, high = ((r.details or {}).get("ky") for r in (crit, other))
+        if low is None or high is None:
+            return []
+        return [_mnote(MN.PUBLISHED_INADMISSIBLE_KY,
+                       reason=SN.reason_of(crit), low=low, crit=high)]
+    return [_mnote(MN.PUBLISHED_INADMISSIBLE, reason=SN.reason_of(crit),
+                   low=crit.fos, crit=other.fos)]
+
+
 def grid_edge_note(search, result) -> list[str]:
     """Warn when the critical centre came off the edge of the grid.
 
@@ -2143,6 +2172,11 @@ def _search_common(project, method, num_slices,
         # Elevation and Minimum Depth were declared, editable and saved,
         # and not one branch passed them.
         **s.surface_filter_kwargs(),
+        # v0.1.634 (D492, OGR-Core 0.2.39) — whether an inadmissible surface
+        # may be the critical one. Not in the core's ``admissibility_kwargs``:
+        # the core stores it and the search applies it.
+        critical_includes_inadmissible=bool(getattr(
+            s.advanced, "critical_includes_inadmissible", False)),
         # v0.1.118 — and the Slope Limits go with them, for the same reason
         # and one more. The reason: they are a project setting, so the six
         # branches below are exactly where one of them gets forgotten — and
@@ -2593,7 +2627,7 @@ def _cross_method_criticals(project, searches, results) -> dict:
     """
     import copy
 
-    from .search import frozen_evaluation
+    from .search import as_published, frozen_evaluation
     from .surface import WeakLayerSurface
 
     owners = [m for m in searches
@@ -2614,7 +2648,9 @@ def _cross_method_criticals(project, searches, results) -> dict:
             if isinstance(surface, WeakLayerSurface):
                 surface = surface.base
             with frozen_evaluation(search, project):
-                r = search.evaluate_surface(project, copy.deepcopy(surface))
+                r = as_published(
+                    search.evaluate_surface(project, copy.deepcopy(surface)),
+                    getattr(sr, "includes_inadmissible", False))
             if r is None or not r.is_valid:
                 continue
             if best is None or sr.rank_key(r) < sr.rank_key(best):
@@ -2855,7 +2891,10 @@ def run_analysis(project, method_ids=None,
         # v0.1.559 (D492) — and whether a lower surface was passed over for
         # being inadmissible: the run publishes the lowest admissible one,
         # and says so when the lowest of all is another.
-        for note in lower_inadmissible_note(results[mid]):
+        # v0.1.634 — or whether the one published is inadmissible, when the
+        # project asks for the lowest of all.
+        for note in (lower_inadmissible_note(results[mid])
+                     + published_inadmissible_note(results[mid])):
             line = method_note(mid, note)
             if line not in warnings:
                 warnings.append(line)
@@ -2968,11 +3007,12 @@ def evaluate_surfaces(project, surface, method_ids=None, *,
         # v0.1.385 (V7) -- the freeze every door outside a search now takes,
         # without its fallback: a model where freezing raises let that error
         # out of here before, and still does.
-        from .search import frozen_evaluation
+        from .search import as_published, frozen_evaluation
         noted = list(getattr(search, "_pending_notes", None) or ())
         with frozen_evaluation(search, project, fallback=False):
-            results[mid] = search.evaluate_surface(project,
-                                                   copy.deepcopy(surface))
+            results[mid] = as_published(
+                search.evaluate_surface(project, copy.deepcopy(surface)),
+                search.critical_includes_inadmissible)
             # v0.1.471 (D357) -- with «optimised, global minimum» a surface
             # evaluated alone is its own global minimum: its faces are
             # optimised, or the setting would do nothing at this door

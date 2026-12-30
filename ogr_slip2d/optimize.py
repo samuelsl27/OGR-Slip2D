@@ -521,6 +521,23 @@ def _start_refusal(evaluator, project):
                           reason=as_nested(given))
 
 
+def walk_from(result):
+    """The surface *Optimize Surfaces* starts from on a finished run: its
+    critical one, or the critical one among the admissible when the project
+    publishes an inadmissible surface (v0.1.634, D492).
+
+    The walk accepts only admissible surfaces whatever the setting says: it
+    chases a lower factor, which is where the impossible ones live. From the
+    published surface every trial had to beat an impossible factor, and none
+    did: on the demo slope with Block Search, 0 of 103 accepted, where the
+    admissible critical surface goes from 1.3159 to 1.0290."""
+    crit = getattr(result, "critical", None)
+    if (crit is not None and getattr(result, "includes_inadmissible", False)
+            and not getattr(crit, "admissible", True)):
+        return result.admissible_critical or crit
+    return crit
+
+
 def _evaluator_for(search, opts: "OptimizeSettings"):
     """The object candidates are scored against.
 

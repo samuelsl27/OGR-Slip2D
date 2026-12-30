@@ -18,7 +18,8 @@ The invariants
    strength (D536, ``details["tension_zero_strength"]``) it rebuilt it with
    the full strength, and judged a normal the method never had.
 3. **The excess pore pressure of a slice is the same number in every
-   process.** ``_excess_over_top`` summed over a set of load ids, in the
+   process.** The slicer's ``_excess_over_top`` (the core's ``excess_at``
+   since v0.1.634, OGR-Core 0.2.39) summed over a set of load ids, in the
    order of their hashes, which Python seeds per process: measured with
    nine loads ending inside one slice, seeds 0 and 1 gave
    -0x1.645be4cd326adp+2 and -0x1.645be4cd326afp+2. A pool worker and the
@@ -185,9 +186,12 @@ def _material():
 
 
 def _excess(only=None):
-    from ogr_slip2d.slicer import _excess_over_top
-    return _excess_over_top(_excess_project(only), _material(), 12.0, 4.0,
-                            None)
+    from ogr_core.hydraulic.excess_pore_pressure import excess_at
+    p, m = _excess_project(only), _material()
+    p.settings.groundwater.excess_pore_pressure = True
+    m.undrained_behaviour = True
+    return excess_at(p, m, 12.0, -1.0, 0.0, slice_width=4.0,
+                     interval=(10.0, 14.0))
 
 
 class TestTheExcessIsTheSameEverywhere:

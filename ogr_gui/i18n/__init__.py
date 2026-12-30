@@ -2465,13 +2465,32 @@ _DICTS: dict[str, dict[str, str]] = {
         "which screens surfaces with it. Surfaces it rejects are "
         "marked inadmissible: they keep their factor of safety and "
         "stay in the results; they are only barred from being the "
-        "critical surface. Switch it off to see them compete.":
+        "critical surface, unless the next box says otherwise.":
             "La comprobación de m-alfa está ACTIVADA por defecto, como en "
             "la referencia, que filtra superficies con ella. Las "
             "superficies que rechaza se marcan como no admisibles: "
             "conservan su factor de seguridad y siguen en los resultados; "
-            "solo se les impide ser la superficie crítica. Desactívala "
-            "para verlas competir.",
+            "solo se les impide ser la superficie crítica, salvo que la "
+            "casilla siguiente diga otra cosa.",
+        # v0.1.634 (D492)
+        "Let an inadmissible surface be the critical one":
+            "Permitir que una superficie inadmisible sea la crítica",
+        "Off, the critical surface is the lowest of the admissible ones, "
+        "and the analysis notes say when a lower inadmissible surface was "
+        "passed over. On, it is the lowest of all the valid ones, "
+        "whichever check rejects it (m-alpha, tension on the bases or "
+        "between slices), and the notes say so and give the critical one "
+        "among the admissible, if any. The statistics, the sensitivity and the back analysis "
+        "follow it. Optimize Surfaces still walks through admissible "
+        "surfaces only.":
+            "Desactivada, la superficie crítica es la más baja de las "
+            "admisibles, y las notas del análisis dicen cuándo se dejó a un "
+            "lado una inadmisible más baja. Activada, es la más baja de "
+            "todas las válidas, la rechace la comprobación que la rechace "
+            "(m-alfa, tracción en las bases o entre dovelas), y las notas lo "
+            "dicen y dan la crítica entre las admisibles, si hay alguna. La estadística, la sensibilidad y el "
+            "retroanálisis la siguen. Optimizar superficies sigue pasando "
+            "solo por superficies admisibles.",
         "Percentage of slices:": "Porcentaje de dovelas:",
         "Percentage of slices, counted from the toe, over which the "
         "tensile check applies.":
@@ -6015,6 +6034,26 @@ _DICTS: dict[str, dict[str, str]] = {
             'es el mínimo admisible. No pasa una comprobación de '
             'admisibilidad (ver sus avisos); la referencia publica la '
             'superficie más baja sea cual sea su admisibilidad.',
+        'The critical surface published ({low:.4f}) is inadmissible; the '
+        'critical surface among the admissible ones gives {crit:.4f}. The '
+        'project publishes the lowest valid surface whatever its '
+        'admissibility (Project Settings, Advanced). Reason of the '
+        'rejection: {reason}':
+            'La superficie crítica publicada ({low:.4f}) es inadmisible; la '
+            'crítica entre las admisibles da {crit:.4f}. El proyecto publica '
+            'la superficie válida más baja sea cual sea su admisibilidad '
+            '(Ajustes de proyecto, Avanzado). Motivo del rechazo: '
+            '{reason}',
+        'The critical surface published (Ky = {low:.4f}) is inadmissible; '
+        'the critical surface among the admissible ones gives Ky = '
+        '{crit:.4f}. The project publishes the most critical valid surface '
+        'whatever its admissibility (Project Settings, Advanced). Reason of '
+        'the rejection: {reason}':
+            'La superficie crítica publicada (Ky = {low:.4f}) es '
+            'inadmisible; la crítica entre las admisibles da Ky = '
+            '{crit:.4f}. El proyecto publica la superficie válida más '
+            'crítica sea cual sea su admisibilidad (Ajustes de proyecto, '
+            'Avanzado). Motivo del rechazo: {reason}',
         'The critical centre lies on the edge of the search grid ({edges}; '
         'grid x {x0:g} to {x1:g}, y {y0:g} to {y1:g}). A minimum on the '
         'boundary is the best of what was searched, not necessarily the '
@@ -6970,6 +7009,14 @@ _DICTS: dict[str, dict[str, str]] = {
             '{factor:.4g}, pero las comprobaciones posteriores al cálculo '
             'la rechazan, así que no puede ser la superficie crítica: '
             '{reason}',
+        # v0.1.634 (D492) — lo mismo, cuando el proyecto admite que lo sea
+        'The user-defined surface at centre ({x:.4g}, {y:.4g}) with radius '
+        '{r:.4g} has a factor of safety of {factor:.4g}, but the '
+        'post-analysis checks reject it: {reason}':
+            'La superficie definida por el usuario con centro en ({x:.4g}, '
+            '{y:.4g}) y radio {r:.4g} tiene un factor de seguridad de '
+            '{factor:.4g}, pero las comprobaciones posteriores al cálculo '
+            'la rechazan: {reason}',
         'The user-defined surface at centre ({x:.4g}, {y:.4g}) with radius '
         '{r:.4g} produced no result, so it is not in the reported '
         'population. The search says why: {reason}':
@@ -7082,6 +7129,14 @@ _DICTS: dict[str, dict[str, str]] = {
             'tiene un factor de seguridad de {factor:.4g}, pero las '
             'comprobaciones posteriores al cálculo la rechazan, así que '
             'no puede ser la superficie crítica: {reason}',
+        'The user-defined non-circular surface {k} ({nv} vertices, from '
+        '({x0:.4g}, {y0:.4g}) to ({x1:.4g}, {y1:.4g})) has a factor of '
+        'safety of {factor:.4g}, but the post-analysis checks reject it: '
+        '{reason}':
+            'La superficie no circular {k} definida por el usuario ({nv} '
+            'vértices, de ({x0:.4g}, {y0:.4g}) a ({x1:.4g}, {y1:.4g})) '
+            'tiene un factor de seguridad de {factor:.4g}, pero las '
+            'comprobaciones posteriores al cálculo la rechazan: {reason}',
         # v0.1.465 (D357)
         'The user-defined non-circular surface {k} ({nv} vertices, from '
         '({x0:.4g}, {y0:.4g}) to ({x1:.4g}, {y1:.4g})) carries {count} datum '
@@ -7688,6 +7743,13 @@ _DICTS: dict[str, dict[str, str]] = {
             'superficie admisible, y se dejaron fuera: una superficie que no '
             'puede ser la crítica tampoco puede gobernar la fuerza de '
             'soporte.',
+        'The surface that needs the most force is one the post-analysis '
+        'checks reject (m-alpha, tension): the project lets an inadmissible '
+        'surface be the critical one, and the back analysis follows it.':
+            'La superficie que más fuerza necesita es una que rechazan las '
+            'comprobaciones posteriores al cálculo (m-alfa, tracción): el '
+            'proyecto permite que una superficie inadmisible sea la crítica, '
+            'y el retroanálisis lo sigue.',
         'The post-analysis checks (m-alpha, tension) reject every surface '
         'the run analysed; as for the critical surface, the back analysis '
         'then reports the one that needs the most force among them all.':

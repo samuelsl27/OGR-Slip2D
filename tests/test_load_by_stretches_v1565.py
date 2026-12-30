@@ -18,6 +18,13 @@ The invariants
    total for each count.
 3. ``slicer.LOAD_BY_STRETCHES`` off rebuilds the midpoint rule (rule 7: the
    total moves), and a load that covers every slice whole moves nothing.
+4. **The excess pore pressure of a load is B̄ times that same integral over
+   the slice's width** (Δu = B̄·Δσv, Skempton 1954), under the ends of the
+   load too, in the three places that ask for it: the slicer, the weaker
+   material of a base on a contact (D447) and the slices a design standard
+   factors (D226c). Since v0.1.634 the core computes it from the two edges
+   the slicer passes it, and a call that forgot them would read the load at
+   the slice's middle and fail nothing else.
 
 The references (rule 1)
 -----------------------
@@ -178,3 +185,82 @@ class TestAWholeLoadDoesNotMove:
             out.append([s.weight for s in sl.slices])
         for a, b in zip(*out):
             assert abs(a - b) <= 1e-12 * a
+
+
+# ----------------------------------------------------------------------
+_B = 0.7
+
+
+def _undrained(p, *materials):
+    """Every load of ``p`` creates excess, and ``materials`` answer it."""
+    p.settings.groundwater.excess_pore_pressure = True
+    for ld in p.distributed_loads:
+        ld.creates_excess_pore_pressure = True
+    for m in materials:
+        m.b_bar = _B
+    return p
+
+
+def _check_excess(p, slices, factors=None):
+    """B̄·(the load on the slice)/(its width), by hand, slice by slice; the
+    number of slices a load covers only in part."""
+    partly = 0
+    for i, s in enumerate(slices):
+        a, b = s.base_x_left, s.base_x_right
+        want = 0.0
+        for ld in p.distributed_loads:
+            want += (factors or {}).get(ld.id, 1.0) * _integral(ld, a, b)
+            partly += any(a + 1e-6 < x < b - 1e-6
+                          for x in (ld.start.x, ld.end.x))
+        want *= _B / (b - a)
+        assert abs(s.excess_pore_pressure - want) <= 1e-9 * max(1.0, want), (
+            i, s.excess_pore_pressure, want)
+    return partly
+
+
+class TestTheExcessIsTheMeanOverTheSlice:
+    def test_on_every_slice(self):
+        from ogr_slip2d.slicer import slice_surface
+        from ogr_slip2d.surface import SlipCircle
+        cx, cy, r = _CIRCLE
+        for n in _COUNTS:
+            p = _project()
+            _undrained(p, p.materials[0])
+            sl = slice_surface(p, SlipCircle(centre_x=cx, centre_y=cy,
+                                             radius=r), num_slices=n)
+            assert _check_excess(p, sl.slices) >= 2, n
+
+    def test_with_the_factors_of_a_design_standard(self):
+        from ogr_core.project.design_factors import prepare_analysis_project
+        from ogr_slip2d.slicer import slice_surface
+        from ogr_slip2d.surface import SlipCircle
+        cx, cy, r = _CIRCLE
+        p = _project()
+        _undrained(p, p.materials[0])
+        ds = p.settings.design_standard
+        ds.enabled = True
+        ds.apply_preset("eurocode7_da1c1")
+        work, _rep = prepare_analysis_project(p)
+        sl = slice_surface(work, SlipCircle(centre_x=cx, centre_y=cy,
+                                            radius=r), num_slices=13)
+        factors = {k: v[2] for k, v in sl.load_factors.items()}
+        assert any(f != 1.0 for f in factors.values()), (
+            factors, "the premise: a load is factored")
+        assert _check_excess(work, sl.slices, factors) >= 2
+
+    def test_on_a_base_that_takes_the_weaker_side_of_a_contact(self):
+        from ogr_core.geometry import Vertex
+        from ogr_core.loads import (DistributedLoad, LoadDistribution,
+                                    LoadOrientation)
+        from ogr_slip2d.slicer import slice_surface
+        import test_base_on_contact_v1462 as C
+        p, _ = C._block((50.0, 40.0, 20.0), (5.0, 10.0, 20.0), 30.0, 10.0)
+        p.add_distributed_load(DistributedLoad(
+            start=Vertex(41.3, 30.0), end=Vertex(58.9, 30.0),
+            magnitude_1=60.0, distribution=LoadDistribution.CONSTANT,
+            orientation=LoadOrientation.VERTICAL))
+        _undrained(p, C._materials(p)["Lower"])
+        sl = slice_surface(p, C._flat_on(30.0, 10.0), num_slices=13)
+        on = C._on_contact(sl, 10.0)
+        assert {s.material.name for s in on} == {"Lower"}, "the premise"
+        assert _check_excess(p, on) >= 2

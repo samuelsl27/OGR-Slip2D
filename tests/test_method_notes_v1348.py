@@ -332,6 +332,13 @@ _V1347 = [{'code': 'method.sarma_near_pole',
  {'code': 'method.lower_inadmissible',
   'english': 'A lower surface was found but is inadmissible: 0.5959 on the mass from x = 0 to 12.5832, against the 0.9758 published, which is the lowest admissible one. It fails an admissibility check (see its notes); the reference publishes the lowest surface whatever its admissibility.',
   'args': {'low': 0.5959, 'crit': 0.9758, 'x0': 0.0, 'x1': 12.5832}},
+ # v0.1.634 (D492): the other way round
+ {'code': 'method.published_inadmissible',
+  'english': 'The critical surface published (0.5959) is inadmissible; the critical surface among the admissible ones gives 0.9758. The project publishes the lowest valid surface whatever its admissibility (Project Settings, Advanced). Reason of the rejection: m_alpha',
+  'args': {'low': 0.5959, 'crit': 0.9758, 'reason': 'm_alpha'}},
+ {'code': 'method.published_inadmissible_ky',
+  'english': 'The critical surface published (Ky = 0.0120) is inadmissible; the critical surface among the admissible ones gives Ky = 0.3180. The project publishes the most critical valid surface whatever its admissibility (Project Settings, Advanced). Reason of the rejection: m_alpha',
+  'args': {'low': 0.012, 'crit': 0.318, 'reason': 'm_alpha'}},
  {'code': 'method.grid_edge',
   'english': 'The critical centre lies on the edge of the search grid (x = '
              '900, y = 80.5; grid x 100 to 900, y 50 to 80.5). A minimum on '
@@ -737,7 +744,8 @@ _CODED = {
     "ogr_slip2d/analysis_runner.py": (
         "lambda_fallback_notes", "daylight_tangent_note",
         "m_alpha_margin_note", "zero_strength_note", "grid_edge_note",
-        "lower_inadmissible_note", "tension_zero_strength_note",
+        "lower_inadmissible_note", "published_inadmissible_note",
+        "tension_zero_strength_note",
         # v0.1.451 (D406): ``_seismic_lines``, the body of
         # ``_seismic_notes`` that ``evaluate_surfaces`` asks too
         "_seismic_notes", "_seismic_lines", "run_analysis",

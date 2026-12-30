@@ -1881,7 +1881,8 @@ def _base_pore_pressure(project: Project, mat, xc: float, base_y_mid: float,
                         top_y_mid: float, dx: float, u_cutoff,
                         weight_factor: float = 1.0,
                         load_factors: Optional[dict] = None,
-                        weight_material=None, line_shares=None):
+                        weight_material=None, line_shares=None,
+                        interval=None):
     """``(u, u_raw, c_suction)`` at the midpoint of a slice base.
 
     The groundwater method's pore pressure, the unsaturated policy and the
@@ -1902,6 +1903,14 @@ def _base_pore_pressure(project: Project, mat, xc: float, base_y_mid: float,
     :func:`_line_load_shares`) are the line loads this slice carries and the
     part of each: the excess pore pressure they create here is the one
     their force puts on the slice. None, the abscissa test of v0.1.458.
+
+    v0.1.565 (D538), v0.1.634 — ``interval`` (``(x_left, x_right)``), the two
+    edges of the slice: the excess of each distributed load is read as the
+    mean of its vertical pressure over them, as the slice's weight carries
+    it (``surface_load_on``), and not at ``xc``. With B̄ = 1 (Skempton 1954)
+    a load then leaves σ′v where it was, on the slice a load's end crosses
+    too. The core's (``excess_at``, OGR-Core 0.2.39); it was a correction
+    of this module's until v0.1.633. Unread with ``LOAD_BY_STRETCHES`` off.
     """
     u = pore_pressure_at(
         project,
@@ -1927,11 +1936,8 @@ def _base_pore_pressure(project: Project, mat, xc: float, base_y_mid: float,
     if excess_is_enabled(project):
         du = excess_at(project, mat, xc, base_y_mid, top_y_mid,
                        slice_width=dx, weight_factor=weight_factor,
-                       load_factors=load_factors, line_shares=line_shares)
-        # v0.1.565 (D538) -- and the distributed loads' part of it read over
-        # the slice's top, as its weight now is (``surface_load_on``).
-        if LOAD_BY_STRETCHES:
-            du += _excess_over_top(project, mat, xc, dx, load_factors)
+                       load_factors=load_factors, line_shares=line_shares,
+                       interval=interval if LOAD_BY_STRETCHES else None)
         if du:
             u += du
     return u, u_raw, c_suction
@@ -1946,50 +1952,6 @@ def recorded_excess(project: Project, mat, u: float, u_raw: float,
     if not excess_is_enabled(project):
         return None
     return u - apply_unsaturated_policy(u_raw, mat, u_cutoff)[0]
-
-
-def _excess_over_top(project: Project, mat, xc: float, dx: float,
-                     load_factors: Optional[dict]) -> float:
-    """What the excess pore pressure of the distributed loads changes when
-    their vertical pressure is read as the mean over the slice's top
-    instead of at its mid-abscissa (v0.1.565, D538): ``B * (q_mean -
-    q_mid)`` over the loads that create excess, each with its design
-    factor.
-
-    The core's :func:`ogr_core.hydraulic.excess_pore_pressure.excess_at`
-    reads a distributed load at the point it is asked, and a line load as
-    its force over the slice's width. The slice's weight carries since this
-    version the mean of the distributed loads over its top, and Skempton's
-    Delta u = B * Delta sigma_v (1954) has to read the Delta sigma_v the
-    column carries: with B = 1 an undrained load leaves sigma'_v where it
-    was, on the slice a load edge crosses too. Zero, exactly, on a slice
-    with no end of a load strictly inside it, where the mean and the
-    midpoint agree."""
-    b_bar = float(getattr(mat, "b_bar", 0.0) or 0.0) if mat is not None else 0.0
-    if b_bar <= 0.0 or dx <= 0.0:
-        return 0.0
-    x_left, x_right = xc - 0.5 * dx, xc + 0.5 * dx
-    loads = [ld for ld in getattr(project, "distributed_loads", None) or []
-             if getattr(ld, "creates_excess_pore_pressure", False)]
-    if not any(x_left < x < x_right for ld in loads
-               for x in (ld.start.x, ld.end.x)):
-        return 0.0
-    ids = {ld.id for ld in loads}
-    mean = {ld.id: f / dx for ld, f in surface_load_on(project, x_left, x_right)
-            if ld.id in ids}
-    mid = {ld.id: q for ld, q in _surface_pressures_at(project, xc)
-           if ld.id in ids}
-    total = 0.0
-    # v0.1.568 -- summed in the project's order of its loads. Iterating the
-    # set of ids took the order of their hashes, which for strings changes
-    # from process to process: a pool worker and the serial run could add
-    # the same terms in a different order and differ in the last bit.
-    for lid in dict.fromkeys(ld.id for ld in loads):
-        dq = mean.get(lid, 0.0) - mid.get(lid, 0.0)
-        if load_factors:
-            dq *= load_factors.get(lid, 1.0)
-        total += dq
-    return b_bar * total
 
 
 def _contact_strength(s: Slice, mat: Material) -> float:
@@ -2037,7 +1999,8 @@ def _weaker_on_contact(project: Project, sl: Slice, lower: Material,
     u, u_raw, c_suction = _base_pore_pressure(
         project, wmat, xc, base_y_mid, top_y_mid, sl.width, u_cutoff,
         weight_material=lower if wmat is not lower else None,
-        line_shares=line_shares)
+        line_shares=line_shares,
+        interval=(sl.base_x_left, sl.base_x_right))
     bedding = None
     if aniso_by_material:
         pl = aniso_by_material.get(getattr(lower, "id", None))
@@ -2963,7 +2926,8 @@ def slice_surface(
             project, wmat, xc, base_y_mid, top_y_mid, dx, _u_cutoff,
             weight_material=mat if wmat is not mat else None,
             line_shares=(_lines if _overburden.LOAD_SHARE_AT_EDGES
-                         else None))
+                         else None),
+            interval=(xl, xr))
 
         # v0.1.219 (D206) -- the soil alone, before any load joins it: what
         # the seismic coefficients act on. Kept exactly, not rebuilt later as

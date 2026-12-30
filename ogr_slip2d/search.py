@@ -289,6 +289,10 @@ def _base_kwargs(legacy: dict) -> dict:
         # is why the reading moved down into ``BaseSearch`` where every
         # search shares one. Defect D33.
         "focus_objects": list(legacy.pop("focus_objects", None) or ()),
+        # v0.1.634 (D492) — whether an inadmissible surface may be the
+        # critical one: the project's, so every search takes it.
+        "critical_includes_inadmissible": bool(
+            legacy.pop("critical_includes_inadmissible", False)),
     }
 
 
@@ -370,7 +374,38 @@ def surface_score(result, objective: str = OBJECTIVE_FOS) -> float:
     return result.fos
 
 
-def newmark_net_key(result, score) -> tuple:
+def _barred(result, includes_inadmissible: bool) -> bool:
+    """Whether the admissibility checks keep ``result`` behind every
+    admissible surface: they do unless the project publishes the lowest
+    valid surface whatever they say (``AdvancedSettings.
+    critical_includes_inadmissible``, v0.1.634, D492)."""
+    return (not includes_inadmissible
+            and not getattr(result, "admissible", True))
+
+
+def as_published(result, includes_inadmissible: bool):
+    """``result``, an evaluated surface, or the lower inadmissible mass it
+    passed over when the project publishes the lowest valid surface whatever
+    the checks say (v0.1.634, D492), with the admissible one kept on it.
+
+    The searches never see it: they choose among the masses of a surface as
+    with the setting off (``_best_of_masses``), so the setting does not move
+    what a guided search generates, nor which surfaces its guards drop, nor
+    the walk of Optimize. ``BaseSearch.run`` asks this of its population once
+    the search and the walk are over, and so does each door that evaluates a
+    surface alone (a sample, a point of the sensitivity,
+    ``evaluate_surfaces``, the cross between methods)."""
+    low = getattr(result, "lower_inadmissible", None)
+    if not includes_inadmissible or low is None:
+        return result
+    low.passed_over_admissible = (
+        result if result.is_valid and getattr(result, "admissible", True)
+        else None)
+    result.lower_inadmissible = None        # not a cycle of the two
+    return low
+
+
+def newmark_net_key(result, score, includes_inadmissible=False) -> tuple:
     """:func:`criticality_key` of a Newmark run with upslope sliding allowed
     (v0.1.499, D437): valid before invalid, admissible before inadmissible,
     then the LARGEST net displacement, and between two that move the same,
@@ -386,11 +421,11 @@ def newmark_net_key(result, score) -> tuple:
         neg = math.inf
     else:
         neg = -float(moved)
-    return (not result.is_valid, not getattr(result, "admissible", True),
+    return (not result.is_valid, _barred(result, includes_inadmissible),
             neg, score(result))
 
 
-def criticality_key(result, score) -> tuple:
+def criticality_key(result, score, includes_inadmissible=False) -> tuple:
     """The order in which surfaces compete to be the critical one: valid
     before invalid, admissible before inadmissible (declared so by its
     method or by the post-analysis checks), then lower
@@ -405,8 +440,11 @@ def criticality_key(result, score) -> tuple:
     search would have preferred was hidden inside the evaluation. Measured
     on the bank (03-07 and the 02, 175 models): 34 such choices, all in
     problem 059 with Spencer, none of which moves a critical surface.
+
+    v0.1.634 (D492) -- ``includes_inadmissible``, the project's choice: the
+    checks no longer order the surfaces, and only the score does.
     """
-    return (not result.is_valid, not getattr(result, "admissible", True),
+    return (not result.is_valid, _barred(result, includes_inadmissible),
             score(result))
 
 
@@ -496,6 +534,12 @@ class SearchResult:
     # run chooses as it always did. ``objective`` stays "ky": that is what
     # the search minimised, and what every reader of it compares against.
     net_newmark: bool = False
+    # v0.1.634 (D492) — the project publishes the lowest valid surface even
+    # when the admissibility checks reject it (``AdvancedSettings.
+    # critical_includes_inadmissible``, OGR-Core 0.2.39). Set by
+    # ``BaseSearch.run``. ``critical``, ``top_n`` and whoever ranks through
+    # ``rank_key`` follow it; ``admissible`` still says what the checks said.
+    includes_inadmissible: bool = False
     # v0.1.121 — lines the run needs to say once, not once per surface.
     # Weak-layer case generation is the first user: when a surface is cut by
     # more layers than the case limit allows, the set of cases is truncated,
@@ -559,9 +603,12 @@ class SearchResult:
         :func:`criticality_key`, or :func:`newmark_net_key` on a Newmark run
         with upslope sliding (v0.1.499, D437). ``critical`` and ``top_n``
         ask it, so ``top_n(1)[0] is critical`` still holds (D361)."""
+        # ``getattr``, as for ``net_newmark``: a result pickled before the
+        # field existed has none
+        every = getattr(self, "includes_inadmissible", False)
         if getattr(self, "net_newmark", False):
-            return newmark_net_key(result, self.score)
-        return criticality_key(result, self.score)
+            return newmark_net_key(result, self.score, every)
+        return criticality_key(result, self.score, every)
 
     def all_evaluations(self) -> list[LEMResult]:
         """Every surface this run analysed: the search's and the user's.
@@ -583,7 +630,9 @@ class SearchResult:
 
     @property
     def critical(self) -> Optional[LEMResult]:
-        """Most critical surface among the ADMISSIBLE ones.
+        """Most critical surface among the ADMISSIBLE ones, or among all
+        the valid ones when the project says so (``includes_inadmissible``,
+        v0.1.634, D492).
 
         v0.1.32 — surfaces rejected by the post-analysis checks are kept
         in ``evaluations`` (search algorithms that steer on the factor of
@@ -643,7 +692,11 @@ class SearchResult:
     @property
     def lower_inadmissible_critical(self) -> Optional[LEMResult]:
         """``critical_any`` when it is inadmissible and below ``critical``,
-        else None: the surface the run warns about (v0.1.559, D492)."""
+        else None: the surface the run warns about (v0.1.559, D492). None
+        when the project publishes the inadmissible ones too: nothing was
+        passed over for being one."""
+        if getattr(self, "includes_inadmissible", False):
+            return None
         crit = self.critical
         low = self.critical_any
         if crit is None or low is None or low is crit:
@@ -653,6 +706,25 @@ class SearchResult:
         if not self.score(low) < self.score(crit):
             return None
         return low
+
+    @property
+    def admissible_critical(self) -> Optional[LEMResult]:
+        """The critical surface among the admissible ones, None when there
+        is none: what ``critical`` is unless ``includes_inadmissible`` (or
+        no surface passes). v0.1.634 (D492).
+
+        Over the population plus the admissible masses that
+        :func:`as_published` put aside for a lower inadmissible mass of the
+        same surface, the mirror of ``critical_any``: on the same
+        population of circles it is the surface the run publishes with the
+        setting off."""
+        pool = []
+        for r in self.all_evaluations():
+            for c in (r, getattr(r, "passed_over_admissible", None)):
+                if (c is not None and c.is_valid
+                        and getattr(c, "admissible", True)):
+                    pool.append(c)
+        return min(pool, key=self.rank_key) if pool else None
 
     @property
     def total_count(self) -> int:
@@ -1101,11 +1173,16 @@ class BaseSearch(ABC):
         optimize_seed: Optional[int] = None,
         seismic_analysis=None,
         focus_objects=None,
+        critical_includes_inadmissible: bool = False,
     ) -> None:
         self.method = method
         self.num_slices = num_slices
         self.min_area = min_area
         self.progress_cb = progress_cb
+        # v0.1.634 (D492) — ``SearchResult.includes_inadmissible`` of its
+        # runs, and the choice among the masses of one surface.
+        self.critical_includes_inadmissible = bool(
+            critical_includes_inadmissible)
         # v0.1.102 — the two Surface Filters, applied in ``_best_of_masses``.
         # None means OFF, and it is the default so that a search built by
         # hand behaves as it always did.
@@ -2107,7 +2184,7 @@ class BaseSearch(ABC):
         objective (``score``)."""
         a_new = getattr(new, "admissible", True)
         a_old = getattr(old, "admissible", True)
-        if a_new != a_old:
+        if a_new != a_old and not self.critical_includes_inadmissible:
             return bool(a_new)
         return self.score(new) <= self.score(old)
 
@@ -2143,13 +2220,40 @@ class BaseSearch(ABC):
         # problem 5 with γw = 9.81, the bisector's 0.5957 under its larger
         # root 0.6096) or was an inadmissible fallback, neither a factor to
         # keep.
-        if self.objective != OBJECTIVE_FOS and not self._not_worse(new, res):
+        # v0.1.634 (D492) -- unless the project publishes the inadmissible
+        # ones: then that factor IS one to keep.
+        kept_factor = (self.critical_includes_inadmissible
+                       and not getattr(res, "admissible", True))
+        if ((self.objective != OBJECTIVE_FOS or kept_factor)
+                and not self._not_worse(new, res)):
             res.details = dict(res.details or {})
             res.details["sarma_angle_kept"] = {
                 "objective": str(getattr(self, "objective", "fos")),
                 "kept": self.score(res), "optimised": self.score(new)}
             return None
         return new
+
+    def _publish(self, result) -> None:
+        """Apply the project's choice about inadmissible surfaces to a
+        finished population (:func:`as_published`), in place: the counters
+        do not change, a surface is still one evaluation."""
+        if not self.critical_includes_inadmissible:
+            return
+        result.includes_inadmissible = True
+        swapped = {}
+        for r in result.evaluations:
+            new = as_published(r, True)
+            if new is not r:
+                swapped[id(r)] = (r, new)   # ``r`` held, so its id is not
+        if not swapped:                     # reused meanwhile
+            return
+        for name in ("evaluations", "minima", "steered"):
+            items = getattr(result, name, None) or []
+            for i, r in enumerate(items):
+                if id(r) in swapped:
+                    items[i] = swapped[id(r)][1]
+        if id(result.optimized) in swapped:
+            result.optimized = swapped[id(result.optimized)][1]
 
     def _optimize_critical_angles(self, project: Project, result) -> None:
         """The critical surface of ``result`` on its optimised faces, IN ITS
@@ -2657,6 +2761,9 @@ class BaseSearch(ABC):
                 from ogr_core.progress import OPTIMIZE, progress_phase
                 with progress_phase(OPTIMIZE):
                     self._optimize_result(project, result)
+            # v0.1.634 (D492) — which of its surfaces the run publishes,
+            # once the search and the walk have made theirs
+            self._publish(result)
             # v0.1.135 — surfaces the slicer refused whole. Raised after the
             # optimisation for the same reason the drain below is: the walk
             # slices too, and a surface it could not slice is one it silently
@@ -2842,7 +2949,8 @@ class BaseSearch(ABC):
             # v0.1.367 (D346) — the reason of THIS circle: the value left by
             # the search loop before it would otherwise be read as its own
             self._last_refusal = None
-            res = self.evaluate_circle(project, circle)
+            res = as_published(self.evaluate_circle(project, circle),
+                               self.critical_includes_inadmissible)
             if res is None:
                 at = dict(x=circle.centre_x, y=circle.centre_y,
                           r=circle.radius)
@@ -2888,7 +2996,8 @@ class BaseSearch(ABC):
             if res is crit:
                 continue
             self._note(_snote(
-                SN.USER_INADMISSIBLE, x=circle.centre_x,
+                SN.USER_REJECTED if self.critical_includes_inadmissible
+                else SN.USER_INADMISSIBLE, x=circle.centre_x,
                 y=circle.centre_y, r=circle.radius, factor=res.fos,
                 reason=SN.reason_of(res, SN.NO_REASON_STOP)))
 
@@ -2971,7 +3080,8 @@ class BaseSearch(ABC):
                                   d=m.distance))
         # The reason of THIS polyline, as for the circles (D346).
         self._last_refusal = None
-        res = self.evaluate_surface(project, surf)
+        res = as_published(self.evaluate_surface(project, surf),
+                           self.critical_includes_inadmissible)
         if res is None:
             why = self._last_refusal
             if why is not None:
@@ -2997,8 +3107,10 @@ class BaseSearch(ABC):
             # it is in the population and can never be the critical surface,
             # so a polyline worth 0.22 next to a published 1.38 would sit
             # there without a word, while ``surface_evaluate`` says it.
-            self._note(_snote(SN.USER_PL_INADMISSIBLE, **at, factor=res.fos,
-                              reason=SN.reason_of(res, SN.NO_REASON_STOP)))
+            self._note(_snote(
+                SN.USER_PL_REJECTED if self.critical_includes_inadmissible
+                else SN.USER_PL_INADMISSIBLE, **at, factor=res.fos,
+                reason=SN.reason_of(res, SN.NO_REASON_STOP)))
         return res
 
     # ------------------------------------------------------------------

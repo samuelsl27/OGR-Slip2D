@@ -76,6 +76,9 @@ F_MIN_ELEVATION = "search.filter.min_elevation"
 USER_NO_FACTOR = "search.user_no_factor"
 # v0.1.444 (D402) -- what the polylines have had since v0.1.427
 USER_INADMISSIBLE = "search.user_inadmissible"
+#: v0.1.634 (D492) -- the same with ``critical_includes_inadmissible`` on,
+#: where the checks do not keep it from being the critical one
+USER_REJECTED = "search.user_rejected"
 USER_REPORTED = "search.user_reported"
 # v0.1.427 (D357) -- the hand-drawn NON-circular surfaces, named by their two
 # ends: a polyline has no centre and no radius to be told apart by
@@ -89,6 +92,7 @@ USER_PL_END_MOVED = "search.user_polyline_end_moved"
 USER_PL_SNAP_REFUSED = "search.user_polyline_snap_refused"
 USER_PL_NOT_A_SURFACE = "search.user_polyline_not_a_surface"
 USER_PL_INADMISSIBLE = "search.user_polyline_inadmissible"
+USER_PL_REJECTED = "search.user_polyline_rejected"
 # v0.1.465 (D357) -- Sarma's data per vertex of a stored polyline
 USER_PL_SARMA_REFUSED = "search.user_polyline_sarma_refused"
 USER_PL_SARMA_UNUSED = "search.user_polyline_sarma_unused"
@@ -359,6 +363,9 @@ SEARCH_NOTES = {s.code: s for s in (
                 _USER_AT + "has a factor of safety of {factor:.4g}, but the "
                 "post-analysis checks reject it, so it cannot be the critical "
                 "surface: {reason}"),
+    MessageSpec(USER_REJECTED,
+                _USER_AT + "has a factor of safety of {factor:.4g}, but the "
+                "post-analysis checks reject it: {reason}"),
     MessageSpec(USER_REPORTED,
                 "The surface reported for this method is one the user defined "
                 "by hand (centre ({x:.4g}, {y:.4g}), radius {r:.4g}), not one "
@@ -406,6 +413,9 @@ SEARCH_NOTES = {s.code: s for s in (
                 _PL_AT + "has a factor of safety of {factor:.4g}, but the "
                 "post-analysis checks reject it, so it cannot be the critical "
                 "surface: {reason}"),
+    MessageSpec(USER_PL_REJECTED,
+                _PL_AT + "has a factor of safety of {factor:.4g}, but the "
+                "post-analysis checks reject it: {reason}"),
     # v0.1.465 (D357) -- a datum of Sarma's method per vertex that the rule
     # refuses (only a hand-edited file or a script can store one): the
     # polyline is analysed with the others, and this says so.

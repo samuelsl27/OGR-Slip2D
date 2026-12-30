@@ -34,6 +34,8 @@ BACK_COMPOSITE_LEFT_OUT = "run.back_composite_left_out"
 # them three things it did not say
 BACK_NOT_CIRCULAR_LEFT_OUT = "run.back_not_circular_left_out"
 BACK_INADMISSIBLE_GOVERNED = "run.back_inadmissible_governed"
+#: v0.1.634 (D492) -- with ``critical_includes_inadmissible`` on
+BACK_GOVERNED_BY_INADMISSIBLE = "run.back_governed_by_inadmissible"
 BACK_USER_GOVERNS = "run.back_user_governs"
 BACK_ALL_INADMISSIBLE = "run.back_all_inadmissible"
 # v0.1.441 (D418) -- the two surfaces a back analysis does not analyse: the
@@ -102,6 +104,11 @@ RUN_NOTES = {s.code: s for s in (
                 "tension) needed more force than any admissible one, and were "
                 "left out: a surface that cannot be the critical one cannot "
                 "govern the support either."),
+    MessageSpec(BACK_GOVERNED_BY_INADMISSIBLE,
+                "The surface that needs the most force is one the "
+                "post-analysis checks reject (m-alpha, tension): the project "
+                "lets an inadmissible surface be the critical one, and the "
+                "back analysis follows it."),
     MessageSpec(BACK_USER_GOVERNS,
                 "The surface that needs the most force is one the user "
                 "defined by hand, not one the search generated."),

@@ -87,6 +87,10 @@ M_ALPHA_ADVICE_UNKNOWN = "method.m_alpha_advice_unknown"
 ZERO_STRENGTH = "method.zero_strength"
 GRID_EDGE = "method.grid_edge"
 LOWER_INADMISSIBLE = "method.lower_inadmissible"
+#: v0.1.634 (D492): with ``critical_includes_inadmissible`` on, the published
+#: surface is one the checks reject, beside the admissible one
+PUBLISHED_INADMISSIBLE = "method.published_inadmissible"
+PUBLISHED_INADMISSIBLE_KY = "method.published_inadmissible_ky"
 TENSION_ZERO_STRENGTH = "method.tension_zero_strength"
 
 # --- the seismic modes ------------------------------------------------------
@@ -473,6 +477,18 @@ METHOD_NOTES = {s.code: s for s in (
                 "published, which is the lowest admissible one. It fails an "
                 "admissibility check (see its notes); the reference "
                 "publishes the lowest surface whatever its admissibility."),
+    MessageSpec(PUBLISHED_INADMISSIBLE,
+                "The critical surface published ({low:.4f}) is inadmissible; "
+                "the critical surface among the admissible ones gives "
+                "{crit:.4f}. The project publishes the lowest valid surface "
+                "whatever its admissibility (Project Settings, Advanced). "
+                "Reason of the rejection: {reason}"),
+    MessageSpec(PUBLISHED_INADMISSIBLE_KY,
+                "The critical surface published (Ky = {low:.4f}) is "
+                "inadmissible; the critical surface among the admissible "
+                "ones gives Ky = {crit:.4f}. The project publishes the most "
+                "critical valid surface whatever its admissibility (Project "
+                "Settings, Advanced). Reason of the rejection: {reason}"),
     MessageSpec(GRID_EDGE,
                 "The critical centre lies on the edge of the search grid "
                 "({edges}; grid x {x0:g} to {x1:g}, y {y0:g} to {y1:g}). A "

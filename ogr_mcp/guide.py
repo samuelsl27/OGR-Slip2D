@@ -135,8 +135,9 @@ stability analysis read the field.
   sensitivity analysis reads only the range: it sweeps every variable with
   one, 'none' included, and names those without (stat.sens_no_range).
 * back_analysis_run: the horizontal support force for a target factor of
-  safety, over the admissible surfaces the run analyses, the ones you
-  defined by hand included. Two kinds are left out: the ones already at
+  safety, over the admissible surfaces the run analyses (every valid one
+  with advanced.critical_includes_inadmissible), the ones you defined by
+  hand included. Two kinds are left out: the ones already at
   the target (surfaces_above_target) and the ones below it whose sliding
   mass the force does not touch (surfaces_untouched, and a note: the force
   does nothing for them). With Bishop, also the ones whose circle has its

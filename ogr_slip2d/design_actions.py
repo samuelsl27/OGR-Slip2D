@@ -195,7 +195,7 @@ def refresh_pore_pressures(project, slices) -> None:
             0.5 * (s.top_y_left + s.top_y_right), s.width, cutoff,
             weight_factor=s.weight_factor, load_factors=by_load,
             weight_material=s.material if wmat is not s.material else None,
-            line_shares=shares)
+            line_shares=shares, interval=(s.base_x_left, s.base_x_right))
         s.pore_pressure = u
         s.raw_pore_pressure = u_raw
         s.suction_cohesion = c_suction

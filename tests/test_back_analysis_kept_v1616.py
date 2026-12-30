@@ -9,6 +9,8 @@
    the first of its section, word for word the one of the status bar. It was
    on the status bar alone, for 15 seconds: a result nobody could read again
    without computing it again. A run that found no force adds no such line.
+   Its own notes follow it, the one of an inadmissible surface that governs
+   (v0.1.634) among them.
 2. Interpret says its two forces in the project's units and names the unit.
    They were bare numbers, in SI whatever the project was in.
 
@@ -98,6 +100,17 @@ class TestTheResultIsKept:
             assert "back_analysis" not in notes or not any(
                 "required force" in line
                 for _sub, lines in notes["back_analysis"] for line in lines)
+
+    def test_the_note_of_an_inadmissible_surface_that_governs(self):
+        from ogr_slip2d import run_messages as RM
+        res = _result()
+        res.notes["inadmissible_governs"] = RM.run_note(
+            RM.BACK_GOVERNED_BY_INADMISSIBLE)
+        for code, word in (("en", "inadmissible"), ("es", "inadmisible")):
+            with IB._language(code):
+                _bar, notes, shown, _said = _main_window_run(res)
+            (_sub, lines), = notes["back_analysis"]
+            assert len(lines) == 2 and word in shown[-1], (lines, shown)
 
     def test_the_kept_line_is_in_the_projects_units(self):
         with IB._language("en"):

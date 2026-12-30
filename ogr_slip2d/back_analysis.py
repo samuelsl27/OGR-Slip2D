@@ -889,6 +889,10 @@ def run_back_analysis(project, search, target_fos=1.3, elevation=0.0,
     # one that did not is not noise worth a note on every run), and to fall
     # back on them when they are all there is, as ``critical`` does.
     rejected = []
+    # v0.1.634 (D492) -- unless the project lets an inadmissible surface be
+    # the critical one: then it competes here too, by the same rule.
+    every = bool(getattr(run, "includes_inadmissible", False))
+    best_ev = None
     for i, ev in enumerate(population):
         # v0.1.441 (D418, its review) -- first, for every surface: this was
         # the last line of the loop, which the surfaces left out never
@@ -950,12 +954,12 @@ def run_back_analysis(project, search, target_fos=1.3, elevation=0.0,
         # same way: a candidate with no number is not a candidate.
         if not math.isfinite(r.governing_force):
             continue
-        if not getattr(ev, "admissible", True):
+        if not every and not getattr(ev, "admissible", True):
             rejected.append((r, ev))
             continue
         r.user_defined = is_user_surface_of(run, ev)
         if best is None or r.governing_force > best.governing_force:
-            best = r
+            best, best_ev = r, ev
 
     if best is None and rejected:
         # Every candidate is inadmissible: the run's critical surface is then
@@ -970,6 +974,9 @@ def run_back_analysis(project, search, target_fos=1.3, elevation=0.0,
         if above:
             out.notes["inadmissible_governed"] = RM.run_note(
                 RM.BACK_INADMISSIBLE_GOVERNED, n=len(above))
+        elif not getattr(best_ev, "admissible", True):
+            out.notes["inadmissible_governs"] = RM.run_note(
+                RM.BACK_GOVERNED_BY_INADMISSIBLE)
     out.critical = best
     if n_composite:
         out.notes["composite_skipped"] = RM.run_note(

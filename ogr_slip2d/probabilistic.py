@@ -327,13 +327,20 @@ def _evaluate_on(project, search, surface):
     does not change, so its region signature need not be rebuilt a hundred
     times. A model where freezing raises is evaluated unfrozen, and the
     sample fails as it always did."""
-    from ogr_slip2d.search import frozen_evaluation
+    return _priced(project, search, surface)
+
+
+def _priced(project, search, surface):
+    """:func:`_evaluate_on` for what is not a sample: the probe of D88 asks
+    it, so whoever counts the samples does not count the probe."""
+    from ogr_slip2d.search import as_published, frozen_evaluation
     from ogr_slip2d.surface import SlipCircle
 
     with frozen_evaluation(search, project):
-        if isinstance(surface, SlipCircle):
-            return search.evaluate_circle(project, surface)
-        return search.evaluate_surface(project, surface)
+        r = (search.evaluate_circle(project, surface)
+             if isinstance(surface, SlipCircle) else
+             search.evaluate_surface(project, surface))
+    return as_published(r, search.critical_includes_inadmissible)
 
 
 #: v0.1.236 (D93) — what a statistical run says when it is handed the
@@ -1157,18 +1164,12 @@ def _does_not_reevaluate_to_itself(project, prepare, search, surface,
     home = _extent(surface_dict)
     if home is None:
         return None
-    from ogr_slip2d.search import frozen_evaluation
-    from ogr_slip2d.surface import SlipCircle
 
     try:
         unperturbed = prepare(clone_project(project))
         # v0.1.385 (V7) -- frozen, as the samples are; a model where
         # freezing raises is evaluated unfrozen and answers None as before.
-        with frozen_evaluation(search, unperturbed):
-            if isinstance(surface, SlipCircle):
-                r = search.evaluate_circle(unperturbed, surface)
-            else:
-                r = search.evaluate_surface(unperturbed, surface)
+        r = _priced(unperturbed, search, surface)
     except Exception:  # noqa: BLE001 - see the docstring
         return None
     there = _extent(getattr(r, "surface", None))
@@ -1231,8 +1232,9 @@ def _accumulate_surfaces(run, per_surface: dict) -> None:
     if optimized is not None:
         left_out.add(id(optimized))
     seen: set = set()
+    every = bool(getattr(run, "includes_inadmissible", False))   # v0.1.634
     for ev in all_evaluations_of(run):
-        if id(ev) in left_out or not counts_as_sample(ev):
+        if id(ev) in left_out or not counts_as_sample(ev, every):
             continue
         sd = ev.surface.to_dict() if hasattr(ev.surface, "to_dict") else None
         key = _surface_key(sd)
@@ -1255,7 +1257,7 @@ def _accumulate_surfaces(run, per_surface: dict) -> None:
         sp.statistics.values.append(ev.fos)
 
 
-def counts_as_sample(r) -> bool:
+def counts_as_sample(r, includes_inadmissible: bool = False) -> bool:
     """Whether an evaluated sample HAS a factor of safety.
 
     v0.1.202 — valid AND admissible. The reference defines the probability
@@ -1265,9 +1267,15 @@ def counts_as_sample(r) -> bool:
     a tensile base when that check is on, as an INVALID surface with an
     error code in place of the factor (-112, -120). ``is_valid`` alone
     counted those samples as survivors or failures.
+
+    v0.1.634 (D492) -- ``includes_inadmissible``, the project's choice
+    (``critical_includes_inadmissible``): an inadmissible surface can be the
+    critical one there, so its samples have a factor like any other's.
+    Without it, the deterministic surface the run publishes could lose every
+    sample to the check the project set aside.
     """
     return (r is not None and r.is_valid
-            and bool(getattr(r, "admissible", True)))
+            and (includes_inadmissible or bool(getattr(r, "admissible", True))))
 
 
 _CODE_LABELS = {-120: SM.stat_note(SM.CODE_120),
@@ -1736,7 +1744,7 @@ def run_global_minimum(
                 r = _evaluate_on(clone, search, surface)
             except Exception as e:  # noqa: BLE001
                 r, exc = None, e
-            if counts_as_sample(r):
+            if counts_as_sample(r, search.critical_includes_inadmissible):
                 values.append(r.fos)
                 mres.sample_index.append(i)
                 switches.see(r)
@@ -2148,7 +2156,8 @@ def run_overall_slope(
             done += 1
             if progress_cb:
                 progress_cb(done, total)
-            if run is None or not counts_as_sample(run.critical):
+            if run is None or not counts_as_sample(
+                    run.critical, getattr(run, "includes_inadmissible", False)):
                 ores.failed_samples += 1
                 # v0.1.169 (D127) — a search that blew up and a search that
                 # ran and found nothing admissible are not the same fault,

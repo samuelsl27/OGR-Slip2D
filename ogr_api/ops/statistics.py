@@ -262,7 +262,8 @@ def optimize_run(ws, result_id: str, method_id: Optional[str] = None,
     mid = method_id or next(iter(payload), None)
     if mid not in payload:
         raise unknown("method in this result", mid, list(payload))
-    crit = getattr(payload[mid], "critical", None)
+    from ogr_slip2d.optimize import walk_from
+    crit = walk_from(payload[mid])
     if crit is None:
         raise Conflict(f"{mid} found no critical surface to optimise.")
     # v0.1.252 (D251) — the engine's one question; it used to be asked here
