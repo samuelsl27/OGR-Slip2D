@@ -18,13 +18,16 @@ Closing the panel returns the canvas to SELECT mode. Esc, or any other
 tool, leaves the panel open and paused (v0.1.632): it says so, and a
 click on a material goes back to painting.
 
+While it is open the list follows the materials of the model (v0.1.633):
+the window hands them over with :meth:`AssignMaterialsPanel.set_materials`.
+
 Author: Samuel Sáez López
 """
 from __future__ import annotations
 
 from typing import Optional
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtGui import QColor, QIcon, QPixmap
 from PySide6.QtWidgets import (
     QDockWidget,
@@ -51,6 +54,7 @@ class AssignMaterialsPanel(QDockWidget):
     def __init__(self, materials: list, parent=None) -> None:
         super().__init__(tr("Assign Materials"), parent)
         self._painting = True
+        self._shown: Optional[list] = None
         self.setObjectName("AssignMaterialsDock")
         self.setAllowedAreas(
             Qt.RightDockWidgetArea | Qt.LeftDockWidgetArea | Qt.BottomDockWidgetArea
@@ -74,25 +78,14 @@ class AssignMaterialsPanel(QDockWidget):
 
         self.list = QListWidget()
         self.list.setIconSize(self.list.iconSize() * 1.2)
-        for mat in materials:
-            item = QListWidgetItem(mat.name)
-            item.setData(Qt.UserRole, mat.id)
-            # Colour swatch
-            swatch = QPixmap(16, 16)
-            swatch.fill(QColor(getattr(mat, "color", "#d4a373")))
-            item.setIcon(QIcon(swatch))
-            self.list.addItem(item)
-        # "(None)" entry at the top for unassigning
-        none_item = QListWidgetItem(tr("(None — unassign)"))
-        none_item.setData(Qt.UserRole, "")
-        self.list.insertItem(0, none_item)
+        self._fill(materials)
         if self.list.count() > 1:
             self.list.setCurrentRow(1)  # first material by default
         self.list.itemSelectionChanged.connect(self.announce_selection)
         # the row already marked changes no selection, and it is the one a
         # paused panel is resumed with: by click, or by Enter
         self.list.itemClicked.connect(self.announce_selection)
-        self.list.itemActivated.connect(self.announce_selection)
+        self.list.itemActivated.connect(self._pick)
         vbox.addWidget(self.list, 1)
 
         btn_row = QHBoxLayout()
@@ -109,6 +102,59 @@ class AssignMaterialsPanel(QDockWidget):
         self.setWidget(container)
         self.announce_selection()
 
+    def _fill(self, materials) -> bool:
+        """Write the rows again; False, touching nothing, when they already
+        say the same: most of the edits of a model are of something else,
+        and a row written again loses the scroll and the focus."""
+        rows = [(m.id, m.name, getattr(m, "color", "#d4a373"))
+                for m in materials]
+        if rows == self._shown:
+            return False
+        self._shown = rows
+        self.list.clear()
+        # "(None)" entry at the top for unassigning
+        none_item = QListWidgetItem(tr("(None — unassign)"))
+        none_item.setData(Qt.UserRole, "")
+        self.list.addItem(none_item)
+        for mid, name, color in rows:
+            item = QListWidgetItem(name)
+            item.setData(Qt.UserRole, mid)
+            # Colour swatch
+            swatch = QPixmap(16, 16)
+            swatch.fill(QColor(color))
+            item.setIcon(QIcon(swatch))
+            self.list.addItem(item)
+        return True
+
+    def set_materials(self, materials, marked: Optional[str]) -> None:
+        """The materials of the model now, and the row the window paints
+        with: a material id, or "" for "(None)" (v0.1.633).
+
+        A material that is gone leaves NO row marked, not the first one: the
+        next click would paint with something nobody picked. And nothing is
+        announced: the window already knows, and an announcement is a pick,
+        which would take the tool."""
+        with QSignalBlocker(self.list):
+            if not self._fill(materials):
+                return
+            for i in range(self.list.count()):
+                if self.list.item(i).data(Qt.UserRole) == marked:
+                    self.list.setCurrentRow(i)
+                    break
+        self._show_status()
+
+    def _marked(self) -> Optional[QListWidgetItem]:
+        """The row marked, or None. Not ``currentItem``: Qt gives a list
+        with no current row its first one as soon as it takes the focus,
+        without marking it."""
+        items = self.list.selectedItems()
+        return items[0] if items else None
+
+    def _pick(self, item) -> None:
+        """Enter on a row, which may be the current one and not marked."""
+        self.list.setCurrentItem(item)
+        self.announce_selection()
+
     def set_painting(self, on: bool) -> None:
         """Whether a click on the canvas paints now. The window says it when
         the tool changes (v0.1.632): after Esc the panel went on saying
@@ -117,11 +163,13 @@ class AssignMaterialsPanel(QDockWidget):
         self._show_status()
 
     def _show_status(self) -> None:
-        item = self.list.currentItem()
+        item = self._marked()
         if not self._painting:
             self.status.setText(
                 tr("Paused: click a material to go on painting."))
-        elif item is not None:
+        elif item is None:
+            self.status.setText(tr("<i>No material selected</i>"))
+        else:
             self.status.setText(
                 tr('Active: <b>{0}</b>').format(item.text()))
 
@@ -132,7 +180,7 @@ class AssignMaterialsPanel(QDockWidget):
         yet. Whoever opens the panel calls it again once connected
         (v0.1.631), or the panel shows a material the window does not have.
         """
-        item = self.list.currentItem()
+        item = self._marked()
         if item is None:
             return
         self._show_status()

@@ -325,7 +325,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.632"
+    VERSION = "0.1.633"
 
     def __init__(self) -> None:
         super().__init__()
@@ -5738,6 +5738,7 @@ class MainWindow(QMainWindow):
     def _on_project_event(self, event: str) -> None:
         """Project notified a state change — refresh conditional UI."""
         self.refresh_action_availability()
+        self.refresh_assign_panel()
         self._schedule_stale_check()
         if event in self._GEOMETRY_EVENTS:
             timer = getattr(self, "_weld_timer", None)
@@ -5935,6 +5936,7 @@ class MainWindow(QMainWindow):
         self.last_drawdown_sweep = None
         # Refresh the menu/toolbar enabled-state for the new project.
         self.refresh_action_availability()
+        self.refresh_assign_panel()
         if hasattr(self, "_actions") and "stat_show" in self._actions:
             self._update_statistics_actions()
 
@@ -6606,6 +6608,15 @@ class MainWindow(QMainWindow):
         self._assign_active_material_id = material_id
         if self.canvas.tool_mode != ToolMode.ASSIGN_MATERIAL:
             self.canvas.set_tool_mode(ToolMode.ASSIGN_MATERIAL)
+
+    def refresh_assign_panel(self) -> None:
+        """The Assign panel's list, again the materials of the project
+        (v0.1.633). It was written when the panel opened and nothing else
+        touched it: a material defined after was not there, and with another
+        project open it went on offering those of the previous one."""
+        if self.assign_panel is not None:
+            self.assign_panel.set_materials(self.project.materials,
+                                            self._assign_active_material_id)
 
     def _sync_assign_panel(self, mode) -> None:
         """The panel says whether a click paints (v0.1.632)."""

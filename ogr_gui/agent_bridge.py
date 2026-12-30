@@ -90,6 +90,7 @@ class WindowHost:
         w.canvas.refresh_scene()
         w.redraw_interpret_annotations()
         w.refresh_action_availability()
+        w.refresh_assign_panel()
         # v0.1.440 (D419, its review) — and the results it has on screen may
         # no longer be of this model: an operation that notifies nothing
         # (``settings_set``) left the results panel, and every open
