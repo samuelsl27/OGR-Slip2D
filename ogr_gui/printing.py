@@ -24,7 +24,7 @@ from typing import Optional
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import (QColor, QFont, QFontMetricsF, QPageLayout,
                            QPageSize, QPainter, QPen)
-from PySide6.QtPrintSupport import QPrinter
+from PySide6.QtPrintSupport import QPrinter, QPrinterInfo
 
 from ogr_gui.i18n import tr
 
@@ -67,6 +67,34 @@ def new_printer(landscape: bool = False) -> QPrinter:
         printer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
         printer.setPageOrientation(QPageLayout.Orientation.Landscape)
     return printer
+
+
+def no_printer_text() -> str:
+    """What to do where nothing can be printed, or '' where it can.
+
+    v0.1.637 (D561) -- only on Windows, whose print dialog is of the printers
+    installed: elsewhere it can write a PDF without any."""
+    import sys
+    if sys.platform != "win32" or QPrinterInfo.availablePrinterNames():
+        return ""
+    return tr("There is no printer installed. Export Image writes the view "
+              "to a file.")
+
+
+def printed_text(printer) -> str:
+    """Where what has just been printed went."""
+    path = printer.outputFileName()
+    if path:
+        return tr("Printed to the file {0}").format(path)
+    return tr("Sent to the printer {0}").format(printer.printerName())
+
+
+def begin_page(painter, printer) -> None:
+    """Start ``painter`` on ``printer``, or say that it did not start (a file
+    that cannot be written, or the dialog of a PDF printer cancelled): Qt
+    says it with a False, and every order after it draws nothing."""
+    if not painter.begin(printer):
+        raise OSError(tr("the printer did not start the page"))
 
 
 def round_denominator(least: float) -> float:
@@ -279,7 +307,8 @@ def paint_sheet(printer, canvas, options: PrintOptions,
     the title block. The figure gets what the block leaves."""
     page = QRectF(printer.pageRect(QPrinter.Unit.DevicePixel))
     page.moveTo(0.0, 0.0)               # the painter starts at the margins
-    painter = QPainter(printer)
+    painter = QPainter()
+    begin_page(painter, printer)
     try:
         # as many rows whatever the scale, which is not known yet
         rows = block(scale_text(1.0)) if options.title_block else []

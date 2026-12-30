@@ -20,7 +20,8 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog,
                                QVBoxLayout, QWidget)
 
 from ogr_gui.i18n import tr
-from ogr_gui.printing import VIEW, WHOLE, PrintOptions
+from ogr_gui.printing import (VIEW, WHOLE, PrintOptions, no_printer_text,
+                              printed_text)
 from ogr_gui.widgets.number_box import NumberBox
 
 
@@ -140,9 +141,9 @@ class PrintFigureDialog(QDialog):
         self._gate()
         self.preview.updatePreview()
 
-    def _paint_page(self, printer) -> None:
-        """A page that cannot be drawn says why: Qt calls this from a
-        signal, and an exception here would go nowhere (D513)."""
+    def _paint_page(self, printer) -> bool:
+        """Whether the page was drawn. One that cannot be says why: Qt calls
+        this from a signal, and an exception here would go nowhere (D513)."""
         import traceback
         try:
             printed = self._paint(printer, self.options())
@@ -152,10 +153,10 @@ class PrintFigureDialog(QDialog):
             self.lbl_note.setText(
                 tr("The page could not be drawn: {0}").format(
                     f"{type(exc).__name__}: {error_text(exc)}"))
-            return
+            return False
         if printed is None:
             self.lbl_note.setText(tr("The view shows nothing to print."))
-            return
+            return False
         self.lbl_note.setText(
             "" if printed.fits else
             tr("At this scale the area does not fit on the page: only its "
@@ -164,6 +165,7 @@ class PrintFigureDialog(QDialog):
             self.spn_scale.blockSignals(True)
             self.spn_scale.setValue(printed.denominator)
             self.spn_scale.blockSignals(False)
+        return True
 
     def _add_to_report(self, _checked=False) -> None:
         self.lbl_added.setText(self._add(self.options()))
@@ -174,5 +176,12 @@ class PrintFigureDialog(QDialog):
             self.refresh()
 
     def _print(self, _checked=False) -> None:
-        if QPrintDialog(self._printer, self).exec():
-            self._paint_page(self._printer)
+        # v0.1.637 (D561) -- as the modeller's Print
+        why = no_printer_text()
+        if why:
+            self.lbl_note.setText(why)
+        elif (QPrintDialog(self._printer, self).exec()
+                and self._paint_page(self._printer)):
+            self.lbl_note.setText(" ".join(
+                t for t in (printed_text(self._printer),
+                            self.lbl_note.text()) if t))

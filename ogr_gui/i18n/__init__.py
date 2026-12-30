@@ -8702,8 +8702,17 @@ _DICTS: dict[str, dict[str, str]] = {
             "Informe guardado en {0}",
         "Report generated successfully:\n{0}":
             "Informe generado:\n{0}",
-        "Print planned for v0.2.0.":
-            "La impresión está prevista para la v0.2.0.",
+        # v0.1.637 (D561)
+        "There is no printer installed. Export Image writes the view to a "
+        "file.":
+            "No hay ninguna impresora instalada. Exportar imagen guarda la "
+            "vista en un archivo.",
+        "Printed to the file {0}": "Impreso en el archivo {0}",
+        "Sent to the printer {0}": "Enviado a la impresora {0}",
+        "the printer did not start the page":
+            "la impresora no empezó la página",
+        "There is nothing to print: draw or open a model first.":
+            "No hay nada que imprimir: dibuja o abre antes un modelo.",
         "Canvas image copied to clipboard.":
             "Imagen del lienzo copiada al portapapeles.",
         "Grid set to Auto (computed from model bounding box)":

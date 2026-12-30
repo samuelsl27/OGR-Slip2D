@@ -325,7 +325,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.636"
+    VERSION = "0.1.637"
 
     def __init__(self) -> None:
         super().__init__()
@@ -1718,7 +1718,24 @@ class MainWindow(QMainWindow):
             tr('Report generated successfully:\n{0}').format(path))
 
     def act_print(self) -> None:
-        QMessageBox.information(self, tr("Print..."), tr("Print planned for v0.2.0."))
+        """The page of Print Preview, on the printer one chooses (v0.1.637,
+        D561: it said that printing was planned)."""
+        from PySide6.QtPrintSupport import QPrintDialog
+
+        from .printing import no_printer_text
+        why = no_printer_text()
+        if why:
+            self.ogr_status.showMessage(why, 15000)
+            return
+        printer = self._printer_of_this_window()
+        if QPrintDialog(printer, self).exec():
+            self._print_on(printer)
+
+    def _print_on(self, printer) -> None:
+        """Print, and say where it went; a failure has been said already."""
+        from .printing import printed_text
+        if self._render_to_printer(printer):
+            self.ogr_status.showMessage(printed_text(printer), 10000)
 
     def act_preferences(self) -> None:
         dlg = PreferencesDialog(self, active_theme=self.active_theme)
@@ -4187,7 +4204,8 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(said, 10000)
 
     def _printer_of_this_window(self):
-        """Page Setup and Print Preview share one, kept while it is open."""
+        """Page Setup, Print Preview and Print share one, kept while the
+        window is open."""
         from .printing import new_printer
         if not hasattr(self, "_printer"):
             self._printer = new_printer()
@@ -4203,8 +4221,9 @@ class MainWindow(QMainWindow):
         dlg.paintRequested.connect(self._render_to_printer)
         dlg.exec()
 
-    def _render_to_printer(self, printer) -> None:
-        """Draw the model view onto a printer or preview surface.
+    def _render_to_printer(self, printer) -> bool:
+        """Draw the model view onto a printer or preview surface, and
+        whether it was drawn.
 
         v0.1.603 (D513) -- it asked the printer for ``DevicePixel``, which
         PySide6 keeps in ``QPrinter.Unit``; Qt calls this from a signal, so
@@ -4213,12 +4232,14 @@ class MainWindow(QMainWindow):
         import traceback
         try:
             self._paint_page(printer)
+            return True
         except Exception as exc:  # noqa: BLE001 - said, never silent
             traceback.print_exc()
             from .core_messages import error_text
             self.ogr_status.showMessage(
                 tr("The page could not be drawn: {0}").format(
                     f"{type(exc).__name__}: {error_text(exc)}"), 15000)
+            return False
 
     def _paint_page(self, printer) -> None:
         """The figure of Export Image, centred on the page's width
@@ -4227,9 +4248,10 @@ class MainWindow(QMainWindow):
         from PySide6.QtGui import QPainter
         from PySide6.QtPrintSupport import QPrinter
 
-        from .printing import paint_figure
+        from .printing import begin_page, paint_figure
         page = QRectF(printer.pageRect(QPrinter.Unit.DevicePixel))
-        painter = QPainter(printer)
+        painter = QPainter()
+        begin_page(painter, printer)
         try:
             paint_figure(painter, printer, self.canvas,
                          QRectF(0.0, 0.0, page.width(), page.height()))
@@ -6014,6 +6036,15 @@ class MainWindow(QMainWindow):
 
         def has_btype(bt) -> bool:
             return any(b.btype == bt for b in boundaries)
+
+        # v0.1.637 (D561) — nothing drawn, nothing to print: the preview
+        # came out blank without a word
+        drawn = bool(boundaries) or bool(self.project.annotations.ordered())
+        for key in ("print", "print_preview"):
+            if key in actions:
+                from ogr_gui.disabled_reasons import gate
+                gate(actions[key], drawn, tr(
+                    "There is nothing to print: draw or open a model first."))
 
         # Tension Crack: max one
         has_tc = has_btype(BoundaryType.TENSION_CRACK)
