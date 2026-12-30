@@ -16,4 +16,4 @@ can say "install the [mcp] extra" instead of crashing on an import.
 
 Author: Samuel Sáez López
 """
-__version__ = "0.1.639"
+__version__ = "0.1.640"

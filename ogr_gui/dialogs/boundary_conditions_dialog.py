@@ -53,17 +53,8 @@ from ogr_core.fem.bc_targets import (
 )
 from ogr_core.fem.seepage import BCType, SeepageBoundaryConditions
 from ogr_gui.i18n import tr  # noqa: E402
+from ogr_gui.labels import BC_LABELS, bc_type_label
 from ogr_gui.widgets.number_box import NumberBox
-
-_BC_LABELS = [
-    (BCType.TOTAL_HEAD, "Total Head"),
-    (BCType.PRESSURE_HEAD, "Pressure Head"),
-    (BCType.ZERO_PRESSURE, "Zero Pressure"),
-    (BCType.NODAL_FLOW, "Nodal Flow Rate"),
-    (BCType.INFILTRATION, "Infiltration"),
-    (BCType.UNKNOWN, "Unknown (P=0 or Q=0)"),
-]
-
 
 #: The core's sides under the names this dialog shows.
 _SIDE_NAMES = {"left": "Left edge", "right": "Right edge",
@@ -97,8 +88,8 @@ class BoundaryConditionsDialog(QDialog):
         gb = QGroupBox(tr("Boundary condition"))
         f = QFormLayout(gb)
         self.cbo_type = QComboBox()
-        for t, label in _BC_LABELS:
-            self.cbo_type.addItem(tr(label), t)
+        for t in BC_LABELS:
+            self.cbo_type.addItem(bc_type_label(t), t)
         self.cbo_type.currentIndexChanged.connect(self._on_type_changed)
         f.addRow(tr("Type:"), self.cbo_type)
 
@@ -235,11 +226,11 @@ class BoundaryConditionsDialog(QDialog):
         counts: dict = {}
         for b in self.bcs.nodes:
             counts[b.bc_type] = counts.get(b.bc_type, 0) + 1
-        parts = ["%s: %d" % (tr(label), counts[t])
-                 for t, label in _BC_LABELS if counts.get(t)]
+        parts = ["%s: %d" % (bc_type_label(t), counts[t])
+                 for t in BC_LABELS if counts.get(t)]
         parts += ["%s: %d" % (getattr(t, "value", t), n)
                   for t, n in counts.items()
-                  if t not in dict(_BC_LABELS)]
+                  if t not in BC_LABELS]
         if self.bcs.segments:
             parts.append(tr('infiltration segments: {0}').format(len(self.bcs.segments)))
         self.lbl_summary.setText("  |  ".join(parts) or tr("no conditions"))

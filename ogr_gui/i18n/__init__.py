@@ -1860,7 +1860,6 @@ _DICTS: dict[str, dict[str, str]] = {
         'Ru coefficient:': 'Coeficiente Ru:',
         'Saturated permeability Ks:': 'Permeabilidad saturada Ks:',
         'Scale Boundary': 'Escalar contorno',
-        'Scale display items on zoom': 'Escalar elementos al hacer zoom',
         'Search Method:': 'Método de búsqueda:',
         'Segment Length:': 'Longitud de segmento:',
         'Seismic Load': 'Carga sísmica',
@@ -3400,8 +3399,15 @@ _DICTS: dict[str, dict[str, str]] = {
             '<b>Propiedades hidráulicas de la grieta de tracción.</b><br>Define el nivel de agua dentro de la zona de la grieta de tracción, con el que se calcula el empuje hidrostático sobre las superficies de rotura.<br><i>γ_w = {0:.2f} kN/m³ (de Ajustes de proyecto)</i>',
         '<b>{0}</b><br>Magnitude in {1}. Always positive — direction is set by Orientation.':
             '<b>{0}</b><br>Magnitud en {1}. Siempre positiva: el sentido lo da la orientación.',
-        '<i>Mesh overlays activate once the OGR FEM2D module is available (planned v0.5.0). Settings here are persisted.</i>':
-            '<i>Las capas de la malla se activan cuando el módulo OGR FEM2D esté disponible (previsto en la v0.5.0). Estos ajustes se guardan.</i>',
+        # v0.1.640 (D566)
+        'A number is drawn where it fits: zoom in to see them all.':
+            'Un número se dibuja donde cabe: acércate con el zoom para verlos todos.',
+        'The numbers of the mesh do not fit at this zoom: zoom in and they appear.':
+            'Los números de la malla no caben a este zoom: acércate y aparecerán.',
+        'While a boundary is being drawn: the coordinates of its last point, beside it.':
+            'Mientras se dibuja un contorno: las coordenadas de su último punto, junto a él.',
+        'Those of the finite-element groundwater analysis: a mark at each node, by its type, and an arrow on each segment of infiltration.':
+            'Las del análisis de flujo por elementos finitos: una marca en cada nodo, según su tipo, y una flecha en cada tramo de infiltración.',
         '<i>Vertices whose deviation from the simplified line is below ε will be removed (Ramer-Douglas-Peucker).</i>':
             '<i>Se eliminarán los vértices cuya desviación respecto a la línea simplificada sea menor que ε (Ramer-Douglas-Peucker).</i>',
         'Advanced groundwater options are mutually exclusive: enabling this disables Excess Pore Pressure and Rapid Drawdown.':

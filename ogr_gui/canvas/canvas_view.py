@@ -205,7 +205,11 @@ def _vertex_data_refusal_text(exc) -> str:
 @dataclass
 class DisplayOptions:
     """Per-layer visibility and styling flags, bound to the Display
-    Options dialog. Toggling an attribute triggers a canvas re-render."""
+    Options dialog. Toggling an attribute triggers a canvas re-render.
+
+    v0.1.640 (D566) -- every field is read by the canvas and has its control
+    in the dialog, but ``show_supports`` and ``show_loads``: tests/
+    test_display_options_v1640.py checks both. Ten controls did nothing."""
 
     # Boundaries
     show_external: bool = True
@@ -231,29 +235,28 @@ class DisplayOptions:
     show_ruler: bool = True
     show_grid: bool = True
     grayscale: bool = False
-    scale_display_items_on_zoom: bool = True
     show_support_face_plates: bool = True
     show_coordinates_last_vertex: bool = False
-    # v0.1.15 — visibility toggles for non-boundary entity types
+    # v0.1.15 — visibility toggles for non-boundary entity types. Without a
+    # control on purpose: a load or a support moves the factor of safety, and
+    # a model that hides one reads as a model without it. They are for who
+    # draws with this canvas from code.
     show_supports: bool = True
     show_loads: bool = True
-    show_selected_support_force: bool = True   # force-direction overlay
 
-    # Stress / Mesh (future FEM overlay)
-    show_mesh: bool = False
+    # Finite-element mesh (``show_fem_mesh`` is its edges)
     show_node_numbers: bool = False
     show_element_numbers: bool = False
 
     # Water / hydraulic overlays
-    show_water_pressure_grid: bool = False
-    show_flow_vectors: bool = False
+    show_water_pressure_grid: bool = True       # its values, not its points
     show_ponded_water: bool = True
     ponded_water_fill: bool = False
     ponded_water_hatch: bool = True
 
     # Boundary conditions (FEM)
-    show_boundary_conditions: bool = True
-    show_boundary_condition_values: bool = True
+    show_boundary_conditions: bool = False
+    show_boundary_condition_values: bool = False
 
 
 # ======================================================================
@@ -409,6 +412,8 @@ class CanvasView(QGraphicsView):
         # limits, focus objects, notes and the map of centres in the capture
         self.result_only = False
         self.alone = None
+        #: v0.1.640 (D566) -- the numbers of the mesh drawn now
+        self._mesh_numbers: list = []
         self._result_items: list = []
         #: v0.1.625 (spec 012, RF-9) -- the evaluations drawn
         self.drawn_surfaces: list = []
@@ -762,6 +767,7 @@ class CanvasView(QGraphicsView):
         self._result_items.clear()
         self.drawn_surfaces = []
         self._boundary_items.clear()
+        self._mesh_numbers = []
         self._focus_items.clear()
         self._annotation_items.clear()
         # v0.1.312 (D307) — cleared with the scene; a drag in progress
@@ -898,6 +904,8 @@ class CanvasView(QGraphicsView):
                     n1, n2 = fem.nodes[u], fem.nodes[v]
                     it = scene.addLine(n1.x, n1.y, n2.x, n2.y, mpen)
                     it.setZValue(-5)
+        # v0.1.640 (D566) -- its numbers and the boundary conditions
+        self._draw_mesh_labels(scene, fem, opts)
 
         # v0.1.23 — Water Pressure Grid points (blue markers + value)
         wpg = getattr(self.project, "water_pressure_grid", None)
@@ -914,15 +922,13 @@ class CanvasView(QGraphicsView):
                 ])
                 it = scene.addPolygon(tri, pen, brush)
                 it.setZValue(18)
-                lbl = scene.addText(f"{val:g}")
-                lbl.setDefaultTextColor(QColor("#0a72d4"))
-                f = lbl.font()
-                f.setPointSizeF(6.5)
-                lbl.setFont(f)
-                lbl.setPos(px + 0.9, py + 2.2)
-                lbl.setTransform(
-                    lbl.transform().scale(1.0, -1.0), False)
+                if not opts.show_water_pressure_grid:
+                    continue
+                # v0.1.640 (D566) -- in pixels: in metres, the number of a
+                # model of 5 m was larger than the model
+                lbl = self._pixel_label(f"{val:g}", px, py, "#0a72d4")
                 lbl.setZValue(18)
+                scene.addItem(lbl)
 
         # v0.1.8 — Slip-circle search grid (user-defined or auto)
         self._draw_slip_search_grid(scene)
@@ -966,13 +972,57 @@ class CanvasView(QGraphicsView):
                            is not None else s.type_id)
                 scene.addItem(SupportItem(
                     s, display, support_type_obj=type_obj,
-                    project=self.project))
+                    project=self.project,
+                    plates=opts.show_support_face_plates))
 
         # v0.1.330 (D332) — the annotation layer, over the model: it was
         # stored, edited and shown or hidden, and drawn by nothing
         self._draw_annotations()
 
         self.viewport().update()
+
+    # ------------------------------------------------------------------
+    # v0.1.640 (D566) -- what Display Options offered and nothing drew
+    @staticmethod
+    def _pixel_label(text: str, x: float, y: float, colour: str):
+        """``text`` beside a point of the model, in a size the zoom does not
+        change."""
+        from PySide6.QtGui import QFont
+        from PySide6.QtWidgets import QGraphicsSimpleTextItem
+        item = QGraphicsSimpleTextItem(text)
+        font = QFont()
+        font.setPointSizeF(8.0)
+        item.setFont(font)
+        item.setBrush(QBrush(QColor(colour)))
+        item.setFlag(item.GraphicsItemFlag.ItemIgnoresTransformations, True)
+        item.setTransform(QTransform.fromTranslate(
+            6.0, -item.boundingRect().height() - 2.0))
+        item.setPos(x, y)
+        return item
+
+    def _draw_mesh_labels(self, scene, mesh, opts) -> None:
+        if mesh is None or not mesh.element_count:
+            return
+        from . import mesh_items as M
+        if opts.show_node_numbers:
+            self._mesh_numbers.append(M.node_numbers(mesh))
+        if opts.show_element_numbers:
+            self._mesh_numbers.append(M.element_numbers(mesh))
+        for item in self._mesh_numbers:
+            item.setZValue(16)
+            scene.addItem(item)
+        if opts.show_boundary_conditions or opts.show_boundary_condition_values:
+            for item in M.condition_items(
+                    self.project, marks=opts.show_boundary_conditions,
+                    values=opts.show_boundary_condition_values):
+                item.setZValue(17)
+                scene.addItem(item)
+
+    def mesh_numbers_note(self) -> Optional[str]:
+        """What to say when none of the mesh numbers asked for has room at
+        this zoom; None otherwise."""
+        from .mesh_items import numbers_note
+        return numbers_note(self._mesh_numbers, self._pixels_per_unit())
 
     def redraw_annotations(self) -> None:
         """The annotation layer again, on another window's word that it
@@ -2611,6 +2661,15 @@ class CanvasView(QGraphicsView):
             dot.setZValue(10)
             scene.addItem(dot)
             self._draw_preview_items.append(dot)
+
+        # v0.1.640 (D566) -- the coordinates of the last one, if asked for
+        if self.display_options.show_coordinates_last_vertex:
+            x, y = self._draw_points[-1]
+            label = self._pixel_label("(%.3f, %.3f)" % (x, y), x, y,
+                                      "#c0392b")
+            label.setZValue(11)
+            scene.addItem(label)
+            self._draw_preview_items.append(label)
 
         # Rubber-band preview to cursor
         if live_cursor is not None:

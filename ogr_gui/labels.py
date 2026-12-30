@@ -19,6 +19,7 @@ the enum or the identifier as its data.
 from __future__ import annotations
 
 from ogr_core.annotations.annotation import AnnotationKind
+from ogr_core.fem.seepage_data import BCType
 from ogr_core.geometry import BoundaryType
 from ogr_core.geometry.focus import FocusKind
 from ogr_core.geometry.tension_crack import WaterLevelMode
@@ -103,6 +104,17 @@ FORCE_ORIENTATION = {
     ForceOrientation.USER_DEFINED: "User-defined angle",
 }
 
+#: The boundary conditions of the groundwater analysis, in the order of
+#: their dialog (v0.1.640, D566: the canvas names them too).
+BC_LABELS = {
+    BCType.TOTAL_HEAD: "Total Head",
+    BCType.PRESSURE_HEAD: "Pressure Head",
+    BCType.ZERO_PRESSURE: "Zero Pressure",
+    BCType.NODAL_FLOW: "Nodal Flow Rate",
+    BCType.INFILTRATION: "Infiltration",
+    BCType.UNKNOWN: "Unknown (P=0 or Q=0)",
+}
+
 #: Symbols that read the same in Spanish stay as they are; the English
 #: abbreviations get their entry.
 TIME_UNIT = {
@@ -171,6 +183,10 @@ def pore_pressure_label(kind) -> str:
 
 def groundwater_method_label(method) -> str:
     return _of(GROUNDWATER_METHOD, method)
+
+
+def bc_type_label(bc_type) -> str:
+    return _of(BC_LABELS, bc_type)
 
 
 def load_orientation_label(orientation) -> str:

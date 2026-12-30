@@ -597,9 +597,12 @@ class SupportItem(DomainItem):
         support_type_obj=None,
         parent: QGraphicsItem | None = None,
         project=None,
+        plates: bool = True,
     ) -> None:
         super().__init__(parent)
         self.support = support
+        #: v0.1.640 (D566) -- the plate at the head and the tip at the tail
+        self._plates = plates
         self.support_type_obj = support_type_obj
         # Use the support's saved color, or fall back to the type default
         color = support.color
@@ -709,6 +712,9 @@ class SupportItem(DomainItem):
         # Bolt body
         path.moveTo(h.x, h.y)
         path.lineTo(t.x, t.y)
+        if not self._plates:
+            self.setPath(path)
+            return
         dx = t.x - h.x
         dy = t.y - h.y
         L = _m.hypot(dx, dy) or 1.0

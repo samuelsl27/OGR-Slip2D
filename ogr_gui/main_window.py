@@ -325,7 +325,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.639"
+    VERSION = "0.1.640"
 
     def __init__(self) -> None:
         super().__init__()
@@ -1947,6 +1947,19 @@ class MainWindow(QMainWindow):
 
     def _on_display_options_applied(self, opts: DisplayOptions) -> None:
         self.canvas.set_display_options(opts)
+        # v0.1.640 (D566) -- the grid, the ruler and the greys are in the
+        # View menu too, and GRID on the bar: they say what is drawn
+        for shown, on in (
+                (self._actions["grid_toggle"], opts.show_grid),
+                (self.ogr_status.grid, opts.show_grid),
+                (self._actions["ruler_toggle"], opts.show_ruler),
+                (self._actions["grayscale"], opts.grayscale)):
+            shown.blockSignals(True)
+            shown.setChecked(on)
+            shown.blockSignals(False)
+        note = self.canvas.mesh_numbers_note()
+        if note:
+            self.ogr_status.showMessage(note, 8000)
 
     # ==================================================================
     # Surfaces
@@ -4558,16 +4571,9 @@ class MainWindow(QMainWindow):
         and Cancel cancelled nothing) and to store the defaults just by
         being asked. The caller writes back what the user accepted.
         """
-        import copy
-
-        from ogr_core.fem.seepage import default_boundary_conditions
-        bcs = getattr(self.project, "seepage_bcs", None)
-        mesh = self.project.fem_mesh
-        node_ids = {b.node_id for b in bcs.nodes} if bcs else set()
-        valid = bcs is not None and node_ids <= set(range(mesh.node_count))
-        if not valid:
-            return default_boundary_conditions(mesh)
-        return copy.deepcopy(bcs)
+        # v0.1.640 (D566) -- the canvas draws the same ones
+        from .canvas.mesh_items import seepage_conditions
+        return seepage_conditions(self.project)
 
     @undo_step("Set boundary conditions")
     def _set_boundary_conditions(self) -> None:
@@ -4582,6 +4588,7 @@ class MainWindow(QMainWindow):
         if BoundaryConditionsDialog(mesh, bcs, self).exec():
             self.project.seepage_bcs = bcs
             self.project.is_dirty = True
+            self.canvas.refresh_scene()     # they are drawn (D566)
             self.statusBar().showMessage(
                 tr('Boundary conditions: {0} nodes, {1} segments').format(
                     len(bcs.nodes), len(bcs.segments)), 5000)
