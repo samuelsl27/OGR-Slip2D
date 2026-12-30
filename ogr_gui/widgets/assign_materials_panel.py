@@ -12,8 +12,11 @@ Workflow:
     4. Canvas enters ASSIGN_MATERIAL mode. Every click on a material
        region (or a closed material boundary) paints it with the
        active material; one on a weak layer asks for the layer's own.
+       With "(None)" active, the click takes the region's material off.
 
-Closing the panel returns the canvas to SELECT mode.
+Closing the panel returns the canvas to SELECT mode. Esc, or any other
+tool, leaves the panel open and paused (v0.1.632): it says so, and a
+click on a material goes back to painting.
 
 Author: Samuel Sáez López
 """
@@ -41,11 +44,13 @@ from ogr_gui.themes import theme_color
 class AssignMaterialsPanel(QDockWidget):
     """Floating dock listing materials + paint picker."""
 
-    material_selected = Signal(str)  # material_id (or empty string for none)
+    #: material_id, or an empty string for the "(None)" row
+    material_selected = Signal(str)
     closed_by_user = Signal()
 
     def __init__(self, materials: list, parent=None) -> None:
         super().__init__(tr("Assign Materials"), parent)
+        self._painting = True
         self.setObjectName("AssignMaterialsDock")
         self.setAllowedAreas(
             Qt.RightDockWidgetArea | Qt.LeftDockWidgetArea | Qt.BottomDockWidgetArea
@@ -84,11 +89,16 @@ class AssignMaterialsPanel(QDockWidget):
         if self.list.count() > 1:
             self.list.setCurrentRow(1)  # first material by default
         self.list.itemSelectionChanged.connect(self.announce_selection)
+        # the row already marked changes no selection, and it is the one a
+        # paused panel is resumed with: by click, or by Enter
+        self.list.itemClicked.connect(self.announce_selection)
+        self.list.itemActivated.connect(self.announce_selection)
         vbox.addWidget(self.list, 1)
 
         btn_row = QHBoxLayout()
         self.status = QLabel(tr("<i>No material selected</i>"))
         self.status.setStyleSheet(f"color: {theme_color('muted')}; font-size: 9pt;")
+        self.status.setWordWrap(True)
         btn_row.addWidget(self.status, 1)
         btn_close = QPushButton(tr("Close"))
         btn_close.clicked.connect(lambda: (self.closed_by_user.emit(),
@@ -99,7 +109,23 @@ class AssignMaterialsPanel(QDockWidget):
         self.setWidget(container)
         self.announce_selection()
 
-    def announce_selection(self) -> None:
+    def set_painting(self, on: bool) -> None:
+        """Whether a click on the canvas paints now. The window says it when
+        the tool changes (v0.1.632): after Esc the panel went on saying
+        which material was active, and the click did nothing."""
+        self._painting = on
+        self._show_status()
+
+    def _show_status(self) -> None:
+        item = self.list.currentItem()
+        if not self._painting:
+            self.status.setText(
+                tr("Paused: click a material to go on painting."))
+        elif item is not None:
+            self.status.setText(
+                tr('Active: <b>{0}</b>').format(item.text()))
+
+    def announce_selection(self, _item=None) -> None:
         """Say which material is active, in the panel and by the signal.
 
         The constructor calls it for the text alone: nobody can be connected
@@ -109,10 +135,8 @@ class AssignMaterialsPanel(QDockWidget):
         item = self.list.currentItem()
         if item is None:
             return
-        mid = item.data(Qt.UserRole) or ""
-        name = item.text()
-        self.status.setText(tr('Active: <b>{0}</b>').format(name))
-        self.material_selected.emit(mid)
+        self._show_status()
+        self.material_selected.emit(item.data(Qt.UserRole) or "")
 
     def closeEvent(self, event) -> None:  # noqa: N802
         self.closed_by_user.emit()

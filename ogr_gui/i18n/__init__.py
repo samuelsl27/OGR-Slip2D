@@ -1307,6 +1307,17 @@ _DICTS: dict[str, dict[str, str]] = {
             'El material elegido en el panel Asignar ya no existe: elige otro.',
         'The click is outside every region: nothing was painted.':
             'El clic cae fuera de toda región: no se ha pintado nada.',
+        # v0.1.632 -- «(None — unassign)» of the Assign panel, and the panel
+        # after Esc
+        'The click is outside every region: nothing was changed.':
+            'El clic cae fuera de toda región: no ha cambiado nada.',
+        "Assignment removed: it takes '{0}', the first of the list.":
+            'Asignación quitada: toma «{0}», el primero de la lista.',
+        "It had no assignment: it takes '{0}', the first of the list.":
+            'No tenía asignación: toma «{0}», el primero de la lista.',
+        'Paused: click a material to go on painting.':
+            'En pausa: haz clic en un material para seguir pintando.',
+        'Remove material assignment': 'Quitar asignación de material',
         # the same, as the noun of «a … surface» (stat.case_text_*)
         'circular surface': 'superficie circular',
         'polyline surface': 'superficie poligonal',

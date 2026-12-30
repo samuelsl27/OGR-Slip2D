@@ -325,7 +325,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.631"
+    VERSION = "0.1.632"
 
     def __init__(self) -> None:
         super().__init__()
@@ -429,6 +429,7 @@ class MainWindow(QMainWindow):
 
         # v0.1.4 — assign materials floating panel state
         self.assign_panel: Optional[AssignMaterialsPanel] = None
+        # the id, "" for the panel's «(None — unassign)», None with no panel
         self._assign_active_material_id: Optional[str] = None
 
         # Central canvas
@@ -442,6 +443,7 @@ class MainWindow(QMainWindow):
         # v0.1.311 (D308) — what an action armed for its next pick goes
         # when its mode does
         self.canvas.tool_mode_changed.connect(self._forget_pending_picks)
+        self.canvas.tool_mode_changed.connect(self._sync_assign_panel)
         # v0.1.2 — interactive editing signals
         self.canvas.boundary_drawn.connect(self._on_boundary_drawn)
         self.canvas.boundary_clicked.connect(self._on_boundary_clicked)
@@ -6561,7 +6563,7 @@ class MainWindow(QMainWindow):
             )
 
     def act_open_assign_panel(self) -> None:
-        """Open the floating Assign Materials panel.
+        """Open the floating Assign Materials panel, or go back to it.
 
         Pick a material on the panel's list, then click on any region of
         the canvas to paint it. The panel stays open until closed.
@@ -6575,7 +6577,17 @@ class MainWindow(QMainWindow):
             return
         if self.assign_panel is not None and self.assign_panel.isVisible():
             self.assign_panel.raise_()
-            return
+        else:
+            self._new_assign_panel()
+        # v0.1.632 -- also for the panel already open: after Esc this entry
+        # only raised it, and the click on a region did nothing
+        self.canvas.set_tool_mode(ToolMode.ASSIGN_MATERIAL)
+        self.ogr_status.showMessage(
+            tr("Pick a material, then click a region on the canvas to paint it."),
+            5000,
+        )
+
+    def _new_assign_panel(self) -> None:
         self.assign_panel = AssignMaterialsPanel(self.project.materials, self)
         self.addDockWidget(Qt.RightDockWidgetArea, self.assign_panel)
         self.assign_panel.material_selected.connect(
@@ -6587,14 +6599,18 @@ class MainWindow(QMainWindow):
         self.assign_panel.setFloating(True)
         self.assign_panel.resize(260, 340)
         self.assign_panel.show()
-        self.canvas.set_tool_mode(ToolMode.ASSIGN_MATERIAL)
-        self.ogr_status.showMessage(
-            tr("Pick a material, then click a region on the canvas to paint it."),
-            5000,
-        )
 
     def _on_assign_material_selected(self, material_id: str) -> None:
-        self._assign_active_material_id = material_id or None
+        """A row of the panel: what the next click paints with. Picking one
+        is asking to paint, so it leaves whatever tool was on."""
+        self._assign_active_material_id = material_id
+        if self.canvas.tool_mode != ToolMode.ASSIGN_MATERIAL:
+            self.canvas.set_tool_mode(ToolMode.ASSIGN_MATERIAL)
+
+    def _sync_assign_panel(self, mode) -> None:
+        """The panel says whether a click paints (v0.1.632)."""
+        if self.assign_panel is not None:
+            self.assign_panel.set_painting(mode == ToolMode.ASSIGN_MATERIAL)
 
     def _on_assign_panel_closed(self) -> None:
         self.assign_panel = None
@@ -6622,6 +6638,9 @@ class MainWindow(QMainWindow):
             )
             return
         mid = self._assign_active_material_id
+        if mid == "":
+            self._unassign_region_at(x, y)
+            return
         mat = self.project.material_by_id(mid)
         # v0.1.435 (D413, the owner's decision in its review) -- an id the
         # Assign panel kept after the material was deleted is refused: the
@@ -6645,6 +6664,29 @@ class MainWindow(QMainWindow):
         self.command_stack.record(cmd)
         self.ogr_status.showMessage(
             tr("Painted region with '{0}'.").format(mat.name), 2000)
+
+    def _unassign_region_at(self, x: float, y: float) -> None:
+        """The panel's «(None — unassign)», clicked on a region (v0.1.632):
+        the row was read as «no material picked» and unassigned nothing."""
+        from ogr_api.region_unassign import (NOTHING, OUTSIDE,
+                                             unassign_region_at)
+        outcome = self._model_step(
+            "Remove material assignment",
+            lambda: unassign_region_at(self.project, x, y))
+        if outcome == OUTSIDE:
+            text = tr("The click is outside every region: nothing was "
+                      "changed.")
+        else:
+            # a region with none takes the first: which one is the point,
+            # so it goes early, where a narrow status bar does not cut it
+            first = (self.project.materials[0].name
+                     if self.project.materials else tr("(no materials defined)"))
+            text = (tr("It had no assignment: it takes '{0}', the first of "
+                       "the list.")
+                    if outcome == NOTHING else
+                    tr("Assignment removed: it takes '{0}', the first of "
+                       "the list.")).format(first)
+        self.ogr_status.showMessage(text, 4000)
 
     # ==================================================================
     # Window
