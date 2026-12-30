@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Samuel Sáez López
 """
 The marks that say WHERE something is and measure nothing: the centres of
-the search grid and the slope limits.
+the search grid, the slope limits and the points of a pressure grid.
 
 v0.1.642 (D577). Their size is in pixels, and the view decides it when it
 paints. They were turned into metres when the scene was DRAWN, and a zoom
@@ -95,3 +95,7 @@ def triangle(x: float, y: float, shape, pen: QPen,
 #: Standing on the ground, with its apex on the limit.
 LIMIT_SHAPE = ((-LIMIT_PX, -2.2 * LIMIT_PX), (LIMIT_PX, -2.2 * LIMIT_PX),
                (0.0, 0.0))
+#: v0.1.643 (D579) -- around the point where the pressure is known, which is
+#: inside it: the proportions it had in metres, as wide as a slope limit. The
+#: number goes on its right (``CanvasView._pixel_label``).
+PRESSURE_SHAPE = ((-5.0, -5.6), (5.0, -5.6), (0.0, 2.5))

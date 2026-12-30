@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-v0.1.642 (D577) — the crosses of the search grid and the triangles of the
-slope limits measure pixels.
+v0.1.642–0.1.643 (D577, D579) — the crosses of the search grid and the
+triangles of the slope limits and of the pressure grid measure pixels.
 
 WHAT INVARIANT THIS PROTECTS.
 
@@ -19,6 +19,9 @@ in metres, so drawing again did not mend it either.
    ground with its apex on the limit.
 3. **The same view, the same drawing,** whatever the way to it.
 4. **Crosses never join:** a dense grid shrinks them, down to points.
+5. **The triangle of a known pressure** (D579) was 1.6 m wide: 195 pixels
+   in a slope of 5 m, 2.5 in one of 500 m. It contains its point, and the
+   number is beside it.
 """
 from __future__ import annotations
 
@@ -37,13 +40,14 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 _GROUND = [(0, 0), (50, 0), (50, 15), (35, 15), (25, 25), (0, 25)]
 #: The z of each kind of mark on the scene.
-_CROSS, _LIMIT = 2, 12
+_CROSS, _LIMIT, _PRESSURE = 2, 12, 18
 
 
 def _model(p, k: float, intervals: int = 2) -> None:
     """The slope of the demo, ``k`` times as large, with a grid of centres
     of ``intervals`` a side and a limit on each side of the slope."""
     from ogr_core.geometry import Boundary, BoundaryType, Polyline, Vertex
+    from ogr_core.hydraulic.water_pressure_grid import WaterPressureGrid
     p.boundaries[:] = [Boundary(polyline=Polyline(
         vertices=[Vertex(x * k, y * k) for x, y in _GROUND]),
         btype=BoundaryType.EXTERNAL)]
@@ -52,6 +56,8 @@ def _model(p, k: float, intervals: int = 2) -> None:
     s.grid_y_min, s.grid_y_max = 27 * k, 47 * k
     s.grid_nx = s.grid_ny = intervals
     s.slope_limit_left, s.slope_limit_right = 10 * k, 40 * k
+    p.water_pressure_grid = WaterPressureGrid(points=[
+        (15 * k, 10 * k, 20.0), (25 * k, 10 * k, 40.0)])
 
 
 @contextlib.contextmanager
@@ -134,6 +140,40 @@ class TestTheSizeIsInPixels:
             view.refresh_scene()
             view.zoom_all()
             assert np.array_equal(first, _pixels(view))
+
+
+class TestAKnownPressure:
+
+    def test_its_triangle_at_any_size_of_model_and_any_zoom(self):
+        for k in (0.1, 1.0, 10.0):
+            for zoom in (1.0, 8.0, 0.4):
+                with _canvas(k) as view:
+                    view.display_options.show_water_pressure_grid = False
+                    view.refresh_scene()
+                    view.zoom_by(zoom)
+                    l, r, t, b = _seen(view, _PRESSURE, (15 * k, 10 * k))
+                    case = (k, zoom, l, r, t, b)
+                    assert 10 <= r - l + 1 <= 13, case
+                    assert 7 <= b - t + 1 <= 11, case
+                    # its point is inside, and it points down
+                    assert l < 0 < r and t < 0 < b and -t > b, case
+
+    def test_its_number_is_beside_it(self):
+        from PySide6.QtWidgets import (QGraphicsPolygonItem,
+                                       QGraphicsSimpleTextItem)
+        with _canvas(0.1) as view:
+            def boxes(kind):
+                to = view.viewportTransform()
+                return sorted((i.deviceTransform(to).mapRect(
+                    i.boundingRect()) for i in view.scene().items()
+                    if isinstance(i, kind) and i.zValue() == _PRESSURE),
+                    key=lambda r: r.left())
+            marks = boxes(QGraphicsPolygonItem)
+            texts = boxes(QGraphicsSimpleTextItem)
+            assert len(marks) == len(texts) == 2
+            for mark, text in zip(marks, texts):
+                assert not mark.intersects(text), (mark, text)
+                assert 0.0 <= text.left() - mark.right() < 6.0
 
 
 class TestADenseGrid:

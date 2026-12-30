@@ -910,18 +910,16 @@ class CanvasView(QGraphicsView):
         # v0.1.23 — Water Pressure Grid points (blue markers + value)
         wpg = getattr(self.project, "water_pressure_grid", None)
         if wpg is not None and wpg.points:
-            from PySide6.QtGui import QPolygonF
+            from .screen_marks import PRESSURE_SHAPE, triangle
             pen = QPen(QColor("#0a72d4"), 0)
             pen.setCosmetic(True)
             brush = QBrush(QColor(30, 120, 220, 120))
             for (px, py, val) in wpg.points:
-                tri = QPolygonF([
-                    QPointF(px - 0.8, py + 0.9),
-                    QPointF(px + 0.8, py + 0.9),
-                    QPointF(px, py - 0.4),
-                ])
-                it = scene.addPolygon(tri, pen, brush)
+                # v0.1.643 (D579) -- in pixels: 1.6 m wide, two of them
+                # covered a slope of 5 m and none was seen in one of 500 m
+                it = triangle(px, py, PRESSURE_SHAPE, pen, brush)
                 it.setZValue(18)
+                scene.addItem(it)
                 if not opts.show_water_pressure_grid:
                     continue
                 # v0.1.640 (D566) -- in pixels: in metres, the number of a
