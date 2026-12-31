@@ -31,7 +31,7 @@ from ogr_core.loads import DistributedLoad, LineLoad
 from ogr_core.materials import Material
 from ogr_core.support import SupportInstance
 from ogr_api import model_marks
-from ogr_gui.canvas.inks import InkedPath
+from ogr_gui.canvas.inks import Inked, InkedPath
 from ogr_gui.i18n import tr
 from ogr_gui.labels import (force_application_label, force_orientation_label,
                             load_distribution_label, load_orientation_label,
@@ -104,8 +104,10 @@ class DomainItem(QGraphicsPathItem):
 
 
 # ======================================================================
-class BoundaryItem(DomainItem):
+class BoundaryItem(DomainItem, Inked):
     """Rendering of a :class:`Boundary`."""
+
+    _edged = False
 
     #: How near its line, in screen pixels, a boundary takes the pointer.
     #: The canvas converts it to model units at each zoom

@@ -13,11 +13,15 @@ slice dark, whatever the theme: 1.1:1 to 2.8:1 over what they had under them.
    without the stroke. The queried surface with a light and with a dark
    material: no one colour passes over both. An arrow keeps the colour that
    names its force, and that colour is told from its edge.
-2. **Paper is paper:** in the light theme the colours are the ones of
+2. **Paper is paper:** in the light theme what is ink has the colour of
    always, with no edge, and Export Image gives the same pixels from either
    theme.
 3. **Changing the theme with the window open** leaves what opening it in
    that theme draws.
+4. v0.1.646, the owner's decisions: **the arrows have their edge in both
+   themes,** where the base shear lies on the critical surface, as red as it
+   is; and **the external boundary with its default colour is ink,** while
+   the colour a user chose is drawn as chosen.
 """
 from __future__ import annotations
 
@@ -257,7 +261,7 @@ class TestPaperIsPaper:
     def test_the_light_theme_has_its_inks_and_no_edge(self):
         with _theme("light"), _interpret() as w:
             assert self._colours(w) == (["#000000"] * 2, [None] * 2,
-                                        "#101010", None, [False])
+                                        "#101010", None, [True])
             # a text with nothing added is painted by Qt itself
             plain = QGraphicsSimpleTextItem(_label(w).text())
             plain.setFont(_label(w).font())
@@ -278,6 +282,61 @@ class TestPaperIsPaper:
                 # and the screen is left as it was
                 assert np.array_equal(before, _view(w)), name
         assert np.array_equal(*figures)
+
+
+class TestTheArrowsOverWhitePaper:
+
+    def test_each_force_is_told_from_its_edge(self):
+        """And the edge from what the arrows lie on: the base shear is over
+        the critical surface, and both are red."""
+        from PySide6.QtGui import QColor
+        with _theme("light"), _interpret() as w:
+            s, _res = w.slice_dock.current()
+            w.canvas.zoom_to_point(
+                s.x_centre, 0.5 * (s.base_y_left + s.top_y_left), 2.0)
+            shafts = _shafts(w)
+            line = shafts["#c0392b"].line()
+            QApplication.processEvents()
+            seen = _view(w)
+            for t in (0.4, 0.6):
+                q = w.canvas.mapFromScene(line.pointAt(t))
+                near = seen[q.y() - 3:q.y() + 4, q.x() - 3:q.x() + 4]
+                # white on the two sides of the shaft, not the red of the
+                # surface
+                assert (near.min(axis=2) > 240).sum() >= 4, t
+            for name in shafts:
+                assert _ratio(QColor(name).getRgb()[:3],
+                              (255, 255, 255)) >= 3.0, name
+
+
+class TestTheExternalBoundary:
+
+    def _outline(self, w):
+        from ogr_core.geometry import BoundaryType
+        return next(i for i in w.canvas._boundary_items
+                    if i.boundary.btype == BoundaryType.EXTERNAL)
+
+    def test_its_default_colour_is_ink_and_a_chosen_one_is_not(self):
+        with _theme("light"), _interpret() as w:
+            assert self._outline(w).pen().color().name() == "#2c2c2c"
+            with _theme("dark"):
+                w.retheme()
+                assert self._outline(w).pen().color().name() == "#e0e0e0"
+                with w.canvas.on_paper():
+                    assert self._outline(w).pen().color().name() == "#2c2c2c"
+                w.canvas.display_options.color_external = "#aa3300"
+                w.canvas.refresh_scene()
+                assert self._outline(w).pen().color().name() == "#aa3300"
+                with w.canvas.on_paper():
+                    assert self._outline(w).pen().color().name() == "#aa3300"
+
+    def test_it_is_seen_over_the_dark_paper(self):
+        with _theme("dark"), _interpret() as w:
+            w.canvas.zoom_all()
+            item = self._outline(w)
+            # its two ends of the ground, away from the vertices
+            got = _least(w, [item], [(5.0, 25.0), (45.0, 15.0)])
+            assert got >= 3.0, got
 
 
 class TestTheThemeChangesWithTheWindowOpen:

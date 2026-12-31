@@ -5294,7 +5294,7 @@ class InterpretWindow(QMainWindow):
                 line = barb.line()
                 segments.append((line.x1(), line.y1(), line.x2(), line.y2()))
         if segments:
-            # v0.1.644 (D578) -- seen over the dark paper only
+            # v0.1.644 (D578), and in both themes since v0.1.646
             edge = ArrowsEdge(segments, 1.4)
             edge.setZValue(7.45)
             edge._is_slice_highlight = True

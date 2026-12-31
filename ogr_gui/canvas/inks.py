@@ -14,8 +14,13 @@ keeps it. Both get a thin edge of the opposite tone, because a slip surface
 crosses the paper, the materials and the map of centres, and no one colour
 reads over all of them.
 
-On white paper (the light theme, Export Image, Print) nothing here changes
-a pixel: ``dress(on_paper=True)`` gives back the first colours.
+On white paper (the light theme, Export Image, Print) what is ink has its
+first colour: ``dress(on_paper=True)`` gives it back.
+
+v0.1.646 (the owner's decisions) -- the arrows have their edge on white paper
+too, where the normal and the interslice shear read 2.8:1 and 2.1:1, and the
+base shear, red, was lost on the critical surface it lies on. And the
+external boundary is ink while it has its default colour.
 
 Author: Samuel Sáez López
 """
@@ -39,14 +44,16 @@ def over_dark(on_paper: bool = False) -> bool:
     return not on_paper and current_theme() == "dark"
 
 
-class InkedPath(QGraphicsPathItem):
-    """A path whose stroke may be ink (``use_ink``). The edge is an item of
-    its own, behind it and only while it is seen: a ``paint`` written here
-    would run for each of the thousands of surfaces of a search, which are
-    not ink."""
+class Inked:
+    """What a path item needs for its stroke to be ink (``use_ink``). The
+    edge is an item of its own, behind it and only while it is seen: a
+    ``paint`` written here would run for each of the thousands of surfaces of
+    a search, which are not ink."""
 
     _paper_colour = None
     _edge = None
+    #: Without it, the ink alone: for a line that has the paper on one side.
+    _edged = True
 
     def use_ink(self) -> None:
         """The pen it has now is ink: its colour is the one of paper."""
@@ -73,7 +80,7 @@ class InkedPath(QGraphicsPathItem):
         pen = QPen(self.pen())
         pen.setColor(colour)
         self.setPen(pen)
-        if dark and self._edge is None:
+        if dark and self._edged and self._edge is None:
             self._edge = QGraphicsPathItem(self.path(), self)
             self._edge.setFlag(
                 QGraphicsItem.ItemStacksBehindParent, True)
@@ -85,9 +92,14 @@ class InkedPath(QGraphicsPathItem):
             self._edge.setVisible(dark)
 
 
+class InkedPath(QGraphicsPathItem, Inked):
+    """A path that may be ink."""
+
+
 class ArrowsEdge(QGraphicsPathItem):
     """The light edge of a set of arrows, behind all of them: one for each
-    would be painted over the shaft its barbs end on."""
+    would be painted over the shaft its barbs end on. The same over any
+    paper."""
 
     def __init__(self, segments, width: float) -> None:
         path = QPainterPath()
@@ -98,10 +110,6 @@ class ArrowsEdge(QGraphicsPathItem):
         pen = QPen(QColor(LIGHT_EDGE), width + 2.0 * EDGE_PX)
         pen.setCosmetic(True)
         self.setPen(pen)
-        self.dress()
-
-    def dress(self, on_paper: bool = False) -> None:
-        self.setVisible(over_dark(on_paper))
 
 
 class EdgedText(QGraphicsSimpleTextItem):

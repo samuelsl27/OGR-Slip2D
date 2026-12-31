@@ -3402,6 +3402,8 @@ _DICTS: dict[str, dict[str, str]] = {
         # v0.1.640 (D566)
         'A number is drawn where it fits: zoom in to see them all.':
             'Un número se dibuja donde cabe: acércate con el zoom para verlos todos.',
+        "In the dark theme the default colour is drawn light, to be seen. Another colour is drawn as chosen.":
+            "En el tema oscuro, el color por defecto se dibuja claro para que se vea. Otro color se dibuja tal como se elige.",
         'The numbers of the mesh do not fit at this zoom: zoom in and they appear.':
             'Los números de la malla no caben a este zoom: acércate y aparecerán.',
         'While a boundary is being drawn: the coordinates of its last point, beside it.':

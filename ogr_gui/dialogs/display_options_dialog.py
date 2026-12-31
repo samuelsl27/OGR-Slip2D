@@ -155,8 +155,12 @@ class DisplayOptionsDialog(QDialog):
             row = QHBoxLayout()
             row.addWidget(self._check("show_" + name, text), 1)
             row.addWidget(QLabel(tr("Color") + ":"))
-            row.addWidget(self._bind("color_" + name,
-                                     _ColorButton("#000000")))
+            colour = self._bind("color_" + name, _ColorButton("#000000"))
+            if name == "external":
+                colour.setToolTip(tr(
+                    "In the dark theme the default colour is drawn light, to "
+                    "be seen. Another colour is drawn as chosen."))
+            row.addWidget(colour)
             container = QWidget()
             container.setLayout(row)
             form.addRow(container)

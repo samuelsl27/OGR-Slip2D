@@ -67,6 +67,9 @@ from ogr_gui.i18n import tr  # noqa: E402
 #: orange, apart from the red of the critical surface, the purple of the
 #: selected one, the black of a minimum and the blue of the water.
 PROBABILISTIC_SURFACE_COLOUR = "#f77f00"
+#: The external boundary, until the user chooses another colour: ink, and in
+#: the dark theme the ink of that theme.
+DEFAULT_EXTERNAL = "#2c2c2c"
 
 # The sheet the canvas shows with nothing open. One definition, because
 # Zoom All and the scene rect both need it and they must not drift apart.
@@ -223,7 +226,7 @@ class DisplayOptions:
     show_boundary_vertices: bool = True
     line_width: float = 1.5
 
-    color_external: str = "#2c2c2c"
+    color_external: str = DEFAULT_EXTERNAL
     color_material: str = "#8b4513"
     color_water_table: str = "#1e90ff"
     color_piezometric: str = "#4169e1"
@@ -852,6 +855,11 @@ class CanvasView(QGraphicsView):
                 pen = QPen(QColor(override), lw)
                 pen.setCosmetic(True)
                 item.setPen(pen)
+            if (b.btype == BoundaryType.EXTERNAL
+                    and QColor(override) == QColor(DEFAULT_EXTERNAL)):
+                # v0.1.646 -- the ink of the light theme, 1.2:1 over the dark
+                # paper; a colour the user chose is drawn as chosen
+                item.use_ink()
             item.set_pick_tolerance(self._boundary_pick_tolerance())
             self._boundary_items.append(item)
             scene.addItem(item)
@@ -4619,8 +4627,9 @@ class CanvasView(QGraphicsView):
     def retheme(self) -> None:
         """The paper, the grid and the ruler of the active theme (v0.1.316,
         D301). What is drawn on them keeps its colours — except what is
-        ink: an annotation with the default colour (v0.1.413, D350), and a
-        queried surface, its radii and its label (v0.1.644, D578)."""
+        ink: an annotation with the default colour (v0.1.413, D350), a
+        queried surface, its radii and its label (v0.1.644, D578), and the
+        external boundary with its default colour (v0.1.646)."""
         self.setBackgroundBrush(
             QBrush(QColor(_bg(self.display_options.grayscale))))
         self._draw_annotations()

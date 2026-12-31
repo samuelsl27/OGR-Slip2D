@@ -321,12 +321,16 @@ class TestIconsAndCanvas:
                     w._apply_theme(theme)
                     w.canvas.refresh_scene()
                     paper = w.canvas.backgroundBrush().color().name()
+                    # v0.1.646 -- but the external boundary with its default
+                    # colour, which is ink (test_dark_result_strokes_v1644)
                     lines = sorted(it.pen().color().name()
                                    for it in w.canvas.scene().items()
-                                   if isinstance(it, BoundaryItem))
+                                   if isinstance(it, BoundaryItem)
+                                   and it._paper_colour is None)
                     colours[theme] = (paper, lines)
                 assert colours["light"][0] == "#fafafa"
                 assert colours["dark"][0] != colours["light"][0]
+                assert colours["light"][1], "nothing was compared"
                 assert colours["dark"][1] == colours["light"][1]
             finally:
                 w.project.is_dirty = False
