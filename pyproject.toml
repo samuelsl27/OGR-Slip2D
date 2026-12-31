@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ogr-slip2d"
-version = "0.1.644"
+version = "0.1.645"
 description = "OGR Slip2D — open-source slope stability and groundwater analysis (OpenGeoRock Suite)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -89,7 +89,12 @@ dependencies = [
     # distributed load as its mean over the slice (D538), which was a
     # correction of the slicer's; the label "above_right" of the water level
     # symbol (D530); and the surfaces a report is given (D533, v0.1.635).
-    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.39",
+    # v0.1.645 -- v0.2.41: in a staged transient analysis, a node of the
+    # seepage face that is given another condition in a later stage (a
+    # reservoir that rises again) takes it; it stayed at its elevation.
+    # 0.2.40 and the conditions that follow a table in time, for OGR FEM2D,
+    # move nothing here.
+    "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.41",
     "numpy>=1.26",
     "scipy>=1.14",
     "shapely>=2.0",
