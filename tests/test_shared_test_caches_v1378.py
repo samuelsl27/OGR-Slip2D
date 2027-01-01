@@ -140,6 +140,24 @@ ALLOWED = {
         "the reference grid's SearchResult, only read: the owner's readers walk its "
         "evaluations and read total_count and the critical surface, and this one reads "
         "leaves_external and invalid_summary, which does not write (v0.1.445, D420)",
+    ("test_contour_modes_v1649", "test_interpret_seismic_centres_v1500", "_run"):
+        "a project and its run, shown in an InterpretWindow of its own per test: what "
+        "the reader changes is that window's contour scale, as the owner does (v0.1.652)",
+    ("test_contour_modes_v1649", "test_interpret_water_contours_v1626", "_window"):
+        "a new InterpretWindow per call on the owner's project, whose field is put back "
+        "before and after each one; the reader only changes the window",
+    ("test_interpret_i3_v153", "test_interpret_water_contours_v1626", "_window"):
+        "a new InterpretWindow per call; the reader only changes its contour mode",
+    ("test_user_water_field_v1650", "test_interpret_water_contours_v1626", "_window"):
+        "a new InterpretWindow per call; the one reader that replaces the field of the "
+        "groundwater does it inside the call, which puts the field back",
+    ("test_user_water_field_v1650", "test_interpret_water_contours_v1626", "_case"):
+        "that project, to change its units, which the reader restores in a finally",
+    ("test_interslice_one_source_v1648", "test_interpret_charts_v1435", "_iw"):
+        "one InterpretWindow; the reader shows results of its own and restores the "
+        "selected one, the line of thrust and the status bar in a finally",
+    ("test_system_errors_v1651", "test_optimize_silent_walk_v1532", "_walk"):
+        "the report of one walk, keyed by its options; only its texts are read",
 }
 
 

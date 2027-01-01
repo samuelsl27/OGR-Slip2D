@@ -3242,7 +3242,7 @@ _DICTS: dict[str, dict[str, str]] = {
         "fields: choose one in Contour Options.":
             "Cada centro se pinta con una celda de un solo color, así que no "
             "hay isolíneas que dibujar entre ellos. Son para los campos del "
-            "agua subterránea: elija uno en Opciones de contorno.",
+            "agua subterránea: elige uno en Opciones de contorno.",
         "Line of thrust unavailable for this result":
             "La línea de empuje no está disponible para este resultado",
         # v0.1.648 (D569)
