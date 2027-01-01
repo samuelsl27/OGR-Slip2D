@@ -22,6 +22,8 @@
 - La entrada sale en gris, con su motivo, si no hay filtración calculada.
 - `user_field` deja escrito que no se puede leer una expresión de un archivo de proyecto mientras la evalúe Python.
 
+Gemela en ogr_ui: `contours` (`user_field`, `USER_FIELD`).
+
 ## Tests
 
 - `tests/test_user_water_field_v1650.py`: `H` da el dibujo de la altura total píxel a píxel; el cero es de un color; otra expresión en la

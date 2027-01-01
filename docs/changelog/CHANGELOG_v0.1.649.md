@@ -20,6 +20,8 @@
 
 La leyenda del factor se queda a la vista con *Desactivado*: las superficies siguen teniendo su factor y la marca del crítico se lee en ella.
 
+Gemela en ogr_ui: `contours` (`has_iso_lines`) y `disabled_reasons` (`no_iso_lines_reason`).
+
 ## Un camino equivocado
 
 El plan era borrar las bandas fijas del lienzo, creyendo que solo servían a este defecto. Son las de la **ventana principal**, que pinta los
