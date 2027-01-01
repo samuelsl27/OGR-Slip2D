@@ -564,7 +564,7 @@ class TestTheUsersRowsAreMarked:
 
     def test_a_rejected_surface_of_the_user_says_both_things(self):
         from ogr_gui.core_messages import invalid_label, invalid_text
-        from ogr_gui.themes import theme_color
+        from ogr_ui.themes import theme_color
         from PySide6.QtGui import QColor
         from ogr_slip2d.search import is_user_surface_of
         _p, sr = _run("steep")

@@ -87,10 +87,14 @@ class TestThePackages:
             assert spec is not None, name
             assert _inside(spec.origin, _ROOT), (name, spec.origin)
 
-    def test_the_core_is_shared_and_lives_elsewhere(self):
+    def test_the_shared_ones_live_elsewhere(self):
+        """v0.1.654 (spec 014) -- and so are the pieces of the interface."""
         import ogr_core
-        assert W.SHARED == ("ogr_core",)
-        assert _core_lives_elsewhere(ogr_core.__file__), ogr_core.__file__
+        import ogr_ui
+        assert W.SHARED == ("ogr_core", "ogr_ui")
+        assert set(W.DISTRIBUTIONS) == set(W.SHARED)
+        for shared in (ogr_core, ogr_ui):
+            assert _core_lives_elsewhere(shared.__file__), shared.__file__
 
     def test_an_installed_core_inside_the_tree_is_not_a_copy(self):
         """v0.1.474 -- the ``.venv`` sits in this folder, so a core
@@ -108,28 +112,36 @@ class TestThePackages:
         take the name of the third program."""
         assert not (_ROOT / "ogr_core").exists()
         assert not (_ROOT / "ogr_fem2d").exists()
+        assert not (_ROOT / "ogr_ui").exists()
 
     def test_the_pin_is_the_core_that_is_imported(self):
         """v0.1.475 -- the core the run was held to: the pinned one in an
         ordinary run, the one ``--dev-core`` accepts in a development run
         (``test_version_consistency_v176.core_problems``, with its teeth)."""
         import ogr_core
+        import ogr_ui
         from test_version_consistency_v176 import core_problems
-        assert W.pinned(), "pyproject.toml does not pin ogr-core"
+        assert W.unpinned() == []
         problems = core_problems(runner.package_origins(W.SHARED), W.pinned())
         assert problems == [], problems
         if not runner.dev_core_run():
-            assert W.pinned() == {"ogr_core": ogr_core.__version__}
+            assert W.pinned() == {"ogr_core": ogr_core.__version__,
+                                  "ogr_ui": ogr_ui.__version__}
 
 
 class TestWithoutAPinNothingRuns:
     def test_it_exits_with_two(self):
+        for dist in ("ogr-core", "ogr-gui"):
+            self._without(dist)
+
+    @staticmethod
+    def _without(dist):
         folder = Path(tempfile.mkdtemp(prefix="ogr_test_wrapper_"))
         try:
             (folder / "tests").mkdir()
             shutil.copyfile(_TESTS / "_runner.py", folder / "tests" / "_runner.py")
             text = (_ROOT / "pyproject.toml").read_text(encoding="utf-8")
-            unpinned = re.sub(r'^\s*"ogr-core @[^"]*",\n', "", text, flags=re.M)
+            unpinned = re.sub(rf'^\s*"{dist} @[^"]*",\n', "", text, flags=re.M)
             assert unpinned != text
             (folder / "pyproject.toml").write_text(unpinned, encoding="utf-8")
             done = subprocess.run(
@@ -138,7 +150,7 @@ class TestWithoutAPinNothingRuns:
         finally:
             shutil.rmtree(folder, ignore_errors=True)
         assert done.returncode == 2, done.stdout + done.stderr
-        assert "does not pin ogr-core" in done.stdout
+        assert f"does not pin {dist} to" in done.stdout, done.stdout
 
 
 class TestTheRealSuite:
@@ -228,7 +240,7 @@ class TestTheEntries:
             assert a.key.startswith(kinds), a.key
 
     def test_installed_once_or_again_but_never_removed(self):
-        key = "mod:ogr_gui.wheel_guard._guard"
+        key = "mod:ogr_ui.wheel_guard._guard"
         assert _diff(_snap(**{key: "None"}), _snap(**{key: "WheelGuard@1"})) == []
         assert _diff(_snap(**{key: "WheelGuard@1"}),
                      _snap(**{key: "WheelGuard@2"})) == []
@@ -262,7 +274,7 @@ class TestTheEntries:
     def test_without_them_the_programs_changes_are_leaks(self):
         """The suite's list alone does not hide them: they are this
         repository's to declare."""
-        key = "mod:ogr_gui.wheel_guard._guard"
+        key = "mod:ogr_ui.wheel_guard._guard"
         assert leaks.diff(_snap(**{key: "None"}),
                           _snap(**{key: "WheelGuard@1"})) != []
 
@@ -279,22 +291,22 @@ class TestTheLanguageOfTheWindowIsALeak:
         finally:
             set_language(language)
         keys = [k for k, _, _ in _diff(before, after)]
-        assert "mod:ogr_gui.i18n._LANG" in keys, keys
+        assert "mod:ogr_ui.i18n._LANG" in keys, keys
 
     def test_its_value_at_import(self):
-        import ogr_gui.i18n  # noqa: F401
-        assert leaks.import_default("ogr_gui.i18n", "_LANG") == "'en'"
+        import ogr_ui.i18n  # noqa: F401
+        assert leaks.import_default("ogr_ui.i18n", "_LANG") == "'en'"
 
 
 # ----------------------------------------------------------------------
 class TestTheQtHooks:
     def test_before_the_run_the_guard_is_installed(self):
-        from ogr_gui import gc_guard
+        from ogr_ui import gc_guard
         W.HOOKS.before_run()
         assert gc_guard.installed()
 
     def test_before_each_file_its_garbage_is_freed(self):
-        from ogr_gui import gc_guard
+        from ogr_ui import gc_guard
         gc_guard._kept.append([object()])
         W.HOOKS.before_file()
         assert gc_guard._kept == []

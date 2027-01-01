@@ -71,7 +71,7 @@ from ogr_gui.dialog_size import (clear_layout, hold_wrapped_height,
 from ogr_gui.labels import (force_application_label,
                             force_orientation_label,
                             support_type_label)  # noqa: E402
-from ogr_gui.themes import theme_color
+from ogr_ui.themes import theme_color
 
 
 # ----------------------------------------------------------------------

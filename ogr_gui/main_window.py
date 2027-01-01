@@ -75,6 +75,9 @@ _WITH_FIELDS = LIGHT_ATTRS + HEAVY_ATTRS
 # ``ogr_slip2d.analysis_runner`` for one, which is what lets the CLI ask
 # for the same one.
 
+from ogr_ui.resources import icon
+from ogr_ui.themes import apply_theme
+
 from .canvas import CanvasView, DisplayOptions, ToolMode
 from .file_folders import get_open_file_name, get_save_file_name
 from .dialogs import (
@@ -99,8 +102,6 @@ from .dialogs import (
 )
 from .i18n import set_language, tr
 from .interpret_window import InterpretWindow
-from .resources import icon
-from .themes import apply_theme
 from .widgets import AssignMaterialsPanel, OgrStatusBar, ResultsDock, TerminalDock
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import method_name  # noqa: E402
@@ -327,13 +328,13 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.653"
+    VERSION = "0.1.654"
 
     def __init__(self) -> None:
         super().__init__()
         # v0.1.285 (D286) — before any widget is polished: the wheel steps
         # a number box or a drop-down only when it has the focus.
-        from .wheel_guard import install as _install_wheel_guard
+        from ogr_ui.wheel_guard import install as _install_wheel_guard
         _install_wheel_guard()
         self.setWindowTitle(f"OGR Slip2D v{self.VERSION} — OpenGeoRock Suite")
         # v0.1.547 — its own icon too, not only the application's: a window
@@ -420,7 +421,7 @@ class MainWindow(QMainWindow):
         # thread or a process pool's threads is held, not freed there (where
         # shiboken would queue its Qt objects for a deferred deletion that
         # aborted the test suite), and freed here, on this thread.
-        from . import gc_guard
+        from ogr_ui import gc_guard
         gc_guard.install()
         self._gc_release_timer = QTimer(self)
         self._gc_release_timer.setInterval(2000)
@@ -6875,7 +6876,7 @@ class MainWindow(QMainWindow):
         It used to say «Restart the application to fully apply
         translations» and store nothing, so the restart came back in
         English. The notice is in the language just chosen."""
-        from .qt_catalog import switch_qt_translator
+        from ogr_ui.qt_catalog import switch_qt_translator
         from .user_prefs import save_language
         set_language(code)
         save_language(code)

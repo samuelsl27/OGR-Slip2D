@@ -82,7 +82,7 @@ class TestTheCatalogue:
             # v0.1.374 — through the module that installed it: a bare
             # removeTranslator(t) left qt_catalog._CURRENT naming a
             # translator no longer installed (audit D-e)
-            from ogr_gui.qt_catalog import reset_qt_translator
+            from ogr_ui.qt_catalog import reset_qt_translator
             reset_qt_translator(app)
             set_language(prev)
             app.setStyleSheet(sheet)

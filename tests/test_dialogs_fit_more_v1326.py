@@ -156,7 +156,7 @@ class TestTheCriticalRowReadsInBothThemes:
 class TestTheDisabledHeaderReadsInTheDarkTheme:
     def test_the_last_rule_for_it(self):
         from test_dark_theme_v1316 import _ratio
-        from ogr_gui.themes import _DARK
+        from ogr_ui.themes import _DARK
         rules = re.findall(r"QHeaderView::section:disabled\s*\{\s*color:\s*"
                            r"(#[0-9a-fA-F]{6})", _DARK)
         assert rules, "no rule of its own"

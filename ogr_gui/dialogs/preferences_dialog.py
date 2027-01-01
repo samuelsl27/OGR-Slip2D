@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from ogr_gui.i18n import available_languages, current_language, tr
-from ogr_gui.themes import THEMES
+from ogr_ui.themes import THEMES
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.user_prefs import (saved_author, saved_company,
                                 save_signature)

@@ -52,7 +52,7 @@ class _ToggleLabel(QLabel):
     def _refresh(self) -> None:
         # v0.1.316 (D301) — "on" paints its own background, so it reads on
         # either theme; "off" is text on the bar's, and asks the theme
-        from ogr_gui.themes import theme_color
+        from ogr_ui.themes import theme_color
         self.setStyleSheet(
             "padding: 2px 8px; border-radius: 3px; "
             + ("background: #b9d7f7; color: #10305a; font-weight: 500;"
@@ -242,7 +242,7 @@ class OgrStatusBar(ElidingStatusBar):
         """Colour the readout and the separator for the active theme, and
         the toggles that are off (v0.1.316, D301: #4a4a4a on the dark bar
         could hardly be read)."""
-        from ogr_gui.themes import theme_color
+        from ogr_ui.themes import theme_color
         self.coord_label.setStyleSheet(
             "color: %s; font-family: monospace;" % theme_color("status_text"))
         self._sep.setStyleSheet("color: %s;" % theme_color("separator"))

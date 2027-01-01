@@ -152,7 +152,7 @@ def diagram_items(d: Diagram, caption: str, x_left: float,
     from PySide6.QtWidgets import (QGraphicsPathItem, QGraphicsPolygonItem,
                                    QGraphicsSimpleTextItem)
 
-    from ogr_gui.themes import theme_color
+    from ogr_ui.themes import theme_color
     ink = QColor(theme_color("accent", theme))
     items = []
     if spec.fill:

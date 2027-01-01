@@ -189,7 +189,7 @@ class TestTheLanguageSwitchesQtsTextsAtOnce:
         assert _yes() == "&Yes"
 
     def test_a_switch_replaces_and_does_not_pile_up(self):
-        from ogr_gui.qt_catalog import reset_qt_translator, switch_qt_translator
+        from ogr_ui.qt_catalog import reset_qt_translator, switch_qt_translator
         app = _app()
         try:
             first = switch_qt_translator(app, "es")

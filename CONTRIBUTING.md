@@ -38,6 +38,11 @@ QT_QPA_PLATFORM=offscreen PYTHONPATH=../OGR-Core python tests/_runner.py --jobs 
 which says `DEV CORE` before and after its totals and is not evidence for a
 release.
 
+The shared pieces of the interface, `ogr_ui` (themes, icons, `tr()`, guards),
+are likewise the `ogr-gui` package of
+[OGR-GUI](https://github.com/samuelsl27/OGR-GUI), pinned to a tag and changed
+only there.
+
 Run the whole suite:
 
 ```bash
@@ -67,6 +72,7 @@ totals. Before opening a pull request, run the suite with no arguments.
 | Package | Contents |
 |---|---|
 | `ogr_core` (dependency, in OGR-Core) | Geometry, materials, loads, supports, project model, hydraulics, statistics, DXF, reports, and in `ogr_core.fem` the finite-element mesh and seepage solvers |
+| `ogr_ui` (dependency, in OGR-GUI) | The shared pieces of the interface: themes, icons, the mechanism of `tr()`, guards |
 | `ogr_slip2d` | Limit-equilibrium engine: 7 methods, 6 search algorithms, slicer, post-processing, back analysis |
 | `ogr_gui` | PySide6 interface: canvas, dialogs, interpret windows, i18n |
 | `ogr_cli` | Command-line interface |

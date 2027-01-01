@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from ogr_gui.i18n import (  # noqa: E402
     _DICTS,
+    OWN_ES,
     available_languages,
     current_language,
     set_language,
@@ -310,7 +311,9 @@ class TestTranslationCompleteness:
                    # "Ángulo hasta (°)"), which is what says these two are
                    # notation and not forgotten entries.
                    "c (kPa)", "φ (°)"}
-        same = [k for k, v in _DICTS["es"].items()
+        # v0.1.654 (spec 014) -- this program's own Spanish only: ``ogr_ui``
+        # answers for its texts in its own suite
+        same = [k for k, v in OWN_ES.items()
                 if k == v and k not in allowed]
         assert len(same) < 12, same[:15]
 

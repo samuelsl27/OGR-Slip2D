@@ -46,9 +46,9 @@ def start_window(agent_bridge: bool = True):
     return win
 
 
-# v0.1.329 (D327) — the catalogue lives in ogr_gui/qt_catalog.py, where the
+# v0.1.329 (D327) — the catalogue lives in ogr_ui/qt_catalog.py, where the
 # window switches it when the language is saved; the name stays here.
-from .qt_catalog import install_qt_translator, switch_qt_translator  # noqa: E402,F401
+from ogr_ui.qt_catalog import install_qt_translator, switch_qt_translator  # noqa: E402,F401
 
 
 def apply_saved_preferences(app):
@@ -60,7 +60,7 @@ def apply_saved_preferences(app):
     always. Tests that build a ``MainWindow`` directly never come here.
     Returns the Qt translator installed for the language (D302), or None."""
     from .i18n import set_language
-    from .themes import apply_theme
+    from ogr_ui.themes import apply_theme
     from .user_prefs import saved_language, saved_theme
     lang = saved_language()
     translator = None
@@ -153,6 +153,8 @@ def main(argv=None) -> int:
     # v0.1.547 -- the taskbar identity goes before the first window exists:
     # Windows reads it when it makes the button, and without it the button
     # is python.exe's, with Python's icon
+    from ogr_ui.themes import install_style
+
     from .resources.app_icon import app_icon, set_windows_app_id
     set_windows_app_id()
     app = QApplication([argv[0] if argv else "ogr-slip2d", *rest])
@@ -167,6 +169,11 @@ def main(argv=None) -> int:
     # v0.1.421 (D363) -- no display name: Qt appends it to every window
     # title, and the main window's already starts with it («OGR Slip2D
     # v… — talud.ogr - OGR Slip2D»); a dialog is named by its own title
+    # v0.1.654 (spec 014) -- the style of the suite, once: the arrows of a
+    # numeric field and the chosen row of a list, which the Windows 11 style
+    # leaves almost without a background. Here and not in the window, as
+    # OGR-GUI asks: the tests that build a window keep the platform's style
+    install_style(app)
     apply_saved_preferences(app)
 
     win = start_window(agent_bridge=not opts.no_agent_bridge)

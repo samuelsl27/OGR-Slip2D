@@ -152,7 +152,7 @@ def _region_to_item(region, material, number: int = 1):
 def _bg(grayscale: bool) -> str:
     """The canvas background of the active theme (v0.1.316, D301): it was
     #fafafa (#e8e8e8 in grayscale) whatever the theme."""
-    from ogr_gui.themes import theme_color
+    from ogr_ui.themes import theme_color
     return theme_color("canvas_bg_gray" if grayscale else "canvas_bg")
 
 
@@ -4531,7 +4531,7 @@ class CanvasView(QGraphicsView):
         if rect.width() / step > 2000 or rect.height() / step > 2000:
             return
 
-        from ogr_gui.themes import theme_color
+        from ogr_ui.themes import theme_color
         pen_minor = QPen(QColor(theme_color("grid_minor")))
         pen_minor.setCosmetic(True)
         pen_major = QPen(QColor(theme_color("grid_major")))
@@ -4579,7 +4579,7 @@ class CanvasView(QGraphicsView):
         painter.save()
         font = QFont(); font.setPointSize(8)
         painter.setFont(font)
-        from ogr_gui.themes import theme_color
+        from ogr_ui.themes import theme_color
         painter.setPen(QColor(theme_color("ruler_text")))
 
         xmin_scene = self.mapToScene(vr.bottomLeft()).x()

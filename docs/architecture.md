@@ -42,6 +42,12 @@ Since v0.1.473 (spec 010) `ogr_core` is not in this repository: it is the
 code is changed only there. In the diagram, the `ogr_core` box and the
 `ogr_core.fem` one are that package.
 
+Since v0.1.654 (spec 014) the pieces of the interface that the programs of
+the suite share -- themes, icons, `tr()`, the guards that keep a Qt window
+usable -- are another: `ogr_ui`, the package of `ogr-gui` (OGR-GUI), pinned
+the same way. Only `ogr_gui` imports it; the Spanish of this program stays in
+`ogr_gui/i18n` and is registered there.
+
 ## File persistence (hybrid)
 
 ```

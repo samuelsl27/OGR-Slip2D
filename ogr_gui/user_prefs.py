@@ -67,7 +67,7 @@ def save_language(code: str) -> None:
 
 def saved_theme() -> Optional[str]:
     """The theme chosen in a previous session, or None."""
-    from .themes import THEMES
+    from ogr_ui.themes import THEMES
     return _read("theme", THEMES)
 
 

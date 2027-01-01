@@ -4,7 +4,7 @@
 v0.1.288 (D289) — a disabled menu entry looks disabled, and the groundwater
 ones say why on the status bar.
 
-The defect: both stylesheets of ``ogr_gui/themes`` give ``QMenu`` a text
+The defect: both stylesheets of ``ogr_ui/themes`` give ``QMenu`` a text
 colour and no ``:disabled`` rule, and with a stylesheet Qt draws a disabled
 item in that same colour. In a new project *Groundwater* showed «Define
 Hydraulic Properties…», «Water Pressure Grid…», «Set Boundary Conditions…»
@@ -39,7 +39,7 @@ from PySide6.QtGui import QAction, QMouseEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication, QMenu  # noqa: E402
 
 from ogr_gui.i18n import tr  # noqa: E402
-from ogr_gui.themes import THEMES, apply_theme  # noqa: E402
+from ogr_ui.themes import THEMES, apply_theme  # noqa: E402
 
 
 def _app():

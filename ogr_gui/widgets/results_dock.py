@@ -185,7 +185,7 @@ class ResultsDock(QDockWidget):
         self.table.setHorizontalHeaderItem(1, QTableWidgetItem(
             column_caption(search_result, factor_report)))
         from ogr_gui.core_messages import surface_note
-        from ogr_gui.themes import theme_color
+        from ogr_ui.themes import theme_color
         # v0.1.419 (D361) -- ``top_n`` lists the admissible surfaces first,
         # in the order ``critical`` chooses, so the highlighted row is the
         # critical one: it was the lowest factor, admissible or not

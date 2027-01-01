@@ -28,7 +28,7 @@ from PySide6.QtGui import (QColor, QFont, QImage, QLinearGradient, QPainter,
 from PySide6.QtWidgets import QLabel, QSizePolicy, QWidget
 
 from ogr_gui.i18n import tr
-from ogr_gui.themes import theme_color
+from ogr_ui.themes import theme_color
 
 
 #: Where the legend stands: in the panel or layout its window gave it, or

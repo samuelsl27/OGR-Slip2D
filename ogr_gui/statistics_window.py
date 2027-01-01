@@ -33,7 +33,7 @@ from PySide6.QtWidgets import (
 )
 from ogr_gui.core_messages import note_line, note_text  # noqa: E402
 from ogr_gui.i18n import tr  # noqa: E402
-from ogr_gui.themes import theme_color
+from ogr_ui.themes import theme_color
 
 
 def _layer_name(project, layer: dict) -> str:

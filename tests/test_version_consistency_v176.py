@@ -36,9 +36,13 @@ the core held to is the pinned one, exactly; in a development run, the one
 (this one and ``test_runner_wrapper_v1473``) ask :func:`core_problems`, so
 that the cases below can prove what it accepts and refuses. Outside the
 runner the variable is not set, and the check is the strict one.
+
+v0.1.654 (spec 014) -- ``ogr_ui``, the shared pieces of the interface, is
+pinned and checked the same way: ``ogr-gui`` in ``pyproject.toml``.
 """
 from __future__ import annotations
 
+import importlib
 import re
 import shutil
 import tempfile
@@ -49,17 +53,21 @@ from ogr_core.testing import runner
 _ROOT = Path(__file__).resolve().parent.parent
 
 
+#: Each shared package and the distribution ``pyproject.toml`` pins it by.
+_DISTRIBUTIONS = {"ogr_core": "ogr-core", "ogr_ui": "ogr-gui"}
+
+
 def core_problems(origins=None, pinned=None, dev=None) -> list:
-    """Why the core this process imports is not the one the run was held
-    to; empty when it is. By default: the real ``ogr_core``, the version
-    ``pyproject.toml`` pins, and whether this run accepted a development
+    """Why a shared package this process imports is not the one the run was
+    held to; empty when they all are. By default: the real ``ogr_core`` and
+    ``ogr_ui``, the versions ``pyproject.toml`` pins, and whether this run accepted a development
     version (``runner.dev_core_run()``)."""
     if origins is None:
-        origins = runner.package_origins(("ogr_core",))
+        origins = runner.package_origins(tuple(_DISTRIBUTIONS))
     if pinned is None:
-        version = runner.pinned_from_pyproject(_ROOT / "pyproject.toml",
-                                               "ogr-core")
-        pinned = {"ogr_core": version} if version else {}
+        found = {name: runner.pinned_from_pyproject(
+            _ROOT / "pyproject.toml", dist) for name, dist in _DISTRIBUTIONS.items()}
+        pinned = {name: v for name, v in found.items() if v}
     if dev is None:
         dev = runner.dev_core_run()
     return runner.shared_problems(origins, pinned, dev_core=dev)
@@ -120,14 +128,14 @@ class TestVersionConsistency:
 
 class TestTheCoreIsThePinnedOne:
     def test_the_imported_core_is_the_version_pyproject_pins(self):
-        import ogr_core
-        pinned = runner.pinned_from_pyproject(_ROOT / "pyproject.toml",
-                                              "ogr-core")
-        assert pinned is not None, "pyproject.toml does not pin ogr-core"
         assert core_problems() == [], core_problems()
-        if not runner.dev_core_run():
-            assert ogr_core.__version__ == pinned, (ogr_core.__version__,
-                                                    pinned)
+        for name, dist in _DISTRIBUTIONS.items():
+            pinned = runner.pinned_from_pyproject(_ROOT / "pyproject.toml",
+                                                  dist)
+            assert pinned is not None, f"pyproject.toml does not pin {dist}"
+            have = importlib.import_module(name).__version__
+            if not runner.dev_core_run():
+                assert have == pinned, (name, have, pinned)
 
     def test_the_two_old_sites_are_gone(self):
         assert not (_ROOT / "ogr_core").exists()

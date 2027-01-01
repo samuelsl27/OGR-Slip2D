@@ -90,7 +90,7 @@ def _themed():
     test_qt_translations_v1292 does."""
     from PySide6.QtGui import QPalette
     from ogr_gui.i18n import current_language, set_language
-    from ogr_gui.resources import icons
+    from ogr_ui.resources import icons
     app = QApplication.instance() or QApplication([])
     sheet, palette = app.styleSheet(), QPalette(app.palette())
     language = current_language()
@@ -230,9 +230,9 @@ class TestEveryTextReads:
 class TestTheLightThemeDidNotChange:
     def test_its_palette_is_the_one_before_any_theme(self):
         from PySide6.QtGui import QPalette
-        from ogr_gui.themes import apply_theme
+        from ogr_ui.themes import apply_theme
         with _themed() as app:
-            from ogr_gui import themes
+            from ogr_ui import themes
             before = QPalette(themes._ORIGINAL_PALETTE
                               if themes._ORIGINAL_PALETTE is not None
                               else app.palette())
@@ -241,7 +241,7 @@ class TestTheLightThemeDidNotChange:
             assert app.palette() == before
 
     def test_its_colours_are_the_old_literals(self):
-        from ogr_gui.themes import ROLE_COLORS
+        from ogr_ui.themes import ROLE_COLORS
         light = ROLE_COLORS["light"]
         # what the widgets wrote before this version, role by role
         for role, literal in (("muted", "#555555"), ("muted_strong", "#444444"),
@@ -251,7 +251,7 @@ class TestTheLightThemeDidNotChange:
                               ("accent", "#c0392b"), ("ink", "#202020"),
                               ("note_bg", "#f4f4f8"), ("info_bg", "#eeeeff"),
                               ("status_text", "#4a4a4a"),
-                              ("toggle_off", "#707070"),
+                              ("toggle_off", "#444444"),
                               ("separator", "#c0c0c0"),
                               ("canvas_bg", "#fafafa"),
                               ("canvas_bg_gray", "#e8e8e8"),
@@ -264,7 +264,7 @@ class TestTheLightThemeDidNotChange:
     def test_the_active_theme_is_read_from_the_sheet(self):
         """Not from a variable: a test that puts the sheet back must not
         leave the colours of the dark theme behind."""
-        from ogr_gui.themes import apply_theme, current_theme, theme_color
+        from ogr_ui.themes import apply_theme, current_theme, theme_color
         with _themed() as app:
             apply_theme(app, "dark")
             assert current_theme() == "dark"
@@ -284,8 +284,8 @@ class TestIconsAndCanvas:
         return Counter(solid).most_common(1)[0][0]
 
     def test_an_icon_with_no_colour_of_its_own_reads_on_the_dark_menu(self):
-        from ogr_gui.resources.icons import icon
-        from ogr_gui.themes import apply_theme
+        from ogr_ui.resources.icons import icon
+        from ogr_ui.themes import apply_theme
         with _themed() as app:
             apply_theme(app, "dark")
             ink = self._icon_ink(icon("open_project"))

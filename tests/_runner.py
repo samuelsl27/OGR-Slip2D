@@ -34,9 +34,12 @@ sys.path.insert(0, str(_ROOT))
 
 from ogr_core.testing import leaks, runner  # noqa: E402
 
-#: The packages this repository contains, and the one it takes from the core.
+#: The packages this repository contains, and the ones it takes pinned: the
+#: core, and since v0.1.654 (spec 014) the pieces of the interface.
 OWN = ("ogr_slip2d", "ogr_gui", "ogr_cli", "ogr_api", "ogr_mcp")
-SHARED = ("ogr_core",)
+SHARED = ("ogr_core", "ogr_ui")
+#: The distribution each shared package comes in, as pyproject.toml names it.
+DISTRIBUTIONS = {"ogr_core": "ogr-core", "ogr_ui": "ogr-gui"}
 #: The name this repository's durations are kept under on the machine.
 LABEL = "ogr-slip2d"
 #: A release runs the whole suite in chunks (``--jobs 4``), and in series
@@ -58,7 +61,7 @@ def to_windowless(was, now, new) -> bool:
 ALLOWED = (
     # Caches and registries the program keeps on purpose.
     leaks.Allow("mod:*.icon", leaks.ANY,
-                "ogr_gui.resources.icons.icon, an lru_cache of icons, under "
+                "ogr_ui.resources.icons.icon, an lru_cache of icons, under "
                 "every module that imports it; a change of theme empties it "
                 "on purpose"),
     leaks.Allow("mod:ogr_api.coerce._HINTS", leaks.ANY,
@@ -69,9 +72,9 @@ ALLOWED = (
                 "another's answer (v0.1.622)"),
     leaks.Allow("cls:ogr_gui.main_window.MainWindow._sessions", leaks.ANY,
                 "the windows open in the process. They stay alive between "
-                "files on purpose since 0.1.302 (ogr_gui/gc_guard.py; audit "
+                "files on purpose since 0.1.302 (ogr_ui/gc_guard.py; audit "
                 "D-b)"),
-    leaks.Allow("mod:ogr_gui.gc_guard._kept", leaks.ANY,
+    leaks.Allow("mod:ogr_ui.gc_guard._kept", leaks.ANY,
                 "garbage the collector found on another thread, waiting to "
                 "be freed on the main one: the runner frees it before every "
                 "file"),
@@ -82,13 +85,13 @@ ALLOWED = (
                 "is no change; a chunk of --jobs can import it in one file "
                 "and fill it in another (v0.1.375)"),
     # Installed once in the application.
-    leaks.Allow("mod:ogr_gui.wheel_guard._guard", leaks.INSTALLED,
+    leaks.Allow("mod:ogr_ui.wheel_guard._guard", leaks.INSTALLED,
                 "the wheel guard, installed in the application by the first "
                 "window; test_wheel_guard_v1285 installs it again"),
-    leaks.Allow("mod:ogr_gui.button_floor._floor", leaks.INSTALLED,
+    leaks.Allow("mod:ogr_ui.button_floor._floor", leaks.INSTALLED,
                 "the button floor, installed in the application by the "
                 "first window"),
-    leaks.Allow("mod:ogr_gui.themes._ORIGINAL_PALETTE", leaks.INSTALLED,
+    leaks.Allow("mod:ogr_ui.themes._ORIGINAL_PALETTE", leaks.INSTALLED,
                 "the application's palette, captured the first time a theme "
                 "is applied, to go back to"),
     # What the program's first use settles, once.
@@ -110,14 +113,14 @@ def _install_gc_guard() -> None:
     # v0.1.302 (D310) — cyclic garbage found on a worker thread (a process
     # pool's, a compute thread's) is held for the main thread instead of
     # handed to shiboken's deferred deletion, which aborted the suite about
-    # one run in two (see ogr_gui/gc_guard.py). Called once the trees are
+    # one run in two (see ogr_ui/gc_guard.py). Called once the trees are
     # checked: it imports from the tree just checked.
-    from ogr_gui import gc_guard
+    from ogr_ui import gc_guard
     gc_guard.install()
 
 
 def _release_garbage() -> None:
-    from ogr_gui import gc_guard
+    from ogr_ui import gc_guard
     gc_guard.release()
 
 
@@ -155,9 +158,17 @@ HOOKS = runner.Hooks(before_run=_install_gc_guard,
 
 
 def pinned() -> dict:
-    """``{"ogr_core": version}`` as ``pyproject.toml`` pins it."""
-    version = runner.pinned_from_pyproject(_ROOT / "pyproject.toml", "ogr-core")
-    return {"ogr_core": version} if version else {}
+    """``{package: version}`` of each shared one as ``pyproject.toml`` pins
+    it; one it does not pin is left out."""
+    found = {name: runner.pinned_from_pyproject(_ROOT / "pyproject.toml", dist)
+             for name, dist in DISTRIBUTIONS.items()}
+    return {name: version for name, version in found.items() if version}
+
+
+def unpinned() -> list:
+    """The distributions ``pyproject.toml`` should pin and does not."""
+    have = pinned()
+    return [dist for name, dist in DISTRIBUTIONS.items() if name not in have]
 
 
 def config() -> dict:
@@ -172,8 +183,9 @@ def main(patterns=(), k=None, list_only=False, **options) -> int:
 
 
 if __name__ == "__main__":
-    if not pinned():
-        print("pyproject.toml does not pin ogr-core to a tag or an exact "
-              "version: nothing to check the shared core against.")
+    if unpinned():
+        print(f"pyproject.toml does not pin {' or '.join(unpinned())} to a tag "
+              "or an exact version: nothing to check the shared package "
+              "against.")
         sys.exit(2)
     sys.exit(runner.cli(_TESTS, **config()))

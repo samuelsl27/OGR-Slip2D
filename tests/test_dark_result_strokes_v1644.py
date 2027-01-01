@@ -61,8 +61,8 @@ def _results():
 @contextlib.contextmanager
 def _theme(name):
     from PySide6.QtGui import QPalette
-    from ogr_gui.resources import icons
-    from ogr_gui.themes import apply_theme
+    from ogr_ui.resources import icons
+    from ogr_ui.themes import apply_theme
     app = QApplication.instance() or QApplication([])
     # the sheet itself: an application no theme has touched has none, and
     # ``apply_theme("light")`` would leave it with one

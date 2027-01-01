@@ -237,7 +237,9 @@ python -m venv .venv
 The shared core, `ogr_core` (geometry, materials, the project model, DXF,
 reports, and the finite-element mesh and seepage), is the `ogr-core` package
 of [OGR-Core](https://github.com/samuelsl27/OGR-Core): `pyproject.toml` pins
-it to a tag and the install brings it.
+it to a tag and the install brings it. So are the pieces of the interface the
+suite shares, `ogr_ui`, the `ogr-gui` package of
+[OGR-GUI](https://github.com/samuelsl27/OGR-GUI).
 
 From Python:
 
@@ -296,6 +298,7 @@ on the development PC (16 cores). The rules a change must meet are in
 | Package | Contents |
 |---|---|
 | `ogr_core` (dependency, in [OGR-Core](https://github.com/samuelsl27/OGR-Core)) | Geometry, materials, loads, supports, project model, hydraulics, statistics, DXF, reports; finite-element mesh and seepage in `ogr_core.fem` |
+| `ogr_ui` (dependency, in [OGR-GUI](https://github.com/samuelsl27/OGR-GUI)) | The shared pieces of the interface: themes, icons, language, guards |
 | `ogr_slip2d/` | Limit-equilibrium engine: methods, searches, slicer, focus, optimisation, back analysis |
 | `ogr_gui/` | PySide6 interface: canvas, dialogs, interpretation window, translations, self-test |
 | `ogr_api/` | Operations layer without Qt: validated edits, undo, background analyses, PNG render |

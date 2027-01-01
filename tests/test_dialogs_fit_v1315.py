@@ -15,7 +15,7 @@ What was measured (offscreen, Spanish, light theme), before this version:
   first plan, and the census below refuted it: with Qt's Spanish catalog
   "Restaurar los valores predeterminados" got 220 of its 339 px in Display
   Options, already on opening. The sheets now set no minimum at all, and
-  ``ogr_gui.button_floor`` gives a box button max(100 px, its text);
+  ``ogr_ui.button_floor`` gives a box button max(100 px, its text);
 * the hydraulic dialog put its parameters in a plain ``QScrollArea``, which
   got some 190 px for 530 px of content and scrolled sideways over cut notes
   and buttons; and its minimum width was set by a 486 px rich-text note in
@@ -98,7 +98,7 @@ def _spanish_with(theme):
     from PySide6.QtCore import QLibraryInfo, QTranslator
     from PySide6.QtGui import QPalette
     from ogr_gui.i18n import current_language, set_language
-    from ogr_gui.themes import apply_theme
+    from ogr_ui.themes import apply_theme
     app = QApplication.instance() or QApplication([])
     sheet, palette = app.styleSheet(), QPalette(app.palette())
     language = current_language()
@@ -413,7 +413,7 @@ class TestTheFloor:
         """Installed by ``apply_theme`` and never removed: with the style
         sheet put back, a box button gets no floor from it."""
         from PySide6.QtWidgets import QDialog, QDialogButtonBox, QVBoxLayout
-        from ogr_gui import button_floor
+        from ogr_ui import button_floor
         app = QApplication.instance() or QApplication([])
         button_floor.install(app)
         sheet = app.styleSheet()

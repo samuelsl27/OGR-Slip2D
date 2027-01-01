@@ -261,7 +261,7 @@ class TestTheRegionTipsStartAlike:
 class TestStretchSupportHasItsIcon:
 
     def test_not_the_eraser(self):
-        from ogr_gui.resources import icons
+        from ogr_ui.resources import icons
         assert "stretch_support" in icons._CATALOG
         assert icons._CATALOG["stretch_support"][0] != \
             icons._CATALOG["delete_support"][0]

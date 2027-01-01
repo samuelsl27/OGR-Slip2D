@@ -9,7 +9,7 @@ Prepara la versión $ARGUMENTS.
    (desde v0.1.194) y `ogr_mcp/__init__.py` (desde v0.1.195). Eran nueve
    hasta v0.1.472: `ogr_core` y `ogr_fem2d` se fueron a OGR-Core (spec 010),
    y el núcleo lleva su propia serie. Si la versión sube también el núcleo
-   fijado, cambia la etiqueta en `pyproject.toml`. Los de `ogr_core`,
+   fijado, o `ogr-gui`, cambia la etiqueta en `pyproject.toml`. Los de `ogr_core`,
    `ogr_gui` y `ogr_cli` se quedaron olvidados en 0.1.1 hasta v0.1.59 justo
    por no estar en esta lista; `tests/test_version_consistency_v176.py` es
    la lista que manda.

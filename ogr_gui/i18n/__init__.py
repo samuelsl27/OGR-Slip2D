@@ -1,11 +1,27 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-Internationalization (i18n) manager.
+Internationalization (i18n): the Spanish of OGR Slip2D.
 
-Lightweight in-memory translation system. Dictionaries are loaded at
-startup; the user selects the active language via the Preferences dialog
-and all ``tr()`` calls pick it up.
+v0.1.654 (spec 014) -- **the mechanism is ``ogr_ui``'s** (``ogr_ui.i18n``,
+of the ``ogr-gui`` package that ``pyproject.toml`` pins): one dictionary and
+one active language for the window and for the pieces of the suite it is
+built with. Until that version both were here, and a piece of ``ogr_ui``
+would have kept a language of its own.
+
+What stays here is what only this program says:
+
+* :data:`OWN_ES`, its Spanish. A text ``ogr_ui`` already says in the same
+  words is not repeated here (328 left with v0.1.654: the messages of the
+  core and the texts of the shared pieces);
+* :data:`OVERRIDDEN`, the texts ``ogr_ui`` says otherwise and that this
+  program changes on purpose. ``tests/test_ogr_ui_adopted_v1654.py`` holds
+  the list: a new one is a decision, never an accident.
+
+``tr``, ``set_language`` and the rest are the functions of ``ogr_ui.i18n``
+themselves, so importing them from here or from there is the same. There is
+no ``_LANG`` here: a name copied from there would keep the language of the
+moment it was imported. Ask :func:`current_language`.
 
 Why not use Qt Linguist .ts/.qm files? Because shipping a pure-Python
 dict is much simpler for a young project, easier to edit without
@@ -16,9 +32,20 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
-from typing import Callable
+from ogr_ui.i18n import (  # noqa: F401 - the program imports them from here
+    _DICTS,
+    _LISTENERS,
+    add_translations,
+    available_languages,
+    current_language,
+    on_language_changed,
+    package_translations,
+    remove_language_listener,
+    set_language,
+    tr,
+)
 
-_DICTS: dict[str, dict[str, str]] = {
+_OWN: dict[str, dict[str, str]] = {
     "en": {},  # English is the reference; keys == values
     "es": {
         # --- v0.1.82: Interpret — Data, Query y leyenda -------------
@@ -69,7 +96,6 @@ _DICTS: dict[str, dict[str, str]] = {
         'Export Slice Data (CSV)...': 'Exportar datos de dovelas (CSV)...',
         'Filter Surfaces...': 'Filtrar superficies...',
         'Filter active — %d of %d surfaces shown. The global minimum is always kept.': 'Filtro activo — %d de %d superficies mostradas. El mínimo global se conserva siempre.',
-        'Fit to results': 'Ajustar a los resultados',
         'Free Body Diagram of Slice...': 'Diagrama de sólido libre de la dovela...',
         'Global minimum surface': 'Superficie del mínimo global',
         'Graph Query': 'Graficar consulta',
@@ -96,7 +122,6 @@ _DICTS: dict[str, dict[str, str]] = {
         'Query added — %s': 'Consulta añadida — %s',
         'Restore the default factor-of-safety range: 0 to 6 in 24 intervals of 0.25.': 'Restaurar el rango por defecto del factor de seguridad: 0 a 6 en 24 intervalos de 0,25.',
         'Save...': 'Guardar...',
-        'Set the range from the values actually present, once.': 'Fijar el rango a partir de los valores presentes, una sola vez.',
         'Shear strength': 'Resistencia al corte',
         'Show Line of Thrust': 'Mostrar línea de empujes',
         'Show Slices': 'Mostrar dovelas',
@@ -818,71 +843,28 @@ _DICTS: dict[str, dict[str, str]] = {
             'Resistencia al corte (otros modelos):',
 
         # --- v0.1.51: data tips y diálogo de forzado ----------------
-        'Capture tolerances': 'Tolerancias de captura',
-        'Constraints': 'Restricciones',
-        'DATA TIPS': 'DATOS',
-        'Data tips': 'Datos al pasar el cursor',
-        'Extension:': 'Extensión:',
-        'Grid node:': 'Nodo de rejilla:',
-        'Grid snap (F9)': 'Forzar a rejilla (F9)',
-        'Grid spacing': 'Espaciado de rejilla',
-        'Horizontal:': 'Horizontal:',
-        "Hovering over a material, support or load shows its properties. 'Minimum' shows only the identity, enough to tell two objects apart while drawing.": 'Al pasar el cursor sobre un material, soporte o carga se muestran sus propiedades. «Mínimo» muestra solo la identidad, bastante para distinguir dos objetos mientras se dibuja.',
-        'Line:': 'Línea:',
-        'Object snap (F3)': 'Forzar a objeto (F3)',
-        'Orthogonal (F8)': 'Ortogonal (F8)',
-        'Orthogonal locks the movement to an axis when the cursor is within this angle of horizontal or vertical.': 'El modo ortogonal fija el movimiento a un eje cuando el cursor está dentro de este ángulo respecto a la horizontal o la vertical.',
-        'Orthogonal window:': 'Ventana ortogonal:',
         'Snap...': 'Forzado...',
-        'Tolerances are in SCREEN PIXELS. The canvas converts them to model units, which is what keeps snapping equally easy at any zoom; a tolerance in metres would get harder to use the further you zoomed out.': 'Las tolerancias van en PÍXELES DE PANTALLA. El lienzo las convierte a unidades del modelo, que es lo que mantiene el forzado igual de cómodo a cualquier zoom; una tolerancia en metros sería más difícil de usar cuanto más se alejara la vista.',
-        'Vertex:': 'Vértice:',
-        'Vertical:': 'Vertical:',
         'off': 'desactivado',
         'on': 'activado',
 
         # --- v0.1.50: motor de contornos ----------------------------
-        'Automatic range from the results': 'Rango automático a partir de los resultados',
-        'Contour Options': 'Opciones de contorno',
         'Contour Options...': 'Opciones de contorno...',
-        'Filled': 'Relleno',
-        'Filled (with lines)': 'Relleno con líneas',
-        'Interval size:': 'Tamaño del intervalo:',
-        'Left on, the range follows the data as results change. The upper bound uses a percentile so a single extreme value cannot squash everything else into one band.': 'Activado, el rango sigue a los datos según cambian los resultados. El límite superior usa un percentil para que un único valor extremo no aplaste todo lo demás en una sola banda.',
-        'Lines': 'Líneas',
-        'Maximum:': 'Máximo:',
-        'Minimum:': 'Mínimo:',
-        'Number format': 'Formato numérico',
-        'Off': 'Desactivado',
-        'Palette:': 'Paleta:',
         'Pore pressure': 'Presión intersticial',
         'Pressure head': 'Altura de presión',
-        'Preview:': 'Vista previa:',
-        'Range': 'Rango',
-        'Reverse colours': 'Invertir colores',
-        'Scalar field': 'Campo escalar',
-        'Show:': 'Mostrar:',
-        'Smooth gradient': 'Degradado continuo',
         'Total head': 'Altura total',
 
         'Data Tips': 'Datos al pasar el cursor',
 
         # --- v0.1.49: leyenda e indicadores de Interpret -------------
         '   |   FS = %s': '   |   FS = %s',
-        'Click to toggle %s': 'Clic para alternar %s',
-        'Decimal places:': 'Decimales:',
         'Factor of safety': 'Factor de seguridad',
         'Legend': 'Leyenda',
         'Legend Options': 'Opciones de leyenda',
         'Legend Options...': 'Opciones de leyenda...',
-        'Maximum': 'Máximo',
         'Method: %s': 'Método: %s',
-        'Minimum': 'Mínimo',
-        'Number of intervals:': 'Número de intervalos:',
-        'Scientific notation': 'Notación científica',
         'Show Legend': 'Mostrar leyenda',
 
         # --- v0.1.48: exportación DXF -------------------------------
-        'Appearance': 'Aspecto',
         'Boundaries (geometry)': 'Contornos (geometría)',
         'Contents': 'Contenido',
         'Critical slip surface': 'Superficie de rotura crítica',
@@ -919,7 +901,6 @@ _DICTS: dict[str, dict[str, str]] = {
         'Go to problem': 'Ir al problema',
         'Increase the welding tolerance and import again. If the areas still disagree, look for a boundary that crosses another without sharing a node, or one that stops just short of the external boundary.': 'Aumenta la tolerancia de soldadura y vuelve a importar. Si las áreas siguen sin cuadrar, busca un contorno que cruce a otro sin compartir nodo, o uno que se quede justo antes del contorno exterior.',
         'Location': 'Ubicación',
-        'No geometry was assigned to any layer.': 'No se asignó geometría a ninguna capa.',
         'No layer was mapped to the external boundary. Re-run the import and assign one in the layer table: without it the model cannot define regions at all.': 'Ninguna capa se asignó al contorno exterior. Repite la importación y asigna una en la tabla de capas: sin él el modelo no puede definir regiones.',
         'No problems: the imported geometry closes correctly.': 'Sin problemas: la geometría importada cierra correctamente.',
         'Problem': 'Problema',
@@ -983,14 +964,6 @@ _DICTS: dict[str, dict[str, str]] = {
         'Record': 'Registro',
         # v0.1.437 (D414) -- what the readers of a .ogr refuse, and what
         # Import Properties changes in what it copies
-        'Unknown support type: {type_id}':
-            'Tipo de soporte desconocido: «{type_id}»',
-        "Unknown strength model: '{model_id}'. Available: {available}":
-            'Modelo de resistencia desconocido: «{model_id}». Los que hay: '
-            '{available}',
-        "{model_id}: unknown parameter '{key}'. Valid: {valid}":
-            '{model_id}: parámetro desconocido «{key}». Los que admite: '
-            '{valid}',
         'no parameters': 'ninguno',
         '%d note(s). Those of the last analysis report what the run decided '
         'or could not do; those of Import Properties say what it changed in '
@@ -999,10 +972,6 @@ _DICTS: dict[str, dict[str, str]] = {
             'decidió o no pudo hacer; las de Importar propiedades dicen qué '
             'cambió en lo que copió, y eso sí puede cambiar un factor de '
             'seguridad.',
-        "Unknown boundary type: '{value}'":
-            'Tipo de contorno desconocido: «{value}»',
-        "'{value}' is not a valid value for {enum}":
-            '«{value}» no es un valor válido para {enum}',
         'the unit system': 'el sistema de unidades',
         'the time unit': 'la unidad de tiempo',
         'the permeability unit': 'la unidad de permeabilidad',
@@ -1050,35 +1019,8 @@ _DICTS: dict[str, dict[str, str]] = {
         "the strength it had, unlinked.":
             '«{name}»: {who} enlazaba un material que este modelo no puede '
             'enlazar; conserva la resistencia que tenía, sin enlace.',
-        '{n} material(s) not imported: the model already has the maximum of '
-        '{limit}.':
-            'Materiales no importados ({n}): el modelo ya tiene el máximo de '
-            '{limit}.',
-        'range {n}': 'el rango {n}',
-        # v0.1.438 (D422) -- the shape of a .ogr: a section by its key, as
-        # the file names it
-        'The file does not hold a project: it is {found}, not an object.':
-            'El archivo no contiene un proyecto: es {found}, no un objeto.',
-        'The file does not hold a project: it has none of the keys of one.':
-            'El archivo no contiene un proyecto: no tiene ninguna de las '
-            'claves de un proyecto.',
-        "The section '{section}' of the file must be {expected}, not "
-        "{found}.":
-            'La sección «{section}» del archivo tiene que ser {expected}, no '
-            '{found}.',
-        "Item {n} of the section '{section}' of the file must be an object, "
-        "not {found}.":
-            'El elemento {n} de la sección «{section}» del archivo tiene que '
-            'ser un objeto, no {found}.',
         # D429 (ogr-core 0.2.11): a value no reader knows, and a field of an
         # item of another type; the field and the section by their keys
-        "Unknown value of '{field}': '{value}'. Known: {known}":
-            'Valor desconocido de «{field}»: «{value}». Los que conoce: '
-            '{known}',
-        "The field '{field}' of item {n} of the section '{section}' of the "
-        "file must be {expected}, not {found}.":
-            'El campo «{field}» del elemento {n} de la sección «{section}» del '
-            'archivo tiene que ser {expected}, no {found}.',
         'a list': 'una lista',
         'an object': 'un objeto',
         'a list or null': 'una lista o null',
@@ -1108,88 +1050,6 @@ _DICTS: dict[str, dict[str, str]] = {
         'composite surface': 'superficie compuesta',
         'weak-layer surface': 'superficie de capa débil',
         'Values along critical surface': 'Valores a lo largo de la superficie crítica',
-        # v0.1.434 (D412) -- the geometry editions' refusals and notes
-        # (ogr_core/geometry/messages.py); «The new overall angle …» had its
-        # entry already
-        'A vertex is an index or an [x, y] point.':
-            'Un vértice es un índice o un punto [x, y].',
-        'Vertex index {ref} is outside 0..{last}.':
-            'El índice de vértice {ref} está fuera de 0..{last}.',
-        '({x:g}, {y:g}) is not a vertex of the External boundary.':
-            '({x:g}, {y:g}) no es un vértice del contorno exterior.',
-        'The toe and the crest are the same vertex.':
-            'El pie y la coronación son el mismo vértice.',
-        'The toe must be lower than the crest.':
-            'El pie tiene que estar más bajo que la coronación.',
-        'The toe and the crest are not joined by the ground surface.':
-            'El pie y la coronación no están unidos por la superficie del terreno.',
-        'mode is one of {modes}.':
-            'mode es uno de {modes}.',
-        "A face vertex at the toe's elevation cannot be projected horizontally.":
-            'Un vértice de la cara a la cota del pie no se puede proyectar en horizontal.',
-        'A vertical face cannot be projected vertically.':
-            'Una cara vertical no se puede proyectar en vertical.',
-        'A face vertex above the toe cannot be projected vertically.':
-            'Un vértice de la cara justo encima del pie no se puede proyectar en vertical.',
-        'The model has no External boundary.':
-            'El modelo no tiene contorno exterior.',
-        "keep_benches is only read by the horizontal and vertical projections, not by 'rotate'.":
-            "keep_benches solo lo leen las proyecciones horizontal y vertical, no 'rotate'.",
-        'Give exactly one of change_deg or target_deg.':
-            'Indica solo uno de change_deg y target_deg.',
-        'At that angle the face runs into the rest of the External boundary (past the next vertex of the crest or the toe).':
-            'Con ese ángulo la cara choca con el resto del contorno exterior (pasa del vértice siguiente a la '
-            'coronación o al pie).',
-        # the count in brackets: «(s)» cannot agree in Spanish, and a singular
-        # variant would change the English for one support or one load
-        '{n} support(s) had their head on the old face and were not moved: {names}.':
-            'Soportes con la cabeza en la cara anterior que no se han movido ({n}): {names}.',
-        '{n} load(s) were on the old face and were not moved: {names}.':
-            'Cargas sobre la cara anterior que no se han movido ({n}): {names}.',
-        'the simplification tolerance must be positive':
-            'la tolerancia de simplificación tiene que ser positiva',
-        'a tolerance of {epsilon:g} leaves {n} vertices; this boundary needs at least {need}':
-            'una tolerancia de {epsilon:g} deja {n} vértices; este contorno necesita al menos {need}',
-        'External must be a closed polyline.':
-            'El contorno exterior tiene que ser una polilínea cerrada.',
-        'External has too few vertices.':
-            'El contorno exterior tiene muy pocos vértices.',
-        'Polyline needs at least 2 vertices.':
-            'La polilínea necesita al menos 2 vértices.',
-        'Both endpoints of the polyline must lie on the External Boundary (use snap — green cross).':
-            'Los dos extremos de la polilínea tienen que estar sobre el contorno exterior (usa el forzado: cruz '
-            'verde).',
-        'Expand produced a smaller polygon — intermediate points are probably INSIDE the External. Use Shrink, or redraw with points outside.':
-            'Expandir ha dado un polígono más pequeño: los puntos intermedios están probablemente DENTRO del '
-            'contorno exterior. Usa Contraer, o vuelve a dibujar con los puntos fuera.',
-        'offset_polygon requires a closed polygon with ≥3 vertices':
-            'offset_polygon necesita un polígono cerrado con ≥3 vértices',
-        # the strong-motion reader's notes (ogr_core/loads/messages.py)
-        'no numeric data': 'no hay datos numéricos',
-        'fewer than two samples': 'menos de dos muestras',
-        'non-increasing time column': 'la columna de tiempo no es creciente',
-        # OGR Core 0.2.35 (D515) -- a record of irregular step is resampled
-        'The time step is not constant: resampled every {step:g} s by linear '
-        'interpolation ({read} samples read, {made} made, {duration:g} s).':
-            'El paso de tiempo no es constante: el registro se ha remuestreado '
-            'cada {step:g} s por interpolación lineal ({read} muestras leídas, '
-            '{made} generadas, {duration:g} s).',
-        'no reasonable common time step: every {step:g} s it would take '
-        '{made} samples, and the limit is {limit}':
-            'no hay un paso de tiempo común razonable: cada {step:g} s harían '
-            'falta {made} muestras, y el límite es {limit}',
-        'single-column file needs a time interval':
-            'un archivo de una sola columna necesita un intervalo de tiempo',
-        # the undo step names built from values (ogr_core/project/step_names.py)
-        'Paint material at ({x:.2f}, {y:.2f})': 'Pintar material en ({x:.2f}, {y:.2f})',
-        'Offset External ({distance:+.2f} m)': 'Desplazar contorno exterior ({distance:+.2f} m)',
-        'Expand/Shrink (expand)': 'Expandir contorno exterior',
-        'Expand/Shrink (shrink)': 'Contraer contorno exterior',
-        'Edit boundary ({op})': 'Editar contorno ({op})',
-        'Hydraulic properties of {material}': 'Propiedades hidráulicas de {material}',
-        'Random variable {key}': 'Variable aleatoria {key}',
-        'Delete random variable {key}': 'Eliminar variable aleatoria {key}',
-        'Delete random variable all': 'Eliminar todas las variables aleatorias',
         # the operations of boundary_edit (labels.BOUNDARY_EDIT_OP)
         'set vertices': 'fijar vértices',
         'translate': 'trasladar',
@@ -1406,9 +1266,7 @@ _DICTS: dict[str, dict[str, str]] = {
         'Load Demo Slope': 'Cargar talud de ejemplo',
         'Mark file as modified after importing': 'Marcar el archivo como modificado tras importar',
         'Mesh': 'Malla',
-        'Mode:': 'Modo:',
         'Modify Support Pattern': 'Modificar patrón de soportes',
-        'Name:': 'Nombre:',
         'No results yet.': 'Todavía no hay resultados.',
         'No seepage result.': 'Sin resultado de filtración.',
         'Orientation along boundary': 'Orientación a lo largo del contorno',
@@ -1610,8 +1468,6 @@ _DICTS: dict[str, dict[str, str]] = {
         '(keeps bench widths)':
             'Proyectar solo la coronación y mover cada vértice respecto a '
             'ella (conserva el ancho de las bermas)',
-        'The new overall angle must be between 0° and 90°.':
-            'El ángulo global nuevo debe estar entre 0° y 90°.',
         'Click the toe vertex, then the crest vertex of the External '
         'boundary. Esc to cancel.':
             'Pulsa el vértice del pie y después el de coronación del '
@@ -1681,7 +1537,6 @@ _DICTS: dict[str, dict[str, str]] = {
         'Elevation (Y):': 'Cota (Y):',
         'Elevation (y):': 'Cota (y):',
         'End Angle:': 'Ángulo final:',
-        'Enter X,Y:': 'Introducir X,Y:',
         'Expand / Shrink External Boundary': 'Expandir / contraer el contorno exterior',
         'External Boundary': 'Contorno exterior',
         'Failure Direction:': 'Dirección de rotura:',
@@ -1852,7 +1707,6 @@ _DICTS: dict[str, dict[str, str]] = {
         'Rapid Drawdown analysis': 'Análisis de desembalse rápido',
         'Relative maximum:': 'Máximo relativo:',
         'Relative minimum:': 'Mínimo relativo:',
-        'Remove': 'Quitar',
         'Reset to Auto': 'Restablecer a automático',
         'Right Projection Angle': 'Ángulo de proyección derecho',
         'Rotate Boundary': 'Rotar contorno',
@@ -2019,7 +1873,6 @@ _DICTS: dict[str, dict[str, str]] = {
         'X max:': 'X máx:',
         'X min:': 'X mín:',
         'X range': 'Rango X',
-        'X: 0.000   Y: 0.000': 'X: 0.000   Y: 0.000',
         'Y max:': 'Y máx:',
         'Y min:': 'Y mín:',
         'Y range (above slope)': 'Rango Y (sobre el talud)',
@@ -2129,7 +1982,6 @@ _DICTS: dict[str, dict[str, str]] = {
         "Print Scale...": "Escala de impresión...",
         "Preferences...": "Preferencias...",
         # v0.1.421 (D363) -- los títulos de las ventanas, sin los «...» del menú
-        "Preferences": "Preferencias",
         "Recent Projects": "Proyectos recientes",
         "Exit": "Salir",
         # --- Edit -----------------------------------------------------
@@ -2144,7 +1996,6 @@ _DICTS: dict[str, dict[str, str]] = {
         "Zoom Window": "Zoom ventana",
         "Ruler": "Regla",
         "Grid": "Rejilla",
-        "Snap": "Snap",
         "Display Options...": "Opciones de visualización...",
         "Display Options": "Opciones de visualización",
         "Grayscale": "Escala de grises",
@@ -2736,7 +2587,6 @@ _DICTS: dict[str, dict[str, str]] = {
         "Check for Updates": "Buscar actualizaciones",
         # --- Common UI ------------------------------------------------
         "OK": "Aceptar",
-        "Cancel": "Cancelar",
         "Apply": "Aplicar",
         "Defaults...": "Valores por defecto...",
         "Name": "Nombre",
@@ -2765,28 +2615,11 @@ _DICTS: dict[str, dict[str, str]] = {
         "Pore Pressure": "Presión intersticial",
         "Water Surface": "Superficie de agua",
         "Ready": "Listo",
-        "Computing...": "Calculando...",
         "Critical FoS": "FS crítico",
         # v0.1.165 (D96) — con una norma activa los coeficientes
         # parciales se aplican a los DATOS, así que lo que sale no es
         # un factor de seguridad.
         "Over-design factor": "Factor de sobredimensionamiento",
-        # v0.1.418 (D355) -- con su punto final, en los dos idiomas.
-        # v0.1.430 (D405) -- con código (``reported.*``), y una frase por lo
-        # que se da: con Ky o Newmark el valor no es un factor de
-        # sobredimensionamiento ni tiene que ser mayor que 1.
-        "Design standard applied: {summary} — the reported value is an over-design factor, not a factor of safety, and must exceed 1.":
-            "Norma de diseño aplicada: {summary} — el valor indicado es un factor de sobredimensionamiento, no un factor de seguridad, y debe ser mayor que 1.",
-        "Design standard applied: {summary} — the reported value is the critical seismic coefficient with the partial factors applied, not an over-design factor.":
-            "Norma de diseño aplicada: {summary} — el valor indicado es el coeficiente sísmico crítico con los coeficientes parciales aplicados, no un factor de sobredimensionamiento.",
-        "Design standard applied: {summary} — the reported value is the Newmark displacement with the partial factors applied, not an over-design factor.":
-            "Norma de diseño aplicada: {summary} — el valor indicado es el desplazamiento de Newmark con los coeficientes parciales aplicados, no un factor de sobredimensionamiento.",
-        # la ventana enseña además el factor de la crítica (la barra y el
-        # panel de resultados), y su frase dice las dos cosas
-        "Design standard applied: {summary} — the critical seismic coefficient is computed with the partial factors applied, and the factor shown for the critical surface is an over-design factor, not a factor of safety, and must exceed 1.":
-            "Norma de diseño aplicada: {summary} — el coeficiente sísmico crítico se calcula con los coeficientes parciales aplicados, y el factor que se indica de la superficie crítica es un factor de sobredimensionamiento, no un factor de seguridad, y debe ser mayor que 1.",
-        "Design standard applied: {summary} — the critical seismic coefficient and the Newmark displacement are computed with the partial factors applied, and the factor shown for the critical surface is an over-design factor, not a factor of safety, and must exceed 1.":
-            "Norma de diseño aplicada: {summary} — el coeficiente sísmico crítico y el desplazamiento de Newmark se calculan con los coeficientes parciales aplicados, y el factor que se indica de la superficie crítica es un factor de sobredimensionamiento, no un factor de seguridad, y debe ser mayor que 1.",
         # v0.1.236 (D93) — la estadística dice lo mismo: con una norma
         # activa cada muestra se factoriza, y lo que se cuenta es el factor
         # de sobredimensionamiento.
@@ -2874,16 +2707,8 @@ _DICTS: dict[str, dict[str, str]] = {
             "búsqueda tuvo factor de seguridad en todas las muestras, y una "
             "probabilidad de rotura contada solo sobre algunas de ellas no "
             "es comparable con las demás.",
-        "Language": "Idioma",
-        "Theme": "Tema",
-        "Light": "Claro",
-        "Dark": "Oscuro",
         # Status bar
         "Coordinates": "Coordenadas",
-        "SNAP": "SNAP",
-        "GRID": "REJILLA",
-        "ORTHO": "ORTO",
-        "OSNAP": "OSNAP",
         # --- v0.1.116: arrancamiento del refuerzo -------------------
         # Terminologia: «arrancamiento» (pullout), «descabezamiento»
         # (stripping), «adherencia» (bond/adhesion), «coeficiente de
@@ -2894,7 +2719,6 @@ _DICTS: dict[str, dict[str, str]] = {
         "Friction factor (F*)": "Factor de rozamiento (F*)",
         "Linear (Mohr-Coulomb)": "Lineal (Mohr-Coulomb)",
         "Hyperbolic": "Hiperbólica",
-        "None": "Ninguno",
         "Slope face": "Paramento",
         "Embedded end": "Extremo embebido",
         "Both ends": "Ambos extremos",
@@ -3425,8 +3249,8 @@ _DICTS: dict[str, dict[str, str]] = {
         "Block Search": "Búsqueda por bloques",
         "Path Search": "Búsqueda por caminos",
         "Simulated Annealing": "Recocido simulado",
-        "\n            <table>\n            <tr><td><b>Version:</b></td><td>{0}</td></tr>\n            <tr><td><b>Core:</b></td><td>ogr-core {9}</td></tr>\n            <tr><td><b>Build:</b></td><td>{1}</td></tr>\n            <tr><td><b>License:</b></td><td>{2}</td></tr>\n            <tr><td><b>Developer:</b></td><td>{3}</td></tr>\n            <tr><td><b>Website:</b></td><td><a href='{4}'>{5}</a></td></tr>\n            </table>\n            <hr>\n            <p><b>{6}</b> is an open-source 2D slope-stability\n            analysis tool based on the Limit Equilibrium Method (LEM).\n            It is part of the <b>{7}</b>, a modular family of\n            geotechnical analysis programs developed as part of a PhD\n            research project.</p>\n            <p>{8}, released under the <b>GNU Affero General\n            Public License v3.0 or later</b>.</p>\n            <p>You may use this software freely, including for commercial\n            engineering work. If you modify it and let others use your\n            version remotely over a network, you must offer them its\n            source. There is no warranty of any kind: results must be\n            checked against independent calculations before being relied\n            on.</p>\n            ":
-            "\n            <table>\n            <tr><td><b>Versión:</b></td><td>{0}</td></tr>\n            <tr><td><b>Núcleo:</b></td><td>ogr-core {9}</td></tr>\n            <tr><td><b>Compilación:</b></td><td>{1}</td></tr>\n            <tr><td><b>Licencia:</b></td><td>{2}</td></tr>\n            <tr><td><b>Desarrollo:</b></td><td>{3}</td></tr>\n            <tr><td><b>Web:</b></td><td><a href='{4}'>{5}</a></td></tr>\n            </table>\n            <hr>\n            <p><b>{6}</b> es un programa de código abierto de análisis\n            bidimensional de estabilidad de taludes por equilibrio\n            límite. Forma parte de <b>{7}</b>, una familia modular de\n            programas de análisis geotécnico desarrollada en un proyecto\n            de investigación doctoral.</p>\n            <p>{8}, publicado bajo la <b>GNU Affero General\n            Public License v3.0 or later</b>.</p>\n            <p>Puedes usarlo libremente, también en trabajos de\n            ingeniería comerciales. Si lo modificas y dejas que otros\n            usen tu versión a través de una red, tienes que ofrecerles su\n            código fuente. No hay garantía de ningún tipo: los resultados\n            deben contrastarse con cálculos independientes antes de\n            confiar en ellos.</p>\n            ",
+        "\n            <table>\n            <tr><td><b>Version:</b></td><td>{0}</td></tr>\n            <tr><td><b>Core:</b></td><td>ogr-core {9}</td></tr>\n            <tr><td><b>Interface:</b></td><td>ogr-gui {10}</td></tr>\n            <tr><td><b>Build:</b></td><td>{1}</td></tr>\n            <tr><td><b>License:</b></td><td>{2}</td></tr>\n            <tr><td><b>Developer:</b></td><td>{3}</td></tr>\n            <tr><td><b>Website:</b></td><td><a href='{4}'>{5}</a></td></tr>\n            </table>\n            <hr>\n            <p><b>{6}</b> is an open-source 2D slope-stability\n            analysis tool based on the Limit Equilibrium Method (LEM).\n            It is part of the <b>{7}</b>, a modular family of\n            geotechnical analysis programs developed as part of a PhD\n            research project.</p>\n            <p>{8}, released under the <b>GNU Affero General\n            Public License v3.0 or later</b>.</p>\n            <p>You may use this software freely, including for commercial\n            engineering work. If you modify it and let others use your\n            version remotely over a network, you must offer them its\n            source. There is no warranty of any kind: results must be\n            checked against independent calculations before being relied\n            on.</p>\n            ":
+            "\n            <table>\n            <tr><td><b>Versión:</b></td><td>{0}</td></tr>\n            <tr><td><b>Núcleo:</b></td><td>ogr-core {9}</td></tr>\n            <tr><td><b>Interfaz:</b></td><td>ogr-gui {10}</td></tr>\n            <tr><td><b>Compilación:</b></td><td>{1}</td></tr>\n            <tr><td><b>Licencia:</b></td><td>{2}</td></tr>\n            <tr><td><b>Desarrollo:</b></td><td>{3}</td></tr>\n            <tr><td><b>Web:</b></td><td><a href='{4}'>{5}</a></td></tr>\n            </table>\n            <hr>\n            <p><b>{6}</b> es un programa de código abierto de análisis\n            bidimensional de estabilidad de taludes por equilibrio\n            límite. Forma parte de <b>{7}</b>, una familia modular de\n            programas de análisis geotécnico desarrollada en un proyecto\n            de investigación doctoral.</p>\n            <p>{8}, publicado bajo la <b>GNU Affero General\n            Public License v3.0 or later</b>.</p>\n            <p>Puedes usarlo libremente, también en trabajos de\n            ingeniería comerciales. Si lo modificas y dejas que otros\n            usen tu versión a través de una red, tienes que ofrecerles su\n            código fuente. No hay garantía de ningún tipo: los resultados\n            deben contrastarse con cálculos independientes antes de\n            confiar en ellos.</p>\n            ",
         '(no materials defined)':
             '(no hay materiales definidos)',
         '(no piezometric line in model)':
@@ -4553,8 +4377,6 @@ _DICTS: dict[str, dict[str, str]] = {
             "cancelar. Solo se dibuja: el cálculo no lo lee",
         "Water Level Symbol": "Símbolo de nivel de agua",
         # v0.1.325 (D318) — two keys of their own and the parameter keys by symbol
-        'Interface':
-            'Interfaz',
         'No standard':
             'Ninguna',
         'phi':
@@ -4615,12 +4437,6 @@ _DICTS: dict[str, dict[str, str]] = {
             "({model}) en la base de las dovelas {slices}: a una tensión "
             "normal efectiva de {sigma_n:.6g} kPa su modelo da una "
             "resistencia al corte de {tau}",
-        "The strength of material '{material}' ({model}) cannot be read at "
-        "an effective normal stress of {sigma_n:.6g} kPa: its model gives a "
-        "shear strength of {tau}.":
-            "No se puede leer la resistencia del material «{material}» "
-            "({model}) a una tensión normal efectiva de {sigma_n:.6g} kPa: "
-            "su modelo da una resistencia al corte de {tau}.",
         "mα collapsed to {value:.4g} at slice {slice}":
             "mα cayó a {value:.4g} en la dovela {slice}",
         "nα collapsed at slice {slice}":
@@ -5072,47 +4888,8 @@ _DICTS: dict[str, dict[str, str]] = {
             "declarada inadmisible por su propio método",
         "no reason given":
             "sin motivo",
-        # v0.1.334 (D314) — the DXF import's messages, one entry per code of
-        # ``ogr_core.dxf.messages`` ("No geometry was assigned to any layer."
-        # already had one, as the panel's advice), and the titles of the
-        # kinds of problem
-        "The external boundary has fewer than three vertices.":
-            "El contorno exterior tiene menos de tres vértices.",
-        "The external boundary was open by {gap:.3f} units and has been "
-        "closed with a straight segment; check the result.":
-            "El contorno exterior estaba abierto {gap:.3f} unidades y se ha "
-            "cerrado con un segmento recto; revisa el resultado.",
-        "No layer was assigned to the external boundary; the model cannot "
-        "define regions without one.":
-            "Ninguna capa se ha asignado al contorno exterior; sin él, el "
-            "modelo no puede definir regiones.",
-        "{count} external boundaries were found; the largest will be used "
-        "and the rest ignored.":
-            "Se han encontrado {count} contornos exteriores; se usará el mayor "
-            "y se ignorará el resto.",
         # OGR Core 0.2.35 (D520) -- the region does close: the end is
         # extended
-        "A material boundary end does not reach any other boundary: if it "
-        "is inside the model, it will be extended in a straight line to the "
-        "external boundary.":
-            "Un extremo de un contorno de material no llega a ningún otro "
-            "contorno: si está dentro del modelo, se prolongará en línea recta "
-            "hasta el contorno exterior.",
-        "Regions could not be built: {error}":
-            "No se pudieron construir las regiones: {error}",
-        "The region areas ({regions:.2f}) do not add up to the external "
-        "boundary ({external:.2f}): at least one region did not close.":
-            "Las áreas de las regiones ({regions:.2f}) no suman la del "
-            "contorno exterior ({external:.2f}): al menos una región no se "
-            "cerró.",
-        "Could not read the DXF file: {error}":
-            "No se pudo leer el archivo DXF: {error}",
-        "The 'ezdxf' package is required to import DXF files.":
-            "Para importar archivos DXF hace falta el paquete «ezdxf».",
-        "No layer has been assigned a geometry type. Use the table to say "
-        "what each layer represents.":
-            "Ninguna capa tiene asignado un tipo de geometría. Usa la tabla "
-            "para decir qué representa cada capa.",
         "No geometry":
             "Sin geometría",
         "External boundary without an area":
@@ -5782,218 +5559,6 @@ _DICTS: dict[str, dict[str, str]] = {
             'La capa débil {name} no tiene material asignado, así que no '
             'aporta resistencia propia y solo cambiaría la geometría de las '
             'superficies que recorta. Asígnale un material o suprímela.',
-        'The left projection angles, {lo:g}° to {hi:g}°, go outside '
-        '{limit_lo:g}° to {limit_hi:g}°, the range the reference gives for '
-        'kinematically valid surfaces on a left-facing slope. The search '
-        'uses them as given; a projection that cannot reach the ground '
-        'leaves its surface invalid.':
-            'Los ángulos de proyección izquierdos, de {lo:g}° a {hi:g}°, se '
-            'salen de {limit_lo:g}° a {limit_hi:g}°, el intervalo que da la '
-            'referencia para superficies cinemáticamente válidas en un talud '
-            'orientado a la izquierda. La búsqueda los usa tal cual; una '
-            'proyección que no llega al terreno deja inválida su superficie.',
-        'The left projection angles, {lo:g}° to {hi:g}°, go outside '
-        '{limit_lo:g}° to {limit_hi:g}°, the range the reference gives for '
-        'kinematically valid surfaces on a right-facing slope. The search '
-        'uses them as given; a projection that cannot reach the ground '
-        'leaves its surface invalid.':
-            'Los ángulos de proyección izquierdos, de {lo:g}° a {hi:g}°, se '
-            'salen de {limit_lo:g}° a {limit_hi:g}°, el intervalo que da la '
-            'referencia para superficies cinemáticamente válidas en un talud '
-            'orientado a la derecha. La búsqueda los usa tal cual; una '
-            'proyección que no llega al terreno deja inválida su superficie.',
-        'The right projection angles, {lo:g}° to {hi:g}°, go outside '
-        '{limit_lo:g}° to {limit_hi:g}°, the range the reference gives for '
-        'kinematically valid surfaces on a left-facing slope. The search '
-        'uses them as given; a projection that cannot reach the ground '
-        'leaves its surface invalid.':
-            'Los ángulos de proyección derechos, de {lo:g}° a {hi:g}°, se '
-            'salen de {limit_lo:g}° a {limit_hi:g}°, el intervalo que da la '
-            'referencia para superficies cinemáticamente válidas en un talud '
-            'orientado a la izquierda. La búsqueda los usa tal cual; una '
-            'proyección que no llega al terreno deja inválida su superficie.',
-        'The right projection angles, {lo:g}° to {hi:g}°, go outside '
-        '{limit_lo:g}° to {limit_hi:g}°, the range the reference gives for '
-        'kinematically valid surfaces on a right-facing slope. The search '
-        'uses them as given; a projection that cannot reach the ground '
-        'leaves its surface invalid.':
-            'Los ángulos de proyección derechos, de {lo:g}° a {hi:g}°, se '
-            'salen de {limit_lo:g}° a {limit_hi:g}°, el intervalo que da la '
-            'referencia para superficies cinemáticamente válidas en un talud '
-            'orientado a la derecha. La búsqueda los usa tal cual; una '
-            'proyección que no llega al terreno deja inválida su superficie.',
-        'The left projection angles are written from {start:g}° to {end:g}°, '
-        'and the reference measures them counter-clockwise from the positive '
-        'x axis with the Start Angle less than the End Angle. They were read '
-        'as {lo:g}° to {hi:g}°: the arc between the two that avoids 0°, a '
-        'direction no left projection can take.':
-            'Los ángulos de proyección izquierdos están escritos de '
-            '{start:g}° a {end:g}°, y la referencia los mide en sentido '
-            'antihorario desde el eje x positivo, con el ángulo inicial '
-            'menor que el final. Se leyeron como {lo:g}° a {hi:g}°: el arco '
-            'entre los dos que evita 0°, una dirección que ninguna '
-            'proyección izquierda puede tomar.',
-        'The right projection angles are written from {start:g}° to '
-        '{end:g}°, and the reference measures them counter-clockwise from '
-        'the positive x axis with the Start Angle less than the End Angle. '
-        'They were read as {lo:g}° to {hi:g}°: the arc between the two that '
-        'avoids 180°, a direction no right projection can take.':
-            'Los ángulos de proyección derechos están escritos de {start:g}° '
-            'a {end:g}°, y la referencia los mide en sentido antihorario '
-            'desde el eje x positivo, con el ángulo inicial menor que el '
-            'final. Se leyeron como {lo:g}° a {hi:g}°: el arco entre los dos '
-            'que evita 180°, una dirección que ninguna proyección derecha '
-            'puede tomar.',
-        'A Block Search Line is one segment given by two points; this one '
-        'has {n} vertices. A path of several segments that the surface '
-        'should follow is a Block Search Polyline.':
-            'Una línea de búsqueda por bloques es un segmento dado por dos '
-            'puntos; esta tiene {n} vértices. Un camino de varios segmentos '
-            'que la superficie deba seguir es una polilínea de búsqueda por '
-            'bloques.',
-        'A Block Search object needs at least one vertex.':
-            'Un objeto de búsqueda por bloques necesita al menos un vértice.',
-        'A Block Search Point is a single point; this one has {n} vertices.':
-            'Un punto de búsqueda por bloques es un único punto; este tiene '
-            '{n} vértices.',
-        'A Block Search Polyline has to advance in x from one end to the '
-        'other: the trial surface follows it between its two points, and a '
-        'polyline that doubles back (or has a vertical segment) would give a '
-        'surface that reverses direction.':
-            'Una polilínea de búsqueda por bloques tiene que avanzar en x de '
-            'un extremo al otro: la superficie de tanteo la sigue entre sus '
-            'dos puntos, y una polilínea que vuelve sobre sí misma (o que '
-            'tiene un tramo vertical) daría una superficie que cambia de '
-            'sentido.',
-        'The Left / Right Line Segment option places its point on the end '
-        'segment of that side, which needs a polyline of at least two '
-        'segments; this one has one. Use Any Line Segment or End Point.':
-            'La opción Segmento izquierdo / derecho pone su punto en el '
-            'segmento extremo de ese lado, y eso necesita una polilínea de '
-            'al menos dos segmentos; esta tiene uno. Usa Cualquier segmento '
-            'o Extremo.',
-        'A Block Search Polyline is an open line of at least two vertices.':
-            'Una polilínea de búsqueda por bloques es una línea abierta de '
-            'al menos dos vértices.',
-        'A Block Search Window is a closed polygon of at least three '
-        'vertices.':
-            'Una ventana de búsqueda por bloques es un polígono cerrado de '
-            'al menos tres vértices.',
-        'This model carries {shadow} = {old}, removed in v0.1.103: it held a '
-        'geometric cooling rate that no analysis ever read; the coefficient '
-        'the schedule does use is {survivor}. The stored value was NOT '
-        'converted.':
-            'Este modelo lleva {shadow} = {old}, retirado en v0.1.103: '
-            'guardaba un ritmo de enfriamiento geométrico que ningún '
-            'análisis llegó a leer; el coeficiente que sí usa el programa de '
-            'enfriamiento es {survivor}. El valor guardado NO se convirtió.',
-        'This model carries {shadow} = {old}, removed in v0.1.103: it held '
-        "an angle in the search's own toe-to-crest frame and the field "
-        'replacing it is absolute, so converting it needs the failure '
-        'direction, which is not part of this block. The field to set is '
-        '{survivor}. The stored value was NOT converted.':
-            'Este modelo lleva {shadow} = {old}, retirado en v0.1.103: '
-            'guardaba un ángulo en el sistema propio de la búsqueda, del pie '
-            'a la coronación, y el campo que lo sustituye es absoluto, así '
-            'que convertirlo necesita la dirección de rotura, que no forma '
-            'parte de este bloque. El campo que hay que poner es {survivor}. '
-            'El valor guardado NO se convirtió.',
-        'This model carries path_optimize = True, removed in v0.1.104. Path '
-        'Search used to optimise its best surfaces whether or not anything '
-        'asked it to, because that field defaulted to True and the interface '
-        'never showed it. The optimisation is now the Optimize Surfaces '
-        'checkbox, which is UNTICKED here, so this run does not optimise. '
-        'Tick it to get the old behaviour.':
-            'Este modelo lleva path_optimize = True, retirado en v0.1.104. '
-            'La búsqueda por caminos optimizaba sus mejores superficies '
-            'tanto si se le pedía como si no, porque ese campo valía True '
-            'por defecto y la interfaz nunca lo enseñaba. La optimización es '
-            'ahora la casilla Optimizar superficies, que aquí está '
-            'DESMARCADA, así que este cálculo no optimiza. Márcala para '
-            'volver al comportamiento de antes.',
-        'This model was saved before v0.1.103, and its Path Search lower '
-        'Initial Angle at Toe is ON at {angle}°. That number was read in the '
-        "search's own toe-to-crest frame then and is read as ABSOLUTE now — "
-        'counter-clockwise from the +x axis — so it does not describe the '
-        'same limit. It was NOT converted: doing so needs the failure '
-        'direction, which is not part of this block. Check '
-        'path_initial_angle_at_toe_lower_deg before trusting this run.':
-            'Este modelo se guardó antes de v0.1.103, y su ángulo inicial en '
-            'el pie inferior de la búsqueda por caminos está ACTIVADO a '
-            '{angle}°. Ese número se leía entonces en el sistema propio de '
-            'la búsqueda, del pie a la coronación, y ahora se lee como '
-            'ABSOLUTO — en sentido antihorario desde el eje +x —, así que no '
-            'describe el mismo límite. NO se convirtió: hacerlo necesita la '
-            'dirección de rotura, que no forma parte de este bloque. Revisa '
-            'path_initial_angle_at_toe_lower_deg antes de fiarte de este '
-            'cálculo.',
-        'This model was saved before v0.1.103, and its Path Search upper '
-        'Initial Angle at Toe is ON at {angle}°. That number was read in the '
-        "search's own toe-to-crest frame then and is read as ABSOLUTE now — "
-        'counter-clockwise from the +x axis — so it does not describe the '
-        'same limit. It was NOT converted: doing so needs the failure '
-        'direction, which is not part of this block. Check '
-        'path_initial_angle_at_toe_upper_deg before trusting this run.':
-            'Este modelo se guardó antes de v0.1.103, y su ángulo inicial en '
-            'el pie superior de la búsqueda por caminos está ACTIVADO a '
-            '{angle}°. Ese número se leía entonces en el sistema propio de '
-            'la búsqueda, del pie a la coronación, y ahora se lee como '
-            'ABSOLUTO — en sentido antihorario desde el eje +x —, así que no '
-            'describe el mismo límite. NO se convirtió: hacerlo necesita la '
-            'dirección de rotura, que no forma parte de este bloque. Revisa '
-            'path_initial_angle_at_toe_upper_deg antes de fiarte de este '
-            'cálculo.',
-        'No model to compute. Add an external boundary first.':
-            'No hay modelo que calcular. Añade primero un contorno exterior.',
-        'No materials defined.':
-            'No hay materiales definidos.',
-        'The region at ({x:.2f}, {y:.2f}) is assigned a material that no '
-        'longer exists. Assign it another material (Properties > Assign '
-        'Materials); a surface through it cannot be analysed.':
-            'La región en ({x:.2f}, {y:.2f}) tiene asignado un material que '
-            'ya no existe. Asígnale otro material (Propiedades > Asignar '
-            'materiales); una superficie que pase por ella no se puede '
-            'analizar.',
-        # OGR Core 0.2.14 (D445) — ids a file repeats, said on reading.
-        # «{kind} #{n}» and «'{name}' ({kind} #{n})» have no words of their
-        # own: the kind is translated where it is shown, as the Block Search
-        # labels are.
-        "The boundaries {boundaries} share the id '{id}': whatever refers "
-        "to that id (the water surface or the anisotropic surface of a "
-        "material, a support, a face of Sarma's method) may read either of "
-        "them.":
-            "Los contornos {boundaries} comparten el id '{id}': lo que se "
-            "refiera a ese id (la superficie de agua o la superficie "
-            "anisótropa de un material, un soporte, una cara del método de "
-            "Sarma) puede leer cualquiera de ellos.",
-        "The user surfaces {surfaces} share the id '{id}': whatever refers "
-        "to that id may read either of them.":
-            "Las superficies de usuario {surfaces} comparten el id '{id}': lo "
-            "que se refiera a ese id puede leer cualquiera de ellas.",
-        "The boundaries {boundaries} shared the polyline id '{id}'; it was "
-        "renewed on reading for all but the first. Nothing reads it, so the "
-        "model is the same.":
-            "Los contornos {boundaries} compartían el id de polilínea '{id}'; "
-            "al leer se ha renovado en todos menos el primero. Nada lo lee, "
-            "así que el modelo es el mismo.",
-        'user circle #{n}':
-            'círculo de usuario #{n}',
-        'user polyline #{n}':
-            'polilínea de usuario #{n}',
-        # OGR Core 0.2.14 (D443) — a link an old file brings to a boundary of
-        # a type that does not read it
-        "The material '{material}' takes its water surface from {boundary}, "
-        "which its pore-pressure model does not read: assign it a water "
-        "surface again.":
-            "El material '{material}' toma su superficie de agua de "
-            "{boundary}, que su modelo de presión intersticial no lee: "
-            "vuelve a asignarle una superficie de agua.",
-        "The material '{material}' takes its anisotropic surface from "
-        "{boundary}, which is not an anisotropic surface: its strength does "
-        "not read it.":
-            "El material '{material}' toma su superficie anisótropa de "
-            "{boundary}, que no es una superficie anisótropa: su resistencia "
-            "no la lee.",
         # v0.1.507 (D443) — what a conversion or a deletion did to the
         # links of the materials (ogr_api.link_notes)
         'Materials that used it now have no water surface: {0}':
@@ -6040,60 +5605,6 @@ _DICTS: dict[str, dict[str, str]] = {
             'No se ha importado nada. Marca «Sustituir los contornos '
             'existentes de los tipos importados», o asigna una sola capa a '
             '{0}.',
-        # OGR Core 0.2.14 (D449) — rule C, two contacts the weld joins
-        'The material boundaries {first} and {second} end {distance:.3f} m '
-        'apart, within the welding tolerance, and were joined at '
-        '({x:.3f}, {y:.3f}): whatever lay between those two ends is not a '
-        'region of its own. Move them apart, or end them on the same point.':
-            'Los contornos de material {first} y {second} terminan a '
-            '{distance:.3f} m uno de otro, dentro de la tolerancia de '
-            'soldadura, y se han unido en ({x:.3f}, {y:.3f}): lo que hubiera '
-            'entre esos dos extremos no es una región propia. Sepáralos, o '
-            'haz que terminen en el mismo punto.',
-        # OGR Core 0.2.35 (D520) — the ends the region builder extends
-        "An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and "
-        "on no other boundary: the regions are built with it extended in a "
-        "straight line to the external boundary, at ({reach_x:.3f}, "
-        "{reach_y:.3f}). End it on another boundary, or draw it as "
-        "far as it should go.":
-            "Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del "
-            "modelo y sin tocar ningún otro contorno: las regiones se forman "
-            "prolongándolo en línea recta hasta el contorno exterior, en "
-            "({reach_x:.3f}, {reach_y:.3f}). Haz que termine en otro "
-            "contorno, o dibújalo hasta donde deba llegar.",
-        "An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and "
-        "on no other boundary: the regions are built with it extended in a "
-        "straight line to the external boundary, at ({reach_x:.3f}, "
-        "{reach_y:.3f}), across {crosses}. End it on another boundary, or "
-        "draw it as far as it should go.":
-            "Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del "
-            "modelo y sin tocar ningún otro contorno: las regiones se forman "
-            "prolongándolo en línea recta hasta el contorno exterior, en "
-            "({reach_x:.3f}, {reach_y:.3f}), a través de {crosses}. Haz que "
-            "termine en otro contorno, o dibújalo hasta donde deba llegar.",
-        "An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and "
-        "on no other boundary: the regions are built with it extended in a "
-        "straight line to the external boundary, at ({reach_x:.3f}, "
-        "{reach_y:.3f}), and beyond it, where the line enters the model "
-        "again. End it on another boundary, or draw it as far as it should go.":
-            "Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del "
-            "modelo y sin tocar ningún otro contorno: las regiones se forman "
-            "prolongándolo en línea recta hasta el contorno exterior, en "
-            "({reach_x:.3f}, {reach_y:.3f}), y más allá, donde la "
-            "línea vuelve a entrar en el modelo. Haz que termine en otro "
-            "contorno, o dibújalo hasta donde deba llegar.",
-        "An end of {boundary} is at ({x:.3f}, {y:.3f}), inside the model and "
-        "on no other boundary: the regions are built with it extended in a "
-        "straight line to the external boundary, at ({reach_x:.3f}, "
-        "{reach_y:.3f}), and beyond it, where the line enters the model "
-        "again, across {crosses}. End it on another boundary, or draw it "
-        "as far as it should go.":
-            "Un extremo de {boundary} está en ({x:.3f}, {y:.3f}), dentro del "
-            "modelo y sin tocar ningún otro contorno: las regiones se forman "
-            "prolongándolo en línea recta hasta el contorno exterior, en "
-            "({reach_x:.3f}, {reach_y:.3f}), y más allá, donde la "
-            "línea vuelve a entrar en el modelo, a través de {crosses}. Haz "
-            "que termine en otro contorno, o dibújalo hasta donde deba llegar.",
         # v0.1.348 (D335) — the notes about one method's surface
         'The critical surface daylights at {steepest:.1f} deg from the '
         'horizontal, which is too steep for a fixed number of slices to '
@@ -7261,181 +6772,8 @@ _DICTS: dict[str, dict[str, str]] = {
             'Se descartó una superficie recortada por una capa débil: la '
             'base de dovela más empinada está a {angle:.1f}°, por encima del '
             'tope de {limit:.0f}° de Ajustes de proyecto > Avanzado.',
-        # v0.1.350 (D335) — the refusals of the settings and of the model
-        ' (both in Group ID {group})':
-            ' (los dos en el identificador de grupo {group})',
-        ' Give them different Group IDs to search them separately.':
-            ' Dales identificadores de grupo distintos para buscarlos por '
-            'separado.',
-        ' To search them separately, turn Multiple Groups on and give them '
-        'different Group IDs.':
-            ' Para buscarlos por separado, activa Grupos múltiples y dales '
-            'identificadores de grupo distintos.',
-        '{other} overlaps the lateral extent of the Block Search Polyline '
-        '{polyline} (x from {lo:g} to {hi:g}){where}. This is not allowed: '
-        'the trial surface follows the polyline between its two points, and '
-        'a vertex of another object inside that range would cut the '
-        'stretch.{way_out}':
-            '{other} se solapa con la extensión lateral de la polilínea de '
-            'búsqueda por bloques {polyline} (x de {lo:g} a {hi:g}){where}. '
-            'No se permite: la superficie de tanteo sigue la polilínea entre '
-            'sus dos puntos, y un vértice de otro objeto dentro de ese tramo '
-            'cortaría el recorrido.{way_out}',
-        'The partial factor on permanent actions, unfavourable must be a '
-        'finite number, got {raw!r}.':
-            'El coeficiente parcial de las acciones permanentes '
-            'desfavorables tiene que ser un número finito; vale {raw!r}.',
-        'The partial factor on permanent actions, favourable must be a '
-        'finite number, got {raw!r}.':
-            'El coeficiente parcial de las acciones permanentes favorables '
-            'tiene que ser un número finito; vale {raw!r}.',
-        'The partial factor on variable actions, unfavourable must be a '
-        'finite number, got {raw!r}.':
-            'El coeficiente parcial de las acciones variables desfavorables '
-            'tiene que ser un número finito; vale {raw!r}.',
-        'The partial factor on variable actions, favourable must be a finite '
-        'number, got {raw!r}.':
-            'El coeficiente parcial de las acciones variables favorables '
-            'tiene que ser un número finito; vale {raw!r}.',
-        'The partial factor on unfavourable permanent actions must be at '
-        'least 1, got {value}: below 1 it would make the driving weight '
-        'lighter than the characteristic one.':
-            'El coeficiente parcial de las acciones permanentes '
-            'desfavorables tiene que ser al menos 1; vale {value}: por '
-            'debajo de 1 haría el peso que moviliza más ligero que el '
-            'característico.',
-        'The partial factor on favourable permanent actions must be at most '
-        '1, got {value}: above 1 it would make the resisting weight heavier '
-        'than the characteristic one.':
-            'El coeficiente parcial de las acciones permanentes favorables '
-            'tiene que ser como mucho 1; vale {value}: por encima de 1 haría '
-            'el peso que resiste más pesado que el característico.',
-        'The partial factor on favourable permanent actions must be above 0, '
-        'got {value}: a permanent action keeps its sign, and at 0 the slices '
-        'that resist would have no weight.':
-            'El coeficiente parcial de las acciones permanentes favorables '
-            'tiene que ser mayor que 0; vale {value}: una acción permanente '
-            'conserva su signo, y con 0 las dovelas que resisten no tendrían '
-            'peso.',
-        'The partial factor on unfavourable variable actions must be at '
-        'least 1, got {value}: below 1 it would make a load that drives the '
-        'sliding lighter than its characteristic value.':
-            'El coeficiente parcial de las acciones variables desfavorables '
-            'tiene que ser al menos 1; vale {value}: por debajo de 1 haría '
-            'una carga que moviliza el deslizamiento más ligera que su valor '
-            'característico.',
-        'The partial factor on favourable variable actions must be at most '
-        '1, got {value}: above 1 it would make a load that resists the '
-        'sliding heavier than its characteristic value.':
-            'El coeficiente parcial de las acciones variables favorables '
-            'tiene que ser como mucho 1; vale {value}: por encima de 1 haría '
-            'una carga que se opone al deslizamiento más pesada que su valor '
-            'característico.',
-        'The partial factor on favourable variable actions must not be '
-        'negative, got {value}: at 0 the load is left out, which is the most '
-        'a favourable variable action can be discounted.':
-            'El coeficiente parcial de las acciones variables favorables no '
-            'puede ser negativo; vale {value}: con 0 la carga queda fuera, '
-            'que es lo más que se puede descontar una acción variable '
-            'favorable.',
-        'Line load {name}: an orientation relative to the boundary needs the '
-        'ground surface.':
-            'Carga lineal «{name}»: una orientación relativa al contorno '
-            'necesita la superficie del terreno.',
-        'Line load {name} at ({x:g}, {y:g}) is not on the ground surface, so '
-        'it has no boundary to be normal to.':
-            'La carga lineal «{name}» en ({x:g}, {y:g}) no está sobre la '
-            'superficie del terreno, así que no tiene contorno al que ser '
-            'normal.',
-        'Unknown optimisation technique {value!r}: it has to be one of '
-        '{allowed}.':
-            'Técnica de optimización desconocida {value!r}: tiene que ser '
-            'una de {allowed}.',
-        # OGR-Core 0.2.16 (D261 de Slip2D) -- la regla del nucleo; ya puesta
-        # para que la suite siga en verde contra el nucleo sin etiquetar
-        'The Optimize Surfaces tolerance must be a positive number, got '
-        '{value}.':
-            'La tolerancia de Optimizar superficies tiene que ser un número '
-            'positivo; vale {value}.',
-        # OGR-Core 0.2.21 (D473)
-        'The minimum λ must be a finite number of at least {floor:g}, the '
-        'lowest λ the interslice-force search of Spencer and GLE can reach '
-        '(a lower value would change nothing); got {value}.':
-            'El λ mínimo tiene que ser un número finito no menor que '
-            '{floor:g}, el λ más bajo que alcanza la búsqueda de la fuerza '
-            'entre dovelas de Spencer y GLE (un valor menor no cambiaría '
-            'nada); vale {value}.',
-        # OGR-Core 0.2.30 (D495): los dos topes del enjambre multimodal
-        'The maximum number of minima the Particle Swarm reports must be a '
-        'whole number of at least 1, got {value}.':
-            'El número máximo de mínimos que da el enjambre de partículas '
-            'tiene que ser un número entero no menor que 1; vale {value}.',
-        'The factor of safety below which the Particle Swarm reports a '
-        'minimum must be a finite number above 0, got {value}.':
-            'El factor de seguridad por debajo del cual el enjambre de '
-            'partículas da un mínimo tiene que ser un número finito mayor '
-            'que 0; vale {value}.',
-        # OGR-Core 0.2.31 (D546): la altura del agua en la grieta
-        "The height of the water in the tension crack, measured from the "
-        "crack's boundary, must be a finite number of at least 0, got "
-        "{value}.":
-            'La altura del agua en la grieta de tracción, medida desde su '
-            'contorno, tiene que ser un número finito no menor que 0; vale '
-            '{value}.',
         # OGR-Core 0.2.32 (D544, D500 y D501 de Slip2D): las reglas de los
         # cuatro campos nuevos
-        'The interslice force angle of Corps of Engineers #1 must be a '
-        'finite number of degrees above -90 and below 90, or none to use '
-        'the chord of the surface, got {value}.':
-            'El ángulo de las fuerzas entre dovelas de Corps of Engineers #1 '
-            'tiene que ser un número finito de grados mayor que -90 y menor '
-            'que 90, o ninguno para usar la cuerda de la superficie; vale '
-            '{value}.',
-        'Unknown form of the pore-water force of the Ordinary method '
-        '{value!r}: it has to be one of {allowed}.':
-            'Forma desconocida de la fuerza del agua intersticial del método '
-            'ordinario {value!r}: tiene que ser una de {allowed}.',
-        'The force of support {name!r} can be applied in the slice of its '
-        'head only for an end-anchored support, with true or false; the '
-        'support is {type_id!r} and got {value}.':
-            'La fuerza del soporte {name!r} solo se puede aplicar en la '
-            'dovela de su cabeza en un soporte anclado en el extremo, con '
-            'verdadero o falso; el soporte es {type_id!r} y vale {value}.',
-        "The line of thrust of Janbu's generalized procedure must be a "
-        "finite fraction of the height of the side above 0 and below 1, got "
-        "{value}.":
-            'La línea de empujes del procedimiento generalizado de Janbu '
-            'tiene que estar a una fracción finita de la altura de la cara '
-            'de la dovela mayor que 0 y menor que 1; vale {value}.',
-        'kh must not be negative, got {value}. It is the magnitude of the '
-        'horizontal seismic force, which always acts in the sliding '
-        'direction of each surface, out of the slope; its sign does not '
-        'choose a direction.':
-            'kh no puede ser negativo; vale {value}. Es la magnitud de la '
-            'fuerza sísmica horizontal, que siempre actúa en el sentido de '
-            'deslizamiento de cada superficie, hacia fuera del talud; su '
-            'signo no elige un sentido.',
-        '{name} must be a number, got {value!r}.':
-            '{name} tiene que ser un número; vale {value!r}.',
-        '|{name}| must be below 1 (a fraction of g), got {value}.':
-            '|{name}| tiene que ser menor que 1 (una fracción de g); vale '
-            '{value}.',
-        'The two sets of Slope Limits overlap ([{a0:g}, {a1:g}] and [{b0:g}, '
-        '{b1:g}]). With two sets, a Grid Search generates the circles that '
-        'run from one window to the other, a rule measured on separate '
-        'windows only: on the stretch two windows share it gives every '
-        'crossing to the window that starts further left, which nothing '
-        'measured supports, and with a window inside one that starts further '
-        'left it generates no circle at all. Make the two windows separate, '
-        'or use a single set.':
-            'Los dos juegos de límites del talud se solapan ([{a0:g}, '
-            '{a1:g}] y [{b0:g}, {b1:g}]). Con dos juegos, una búsqueda por '
-            'rejilla genera los círculos que van de una ventana a la otra, '
-            'una regla medida solo con ventanas separadas: en el tramo que '
-            'comparten dos ventanas da cada corte a la ventana que empieza '
-            'más a la izquierda, algo que nada medido respalda, y con una '
-            'ventana dentro de otra que empieza más a la izquierda no genera '
-            'ningún círculo. Separa las dos ventanas o usa un solo juego.',
         "With the design standard's seismic factor {factor:g}: {reason}":
             'Con el factor sísmico de la norma de diseño, {factor:g}: '
             '{reason}',
@@ -7535,10 +6873,6 @@ _DICTS: dict[str, dict[str, str]] = {
             'su lugar. Calcular ahora ignoraría el valor y daría un número '
             'verosímil.',
         # v0.1.351 (D335) — the refusals of the strength models
-        'The table has no rows: at least one range, ending at +90 degrees, '
-        'is needed.':
-            'La tabla no tiene filas: hace falta al menos un rango, que '
-            'acabe en +90°.',
         'The Anisotropic Strength Function of material {name!r} was saved as '
         'interpolated points by a version before 0.1.218. Its table is now a '
         'list of angular RANGES (angle to, c, phi), as the reference '
@@ -7551,216 +6885,6 @@ _DICTS: dict[str, dict[str, str]] = {
             'de resistencia, así que las mismas filas significarían otra '
             'cosa. Abre el material, revisa la tabla como rangos y adóptala '
             'con «Adoptar esta forma», o edítala.',
-        'The table must be a list of (angle to, c, phi) rows.':
-            'La tabla tiene que ser una lista de filas (ángulo hasta, c, '
-            'phi).',
-        'Row {i} is not three numbers (angle to, c, phi): {row}.':
-            'La fila {i} no son tres números (ángulo hasta, c, phi): {row}.',
-        'The ranges must be ordered counter-clockwise: row {next} ends at '
-        '{end_next:g} degrees, not after row {i} ({end_i:g}).':
-            'Los rangos tienen que ir en sentido antihorario: la fila {next} '
-            'acaba en {end_next:g}°, no después de la fila {i} ({end_i:g}).',
-        "The first range starts at -90 degrees, so its 'angle to' must be "
-        'above -90; got {first:g}.':
-            'El primer rango empieza en -90°, así que su «ángulo hasta» '
-            'tiene que ser mayor que -90; vale {first:g}.',
-        'A and B must satisfy 0 <= A <= B degrees; got A = {a:g}, B = {b:g}.':
-            'A y B tienen que cumplir 0 <= A <= B grados; valen A = {a:g}, B '
-            '= {b:g}.',
-        'The envelope needs sigci > 0, mb > 0, s >= 0 and 0 < a <= 1, all '
-        'finite; got sigci = {sigci:g}, mb = {mb:g}, s = {s:g}, a = {a:g}.':
-            'La envolvente necesita sigci > 0, mb > 0, s >= 0 y 0 < a <= 1, '
-            'todos finitos; valen sigci = {sigci:g}, mb = {mb:g}, s = {s:g}, '
-            'a = {a:g}.',
-        'The envelope needs sigci > 0, m > 0 and s >= 0, all finite; got '
-        'sigci = {sigci:g}, m = {m:g}, s = {s:g}.':
-            'La envolvente necesita sigci > 0, m > 0 y s >= 0, todos '
-            'finitos; valen sigci = {sigci:g}, m = {m:g}, s = {s:g}.',
-        'Joint {j}: A and B must satisfy 0 <= A <= B <= 90 degrees; got A = '
-        '{a}, B = {b}.':
-            'Junta {j}: A y B tienen que cumplir 0 <= A <= B <= 90°; valen A '
-            '= {a}, B = {b}.',
-        'The base needs a strength: a material or a model of its own.':
-            'La base necesita una resistencia: un material o un modelo '
-            'propio.',
-        'use_base_if_weaker must be true or false, not {value}.':
-            'use_base_if_weaker tiene que ser verdadero o falso, no {value}.',
-        "The anisotropy is defined by 'angle' or 'surface', not {value}.":
-            "La anisotropía se define por 'angle' o 'surface', no {value}.",
-        'The angle of joint {j} must be a number of degrees.':
-            'El ángulo de la junta {j} tiene que ser un número de grados.',
-        'Joint {j} needs a strength: a material or a model of its own.':
-            'La junta {j} necesita una resistencia: un material o un modelo '
-            'propio.',
-        'Joint {j} must name its anisotropic surface.':
-            'La junta {j} tiene que nombrar su superficie anisótropa.',
-        'At least one joint is needed, with its angle and its strength.':
-            'Hace falta al menos una junta, con su ángulo y su resistencia.',
-        'The mapping function is one of {choices}, not {value}.':
-            'La función de transición es una de {choices}, no {value}.',
-        'The strength model of {child} cannot be built: {error}':
-            'El modelo de resistencia de {child} no se puede construir: '
-            '{error}',
-        '{child} holds a Generalized Anisotropic model; it takes a plain '
-        'strength.':
-            '{child} tiene un modelo anisótropo generalizado; necesita una '
-            'resistencia simple.',
-        'The joint selection is one of {choices}, not {value}.':
-            'La selección de juntas es una de {choices}, no {value}.',
-        'the base':
-            'la base',
-        'joint {n}':
-            'la junta {n}',
-        'rule {n}':
-            'la regla {n}',
-        'The base':
-            'La base',
-        'Joint {n}':
-            'La junta {n}',
-        'Rule {n}':
-            'La regla {n}',
-        'The table has no rows: at least one (normal stress, cohesion, '
-        'friction angle) row is needed.':
-            'La tabla no tiene filas: hace falta al menos una fila (tensión '
-            'normal, cohesión, ángulo de rozamiento).',
-        'The table must be a list of (normal stress, cohesion, friction '
-        'angle) rows.':
-            'La tabla tiene que ser una lista de filas (tensión normal, '
-            'cohesión, ángulo de rozamiento).',
-        'Row {i} is not three numbers (normal stress, cohesion, friction '
-        'angle): {row}.':
-            'La fila {i} no son tres números (tensión normal, cohesión, '
-            'ángulo de rozamiento): {row}.',
-        'The normal stresses must increase strictly: row {next} ({s_next:g}) '
-        'does not exceed row {i} ({s_i:g}).':
-            'Las tensiones normales tienen que crecer estrictamente: la fila '
-            '{next} ({s_next:g}) no supera a la fila {i} ({s_i:g}).',
-        'Point {i}: the friction angle must be in [0, 90), got {phi:g}.':
-            'Punto {i}: el ángulo de rozamiento tiene que estar en [0, 90); '
-            'vale {phi:g}.',
-        'Point {i}: the cohesion must be zero or more, got {c:g}.':
-            'Punto {i}: la cohesión tiene que ser cero o más; vale {c:g}.',
-        'The table has no points: at least one {what} point is needed.':
-            'La tabla no tiene puntos: hace falta al menos un punto {what}.',
-        'The interpolation method must be one of {choices}, got {value}.':
-            'El método de interpolación tiene que ser uno de {choices}; vale '
-            '{value}.',
-        'The table must be a list of {what} points.':
-            'La tabla tiene que ser una lista de puntos {what}.',
-        'Point {i} is not {what}: {point}.':
-            'El punto {i} no es {what}: {point}.',
-        'Point {i} repeats the place ({x:g}, {y:g}): two strengths for one '
-        'point.':
-            'El punto {i} repite el lugar ({x:g}, {y:g}): dos resistencias '
-            'para un mismo punto.',
-        'The function type must be one of {choices}, got {value}.':
-            'El tipo de función tiene que ser uno de {choices}; vale '
-            '{value}.',
-        'Rule {i} must go from a lower to a higher angle within [-90, 90] '
-        'degrees; it goes from {amin:g} to {amax:g}.':
-            'La regla {i} tiene que ir de un ángulo menor a otro mayor '
-            'dentro de [-90, 90]°; va de {amin:g} a {amax:g}.',
-        'The angles of rule {i} are not numbers.':
-            'Los ángulos de la regla {i} no son números.',
-        'There are no rules: at least one range, from -90 to +90 degrees, '
-        'with its strength model, is needed.':
-            'No hay reglas: hace falta al menos un rango, de -90 a +90°, con '
-            'su modelo de resistencia.',
-        'Rule {next} must start where rule {i} ends ({end:g} degrees); it '
-        'starts at {start:g}, which leaves the angles between {end:g} and '
-        '{start:g} degrees with no strength.':
-            'La regla {next} tiene que empezar donde acaba la regla {i} '
-            '({end:g}°); empieza en {start:g}, lo que deja sin resistencia '
-            'los ángulos entre {end:g} y {start:g}°.',
-        'the input is one of {choices}, not {value}.':
-            'la entrada es una de {choices}, no {value}.',
-        'The strength model of rule {i} cannot be built: {error}':
-            'El modelo de resistencia de la regla {i} no se puede construir: '
-            '{error}',
-        'Rule {i} has no strength model.':
-            'La regla {i} no tiene modelo de resistencia.',
-        'The rules must be a list of {{angle_min, angle_max, model}} '
-        'objects.':
-            'Las reglas tienen que ser una lista de objetos {{angle_min, '
-            'angle_max, model}}.',
-        'Rule {i} is not an {{angle_min, angle_max, model}} object: {rule}.':
-            'La regla {i} no es un objeto {{angle_min, angle_max, model}}: '
-            '{rule}.',
-        'Rule {next} must start where rule {i} ends ({end:g} degrees); it '
-        'starts at {start:g}, which overlaps it, so part of a range can '
-        'never be reached.':
-            'La regla {next} tiene que empezar donde acaba la regla {i} '
-            '({end:g}°); empieza en {start:g}, lo que la solapa, así que '
-            'parte de un rango no se puede alcanzar nunca.',
-        'use_parent_water must be true or false, not {value}.':
-            'use_parent_water tiene que ser verdadero o falso, no {value}.',
-        'The first range starts at -90 degrees; it starts at {first:g}.':
-            'El primer rango empieza en -90°; empieza en {first:g}.',
-        'The Generalized Anisotropic material {name!r} links an anisotropic '
-        'surface. Its angle ranges are ABSOLUTE slice base inclinations, '
-        'measured from the horizontal, as the reference defines this input; '
-        "until 0.1.225 OGR subtracted the surface's bedding from the base "
-        'angle first, so the same ranges would now select other rules. Open '
-        'the material, review the ranges as absolute inclinations and accept '
-        'it: the link is removed.':
-            'El material anisótropo generalizado {name!r} enlaza una '
-            'superficie anisótropa. Sus rangos de ángulos son inclinaciones '
-            'ABSOLUTAS de la base de la dovela, medidas desde la horizontal, '
-            'como define la referencia esta entrada; hasta la 0.1.225, OGR '
-            'restaba antes la estratificación de la superficie al ángulo de '
-            'la base, así que los mismos rangos elegirían ahora otras '
-            'reglas. Abre el material, revisa los rangos como inclinaciones '
-            'absolutas y acéptalo: el enlace se quita.',
-        'The last range must end at +90 degrees; it ends at {end:g}.':
-            'El último rango tiene que acabar en +90°; acaba en {end:g}.',
-        '{who} links {other}, another Generalized Anisotropic material; a '
-        'range takes a plain strength model.':
-            '{who} enlaza {other}, otro material anisótropo generalizado; un '
-            'rango necesita un modelo de resistencia simple.',
-        '{who} links a material that is not in the project.':
-            '{who} enlaza un material que no está en el proyecto.',
-        '{who} links the material itself.':
-            '{who} se enlaza a sí mismo.',
-        'Material {name!r}, {model}: {why}':
-            'En el material {name!r}, {model}: {why}',
-        'Point {i} holds a value that is not finite.':
-            'El punto {i} tiene un valor que no es finito.',
-        'The table has no points: at least one (normal stress, shear '
-        'strength) point is needed.':
-            'La tabla no tiene puntos: hace falta al menos un punto (tensión '
-            'normal, resistencia al corte).',
-        'Point {i}: the shear strength must be zero or more, got {tau:g}.':
-            'Punto {i}: la resistencia al corte tiene que ser cero o más; '
-            'vale {tau:g}.',
-        'The table must be a list of (normal stress, shear strength) points.':
-            'La tabla tiene que ser una lista de puntos (tensión normal, '
-            'resistencia al corte).',
-        'Point {i} is not two numbers (normal stress, shear strength): '
-        '{point}.':
-            'El punto {i} no son dos números (tensión normal, resistencia al '
-            'corte): {point}.',
-        'The normal stresses must increase strictly: point {next} '
-        '({s_next:g}) does not exceed point {i} ({s_i:g}).':
-            'Las tensiones normales tienen que crecer estrictamente: el '
-            'punto {next} ({s_next:g}) no supera al punto {i} ({s_i:g}).',
-        'Row {i} holds a value that is not finite.':
-            'La fila {i} tiene un valor que no es finito.',
-        'Row {i}: the cohesion must be ≥ 0 and the friction angle in [0, '
-        '90), got c = {c:g}, phi = {phi:g}.':
-            'Fila {i}: la cohesión tiene que ser ≥ 0 y el ángulo de '
-            'rozamiento estar en [0, 90); vale c = {c:g}, phi = {phi:g}.',
-        'A{side} and B{side} must satisfy 0 <= A{side} <= B{side} <= 90 '
-        'degrees; got A{side} = {a:g}, B{side} = {b:g}.':
-            'A{side} y B{side} tienen que cumplir 0 <= A{side} <= B{side} <= '
-            '90°; valen A{side} = {a:g}, B{side} = {b:g}.',
-        'The bedding strength function: {why}':
-            'La función de resistencia de la estratificación: {why}',
-        'The rock mass strength function: {why}':
-            'La función de resistencia del macizo rocoso: {why}',
-        'The bedding strength function: {error}.':
-            'La función de resistencia de la estratificación: {error}.',
-        'The rock mass strength function: {error}.':
-            'La función de resistencia del macizo rocoso: {error}.',
         'The Snowden Modified Anisotropic Linear material {name!r} was saved '
         'by a version before 0.1.229, with c1, phi1, c2, phi2 and a single B '
         'and a cosine transition of the friction ANGLE. The model is now the '
@@ -7779,35 +6903,7 @@ _DICTS: dict[str, dict[str, str]] = {
             'más cercana (A1 = A2 = 0, B1 = B2 = B, una fila c/φ por '
             'función), cuyos números no son los de antes: revísala y '
             'adóptala con «Adoptar esta forma», o edítala.',
-        '{model} is not a shear-normal or a C/Phi function.':
-            '{model} no es una función tangencial/normal ni una función c/φ.',
-        'The anisotropic surface is read by the joints of {users}; change '
-        'them first.':
-            'La superficie anisótropa la leen las juntas de {users}; '
-            'cámbialas antes.',
-        'joint {j} names an anisotropic surface that is not in the model.':
-            'la junta {j} nombra una superficie anisótropa que no está en el '
-            'modelo.',
-        # v0.1.351 (D335) — Snowden's two functions
-        'the bedding function cannot be built: {error}':
-            'la función de la estratificación no se puede construir: {error}',
-        'the rock mass function cannot be built: {error}':
-            'la función del macizo rocoso no se puede construir: {error}',
-        'the bedding function must be a Shear/Normal Function or a C/Phi '
-        'Function, got {data}':
-            'la función de la estratificación tiene que ser una función '
-            'tangencial/normal o una función c/φ; es {data}',
-        'the rock mass function must be a Shear/Normal Function or a C/Phi '
-        'Function, got {data}':
-            'la función del macizo rocoso tiene que ser una función '
-            'tangencial/normal o una función c/φ; es {data}',
         # v0.1.352 (D335) -- seepage, transient, back analysis, sweep, calculator
-        'D = 2 makes mb undefined (28 − 14 D = 0); it has been clamped to '
-        '1.999.':
-            'Con D = 2, mb queda indefinido (28 − 14 D = 0); se ha limitado '
-            'a 1.999.',
-        'GSI was clamped to the range 0 to 100.':
-            'El GSI se ha limitado al intervalo de 0 a 100.',
         '{n} composite surface(s) were left out: back analysis is written in '
         'the circular form of the method, which does not hold on the '
         'straight stretches of a composite. Turn Composite Surfaces off to '
@@ -7927,155 +7023,7 @@ _DICTS: dict[str, dict[str, str]] = {
             'No se ha podido construir la búsqueda para: {methods}',
         'The groundwater analysis produced no field: {why}':
             'El análisis de agua subterránea no dio ningún campo: {why}',
-        'empty mesh':
-            'malla vacía',
-        'the seepage face never settled: {unsettled} boundary node(s) still '
-        "want to switch between 'P = 0' and 'no flow' ({frozen} were frozen "
-        'by the switch budget of {budget}). The free surface this reports is '
-        'not the converged one.':
-            'la cara de rezume no se estabilizó: {unsettled} nodo(s) del '
-            'contorno siguen queriendo cambiar entre «P = 0» y «sin flujo» '
-            '({frozen} quedaron congelados por el límite de {budget} '
-            'cambios). La superficie libre que se da no es la convergida.',
-        'final solve failed':
-            'falló la resolución final',
-        'initial steady state failed':
-            'falló el estado permanente inicial',
-        'initial steady state failed: {why}':
-            'falló el estado permanente inicial: {why}',
-        'the initial steady state did not converge':
-            'el estado permanente inicial no convergió',
-        'the initial steady state did not converge: {why}':
-            'el estado permanente inicial no convergió: {why}',
-        'linear solve failed':
-            'falló la resolución del sistema lineal',
-        'the mesh has {n} flat element(s) (three collinear nodes): nodes '
-        'under them do not count as boundary and the conductivity matrix is '
-        'badly conditioned. Regenerate the mesh.':
-            'la malla tiene {n} elemento(s) plano(s) (tres nodos alineados): '
-            'los nodos bajo ellos no cuentan como contorno y la matriz de '
-            'conductividad está mal condicionada. Regenera la malla.',
-        'no Dirichlet (head) boundary condition: the problem is singular. '
-        'Prescribe Total Head, Pressure Head or Zero Pressure somewhere on '
-        'the boundary.':
-            'no hay ninguna condición de contorno de altura (Dirichlet): el '
-            'problema es singular. Impón Altura total, Altura de presión o '
-            'Presión nula en algún tramo del contorno.',
-        'no time step computed':
-            'no se calculó ningún paso de tiempo',
-        'linear solve failed at Picard iteration {it}':
-            'falló la resolución del sistema lineal en la iteración de '
-            'Picard {it}',
-        'Picard iteration did not converge in {steps} steps (last change '
-        '{change:.3e} m), and the rescue is switched off.':
-            'La iteración de Picard no convergió en {steps} pasos (último '
-            'cambio {change:.3e} m), y el rescate está desactivado.',
-        'Picard iteration did not converge in {steps} steps (last change '
-        '{change:.3e} m), and neither did the rescue (Anderson acceleration, '
-        "then continuation with Newton's method; last change "
-        '{rescue_change:.3e} m). A permeability function that drops many '
-        'decades over a short suction range is the usual cause: check the '
-        'curves of the materials near the water table.':
-            'La iteración de Picard no convergió en {steps} pasos (último '
-            'cambio {change:.3e} m), y el rescate tampoco (aceleración de '
-            'Anderson y después continuación con el método de Newton; último '
-            'cambio {rescue_change:.3e} m). La causa habitual es una función '
-            'de permeabilidad que cae muchos órdenes de magnitud en un '
-            'intervalo corto de succión: revisa las curvas de los materiales '
-            'cerca del nivel freático.',
-        'Picard iteration did not converge in {steps} steps (last change '
-        '{change:.3e} m), and neither did the rescue (Anderson acceleration, '
-        "then continuation with Newton's method; last change "
-        '{rescue_change:.3e} m). The continuation stopped where its path of '
-        'solutions turns back; the road that follows the path across such '
-        'turns works only when every material has a User Defined '
-        'permeability curve, and this model has others.':
-            'La iteración de Picard no convergió en {steps} pasos (último '
-            'cambio {change:.3e} m), y el rescate tampoco (aceleración de '
-            'Anderson y después continuación con el método de Newton; último '
-            'cambio {rescue_change:.3e} m). La continuación se detuvo donde '
-            'su camino de soluciones da la vuelta; el camino que sigue esas '
-            'vueltas solo funciona cuando todos los materiales tienen una '
-            'curva de permeabilidad definida por el usuario, y este modelo '
-            'tiene otras.',
-        'stage {k}: some time steps did not converge; try more time steps or '
-        'more Picard iterations per step':
-            'etapa {k}: algunos pasos de tiempo no convergieron; prueba con '
-            'más pasos de tiempo o más iteraciones de Picard por paso',
-        'The drawdown level sweep needs a Rapid Drawdown analysis: enable it '
-        'in Project Settings > Groundwater > Advanced.':
-            'El barrido de niveles de desembalse necesita un análisis de '
-            'desembalse rápido: actívalo en Ajustes de proyecto > Agua '
-            'subterránea > Avanzado.',
-        'No analysis method selected.':
-            'No hay ningún método de análisis seleccionado.',
         # v0.1.353 (D335) -- statistics, design standard, factoring
-        'The standard is enabled but every factor is 1.0, so nothing '
-        'changed.':
-            'La norma está activada pero todos los coeficientes valen 1.0, '
-            'así que no ha cambiado nada.',
-        'Loads: each one is factored as a whole, by its action and by '
-        'whether it drives the sliding of the surface: a permanent load by '
-        '{pu:g} or {pf:g}, a variable one by {vu:g} or {vf:g}.':
-            'Cargas: cada una se afecta entera, según su acción y según '
-            'empuje o no el deslizamiento de la superficie: una carga '
-            'permanente por {pu:g} o {pf:g}, una variable por {vu:g} o '
-            '{vf:g}.',
-        'Every load takes the variable-action factor ({factor:g}): a load '
-        'carries no action type in this version.':
-            'Todas las cargas toman el coeficiente de las acciones variables '
-            '({factor:g}): en esta versión una carga no lleva tipo de '
-            'acción.',
-        'Material {name!r}: {note}.':
-            'En el material {name!r}: {note}.',
-        'no partial factors applied':
-            'sin coeficientes parciales aplicados',
-        'Seismic: kh and kv multiplied by {factor:g}.':
-            'Sismo: kh y kv multiplicados por {factor:g}.',
-        'Seismic: the factor {factor:g} is not applied — the run seeks the '
-        'critical seismic coefficient, so there is no coefficient to factor.':
-            'Sismo: no se aplica el coeficiente {factor:g}, porque el '
-            'análisis busca el coeficiente sísmico crítico y no hay '
-            'coeficiente que afectar.',
-        '{standard}: {materials} material(s) and {loads} load(s) factored':
-            '{standard}: {materials} material(es) y {loads} carga(s) '
-            'afectados por los coeficientes',
-        'Soil weight: the permanent-action factor {unfavourable:g} '
-        'multiplies the weight of the slices whose base drives the sliding, '
-        'and {favourable:g} that of the others.':
-            'Peso del terreno: el coeficiente de las acciones permanentes '
-            '{unfavourable:g} multiplica el peso de las dovelas cuya base '
-            'empuja el deslizamiento, y {favourable:g} el de las demás.',
-        'Soil weight: the permanent-action factor {factor:g} multiplies the '
-        'weight of every slice (single source assumption).':
-            'Peso del terreno: el coeficiente de las acciones permanentes '
-            '{factor:g} multiplica el peso de cada dovela (hipótesis de '
-            'fuente única).',
-        '{label}: its model cannot be built, so it was not factored':
-            '{label}: su modelo no se puede construir, así que no se le han '
-            'aplicado los coeficientes',
-        'a table saved as points before 0.1.218 is refused by the analysis, '
-        'so it was not factored':
-            'una tabla guardada como puntos antes de la 0.1.218 la rechaza '
-            'el análisis, así que no se le han aplicado los coeficientes',
-        'a material saved before 0.1.229 is refused by the analysis, so it '
-        'was not factored':
-            'un material guardado antes de la 0.1.229 lo rechaza el '
-            'análisis, así que no se le han aplicado los coeficientes',
-        '{model}: this strength model declares no partial factor, so it was '
-        'NOT factored.':
-            '{model}: este modelo de resistencia no declara ningún '
-            'coeficiente parcial, así que NO se le han aplicado.',
-        'bedding: {note}':
-            'estratificación: {note}',
-        'rock mass: {note}':
-            'macizo rocoso: {note}',
-        'its bedding function cannot be built, so it was not factored':
-            'su función de la estratificación no se puede construir, así que '
-            'no se le han aplicado los coeficientes',
-        'its rock mass function cannot be built, so it was not factored':
-            'su función del macizo rocoso no se puede construir, así que no '
-            'se le han aplicado los coeficientes',
         'all {n} samples failed on the deterministic critical surface, so '
         'this method has no probability of failure. Reasons: {reasons}.':
             'las {n} muestras fallaron sobre la superficie crítica '
@@ -8348,22 +7296,6 @@ _DICTS: dict[str, dict[str, str]] = {
             'está desactivada en el proyecto sobre el que corren las '
             'muestras, así que esa superficie no se puede volver a formar; '
             'así que no se ha calculado este método.',
-        # v0.1.354 (D335) -- the DXF export
-        "The 'ezdxf' package is required to export DXF files.":
-            "Hace falta el paquete 'ezdxf' para exportar archivos DXF.",
-        'failed':
-            'falló',
-        'mesh ({error})':
-            'malla ({error})',
-        'image {path} (file not found or not readable): drawn as its frame':
-            'imagen {path} (no se encuentra el archivo o no se puede leer): '
-            'se dibuja su marco',
-        '{method_id} critical surface ({kind})':
-            'superficie crítica de {method_id} ({kind})',
-        '{total} entities — {layers}':
-            '{total} entidades — {layers}',
-        'Could not write the DXF file: {error}':
-            'No se ha podido escribir el archivo DXF: {error}',
         # v0.1.355 (D335) -- the PDF report
         'Analysis Methods Used':
             'Métodos de análisis usados',
@@ -9052,15 +7984,12 @@ _DICTS: dict[str, dict[str, str]] = {
         "Stage {0}: t = {1:g}": "Etapa {0}: t = {1:g}",
         # --- v0.1.366 (D362) · Cancelar que para, y la fase de la
         # optimización en el diálogo de progreso.
-        "Cancelling...": "Cancelando...",
         "Optimizing the critical surface...":
             "Optimizando la superficie crítica...",
         "{0} cancelled: nothing was changed.":
             "Se ha cancelado «{0}»: no se ha cambiado nada.",
         # --- v0.1.400 (D385) · el archivo de resultados, fuera del hilo de
         # la ventana: lo que se dice al esperarlo y si no se pudo escribir.
-        "Saving the results file...":
-            "Guardando el archivo de resultados...",
         "The results file could not be saved: {0}":
             "No se pudo guardar el archivo de resultados: {0}",
         # --- v0.1.370 (D344) · las fórmulas de Definir materiales que llevan
@@ -9111,12 +8040,6 @@ _DICTS: dict[str, dict[str, str]] = {
         # producto de referencia, y los nombres de paleta, que se
         # enseñaban sin traducir. «Viridis» no lleva entrada a
         # propósito: es nombre propio, igual que «Monte Carlo».
-        "Rainbow (24 bands)": "Arcoíris (24 bandas)",
-        "Stability": "Estabilidad",
-        "Hot to cold": "De cálido a frío",
-        "Blue to red": "De azul a rojo",
-        "Greyscale": "Escala de grises",
-        "Accessible": "Accesible",
         "Draw polyline (recommended)":
             "Dibujar polilínea (recomendado)",
         "Numeric offset (all edges by a fixed distance)":
@@ -9332,8 +8255,6 @@ _DICTS: dict[str, dict[str, str]] = {
             'resiste con esa resistencia negativa, que tira de la masa talud '
             'abajo. La leen todos los métodos salvo el de Sarma; el programa '
             'de referencia aplica la resistencia nula por defecto.',
-        'The decimal mark is the point: write 1.2, not 1,2.':
-            'El separador decimal es el punto: escribe 1.2, no 1,2.',
         'Load Latest Results':
             'Cargar los últimos resultados',
         'There is a more recent result of this model: load it with Data > Load Latest Results.':
@@ -9360,8 +8281,6 @@ _DICTS: dict[str, dict[str, str]] = {
             'este método no da dónde actúan las fuerzas entre dovelas.',
         'Outside the slice: {0}; {1}':
             'Fuera de la dovela: {0}; {1}',
-        'The value goes from {0} to {1}.':
-            'El valor va de {0} a {1}.',
         'it is the line its forces give, not the one the method assumes.':
             'es la línea que dan sus fuerzas, no la que supone el método.',
         # v0.1.624 (D528, spec 012 RF-10) -- the tip of a surface's factor
@@ -9657,40 +8576,9 @@ _DICTS: dict[str, dict[str, str]] = {
     },
 }
 
-_LANG = "en"
-_LISTENERS: list[Callable[[str], None]] = []
+#: The Spanish of this program, by its English text.
+OWN_ES: dict[str, str] = _OWN["es"]
 
-
-def set_language(code: str) -> None:
-    """Switch the active language. Emits a notification to listeners."""
-    global _LANG
-    if code not in _DICTS:
-        raise KeyError(f"Unknown language '{code}'. Available: {list(_DICTS)}")
-    _LANG = code
-    for cb in list(_LISTENERS):
-        try:
-            cb(code)
-        except Exception:  # noqa: BLE001
-            pass
-
-
-def current_language() -> str:
-    return _LANG
-
-
-def available_languages() -> list[str]:
-    return list(_DICTS.keys())
-
-
-def on_language_changed(cb: Callable[[str], None]) -> None:
-    _LISTENERS.append(cb)
-
-
-def tr(key: str) -> str:
-    """Translate ``key`` into the active language (falls back to the key)."""
-    return _DICTS.get(_LANG, {}).get(key, key)
-
-
-def add_translations(lang: str, mapping: dict[str, str]) -> None:
-    """Register additional translations at runtime (for plugins)."""
-    _DICTS.setdefault(lang, {}).update(mapping)
+#: The keys whose Spanish ``ogr_ui`` has in other words, and this program's
+#: wins: two name its button «Adoptar esta forma», and four quote with «».
+OVERRIDDEN: tuple[str, ...] = tuple(add_translations("es", OWN_ES))

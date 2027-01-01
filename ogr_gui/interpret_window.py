@@ -39,6 +39,8 @@ from PySide6.QtWidgets import (
 )
 
 from ogr_core.project import Project
+from ogr_ui.resources import icon
+from ogr_ui.themes import theme_color
 
 from .canvas import CanvasView
 from .disabled_reasons import gate, no_iso_lines_reason
@@ -47,8 +49,6 @@ from .disabled_reasons import install as install_disabled_reasons
 from .i18n import tr
 from .labels import circle_cells, method_name
 from .reported_quantity import reported_quantity
-from .resources import icon
-from ogr_gui.themes import theme_color
 
 
 # ======================================================================

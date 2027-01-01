@@ -58,6 +58,11 @@ try:
     from ogr_core import __version__ as CORE_VERSION
 except Exception:  # noqa: BLE001
     CORE_VERSION = "unknown"
+# v0.1.654 (spec 014) -- and so are the pieces of the interface, OGR-GUI's
+try:
+    from ogr_ui import __version__ as UI_VERSION
+except Exception:  # noqa: BLE001
+    UI_VERSION = "unknown"
 COPYRIGHT = "© 2026 Samuel Sáez López"
 AUTHOR = "Samuel Sáez López"
 WEBSITE = "https://opengeorock.org"
@@ -83,7 +88,7 @@ class AboutDialog(QDialog):
         info = QTextBrowser()
         info.setOpenExternalLinks(True)
         info.setHtml(
-            tr("\n            <table>\n            <tr><td><b>Version:</b></td><td>{0}</td></tr>\n            <tr><td><b>Core:</b></td><td>ogr-core {9}</td></tr>\n            <tr><td><b>Build:</b></td><td>{1}</td></tr>\n            <tr><td><b>License:</b></td><td>{2}</td></tr>\n            <tr><td><b>Developer:</b></td><td>{3}</td></tr>\n            <tr><td><b>Website:</b></td><td><a href='{4}'>{5}</a></td></tr>\n            </table>\n            <hr>\n            <p><b>{6}</b> is an open-source 2D slope-stability\n            analysis tool based on the Limit Equilibrium Method (LEM).\n            It is part of the <b>{7}</b>, a modular family of\n            geotechnical analysis programs developed as part of a PhD\n            research project.</p>\n            <p>{8}, released under the <b>GNU Affero General\n            Public License v3.0 or later</b>.</p>\n            <p>You may use this software freely, including for commercial\n            engineering work. If you modify it and let others use your\n            version remotely over a network, you must offer them its\n            source. There is no warranty of any kind: results must be\n            checked against independent calculations before being relied\n            on.</p>\n            ").format(VERSION, BUILD_DATE, LICENSE, AUTHOR, WEBSITE, WEBSITE, SOFTWARE_NAME, SUITE_NAME, COPYRIGHT, CORE_VERSION)
+            tr("\n            <table>\n            <tr><td><b>Version:</b></td><td>{0}</td></tr>\n            <tr><td><b>Core:</b></td><td>ogr-core {9}</td></tr>\n            <tr><td><b>Interface:</b></td><td>ogr-gui {10}</td></tr>\n            <tr><td><b>Build:</b></td><td>{1}</td></tr>\n            <tr><td><b>License:</b></td><td>{2}</td></tr>\n            <tr><td><b>Developer:</b></td><td>{3}</td></tr>\n            <tr><td><b>Website:</b></td><td><a href='{4}'>{5}</a></td></tr>\n            </table>\n            <hr>\n            <p><b>{6}</b> is an open-source 2D slope-stability\n            analysis tool based on the Limit Equilibrium Method (LEM).\n            It is part of the <b>{7}</b>, a modular family of\n            geotechnical analysis programs developed as part of a PhD\n            research project.</p>\n            <p>{8}, released under the <b>GNU Affero General\n            Public License v3.0 or later</b>.</p>\n            <p>You may use this software freely, including for commercial\n            engineering work. If you modify it and let others use your\n            version remotely over a network, you must offer them its\n            source. There is no warranty of any kind: results must be\n            checked against independent calculations before being relied\n            on.</p>\n            ").format(VERSION, BUILD_DATE, LICENSE, AUTHOR, WEBSITE, WEBSITE, SOFTWARE_NAME, SUITE_NAME, COPYRIGHT, CORE_VERSION, UI_VERSION)
         )
         layout.addWidget(info)
 

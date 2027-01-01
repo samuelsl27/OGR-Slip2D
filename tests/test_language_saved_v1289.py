@@ -39,7 +39,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
 
 from ogr_gui import user_prefs  # noqa: E402
 from ogr_gui.i18n import current_language, set_language, tr  # noqa: E402
-from ogr_gui.themes import THEMES  # noqa: E402
+from ogr_ui.themes import THEMES  # noqa: E402
 
 
 def _app():
@@ -69,7 +69,7 @@ class _Fresh:
                 _app().removeTranslator(t)
         # v0.1.329 (D327) — choosing a language now switches Qt's catalogue
         # too; left installed, it gave «&Sí» to test_qt_translations_v1292
-        from ogr_gui.qt_catalog import reset_qt_translator
+        from ogr_ui.qt_catalog import reset_qt_translator
         reset_qt_translator(_app())
         set_language(self.lang)
         _app().setStyleSheet(self.sheet)

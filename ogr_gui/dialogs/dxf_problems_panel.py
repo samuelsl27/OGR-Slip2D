@@ -39,7 +39,7 @@ from ogr_gui.core_messages import problem_text
 from ogr_gui.i18n import tr
 from ogr_gui.dialog_size import hold_wrapped_height
 from PySide6.QtGui import QColor  # noqa: E402
-from ogr_gui.themes import theme_color  # noqa: E402
+from ogr_ui.themes import theme_color  # noqa: E402
 
 # Severity and advice per problem kind. Keeping this here rather than in
 # the sanitiser keeps engine and wording apart: the sanitiser records

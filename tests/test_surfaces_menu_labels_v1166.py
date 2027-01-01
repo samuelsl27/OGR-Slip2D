@@ -268,14 +268,14 @@ class TestTheIconKey:
     def test_the_action_icon_key_is_in_the_catalog(self):
         """``icon()`` answers an unknown key with a gear and says
         nothing, and nothing else guards the catalog."""
-        from ogr_gui.resources.icons import has
+        from ogr_ui.resources.icons import has
         assert has("block_object")
 
     def test_the_old_icon_key_is_gone(self):
         """A circle-dot for an action that draws a quadrilateral. The
         name goes back to being free for P-D101, whose three-point
         surface is what it described."""
-        from ogr_gui.resources.icons import has
+        from ogr_ui.resources.icons import has
         assert not has("surface_3pts")
 
 

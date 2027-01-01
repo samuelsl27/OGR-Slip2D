@@ -119,7 +119,7 @@ class EditCoordinatesDialog(QDialog):
         # v0.1.622 (D526) -- why OK did not close it, with the table intact
         self.lbl_refused = QLabel()
         self.lbl_refused.setWordWrap(True)
-        from ogr_gui.themes import theme_color
+        from ogr_ui.themes import theme_color
         self.lbl_refused.setStyleSheet(f"color: {theme_color('error')};")
         self.lbl_refused.hide()
         root.addWidget(self.lbl_refused)

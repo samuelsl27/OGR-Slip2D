@@ -32,6 +32,8 @@ AGPL-3.0-or-later.
 - **Gráficas**: Matplotlib. **Informes**: reportlab. **CAD**: ezdxf.
 - **Núcleo**: `ogr-core`, fijado a una etiqueta en `pyproject.toml`
   (`ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.41`).
+- **Piezas de interfaz**: `ogr-gui`, fijado igual (v0.1.654, spec 014); se
+  importa como `ogr_ui` (`ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@v0.2.12`).
 - **Tests**: el runner compartido de `ogr_core.testing.runner`, con
   `tests/_runner.py` como envoltorio que le dice lo de este repositorio
   (aporta un `pytest` simulado; **no** hay pytest real instalado).
@@ -64,11 +66,12 @@ que puede fijar otra. Al subir la fijación, se cambia la del entorno:
 
 ```bash
 .venv/Scripts/python -m pip install --no-deps --force-reinstall "ogr-core @ git+https://github.com/samuelsl27/OGR-Core@vX.Y.Z"
+.venv/Scripts/python -m pip install --no-deps --force-reinstall "ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@vX.Y.Z"
 ```
 
 Después, **no repitas** `pip install -e ".[mcp]"` sin `--no-deps`: reinstala
-`ogr-core` desde GitHub. El runner nombra el núcleo que mide
-(`shared: ogr_core 0.2.41 …`) y **se niega** si no es la versión fijada. Un
+`ogr-core` y `ogr-gui` desde GitHub. El runner nombra los que mide
+(`shared: ogr_core 0.2.41 …`) y **se niega** si alguno no es la versión fijada. Un
 núcleo sin etiquetar (`X.Y.Z.devN`) se prueba sin instalar nada (ver «Un
 núcleo y varios programas»).
 
@@ -101,6 +104,7 @@ tests»).
 | Ruta | Contenido |
 |---|---|
 | `ogr_core` (dependencia, **no está aquí**) | En OGR-Core: geometría, materiales, cargas, soportes, proyecto, hidráulica, estadística, anotaciones, DXF, informes, y en `ogr_core.fem` la malla y la filtración (lo que era `ogr_fem2d`) |
+| `ogr_ui` (dependencia, **no está aquí**) | En OGR-GUI: las piezas de interfaz de la suite. Adoptadas: temas, iconos, el mecanismo de `tr()`, el catálogo de Qt y las guardas de la rueda, de los botones y del recolector. Las demás, por pasos (spec 014) |
 | `ogr_slip2d/` | Motor LEM: 10 métodos, 7 búsquedas, rebanado, foco, optimización, retroanálisis |
 | `ogr_gui/` | Interfaz PySide6: lienzo, ~30 diálogos, ventanas de interpretación, i18n |
 | `ogr_cli/` | Interfaz de línea de comandos |
@@ -111,7 +115,8 @@ tests»).
 | `spec/` | Especificaciones SDD (constitución y features) |
 
 Capas en un solo sentido: `[OGR-Core] ogr_core (con fem) → ogr_slip2d →
-ogr_api → {ogr_gui, ogr_cli, ogr_mcp}`. Una regla que hoy solo impone la
+ogr_api → {ogr_gui, ogr_cli, ogr_mcp}`, y `[OGR-GUI] ogr_ui → ogr_gui`,
+que es el único que lo importa. Una regla que hoy solo impone la
 interfaz se **mueve** a `ogr_core/project/rules.py` y la interfaz pasa a
 preguntarla; copiarla es cómo acaban diciendo cosas distintas.
 
@@ -122,6 +127,8 @@ Las de OGR-Core (`AGENTS.md`, `docs/consumidores.md`), desde aquí (v0.1.475):
 - **El código de `ogr_core` solo se cambia en OGR-Core** (desde v0.1.473), en
   un solo `main` y en ramas cortas con su PR; aquí **no se copia**: si falta algo
   del núcleo, se para y se pide en la ventana de OGR-Core, y sale como versión nueva.
+- **El código de `ogr_ui` solo se cambia en OGR-GUI** (v0.1.654), con las mismas
+  reglas: aquí ni se copia ni se rodea; lo que falte se pide por escrito.
 - **La fijación se sube a propósito, en un commit**, a una etiqueta y nunca a una rama. La fila
   de Slip2D en `docs/consumidores.md` de OGR-Core se corrige **allí**: díselo a la propietaria, que lo lleva a esa sesión.
 - **Solo vive `main`** (v0.1.477). Una rama fusionada en `main` se borra, en
@@ -174,7 +181,8 @@ from ogr_gui.i18n import tr
 label = QLabel(tr("Number of slices:"))
 ```
 
-y necesita su entrada en español en `ogr_gui/i18n/__init__.py`. Hay un
+y necesita su entrada en español en `ogr_gui/i18n/__init__.py`, salvo que
+`ogr_ui` ya la traduzca igual: entonces no se repite. Hay un
 test que falla si una clave envuelta no tiene traducción, y otro de
 presupuesto que falla si crece el número de cadenas **sin** envolver.
 
@@ -302,8 +310,8 @@ lista funciones añadidas ha desperdiciado la mitad de su valor.
   fuera de *loopback*: `python_exec` está siempre disponible (decisión del
   propietario), así que quien alcance ese puerto ejecuta código como el
   usuario. Ver `docs/mcp/seguridad.md`.
-- **No edites `ogr_core` ni lo copies aquí.** Vive en OGR-Core y se cambia
-  allí (ver «Un núcleo y varios programas»). Una carpeta `ogr_core/` u
+- **No edites `ogr_core` ni `ogr_ui`, ni los copies aquí.** Viven en OGR-Core y
+  OGR-GUI, y se cambian allí (ver «Un núcleo y varios programas»). Una carpeta `ogr_core/` u
   `ogr_fem2d/` en este árbol sería un segundo núcleo; un test lo impide.
 - **No toques los casos de validación** (`tests/test_reference_validation_*`)
   para hacer pasar un cambio. Si un caso de referencia falla, el fallo
@@ -453,7 +461,7 @@ lista.
 v0.1.300 y v0.1.301 la suite abortaba así una vez de cada dos, al abrir un
 pool de procesos: el recolector de basura de un hilo del pool destruía
 objetos de Qt que los tests dejaban en ciclos. Lo resolvió v0.1.302 con
-`ogr_gui/gc_guard.py`, que instalan la ventana y el runner. Si vuelve a
+`gc_guard` (hoy en `ogr_ui`), que instalan la ventana y el runner. Si vuelve a
 pasar, es otra causa. Para ver la pila nativa hace falta un manejador de
 SIGABRT del CRT, y `faulthandler` no basta en Windows
 (`docs/changelog/CHANGELOG_v0.1.302.md`). Al abortar quedan trabajadores

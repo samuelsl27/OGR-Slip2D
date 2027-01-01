@@ -84,7 +84,7 @@ def shape_item(shape: FieldShape):
     from PySide6.QtGui import QBrush, QColor, QPainterPath, QPen
     from PySide6.QtWidgets import QGraphicsPathItem
 
-    from .themes import theme_color
+    from ogr_ui.themes import theme_color
     path = QPainterPath()
     vertices = shape.path.vertices
     codes = shape.path.codes

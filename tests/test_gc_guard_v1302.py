@@ -16,7 +16,7 @@ thread, queued their deletion as a pending call; the main thread ran it
 and aborted. The same can happen in the program: the compute thread runs
 Python, and a chart window the user closed can be cyclic garbage.
 
-``ogr_gui.gc_guard`` keeps a collection that starts off the main thread from
+``ogr_ui.gc_guard`` keeps a collection that starts off the main thread from
 freeing anything and holds what it found until ``release()`` lets a
 collection on the main thread free it. What these tests protect:
 
@@ -110,7 +110,7 @@ def _main_thread_runs_python():
 
 class TestTheGuard:
     def test_worker_garbage_waits_for_the_main_thread(self):
-        from ogr_gui import gc_guard
+        from ogr_ui import gc_guard
         was_on, was_installed = gc.isenabled(), gc_guard.installed()
         gc_guard.install()
         gc.disable()                # no collection on the main thread
@@ -140,7 +140,7 @@ class TestTheGuard:
         loop, lets the main thread free what a worker found."""
         import time
 
-        from ogr_gui import gc_guard
+        from ogr_ui import gc_guard
         from ogr_gui.main_window import MainWindow
         was_on, was_installed = gc.isenabled(), gc_guard.installed()
         QApplication.instance() or QApplication([])
@@ -177,7 +177,7 @@ class TestTheGuard:
         here instead of passing for one of these two."""
         import shiboken6
 
-        from ogr_gui import gc_guard
+        from ogr_ui import gc_guard
         pending_call = tuple(shiboken6.__version_info__[:3]) >= (6, 12, 1)
         was_on, was_installed = gc.isenabled(), gc_guard.installed()
         gc_guard.release()
@@ -209,7 +209,7 @@ class TestTheGuard:
                 gc_guard.install()
 
     def test_release_off_the_main_thread_does_nothing(self):
-        from ogr_gui import gc_guard
+        from ogr_ui import gc_guard
         was_on, was_installed = gc.isenabled(), gc_guard.installed()
         gc_guard.install()
         gc.disable()
@@ -237,7 +237,7 @@ class TestTheGuard:
 
 class TestWhoInstallsIt:
     def test_the_window_installs_it_and_releases_from_a_timer(self):
-        from ogr_gui import gc_guard
+        from ogr_ui import gc_guard
         from ogr_gui.main_window import MainWindow
         QApplication.instance() or QApplication([])
         was_installed = gc_guard.installed()
@@ -261,5 +261,5 @@ class TestWhoInstallsIt:
         before the run and before every file, OGR-Core's
         ``test_runner_shared_v10``). Here only that this test runs under
         it."""
-        from ogr_gui import gc_guard
+        from ogr_ui import gc_guard
         assert gc_guard.installed()

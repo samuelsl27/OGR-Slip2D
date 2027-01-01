@@ -250,7 +250,9 @@ python -m venv .venv
 El núcleo compartido, `ogr_core` (geometría, materiales, el modelo de
 proyecto, DXF, informes, y la malla y la filtración por elementos finitos),
 es el paquete `ogr-core` de [OGR-Core](https://github.com/samuelsl27/OGR-Core):
-`pyproject.toml` lo fija a una etiqueta y la instalación lo trae.
+`pyproject.toml` lo fija a una etiqueta y la instalación lo trae. Igual las
+piezas de interfaz comunes de la suite, `ogr_ui`, que son el paquete `ogr-gui`
+de [OGR-GUI](https://github.com/samuelsl27/OGR-GUI).
 
 Desde Python:
 
@@ -311,6 +313,7 @@ reglas que debe cumplir un cambio están en [`AGENTS.md`](AGENTS.md) y
 | Paquete | Contenido |
 |---|---|
 | `ogr_core` (dependencia, en [OGR-Core](https://github.com/samuelsl27/OGR-Core)) | Geometría, materiales, cargas, soportes, modelo de proyecto, hidráulica, estadística, DXF, informes; malla y filtración por elementos finitos en `ogr_core.fem` |
+| `ogr_ui` (dependencia, en [OGR-GUI](https://github.com/samuelsl27/OGR-GUI)) | Las piezas de interfaz comunes: temas, iconos, idioma, guardas |
 | `ogr_slip2d/` | Motor de equilibrio límite: métodos, búsquedas, dovelado, foco, optimización, retroanálisis |
 | `ogr_gui/` | Interfaz PySide6: lienzo, diálogos, ventana de interpretación, traducciones, autocomprobación |
 | `ogr_api/` | Capa de operaciones sin Qt: ediciones validadas, deshacer, análisis en segundo plano, imagen PNG |

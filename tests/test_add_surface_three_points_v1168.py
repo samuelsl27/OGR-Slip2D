@@ -304,7 +304,7 @@ class TestTheActionExistsAndIsReachable:
         """`surface_3pts` describía ESTE modo, y v0.1.166 la retiró del
         catálogo dejando un test que fija su ausencia. Re-añadirla lo
         pondría rojo; la acción va sin icono, como su hermana."""
-        from ogr_gui.resources.icons import has
+        from ogr_ui.resources.icons import has
         assert _window()._actions[_KEY].icon().isNull()
         assert not has("surface_3pts")
 

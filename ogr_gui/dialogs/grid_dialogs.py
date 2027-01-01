@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.combo_values import select_stored_value
 from ogr_gui.dialog_size import hold_wrapped_height
-from ogr_gui.themes import theme_color
+from ogr_ui.themes import theme_color
 from ogr_gui.widgets.number_box import NumberBox
 
 

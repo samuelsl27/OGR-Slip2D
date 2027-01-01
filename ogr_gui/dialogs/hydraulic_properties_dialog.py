@@ -79,7 +79,7 @@ from ogr_core.project.rules import (retention_field_is_read,
                                     transient_storage_is_read)
 from ogr_gui.dialog_size import VerticalScrollArea, open_at_content_size
 from ogr_gui.i18n import tr  # noqa: E402
-from ogr_gui.themes import theme_color
+from ogr_ui.themes import theme_color
 
 # v0.1.433 (D411) -- the names live in ogr_gui.labels (PERMEABILITY_MODEL),
 # where the Hydraulic Properties Table reads them too

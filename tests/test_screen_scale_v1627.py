@@ -79,7 +79,7 @@ def _interpret_case() -> dict:
     import test_sixth_test_details_v1421 as details
     from ogr_gui.i18n import set_language
     from ogr_gui.main_window import MainWindow
-    from ogr_gui.qt_catalog import switch_qt_translator
+    from ogr_ui.qt_catalog import switch_qt_translator
 
     app = details._app()
     set_language("es")

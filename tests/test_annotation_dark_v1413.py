@@ -48,7 +48,7 @@ def _themed():
     test_dark_theme_v1316 does)."""
     from PySide6.QtGui import QPalette
     from ogr_gui.i18n import current_language, set_language
-    from ogr_gui.resources import icons
+    from ogr_ui.resources import icons
     app = QApplication.instance() or QApplication([])
     sheet, palette = app.styleSheet(), QPalette(app.palette())
     language = current_language()

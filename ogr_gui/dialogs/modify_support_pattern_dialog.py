@@ -41,7 +41,7 @@ from ogr_core.support import ForceApplication, ForceOrientation
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import (force_application_label,
                             force_orientation_label, support_type_label)  # noqa: E402
-from ogr_gui.themes import theme_color
+from ogr_ui.themes import theme_color
 from ogr_gui.widgets.number_box import NumberBox
 
 

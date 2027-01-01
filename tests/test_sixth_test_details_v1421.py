@@ -255,7 +255,7 @@ class TestInterpretCutsNothing:
     def test_two_widths_two_languages(self):
         from ogr_gui.i18n import current_language, set_language
         from ogr_gui.interpret_window import InterpretWindow
-        from ogr_gui.qt_catalog import switch_qt_translator
+        from ogr_ui.qt_catalog import switch_qt_translator
         app = _app()
         p, results = _interpret_run()
         before = current_language()

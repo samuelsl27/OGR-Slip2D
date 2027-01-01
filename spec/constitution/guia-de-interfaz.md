@@ -39,14 +39,15 @@ texto no se copia** (Laws of UX es CC BY-NC-ND 4.0; Growth.Design se reserva los
 
 ### Slip2D y `ogr_ui`, hoy
 
-Slip2D **todavía no usa** `ogr_ui`: sus piezas siguen en `ogr_gui/` y la adopción la decidirá su
-propia spec. Pero `ogr_ui` 0.1.0 es una copia de esas piezas, así que, hasta adoptarla:
+Slip2D usa `ogr_ui` desde v0.1.654 (spec 014), por pasos. Ya son de allí `themes` (con el estilo de
+la suite), `resources/icons`, `button_floor`, `wheel_guard`, `gc_guard`, `qt_catalog` y el mecanismo
+de `i18n`: **no se tocan aquí**, y lo que les falte se pide a OGR-GUI. El resto sigue en `ogr_gui/`
+como copia, y hasta que se adopte:
 
-- Un cambio en Slip2D a una pieza que tiene su gemela en `ogr_ui` (`themes`, `button_floor`,
-  `dialog_size`, `wheel_guard`, `disabled_reasons`, `widgets/status_bar`, `widgets/legend`,
-  `contours`, `background`, `dialogs/progress_dialog`, `user_prefs`, `qt_catalog`, `file_folders`,
-  `xy_chart`, `gc_guard`, `canvas/snap_engine`, `dialogs/snap_dialog`, `resources/icons`, `i18n`) se
-  apunta en el changelog con la etiqueta **«gemela en ogr_ui»** y se avisa a la propietaria para que
+- Un cambio en Slip2D a una pieza que tiene su gemela en `ogr_ui` (`dialog_size`,
+  `disabled_reasons`, `widgets/status_bar`, `widgets/number_box`, `widgets/legend`, `contours` y su
+  diálogo, `background`, el diálogo de progreso, `user_prefs`, `file_folders`, `xy_chart`,
+  `canvas/snap_engine`, `dialogs/snap_dialog`) se apunta en el changelog con la etiqueta **«gemela en ogr_ui»** y se avisa a la propietaria para que
   lo lleve a la sesión de OGR-GUI. Si no, las dos copias acaban diciendo cosas distintas.
 - Una mejora que pida una fuente y afecte a esas piezas (un color, un umbral de espera, un
   espaciado) **no se hace primero en Slip2D**: se pide a OGR-GUI, como el núcleo se pide a OGR-Core.
@@ -70,7 +71,7 @@ spec, no una mejora de paso.
 | **Notas del análisis enteras** | Todo lo que dijo el cálculo, en un panel no modal, no solo la primera frase en la barra de estado | `analysis_notes_panel`: la interfaz decía menos que la línea de órdenes |
 | **Cálculo cancelable** | En segundo plano, con progreso y un Cancelar que para de verdad; el diálogo se queda hasta que el trabajo vuelve | v0.1.365–0.1.366 (D348, D362); D-5 |
 | **Temas** | Claro (el de la plataforma más una hoja) y oscuro (también la paleta); colores con nombre de papel (`theme_color`) | v0.1.316 (D301); D-2 |
-| **Iconos** | Vectoriales (qtawesome: Font Awesome 6 y Material Design Icons), por **clave semántica** en un solo catálogo (`resources/icons.py`) | Una clave, un significado en toda la suite (D-1) |
+| **Iconos** | Vectoriales (qtawesome: Font Awesome 6 y Material Design Icons), por **clave semántica** en un solo catálogo (`ogr_ui.resources.icons`) | Una clave, un significado en toda la suite (D-1) |
 | **Gráficos informativos** | No modales | v0.1.308 (D311); además, un modal cuelga la suite sin pantalla |
 
 ## Los principios, aplicados a Slip2D
@@ -141,7 +142,7 @@ punto necesita su ficha, y los marcados «OGR-GUI» se deciden allí primero.
 |---|---|---|
 | «Orthogonal window» del diálogo de enganche: `SnapSettings.ortho_snap_angle_deg` se edita y se guarda, pero el motor de enganche no lo lee | `canvas/snap_engine.py`, `dialogs/snap_dialog.py` | Regla 7; D-4. Igual en OGR-GUI |
 | «Fit to results» habilitado cuando no hace nada (entre dos campos automáticos) | `dialogs/contour_options_dialog.py` | D-4, D-9. OGR-GUI |
-| Tres papeles del tema claro por debajo de 4,5:1 (`warning` 4,37, `accent` 4,48, `toggle_off` 4,08); el test exige 4,0 | `themes`, `test_dark_theme_v1316` | D-10. OGR-GUI |
+| Dos papeles del tema claro por debajo de 4,5:1 (`warning` 4,37, `accent` 4,48); el test exige 4,0. `toggle_off` era el tercero (4,08) y da 8,02 desde v0.1.654 | `themes`, `test_dark_theme_v1316` | D-10. OGR-GUI |
 | El diálogo de progreso aparece al arrancar, aunque el cálculo dure medio segundo | `background` | D-5. OGR-GUI |
 | Sin rampa de espaciado ni escala tipográfica con nombre: cada diálogo escribe sus márgenes | todos los diálogos | D-2, D-3. OGR-GUI |
 | Sin pieza de estado vacío: cada ventana lo escribe a mano, o no lo escribe | ventanas de interpretación | D-13. OGR-GUI |

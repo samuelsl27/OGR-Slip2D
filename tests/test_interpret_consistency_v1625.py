@@ -101,7 +101,7 @@ class TestTheProjectIsNotTouched:
 class TestPaper:
     def test_the_values_on_the_surface_are_in_the_ink_of_paper(self):
         from ogr_gui.surface_values import SurfaceValues
-        from ogr_gui.themes import apply_theme, theme_color
+        from ogr_ui.themes import apply_theme, theme_color
         from test_annotation_dark_v1413 import _themed
         with _themed(), _Shown() as w:
 

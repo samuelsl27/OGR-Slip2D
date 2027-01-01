@@ -72,7 +72,7 @@ def _ink(colour: str, on_paper: bool) -> QColor:
     """
     colour = QColor(colour)
     if not on_paper and colour == QColor(DEFAULT_COLOUR):
-        from ogr_gui.themes import theme_color
+        from ogr_ui.themes import theme_color
         return QColor(theme_color("ink"))
     return colour
 

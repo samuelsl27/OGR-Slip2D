@@ -112,7 +112,7 @@ class TerminalWidget(QPlainTextEdit):
         # v0.1.316 (D301) — plain output in the theme's ink: #202020 was
         # black on the dark theme's #1e1e1e. Asked at each write, so what is
         # written after a change of theme follows it.
-        from ogr_gui.themes import theme_color
+        from ogr_ui.themes import theme_color
         cursor = self.textCursor()
         cursor.movePosition(QTextCursor.End)
         fmt = QTextCharFormat()
@@ -148,7 +148,7 @@ class TerminalWidget(QPlainTextEdit):
         self._history.append(source)
         self._history_idx = len(self._history)
 
-        from ogr_gui.themes import theme_color
+        from ogr_ui.themes import theme_color
         out = _OutputCapture(lambda s: self._append_styled(s))
         err = _OutputCapture(
             lambda s: self._append_styled(s, color=theme_color("accent")))

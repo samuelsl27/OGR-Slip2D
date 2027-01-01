@@ -31,7 +31,7 @@ from PySide6.QtGui import QBrush, QColor, QPainterPath, QPen
 from PySide6.QtWidgets import (QGraphicsItem, QGraphicsPathItem,
                                QGraphicsSimpleTextItem)
 
-from ogr_gui.themes import current_theme, theme_color
+from ogr_ui.themes import current_theme, theme_color
 
 #: How far the edge shows on each side of a stroke, in pixels.
 EDGE_PX = 1.5

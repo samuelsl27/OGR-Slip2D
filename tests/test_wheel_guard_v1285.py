@@ -35,7 +35,7 @@ from PySide6.QtCore import QPoint, QPointF, Qt  # noqa: E402
 from PySide6.QtGui import QWheelEvent  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from ogr_gui import wheel_guard  # noqa: E402
+from ogr_ui import wheel_guard  # noqa: E402
 
 
 def _app():
