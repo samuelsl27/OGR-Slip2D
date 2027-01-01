@@ -166,6 +166,30 @@ def _shafts(w) -> dict:
     return out
 
 
+def _white_beside(w, line) -> list:
+    """Of each side of a shaft, the share of its length with white by it.
+
+    Along the shaft and not at a point: the edge shows 1.5 px, so whether one
+    pixel falls whole inside it depends on where the shaft lies among the
+    pixels, that is, on the size the fonts of each system leave the canvas.
+    Counting white pixels at two points passed here and failed on Linux. 180
+    is what still reads 3:1 against the red of the shaft; without the edge
+    the share is 0 on both sides."""
+    seen, to_view = _view(w), w.canvas.viewportTransform()
+    a, b = to_view.map(line.p1()), to_view.map(line.p2())
+    along = np.array([b.x() - a.x(), b.y() - a.y()])
+    across = np.array([-along[1], along[0]]) / np.hypot(*along)
+    spots = np.array([a.x(), a.y()]) + np.linspace(0.3, 0.7, 41)[:, None] * along
+    out = []
+    for side in (1.0, -1.0):
+        white = np.zeros(len(spots), dtype=bool)
+        for r in np.arange(1.0, 3.01, 0.25):
+            x, y = np.floor(spots + side * r * across).astype(int).T
+            white |= seen[y, x].min(axis=1) > 180
+        out.append(float(white.mean()))
+    return out
+
+
 def _black(w) -> list:
     """The paths of the Query: its surface and its two radii."""
     from ogr_gui.canvas.graphics_items import SlipRadiiItem, SlipSurfaceItem
@@ -297,13 +321,9 @@ class TestTheArrowsOverWhitePaper:
             shafts = _shafts(w)
             line = shafts["#c0392b"].line()
             QApplication.processEvents()
-            seen = _view(w)
-            for t in (0.4, 0.6):
-                q = w.canvas.mapFromScene(line.pointAt(t))
-                near = seen[q.y() - 3:q.y() + 4, q.x() - 3:q.x() + 4]
-                # white on the two sides of the shaft, not the red of the
-                # surface
-                assert (near.min(axis=2) > 240).sum() >= 4, t
+            # white on the two sides of the shaft, not the red of the surface
+            sides = _white_beside(w, line)
+            assert min(sides) >= 0.1, sides
             for name in shafts:
                 assert _ratio(QColor(name).getRgb()[:3],
                               (255, 255, 255)) >= 3.0, name

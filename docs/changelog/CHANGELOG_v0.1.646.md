@@ -30,3 +30,13 @@ color tendrá también la tinta del tema: el programa no puede distinguir los do
   contorno por defecto y el elegido, en pantalla y sobre papel; y su contraste medido en la imagen.
 - `tests/test_dark_theme_v1316.py` exigía que ningún contorno cambiara con el tema. Ahora lo exige a todos menos al exterior con su color
   por defecto.
+
+## Después de publicar: el test de las flechas fallaba en Linux
+
+La CI de Linux salió roja en `test_each_force_is_told_from_its_edge` (run 52979290236), y era el test: el borde de la flecha está.
+Contaba píxeles blancos en dos puntos del trazo. El borde asoma 1,5 px, y que un píxel caiga entero dentro depende de cómo encaje la
+flecha en la rejilla de la pantalla, o sea, del tamaño que las letras de cada sistema dejan al lienzo. En Windows fallaba igual con
+otros tamaños de ventana: 12 de 72 medidas.
+
+Ahora mide qué parte del trazo tiene blanco a cada lado, a 3:1 con el rojo. En 64 tamaños de lienzo, con borde es el 29 % o más en el
+peor lado, y sin borde el 0 %; el test pide el 10 %. Solo cambia el test, sin versión nueva.
