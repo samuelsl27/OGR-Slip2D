@@ -45,6 +45,13 @@ root were measured, and all four failed:
   against the reference. A veto there would change which surface is
   reported as critical on models that are not in any trouble.
 
+v0.1.653 (D581) found the cause, which none of the four looked for: that
+root belongs to the mass sliding UPHILL. The force balance was solved in
+both senses and the first one with a root was taken; it is now solved in the
+sense the method declares, and the surface has no factor and says so. The
+measurements above stand, and the diagnostic is measured here on that root,
+with the old rule (``SOLVE_IN_SLIDE_SENSE`` off).
+
 So the reversal ships as a DIAGNOSTIC in ``details["thrust_reversal"]``
 and the warning ships as the note above. What this file pins is that the
 two populations really are different animals on the circles where a
@@ -70,21 +77,28 @@ from ogr_slip2d.analysis_runner import build_method, settings_warnings
 from ogr_slip2d.search import GridSearch
 from ogr_slip2d.surface import SlipCircle
 
-def _no_tension_floor(test):
+def _the_spurious_root(test):
     """v0.1.560 (D536) -- The spurious root of Lowe-Karafiath at F = 0.22 on the
     ponded slope exists only while its crest bases resist with a negative
     strength: with the floor of ``settings.advanced.zero_strength_in_tension``
     slices 43-49 resist nothing and the method finds no root at all
-    (``no_force_bracket``, see ``test_tension_zero_strength_v1560``). The
-    diagnostic these tests are about is measured on that root, so they
-    solve as before."""
+    (``no_force_bracket``, see ``test_tension_zero_strength_v1560``). Since
+    v0.1.653 (D581) it does not exist without the floor either: it is the
+    root of sliding uphill. The diagnostic these tests are about is measured
+    on that root, so they solve as before, in both things."""
     import functools
 
     @functools.wraps(test)
     def run(*args, **kwargs):
         import _tension_floor
-        with _tension_floor.floor_off():
-            return test(*args, **kwargs)
+        import ogr_slip2d.methods.modified_swedish as ms
+        was = ms.SOLVE_IN_SLIDE_SENSE
+        ms.SOLVE_IN_SLIDE_SENSE = False
+        try:
+            with _tension_floor.floor_off():
+                return test(*args, **kwargs)
+        finally:
+            ms.SOLVE_IN_SLIDE_SENSE = was
     return run
 
 
@@ -242,7 +256,7 @@ class TestTheThrustReversalDiagnostic:
             rev = r.details["thrust_reversal"]
             assert rev < 0.03, (mid, rev)
 
-    @_no_tension_floor
+    @_the_spurious_root
     def test_the_spurious_root_turns_a_quarter_of_its_thrust_around(self):
         """And it is the same model, the same method and the same circle
         as the effective-forces root next door: only the convention
@@ -260,7 +274,7 @@ class TestTheThrustReversalDiagnostic:
         assert 1.5 < ok.fos < 1.7, ok.fos
         assert ok.details["thrust_reversal"] < 0.03, ok.details
 
-    @_no_tension_floor
+    @_the_spurious_root
     def test_it_is_published_and_nothing_vetoes_on_it(self):
         """Rule 7 read backwards. The reversal is NOT wired to
         ``admissible``, and that is deliberate — measured over 22 000

@@ -290,8 +290,9 @@ class TestSubmergedSlopeNeedsEffectiveForces:
         out: the answer is not a factor of safety at all. At 30 ft the
         closure residual never changes sign over the whole bracket grid,
         so ``_force_balance`` returns its nearest-residual fallback; at
-        60 ft a spurious root appears in the mirrored orientation. Both
-        are pinned by how FAR they are, not by their digits."""
+        60 ft a spurious root appeared in the mirrored orientation, the one
+        of sliding uphill, and since v0.1.653 (D581) there is none either.
+        Both are pinned by how FAR they are, not by their digits."""
         buoyant = _fos70(_p70_buoyant(), TOTAL)
         for water_y in (75.0, 105.0):
             got = _fos70(_p70_ponded(water_y), TOTAL)

@@ -86,22 +86,6 @@ from __future__ import annotations
 
 import math
 
-def _no_tension_floor(test):
-    """v0.1.560 (D536) -- The witness's stage 1 converges with Lowe-Karafiath below 1
-    only on the root its crest bases reach with a negative strength (0.212,
-    where Bishop and Spencer give 1.85): with the floor of
-    ``settings.advanced.zero_strength_in_tension`` the method finds no root
-    there. The precondition this test is about is asked on that root."""
-    import functools
-
-    @functools.wraps(test)
-    def run(*args, **kwargs):
-        import _tension_floor
-        with _tension_floor.floor_off():
-            return test(*args, **kwargs)
-    return run
-
-
 N_SLICES = 25        # Pilarcitos, as in test_rapid_drawdown_v168
 N_APPG = 50          # the Appendix G slope, as in test_drawdown_usace_v169
 DW = "duncan_wright"
@@ -387,17 +371,28 @@ class TestWhatDoesNotMove:
                                    procedure=DW)
             assert w.fos == r.fos, (cls.__name__, w.fos, r.fos)
 
-    @_no_tension_floor
     def test_a_converged_stage_one_below_one_is_still_not_applicable(self):
-        """Lowe-Karafiath CONVERGES on the witness at the full reservoir,
-        below 1: the slope is unstable before the drawdown there, and that
-        is still the procedure's precondition, not a failed calculation."""
+        """With half the friction angle the witness CONVERGES at the full
+        reservoir below 1 (0.859): the slope is unstable before the drawdown
+        there, and that is still the procedure's precondition, not a failed
+        calculation.
+
+        Up to v0.1.652 this asked it of the 0.212 Lowe-Karafiath converged
+        to with the angle as published and total interslice forces, where
+        Bishop and Spencer give 1.85. That was the root of the mass sliding
+        uphill, which is no longer solved for (D581)."""
+        from ogr_core.materials import MohrCoulomb
         from ogr_slip2d.methods.base import REASON_DRAWDOWN_NOT_APPLICABLE
         from ogr_slip2d.methods.lowe_karafiath import LoweKarafiath
         p, c = _appg(), _witness()
-        r1 = _stage1(LoweKarafiath(), p, c, N_APPG)
+        p.materials[0].strength = MohrCoulomb(cohesion=0.0,
+                                              friction_angle=15.0)
+
+        def lowe():
+            return LoweKarafiath(interslice_forces="effective")
+        r1 = _stage1(lowe(), p, c, N_APPG)
         assert r1.converged and r1.fos < 1.0, (r1.converged, r1.fos)
-        w = _wrapped(LoweKarafiath(), p, c, N_APPG)
+        w = _wrapped(lowe(), p, c, N_APPG)
         assert not w.is_valid
         assert w.reason == REASON_DRAWDOWN_NOT_APPLICABLE, w.reason
 

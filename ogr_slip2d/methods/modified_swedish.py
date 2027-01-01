@@ -173,6 +173,34 @@ THETA_AT_BOUNDARY = True
 # moves.
 CHORD_TO_CRACK_TOP = True
 
+# v0.1.653 (D581) -- the force balance is solved only in the sense the mass
+# slides in, the ``slide_sign`` the method derives, publishes and hands to
+# its supports. The recursion was marched in the two mirrors and the first
+# one with a root of Z_n(F) gave the factor; where the method's own sense has
+# no root, that was the factor of a mass sliding UPHILL, returned as
+# converged and eligible as the minimum of a search.
+#
+# Two ways to get there, both measured:
+#
+# * A strong horizontal earthquake gives BOTH senses a root, and the sense
+#   tried first won: the slope facing one way got its factor and its mirror
+#   image the uphill one, which is larger. On a plane (the slope of Loukidis
+#   et al. 2003, kh = 0.5) 2.65 where the closed form of the wedge is 1.10.
+#   In a search those surfaces hid: on bank problem 62 (kh = 0.432, the
+#   coefficient that leaves F = 1) the worst ones carried 3.3 to 4.6.
+# * Total interslice forces under standing water leave the right sense with
+#   no root. On the submerged slope of Duncan and Wright (2005) Fig. 6.27,
+#   the circle of centre (50, 60) and radius 50 ft gave Corps #1 1.488,
+#   where the same method with EFFECTIVE forces gives 1.832 and Spencer
+#   1.755: a water thrust made to lie at theta invents a vertical load
+#   (EM 1110-2-1902, 2003, G-8). That surface now says ``no_force_bracket``.
+#
+# A solution in the right sense has ``orient == -slide_sign`` (the march
+# with ``orient`` +1 takes the strength towards -x), and it is the same root
+# bit for bit: the mirror that is dropped never touched it. A module switch,
+# so an A/B can rebuild the old factors and a test can demand that they move.
+SOLVE_IN_SLIDE_SENSE = True
+
 # v0.1.584 (D544) -- a user angle for the interslice forces of Corps of
 # Engineers #1 (``AdvancedSettings.corps1_interslice_angle_deg``, OGR-Core
 # 0.2.32), the same for every surface, in place of the chord. USACE EM
@@ -760,18 +788,21 @@ class PrescribedInclinationMethod(LEMMethod):
         dominant sense. It is a DIAGNOSTIC published in ``details``, not a
         veto — what it is for is written below.
 
-        WHY IT EXISTS. This system has more than one root. On the submerged
-        slope of Duncan and Wright (2005) figure 6.27, analysed with TOTAL
-        inter-slice forces and the water 60 ft above the crest,
-        Lowe-Karafiath converges — ``converged = True``, no warning — to
-        F = 0.220 where every other method says 1.60. The residual there is
+        WHY IT EXISTS. On the submerged slope of Duncan and Wright (2005)
+        figure 6.27, analysed with TOTAL inter-slice forces and the water
+        60 ft above the crest, Lowe-Karafiath converged — ``converged =
+        True``, no warning — to F = 0.220 where every other method says
+        1.60. v0.1.653 (D581) found what that root was: the one of the mass
+        sliding UPHILL, which is no longer solved for
+        (``SOLVE_IN_SLIDE_SENSE``). The diagnostic stays, for the roots of
+        the right sense. The residual there was
         a genuine zero (|Z_n|/max|Z_i| = 9e-12), so it is not a pole the
         admissibility guard in :meth:`_march` could have caught, and the
         net thrust is compressive, so the criterion Spencer and GLE use
         (:func:`ogr_slip2d.interslice.thrust_is_admissible`) does not catch
         it either: both were measured before this one and both are blind
-        here. What IS visible is that the thrust reverses along the
-        surface: 23 of 49 boundaries push the opposite way, the largest of
+        here. What WAS visible is that the thrust reversed along the
+        surface: 23 of 49 boundaries pushed the opposite way, the largest of
         them 28 % of the peak, where every root that reproduces a published
         factor of safety stays under 2.2 %.
 
@@ -783,7 +814,7 @@ class PrescribedInclinationMethod(LEMMethod):
             of the inter-slice forces.
 
         SIGN-AGNOSTIC ON PURPOSE. ``Z`` comes out of a march whose
-        orientation is chosen by :meth:`_force_balance`, and the mirrored
+        orientation follows the sense of sliding, and the mirrored
         one negates it, so "compression is negative" is a property of the
         march and not of the soil. Measuring the reversal against the
         DOMINANT sense of the same march is what keeps a legitimate
@@ -925,14 +956,15 @@ class PrescribedInclinationMethod(LEMMethod):
 
         The recursion uses the *true* signed base angles (the slide-sign
         flip used by the moment methods would destroy the active/passive
-        structure the force recursion relies on). Two marching
-        orientations are tried so the method is robust to either sliding
-        direction; the first that produces a sign change in the end
-        residual is used.
+        structure the force recursion relies on), mirrored in x when the
+        mass slides towards +x. Only the mirror of ``slide_sign`` is
+        marched: the other one answers for a mass sliding uphill
+        (``SOLVE_IN_SLIDE_SENSE``, v0.1.653, D581; until then both were
+        tried and the first with a root was used).
 
         Returns ``(fos, converged, iterations, ctx)``, where ``ctx`` is the
-        marching context of the orientation that solved it, so the base
-        forces can be recovered without guessing it again.
+        marching context that solved it, so the base forces can be
+        recovered without guessing it again.
         """
         slist = list(slices)
         if not slist:
@@ -947,7 +979,8 @@ class PrescribedInclinationMethod(LEMMethod):
         total_iters = 0
         best_fallback = None  # (|residual|, F, ctx)
 
-        for orient in (1.0, -1.0):
+        sense = -1.0 if slide_sign >= 0.0 else 1.0
+        for orient in ((sense,) if SOLVE_IN_SLIDE_SENSE else (1.0, -1.0)):
             alpha_n = [orient * s.base_angle for s in slist]
             theta = SliceTheta([orient * t for t in theta_true],
                                [orient * t for t in theta_b_true])
@@ -1042,7 +1075,7 @@ class PrescribedInclinationMethod(LEMMethod):
             self._solved_ctx = (F_mid, ctx, orient)    # v0.1.586 (D501)
             return F_mid, converged, total_iters, ctx
 
-        # No bracket in either orientation — return nearest-residual F.
+        # No bracket — return nearest-residual F.
         if best_fallback is not None:
             self._solved_ctx = (best_fallback[1], best_fallback[2],
                                 best_fallback[3])

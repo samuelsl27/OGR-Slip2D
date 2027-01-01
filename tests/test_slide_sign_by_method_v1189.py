@@ -432,7 +432,7 @@ class TestThePrescribedFamilySignTrap:
     def test_at_theta_zero_it_is_bishops_form_with_minus_orient(self):
         """Which is what makes ``slide_sign`` the wrong thing to write:
         the family's sign enters as ``-orient``, and ``orient`` is not
-        ``slide_sign`` — the recursion picks whichever mirror solves."""
+        ``slide_sign``: since v0.1.653 (D581) it is its opposite."""
         for a_deg in (-40.0, 12.0, 55.0):
             for orient in (1.0, -1.0):
                 a = math.radians(a_deg)
