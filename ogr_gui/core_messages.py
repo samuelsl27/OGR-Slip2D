@@ -19,7 +19,9 @@ Author: Samuel Sáez López
 """
 from __future__ import annotations
 
+import errno
 import functools
+import os
 
 from ogr_core.messages import METHOD_NOTE, parts, render
 
@@ -305,13 +307,46 @@ def note_text(note, *, project=None) -> str:
     return tr(english)
 
 
+def _system_error_text(exc: OSError) -> str:
+    """What the operating system refused, or "" for a code not listed
+    (v0.1.651, D574). Its own text is in the system's language and has the
+    path as Python writes it, with its backslashes doubled.
+
+    On Windows ``open`` gives the same code, 13, with no permission and with
+    the file open in another program, so that sentence names both; only a
+    renaming says which (``winerror`` 32 and 33)."""
+    path = exc.filename2 or exc.filename
+    path = os.fsdecode(path) if isinstance(path, (str, bytes)) else ""
+    code, win = exc.errno, getattr(exc, "winerror", None)
+    if win in (32, 33):
+        said = tr("Another program has it open: {0}")
+    elif code == errno.EISDIR or (code == errno.EACCES and path
+                                  and os.path.isdir(path)):
+        said = tr("It is a folder, not a file: {0}")
+    elif code in (errno.EACCES, errno.EPERM):
+        said = tr("There is no permission, or another program has it open: "
+                  "{0}")
+    elif code == errno.ENOENT:
+        folder = os.path.dirname(path)
+        if folder and not os.path.isdir(folder):
+            said, path = tr("The folder does not exist: {0}"), folder
+        else:
+            said = tr("The file does not exist: {0}")
+    elif code == errno.ENOSPC:
+        said = tr("The disk is full: {0}")
+    else:
+        return ""
+    return said.format(path) if path else said.partition(": {0}")[0]
+
+
 def error_text(exc, *, project=None) -> str:
     """What an exception says, in the reader's language (v0.1.434, D412).
 
     The core raises with a :class:`~ogr_core.messages.Coded` as the argument
     (``str(exc)`` is its English, what the agent reads); an exception class
-    may carry ``code`` and ``values`` instead (``DxfReadError``); anything
-    else -- the operating system's text, Python's -- is shown through its
+    may carry ``code`` and ``values`` instead (``DxfReadError``); the common
+    refusals of the operating system have a sentence (v0.1.651, D574); and
+    anything else -- its other texts, Python's -- is shown through its
     translation when it has one, and as it is otherwise. A caller that
     catches more than the core's own refusals puts this inside a translated
     frame (``tr("Could not save project:\n{0}")``)."""
@@ -322,6 +357,10 @@ def error_text(exc, *, project=None) -> str:
     values = getattr(exc, "values", None)
     if isinstance(code, str) and code and isinstance(values, dict):
         return text(code, values, str(exc), project=project)
+    if isinstance(exc, OSError):
+        said = _system_error_text(exc)
+        if said:
+            return said
     return tr(str(exc))
 
 

@@ -4086,8 +4086,8 @@ class InterpretWindow(QMainWindow):
             found = user_field(self.project, text)
         except UserFieldError as exc:
             from .core_messages import error_text
-            why = (tr("it has no finite value") if exc.cause is None
-                   else error_text(exc.cause))
+            why = (tr("it has no finite value") if exc.__cause__ is None
+                   else error_text(exc.__cause__))
             if exc.node is not None:
                 node = self.project.fem_mesh.nodes[exc.node]
                 why = tr("{0}, at node {1} ({2:.3f}, {3:.3f})").format(

@@ -3217,6 +3217,15 @@ _DICTS: dict[str, dict[str, str]] = {
             "Diagrama de sólido libre — dovela {0} ({1})",
         "Histogram Plot...": "Histograma...",
         "Iteration History...": "Historial de iteraciones...",
+        # v0.1.651 (D574)
+        "Another program has it open: {0}":
+            "Lo tiene abierto otro programa: {0}",
+        "It is a folder, not a file: {0}": "Es una carpeta, no un archivo: {0}",
+        "There is no permission, or another program has it open: {0}":
+            "No hay permiso, o lo tiene abierto otro programa: {0}",
+        "The folder does not exist: {0}": "La carpeta no existe: {0}",
+        "The file does not exist: {0}": "El archivo no existe: {0}",
+        "The disk is full: {0}": "El disco está lleno: {0}",
         # v0.1.650 (D573)
         "Expression of the nodal values, for example  H - 25\n"
         "H: total head ({0})\nP: pressure head ({0})\n"

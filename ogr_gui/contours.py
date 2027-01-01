@@ -388,11 +388,12 @@ USER_FIELD = "user"
 class UserFieldError(ValueError):
     """An expression with no finite value at a node. ``node`` is its number,
     the one of *Export All Nodal Values*, or None when the expression itself
-    is wrong, and ``cause`` the error Python gave, or None."""
+    is wrong. What Python said, if it was an error, is its
+    ``__cause__``."""
 
-    def __init__(self, node=None, cause=None):
-        super().__init__(node, cause)
-        self.node, self.cause = node, cause
+    def __init__(self, node=None):
+        super().__init__(node)
+        self.node = node
 
 
 def user_field(project, expression: str):
@@ -417,7 +418,7 @@ def user_field(project, expression: str):
     try:
         code = compile(expression.strip(), "<user data>", "eval")
     except Exception as exc:  # noqa: BLE001 -- whatever was typed
-        raise UserFieldError(cause=exc) from exc
+        raise UserFieldError() from exc
 
     def at(H, P, u) -> float:
         return float(eval(code, {"__builtins__": {}},
@@ -430,7 +431,7 @@ def user_field(project, expression: str):
         except Exception as exc:  # noqa: BLE001
             # a wrong name is wrong at every node: it is not of the first
             node = None if isinstance(exc, NameError) else i
-            raise UserFieldError(node, exc) from exc
+            raise UserFieldError(node) from exc
         if not math.isfinite(values[-1]):
             raise UserFieldError(i)
 

@@ -315,7 +315,9 @@ def no_improvement_text(rep) -> str:
     text = tr("No improvement found: %s") % note_text(rep.summary())
     walk = rep.notes.get(NO_TRIAL_EVALUATED)
     if walk:
-        text += " " + note_text(walk)
+        # v0.1.651 (D574) -- two sentences; the summary, which the agent
+        # reads too, does not end in a full stop
+        text = text.rstrip(". ") + ". " + note_text(walk)
     return text
 
 
@@ -325,7 +327,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.650"
+    VERSION = "0.1.651"
 
     def __init__(self) -> None:
         super().__init__()

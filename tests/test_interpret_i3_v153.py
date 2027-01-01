@@ -332,7 +332,7 @@ class TestGroundwaterEntries:
         try:
             user_field(p, "__import__('os').getpid()")
         except UserFieldError as exc:
-            assert isinstance(exc.cause, NameError)
+            assert isinstance(exc.__cause__, NameError)
         else:
             raise AssertionError("__import__ has a name here")
         assert user_field(p, "H - 25")[1] == [
