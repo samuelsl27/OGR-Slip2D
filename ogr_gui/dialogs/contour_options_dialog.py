@@ -106,7 +106,8 @@ class ContourOptionsDialog(QDialog):
     """Configure the contour plot."""
 
     def __init__(self, settings: ContourSettings, fields=None,
-                 values=None, parent=None, *, quantity: str = "fos"):
+                 values=None, parent=None, *, quantity: str = "fos",
+                 names=None):
         super().__init__(parent)
         # v0.1.502 -- what the run reports ("fos", "ky", "newmark"): the
         # factor field's scale is that quantity's
@@ -127,7 +128,10 @@ class ContourOptionsDialog(QDialog):
         ff = QFormLayout(gb_f)
         self.cbo_field = QComboBox()
         for key in (fields or ["fos"]):
-            self.cbo_field.addItem(tr(SCALAR_FIELDS.get(key, key)), key)
+            # v0.1.650 (D573) -- the user's field has the name they gave it
+            self.cbo_field.addItem(
+                (names or {}).get(key) or tr(SCALAR_FIELDS.get(key, key)),
+                key)
         i = self.cbo_field.findData(self.settings.field)
         # D470: C -- window state: a field this run lacks takes its first.
         self.cbo_field.setCurrentIndex(max(0, i))

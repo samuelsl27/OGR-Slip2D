@@ -19,6 +19,7 @@ import copy
 import functools
 import math
 import os
+import re
 from typing import Optional
 
 from PySide6.QtCore import Qt, QTimer, Signal
@@ -1167,6 +1168,8 @@ class InterpretWindow(QMainWindow):
         # displacement is not drawn on the fixed scale of a factor
         self._contours_for = self._run_quantity()
         self._contours_edited = False
+        # v0.1.650 (D573) -- of *Define User Data*; of this window alone
+        self._user_expression = ""
         self.contours = ContourSettings.for_reported(self._contours_for)
         self._build_legend_dock()
         self._build_status_indicators()
@@ -1320,11 +1323,39 @@ class InterpretWindow(QMainWindow):
         self._contours_for = kind
 
     def _field_title(self) -> str:
-        """The title of a groundwater field's scale, with its unit."""
-        from ogr_gui.contours import SCALAR_FIELDS, field_unit
+        """The title of a groundwater field's scale, with its unit; of the
+        user's, the expression, whose unit only they know."""
+        from ogr_gui.contours import SCALAR_FIELDS, USER_FIELD, field_unit
         field = self.contours.field
+        if field == USER_FIELD:
+            return self._user_expression
         return "%s [%s]" % (tr(SCALAR_FIELDS.get(field, field)),
                             field_unit(self.project, field)[1])
+
+    def _nodal_field(self, field: str):
+        """``contours.nodal_field``, and the user's field (v0.1.650, D573):
+        its EXPRESSION is what the window keeps, so that a new groundwater
+        run has its own values. Evaluated once per run, expression and system
+        of units; None where it cannot be."""
+        from ogr_gui.contours import (USER_FIELD, UserFieldError,
+                                      nodal_field, user_field)
+        if field != USER_FIELD:
+            return nodal_field(self.project, field)
+        if not self._user_expression:
+            return None
+        mesh = getattr(self.project, "fem_mesh", None)
+        water = getattr(self.project, "seepage_result", None)
+        units = (self._user_expression,
+                 self.project.settings.units.system_id)
+        kept = getattr(self, "_user_field_kept", None)
+        if kept is None or kept[0] is not mesh or kept[1] is not water \
+                or kept[2] != units:
+            try:
+                found = user_field(self.project, self._user_expression)
+            except UserFieldError:
+                found = None
+            kept = self._user_field_kept = (mesh, water, units, found)
+        return kept[3]
 
     def _scalar_field_shapes(self):
         """The contours of the groundwater field chosen, for the canvas,
@@ -1334,10 +1365,10 @@ class InterpretWindow(QMainWindow):
         The field is the one the project has NOW, so a new groundwater run
         is drawn, on a scale fitted to it, and one that is gone leaves the
         scale of the results instead of a legend of nothing."""
-        from ogr_gui.contours import ContourSettings, nodal_field
+        from ogr_gui.contours import ContourSettings
         if self.contours.field == "fos":
             return None
-        found = nodal_field(self.project, self.contours.field)
+        found = self._nodal_field(self.contours.field)
         if found is None:
             self.contours = ContourSettings.for_reported(self._run_quantity())
             self._contours_edited = False
@@ -1346,10 +1377,14 @@ class InterpretWindow(QMainWindow):
         if self._geometry_hidden:
             return None         # the slice alone, for a capture
         self._refresh_legend()
-        of = (found[0], getattr(self.project, "seepage_result", None))
+        # v0.1.650 (D573) -- and the expression: two of them share the run
+        # and can share the settings
+        of = (found[0], getattr(self.project, "seepage_result", None),
+              self._user_expression)
         drawn = getattr(self, "_field_drawn", None)
         if drawn is None or drawn[0][0] is not of[0] \
-                or drawn[0][1] is not of[1] or drawn[1] != self.contours:
+                or drawn[0][1] is not of[1] or drawn[0][2] != of[2] \
+                or drawn[1] != self.contours:
             import dataclasses
             from ogr_gui.field_contours import field_shapes
             drawn = self._field_drawn = (
@@ -1386,8 +1421,7 @@ class InterpretWindow(QMainWindow):
                 return [v for v in values if v is not None]
             return [e.fos for e in getattr(res, "evaluations", [])
                     if e.is_valid]
-        from ogr_gui.contours import nodal_field
-        found = nodal_field(self.project, field)
+        found = self._nodal_field(field)
         return [] if found is None else found[1]
 
     def _refresh_legend(self) -> None:
@@ -1404,7 +1438,7 @@ class InterpretWindow(QMainWindow):
         # v0.1.626 (D570) -- the field chosen owns the colours: with one of
         # the groundwater, no factor is painted in its scale, neither the
         # centres' nor the surfaces'
-        from ogr_gui.contours import ContourMode as _CMode
+        from ogr_gui.contours import USER_FIELD, ContourMode as _CMode
         water = self.contours.field != "fos"
         # v0.1.649 (D572) -- and with the contours off there is no map: it
         # was painted all the same, in the fixed bands of the main window
@@ -1444,7 +1478,12 @@ class InterpretWindow(QMainWindow):
             self.contours.vmin, self.contours.vmax,
             self.contours.colour_for,
             # v0.1.435 (D413) -- the factor by its name under a standard
-            title=(self._field_title() if water else seismic_title or (
+            # an expression is one word to the legend: it may be cut after
+            # a sign, with a break that has no width
+            title=(re.sub(r"([-+*/%()])(?=.)", "\\1\u200b",
+                          self._field_title())
+                   if self.contours.field == USER_FIELD
+                   else self._field_title() if water else seismic_title or (
                 tr("Over-design factor") if self._factored_view()
                 else tr("Factor of safety"))),
             steps=self.contours.intervals,
@@ -1466,21 +1505,24 @@ class InterpretWindow(QMainWindow):
 
     def _edit_contours(self, start) -> None:
         """The contour options, opened on the settings ``start``."""
-        from ogr_gui.contours import available_fields, nodal_field
+        from ogr_gui.contours import USER_FIELD, available_fields
         from ogr_gui.dialogs.contour_options_dialog import (
             ContourOptionsDialog,
         )
         fields = available_fields(self.project, self.search_result) \
             or ["fos"]
+        if self._nodal_field(USER_FIELD) is not None:
+            fields.append(USER_FIELD)
         # v0.1.502 -- with what the run reports, so that the dialog starts,
         # fits and restores the scale the window draws
         if start.field == self.contours.field:
             values = self.current_field_values()
         else:
-            found = nodal_field(self.project, start.field)
+            found = self._nodal_field(start.field)
             values = [] if found is None else found[1]
         dlg = ContourOptionsDialog(start, fields, values, self,
-                                   quantity=self._run_quantity())
+                                   quantity=self._run_quantity(),
+                                   names={USER_FIELD: self._user_expression})
         if not dlg.exec():
             return
         self.contours = dlg.settings
@@ -1893,8 +1935,9 @@ class InterpretWindow(QMainWindow):
         m_gw.addSeparator()
         m_gw.addAction(QAction(tr("Query..."), self,
                                 triggered=self._gw_query))
-        m_gw.addAction(QAction(tr("Define User Data..."), self,
-                                triggered=self._gw_user_data))
+        self._act_gw_user_data = QAction(tr("Define User Data..."), self,
+                                         triggered=self._gw_user_data)
+        m_gw.addAction(self._act_gw_user_data)
         m_gw.addSeparator()
         self._act_gw_iter = QAction(tr("Iteration History..."), self,
                                     triggered=self._gw_iteration_history)
@@ -2360,7 +2403,8 @@ class InterpretWindow(QMainWindow):
         contourable = nodal_field(self.project, "pore_pressure") is not None
         for act, can in ((self._act_gw_vectors, has_field),
                          (self._act_gw_streams, has_field),
-                         (self._act_gw_contours, contourable)):
+                         (self._act_gw_contours, contourable),
+                         (self._act_gw_user_data, contourable)):
             gate(act, can, reason)
             act.setToolTip(reason if not can else "")
         for act in (self._act_gw_iter, self._act_gw_conv):
@@ -4016,34 +4060,56 @@ class InterpretWindow(QMainWindow):
             + tr("pressure head: %.4f") % (head - y))
 
     def _gw_user_data(self) -> None:
-        """Contour an arbitrary expression of the nodal fields."""
-        seepage = self._seepage()
-        if seepage is None:
+        """Contour an expression of the groundwater fields: one more field,
+        drawn as the others are (v0.1.650, D573).
+
+        Its values were computed, kept in this window and read by nothing:
+        92 of them on the demo, and not one pixel moved. It lives as long as
+        the window and is not in the project file (the owner's decision), and
+        it must not be while ``user_field`` evaluates it with Python."""
+        from PySide6.QtWidgets import QInputDialog
+
+        from ogr_gui.contours import (USER_FIELD, ContourSettings,
+                                      UserFieldError, field_unit, user_field)
+        head = field_unit(self.project, "total_head")[1]
+        text, ok = QInputDialog.getText(
+            self, tr("Define User Data"),
+            tr("Expression of the nodal values, for example  H - 25\n"
+               "H: total head ({0})\nP: pressure head ({0})\n"
+               "u: pore pressure ({1})").format(
+                   head, field_unit(self.project, "pore_pressure")[1]),
+            text=self._user_expression)
+        text = text.strip()
+        if not ok or not text:
+            return
+        try:
+            found = user_field(self.project, text)
+        except UserFieldError as exc:
+            from .core_messages import error_text
+            why = (tr("it has no finite value") if exc.cause is None
+                   else error_text(exc.cause))
+            if exc.node is not None:
+                node = self.project.fem_mesh.nodes[exc.node]
+                why = tr("{0}, at node {1} ({2:.3f}, {3:.3f})").format(
+                    why, exc.node, node.x, node.y)
+            self._info(tr("The expression could not be evaluated: %s") % why)
+            return
+        if found is None:
             self._info(tr("Requires a computed groundwater analysis."))
             return
-        from PySide6.QtWidgets import QInputDialog
-        expr, ok = QInputDialog.getText(
-            self, tr("Define User Data"),
-            tr("Expression using H (total head), P (pressure head) and "
-               "u (pore pressure), for example  H - 25"))
-        if not ok or not expr.strip():
-            return
-        values = []
-        try:
-            for H, P, u in zip(seepage.total_head, seepage.pressure_head,
-                               seepage.pore_pressure):
-                # Evaluated with no builtins: a project file must not be
-                # able to run arbitrary code through this field.
-                values.append(float(eval(expr, {"__builtins__": {}},
-                                         {"H": H, "P": P, "u": u})))
-        except Exception as exc:  # noqa: BLE001
-            from .core_messages import error_text
-            self._info(tr("The expression could not be evaluated: %s")
-                       % error_text(exc))
-            return
-        self._user_data = values
-        self._info(tr("User data computed for %d nodes: range %.4f to "
-                      "%.4f") % (len(values), min(values), max(values)))
+        self._user_expression = text
+        values = found[1]
+        self.contours = ContourSettings.for_field(USER_FIELD)
+        # two figures of its step, which may be of any size
+        step = (max(values) - min(values)) / self.contours.intervals
+        if step > 0.0:
+            self.contours.decimals = min(
+                8, max(2, 1 - math.floor(math.log10(step))))
+        self._contours_edited = True
+        self._draw_contours()
+        self.statusBar().showMessage(
+            tr("User data computed for %d nodes: range %.4f to %.4f")
+            % (len(values), min(values), max(values)), 8000)
 
     def _gw_iteration_history(self) -> None:
         seepage = self._seepage()

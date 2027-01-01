@@ -375,3 +375,81 @@ def field_unit(project, field: str):
     except (AttributeError, ValueError, KeyError):
         return ((lambda v: v),
                 "kPa" if quantity is Quantity.PRESSURE else "m")
+
+
+# ======================================================================
+# The user's own field
+# ======================================================================
+#: The key of the field of *Groundwater > Define User Data*, an expression of
+#: the other three (v0.1.650, D573).
+USER_FIELD = "user"
+
+
+class UserFieldError(ValueError):
+    """An expression with no finite value at a node. ``node`` is its number,
+    the one of *Export All Nodal Values*, or None when the expression itself
+    is wrong, and ``cause`` the error Python gave, or None."""
+
+    def __init__(self, node=None, cause=None):
+        super().__init__(node, cause)
+        self.node, self.cause = node, cause
+
+
+def user_field(project, expression: str):
+    """``(mesh, values)`` of ``expression`` over the groundwater fields of
+    the project, or None without them (v0.1.650, D573).
+
+    ``H``, ``P`` and ``u`` are the total head, the pressure head and the pore
+    pressure of each node, in the units of the project, which are the ones of
+    the legends of those fields. ``UserFieldError`` where it has no value.
+
+    The expression is evaluated by Python, and is what the user has just
+    typed in this session. Taking the built-ins away only keeps their names
+    out of it: it does NOT make ``eval`` safe for a text of somebody else. So
+    it must never be read from a project file while this is the evaluator.
+    """
+    fields = [nodal_field(project, f)
+              for f in ("total_head", "pressure_head", "pore_pressure")]
+    if None in fields:
+        return None
+    mesh = fields[0][0]
+    points = list(zip(*(values for _mesh, values in fields)))
+    try:
+        code = compile(expression.strip(), "<user data>", "eval")
+    except Exception as exc:  # noqa: BLE001 -- whatever was typed
+        raise UserFieldError(cause=exc) from exc
+
+    def at(H, P, u) -> float:
+        return float(eval(code, {"__builtins__": {}},
+                          {"H": H, "P": P, "u": u}))
+
+    values = []
+    for i, point in enumerate(points):
+        try:
+            values.append(at(*point))
+        except Exception as exc:  # noqa: BLE001
+            # a wrong name is wrong at every node: it is not of the first
+            node = None if isinstance(exc, NameError) else i
+            raise UserFieldError(node, exc) from exc
+        if not math.isfinite(values[-1]):
+            raise UserFieldError(i)
+
+    # A difference that is zero (P - u/9.81) comes out as round-off, and a
+    # scale fitted to it would paint the noise in every colour. What is noise
+    # depends on the terms and not on their difference, so it is measured:
+    # what the value moves when each field moves by the 1e-9 that
+    # ``ContourSettings.fit_to`` takes for the same.
+    moved = []
+    for point, value in zip(points, values):
+        try:
+            moved.append(sum(
+                abs(at(*(v * (1 + 1e-9) if k == j else v
+                         for k, v in enumerate(point))) - value)
+                for j in range(3)))
+        except Exception:  # noqa: BLE001 -- on the edge of where it exists
+            continue
+    noise = sorted(moved)[len(moved) // 2] if moved else 0.0
+    if max(values) - min(values) <= noise:
+        level = sorted(values)[len(values) // 2]
+        values = [level if abs(level) > noise else 0.0] * len(values)
+    return mesh, values

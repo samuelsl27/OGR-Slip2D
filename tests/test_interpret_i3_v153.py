@@ -18,8 +18,8 @@ placeholders, and the design choices worth protecting are:
 * **Groundwater has its own contour options.** A head in metres and a
   factor of safety are different scalars with different ranges; sharing
   one range would make both useless.
-* **User expressions are evaluated with no builtins**, so a project file
-  cannot run arbitrary code through that field.
+* **User expressions are evaluated with no builtins**, and only as typed in
+  the session: no project file carries one (v0.1.650).
 
 Note on what these tests exercise: several of the new entries report
 through ``_info``, which opens a **modal** ``QMessageBox``. Calling those
@@ -323,23 +323,20 @@ class TestGroundwaterEntries:
         w._gw_convergence()
         assert len(plotted) == 2 and not shown, (plotted, shown)
 
-    def test_user_data_expression_is_sandboxed(self):
-        """No builtins: a project file must not be able to run arbitrary
-        code through this field."""
+    def test_user_data_has_no_builtins(self):
+        """Their names are not there. It is no sandbox, and nothing but what
+        the user types in the session reaches it (v0.1.650, D573: this read
+        ``eval`` itself, and now the function of the entry)."""
+        from ogr_gui.contours import UserFieldError, user_field
         p = self._with_seepage()
-        _p, _r, w = _interpret(p)
-        seepage = p.seepage_result
         try:
-            eval("__import__('os')", {"__builtins__": {}},
-                 {"H": 1.0, "P": 1.0, "u": 1.0})
-        except Exception:
-            pass
+            user_field(p, "__import__('os').getpid()")
+        except UserFieldError as exc:
+            assert isinstance(exc.cause, NameError)
         else:
-            raise AssertionError("the sandbox let __import__ through")
-        vals = [float(eval("H - 25", {"__builtins__": {}},
-                           {"H": h, "P": 0.0, "u": 0.0}))
-                for h in seepage.total_head[:5]]
-        assert len(vals) == 5
+            raise AssertionError("__import__ has a name here")
+        assert user_field(p, "H - 25")[1] == [
+            h - 25 for h in p.seepage_result.total_head]
 
 
 @_requires_qt

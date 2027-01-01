@@ -498,7 +498,6 @@ _DICTS: dict[str, dict[str, str]] = {
         'Export All Nodal Values...': 'Exportar todos los valores nodales...',
         'Export Statistics Data...': 'Exportar datos estadísticos...',
         'Exported %d nodes to %s': 'Exportados %d nodos a %s',
-        'Expression using H (total head), P (pressure head) and u (pore pressure), for example  H - 25': 'Expresión con H (altura total), P (altura de presión) y u (presión intersticial), por ejemplo  H - 25',
         'Factor of safety at query points': 'Factor de seguridad en los puntos de consulta',
         'Global minima found:': 'Mínimos globales encontrados:',
         'Groundwater Query': 'Consulta de agua subterránea',
@@ -3218,6 +3217,16 @@ _DICTS: dict[str, dict[str, str]] = {
             "Diagrama de sólido libre — dovela {0} ({1})",
         "Histogram Plot...": "Histograma...",
         "Iteration History...": "Historial de iteraciones...",
+        # v0.1.650 (D573)
+        "Expression of the nodal values, for example  H - 25\n"
+        "H: total head ({0})\nP: pressure head ({0})\n"
+        "u: pore pressure ({1})":
+            "Expresión con los valores de los nodos, por ejemplo  H - 25\n"
+            "H: altura total ({0})\nP: altura de presión ({0})\n"
+            "u: presión intersticial ({1})",
+        "it has no finite value": "no tiene un valor finito",
+        "{0}, at node {1} ({2:.3f}, {3:.3f})":
+            "{0}, en el nodo {1} ({2:.3f}, {3:.3f})",
         # v0.1.649 (D572)
         "The slip centres are painted one cell each, in one colour, so there "
         "are no iso-lines to draw between them. They are for the groundwater "
