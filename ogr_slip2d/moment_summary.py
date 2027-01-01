@@ -124,6 +124,29 @@ def _circle(circle, s_list, strengths, kh, kv, sign, support):
         active_support=(-r * active if support.get("n_active") else None))
 
 
+def _as_ordinary_took_it(s_list, normals, applied, couple):
+    """``(normals, forces, moments)`` per slice, of what the Ordinary method
+    takes moments of on a surface that is no circle (v0.1.647, D571).
+
+    Its balance has the normal of the soil alone, ``N' + u*l``
+    (``ordinary.MOMENT_NORMAL_OWN``), and of a support its part ALONG the
+    base and its couple. The normal it publishes has the support's normal
+    part T_N in it (D197), and ``details["support_force"]`` is the whole
+    force: read as they come, T_N had a moment twice, at the middle of the
+    base and at the point where the support acts. The other methods balance
+    the whole force at its own point, with the whole normal."""
+    own, along = [], []
+    for s, n, f in zip(s_list, normals, applied):
+        f_x, f_y = f or (0.0, 0.0)
+        tx, ty = math.cos(s.base_angle), math.sin(s.base_angle)
+        # against (-ty, tx), which goes into the mass: T_N presses the base
+        own.append(n + (-f_x * ty + f_y * tx))
+        t = f_x * tx + f_y * ty
+        along.append((t * tx, t * ty))
+    # a couple has the same moment about any axis: whole, on any slice
+    return own, along, [couple] + [0.0] * (len(s_list) - 1)
+
+
 def _general(result, project, s_list, strengths, normals, kh, kv, support,
              details):
     from .external_forces import slice_forces
@@ -133,6 +156,11 @@ def _general(result, project, s_list, strengths, normals, kh, kv, support,
         axis = axis_for(project, result.surface)
     forces = [slice_forces(s, kh, kv) for s in s_list]
     passive_t = dict(support.get("passive_t") or ())
+    applied = details.get("support_force")
+    about_mid = details.get("support_moment") or [0.0] * len(s_list)
+    if applied and result.method_id == "ordinary_fellenius":
+        normals, applied, about_mid = _as_ordinary_took_it(
+            s_list, normals, applied, float(support.get("couple", 0.0)))
     terms = moment_terms(
         axis, s_list, [f.w_total for f in forces], strengths, normals,
         kh=kh, kv=kv, forces=forces,
@@ -142,9 +170,7 @@ def _general(result, project, s_list, strengths, normals, kh, kv, support,
     # took, less the mobilised tangential of the passive ones, which
     # ``moment_terms`` has just put on the resisting side.
     m_support = 0.0
-    applied = details.get("support_force")
     if applied:
-        about_mid = details.get("support_moment") or [0.0] * len(s_list)
         sign = details["slide_sign"]
         for i, (s, f) in enumerate(zip(s_list, applied)):
             if f is None:
