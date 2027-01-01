@@ -40,7 +40,7 @@ from PySide6.QtWidgets import (
 from ogr_core.project import Project
 
 from .canvas import CanvasView
-from .disabled_reasons import gate
+from .disabled_reasons import gate, no_iso_lines_reason
 from .file_folders import get_save_file_name
 from .disabled_reasons import install as install_disabled_reasons
 from .i18n import tr
@@ -1404,8 +1404,13 @@ class InterpretWindow(QMainWindow):
         # v0.1.626 (D570) -- the field chosen owns the colours: with one of
         # the groundwater, no factor is painted in its scale, neither the
         # centres' nor the surfaces'
+        from ogr_gui.contours import ContourMode as _CMode
         water = self.contours.field != "fos"
-        self.canvas.centre_map_shown = not water
+        # v0.1.649 (D572) -- and with the contours off there is no map: it
+        # was painted all the same, in the fixed bands of the main window
+        self.canvas.centre_map_shown = (
+            not water and self.contours.mode != _CMode.OFF)
+        self._gate_supplemental_contours()
         if water:
             self.canvas.set_contour_colour_fn(None)
         values = self.current_field_values()
@@ -1431,7 +1436,6 @@ class InterpretWindow(QMainWindow):
             crit = (centre_value(self.project, res, res.critical, kind)
                     if res is not None and res.critical is not None
                     else None)
-        from ogr_gui.contours import ContourMode as _CMode
         # v0.1.82 — a banded plot gets a banded legend, with the boundary
         # labels the settings compute (so the top one reads "6.000+").
         banded = self.contours.mode in (_CMode.FILLED,
@@ -1452,9 +1456,8 @@ class InterpretWindow(QMainWindow):
                     if banded else None))
         # And the canvas uses the same mapping
         if not water:
-            from ogr_gui.contours import ContourMode as _CM
             self.canvas.set_contour_colour_fn(
-                None if self.contours.mode == _CM.OFF
+                None if self.contours.mode == _CMode.OFF
                 else self.contours.colour_for)
 
     def _contour_options(self) -> None:
@@ -1788,6 +1791,7 @@ class InterpretWindow(QMainWindow):
             "filled bands."))
         self._act_supp_contours.toggled.connect(
             self._toggle_supplemental_contours)
+        # gated by the field drawn, with the legend
         m_data.addAction(self._act_supp_contours)
 
         # -- Query -----------------------------------------------------
@@ -3327,6 +3331,21 @@ class InterpretWindow(QMainWindow):
             + "\n\n"
             + tr("The passive value is the larger and therefore the "
                  "conservative one for design."))
+
+    def _gate_supplemental_contours(self) -> None:
+        """*Supplemental Contours* is the mode *Filled (with lines)* of the
+        contour options: offered for the same fields, and ticked while that
+        is the mode drawn, whichever of the two chose it (v0.1.649, D572)."""
+        act = getattr(self, "_act_supp_contours", None)
+        if act is None:
+            return          # the legend is refreshed before the menus exist
+        from ogr_gui.contours import ContourMode, has_iso_lines
+        lines = has_iso_lines(self.contours.field)
+        gate(act, lines, no_iso_lines_reason())
+        was = act.blockSignals(True)
+        act.setChecked(lines
+                       and self.contours.mode == ContourMode.FILLED_LINES)
+        act.blockSignals(was)
 
     def _toggle_supplemental_contours(self, on: bool) -> None:
         from ogr_gui.contours import ContourMode

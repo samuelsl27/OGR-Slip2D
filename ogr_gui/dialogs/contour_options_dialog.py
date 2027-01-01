@@ -31,6 +31,9 @@ Two choices worth stating:
   critical surface's displacement, and *Restore Defaults* gave 0–6 in 24
   Rainbow bands, not reversed. The *0 to 6* button is the factor's range,
   so it is disabled there, with its reason.
+* **The modes with lines are for the fields that have them** (v0.1.649,
+  D572): a groundwater field over its mesh. The map of the slip centres is
+  one flat cell per centre, and there *Lines* drew the same as *Filled*.
 
 Author: Samuel Sáez López
 """
@@ -57,7 +60,9 @@ from ogr_gui.contours import (
     SCALAR_FIELDS,
     ContourMode,
     ContourSettings,
+    has_iso_lines,
 )
+from ogr_gui.disabled_reasons import no_iso_lines_reason
 from ogr_gui.i18n import tr
 from ogr_gui.widgets.number_box import NumberBox
 
@@ -234,6 +239,7 @@ class ContourOptionsDialog(QDialog):
 
         self._on_auto_toggled(self.chk_auto.isChecked())
         self._gate_0to6()
+        self._gate_modes()
         self._refresh()
 
     # ------------------------------------------------------------------
@@ -270,6 +276,23 @@ class ContourOptionsDialog(QDialog):
         else:
             self.btn_0to6.setEnabled(True)
             self.btn_0to6.setToolTip(self._tip_0to6)
+
+    def _gate_modes(self) -> None:
+        """The two modes with lines, disabled saying why for a field that has
+        none (v0.1.649, D572): on the map of the slip centres *Lines* and
+        *Filled (with lines)* drew what *Filled* draws."""
+        lines = has_iso_lines(self.cbo_field.currentData() or "fos")
+        for i in range(self.cbo_mode.count()):
+            if self.cbo_mode.itemData(i) in (ContourMode.LINES,
+                                             ContourMode.FILLED_LINES):
+                self.cbo_mode.model().item(i).setEnabled(lines)
+                self.cbo_mode.setItemData(
+                    i, None if lines else no_iso_lines_reason(),
+                    Qt.ToolTipRole)
+        if not self.cbo_mode.model().item(
+                self.cbo_mode.currentIndex()).isEnabled():
+            self.cbo_mode.setCurrentIndex(
+                self.cbo_mode.findData(ContourMode.FILLED))
 
     def _fittable(self) -> bool:
         """True when the sample values belong to the selected field."""
@@ -315,6 +338,7 @@ class ContourOptionsDialog(QDialog):
     def _on_field_changed(self, *_a) -> None:
         """A different scalar needs a different range, not the last one."""
         self._gate_0to6()
+        self._gate_modes()
         self._defaults()
 
     def _range_0_to_6(self) -> None:

@@ -320,6 +320,13 @@ SCALAR_FIELDS = {
 }
 
 
+def has_iso_lines(field: str) -> bool:
+    """Whether ``field`` varies between its points, so that a line of equal
+    value can be drawn: a groundwater field over the mesh, and not the map of
+    the slip centres, whose cells are one value each (v0.1.649, D572)."""
+    return field != "fos"
+
+
 def available_fields(project, search_result=None) -> list:
     """Which scalar fields the current results can actually contour.
 

@@ -3218,6 +3218,13 @@ _DICTS: dict[str, dict[str, str]] = {
             "Diagrama de sólido libre — dovela {0} ({1})",
         "Histogram Plot...": "Histograma...",
         "Iteration History...": "Historial de iteraciones...",
+        # v0.1.649 (D572)
+        "The slip centres are painted one cell each, in one colour, so there "
+        "are no iso-lines to draw between them. They are for the groundwater "
+        "fields: choose one in Contour Options.":
+            "Cada centro se pinta con una celda de un solo color, así que no "
+            "hay isolíneas que dibujar entre ellos. Son para los campos del "
+            "agua subterránea: elija uno en Opciones de contorno.",
         "Line of thrust unavailable for this result":
             "La línea de empuje no está disponible para este resultado",
         # v0.1.648 (D569)

@@ -82,3 +82,13 @@ def gate(action, enabled, reason: str) -> None:
     enabled = bool(enabled)
     action.setEnabled(enabled)
     action.setStatusTip("" if enabled else reason)
+
+
+def no_iso_lines_reason() -> str:
+    """Why the contour modes with lines are not offered with the factor of
+    safety, or the Ky or the displacement of a seismic run: in the contour
+    options and in *Supplemental Contours* (v0.1.649, D572)."""
+    from ogr_gui.i18n import tr
+    return tr("The slip centres are painted one cell each, in one colour, so "
+              "there are no iso-lines to draw between them. They are for the "
+              "groundwater fields: choose one in Contour Options.")

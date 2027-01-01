@@ -1452,16 +1452,11 @@ class CanvasView(QGraphicsView):
         v0.1.500 (D438) -- on a Ky or Newmark run, the run's number of each
         centre instead (``critical_per_centre`` and ``centre_value``: the
         lowest Ky, the largest displacement in the project's unit), in the
-        colours of the window's scale for that number. The fixed bands below
-        are of a factor and mean nothing for a Ky: without the window's
-        colour function (contours off) a seismic map is not painted.
-
-        Colour scheme, as the reference draws it:
-            FoS ≤ 1.0   → red
-            1.0 < FoS ≤ 1.5 → orange
-            1.5 < FoS ≤ 2.0 → yellow
-            2.0 < FoS ≤ 3.0 → light green
-            3.0 < FoS       → dark grey
+        colours of the window's scale for that number. The fixed bands of
+        :meth:`_fos_to_color` are of a factor and mean nothing for a Ky:
+        without the window's colour function a seismic map is not painted.
+        They are the main window's, which has no scale; in Interpret,
+        contours off is no map at all (``centre_map_shown``, v0.1.649, D572).
         """
         from PySide6.QtGui import QBrush, QPen
         from PySide6.QtWidgets import QGraphicsRectItem

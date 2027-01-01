@@ -346,11 +346,17 @@ class TestGroundwaterEntries:
 class TestDataEntries:
     def test_supplemental_contours_switches_the_mode(self):
         from ogr_gui.contours import ContourMode
+        from test_interpret_water_contours_v1626 import _accept, _window
         _p, _r, w = _interpret()
-        w._act_supp_contours.setChecked(True)
-        assert w.contours.mode == ContourMode.FILLED_LINES
-        w._act_supp_contours.setChecked(False)
-        assert w.contours.mode == ContourMode.FILLED
+        # v0.1.649 (D572) -- it is for a field with iso-lines: over the map
+        # of the slip centres the mode changed and the drawing did not
+        assert not w._act_supp_contours.isEnabled()
+        with _window() as w:
+            _accept(w._contour_options, "total_head")
+            w._act_supp_contours.setChecked(True)
+            assert w.contours.mode == ContourMode.FILLED_LINES
+            w._act_supp_contours.setChecked(False)
+            assert w.contours.mode == ContourMode.FILLED
 
     def test_graph_sf_with_time_guard(self):
         _p, _r, w = _interpret()
