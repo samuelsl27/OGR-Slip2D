@@ -17,11 +17,13 @@ coefficients the method applied, on the soil part of the weight.
 of a face leaves on it, from the normal and the shear the method published on
 their bases and the loads it applied: a sum, with nothing to solve and so
 nothing to solve differently. (For Sarma's method, the ones it publishes.)
-They are not :func:`ogr_slip2d.postprocess.compute_interslice_state`, which
-marches its own state and scales the ratios of the method until it closes:
-that closure has several roots, and on the critical circle of a bank model
-the one found gave E = -169 where the method has 1916 kN/m. A sum that does
-not come back to no force at the far end, within ``END_LEFT``, is not shown.
+They are the ones of the line of thrust and of the free body diagram, which
+since v0.1.648 (D569) read them from the same sum
+(:func:`ogr_slip2d.postprocess.compute_interslice_state`): until then those
+marched a state of their own and scaled the ratios of the method until it
+closed, which has several roots, and on the critical circle of a bank model the
+one found gave E = -169 where the method has 1916 kN/m. A sum that does not come
+back to no force at the far end, within ``postprocess.END_LEFT``, is not shown.
 
 **The split of the strength** is that of the straight line the method used on
 the base, ``tau*l = c*l + (N - u*l)*tan phi`` (Mohr-Coulomb, or the tangent to
@@ -39,16 +41,14 @@ import math
 from dataclasses import dataclass, replace
 from typing import Optional
 
+from .postprocess import NOT_RECOVERED, _sum_from_the_left
+
 #: How far the two parts may be from the published strength, relative.
 CLOSURE = 0.005
-#: What the sum of the interslice forces may leave on the far free end, of
-#: the largest of them: where the iteration of the method stopped.
-END_LEFT = 0.05
 
 # Why a datum is missing, in English (the window translates it).
 NO_RESULT = "there is no solved result"
 NOT_RESOLVED = "this method does not resolve the interslice forces"
-NOT_RECOVERED = "the interslice forces could not be recovered"
 NO_FACE_FORCE = "no force on this face"
 NO_KH = "no horizontal seismic coefficient"
 NO_KV = "no vertical seismic coefficient"
@@ -128,39 +128,6 @@ def _face_forces(result, details, slices, solved):
     if summed is None:
         return None, None, NOT_RECOVERED
     return summed + ("",)
-
-
-def _sum_from_the_left(result, details, slices):
-    """``(E, X)`` on the faces, or None when the result does not carry the
-    forces on its bases or they do not balance over the whole mass."""
-    from .checks import equilibrium_fos
-    from .external_forces import slice_forces
-    n = len(slices)
-    normals = list(getattr(result, "base_normal_force", None) or [])
-    strengths = list(getattr(result, "base_shear_strength", None) or [])
-    support = details.get("support_force") or [None] * n
-    sense, fos = details.get("slide_sign"), equilibrium_fos(result)
-    if (not n or len(normals) != n or len(strengths) != n
-            or len(support) != n or sense not in (1.0, -1.0) or not fos):
-        return None
-    kh = float(details.get("kh") or 0.0)
-    kv = float(details.get("kv") or 0.0)
-    e, x = [0.0], [0.0]
-    for s, normal, strength, held in zip(slices, normals, strengths,
-                                         support):
-        f = slice_forces(s, kh, kv)
-        shear = sense * strength / fos
-        cos, sin = math.cos(s.base_angle), math.sin(s.base_angle)
-        t_x, t_y = held or (0.0, 0.0)
-        e.append(e[-1] - normal * sin + shear * cos - sense * f.h_seismic
-                 + f.h_water + t_x)
-        x.append(x[-1] + normal * cos + shear * sin - f.w_total + t_y)
-    left = math.hypot(e[-1], x[-1])
-    largest = max(math.hypot(a, b) for a, b in zip(e[:-1], x[:-1]))
-    if not left <= END_LEFT * largest:
-        return None
-    e[-1] = x[-1] = 0.0
-    return e, x
 
 
 def _face(side, e, x, why, none=0.0) -> dict:

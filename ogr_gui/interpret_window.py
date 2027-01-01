@@ -436,7 +436,7 @@ class _SliceDataDock(QDockWidget):
 
     @staticmethod
     def _inter_state(result):
-        """The interslice march for a result, computed once per result.
+        """The interslice state of a result, computed once per result.
 
         Cached on the result object: the panel asks for four of these per
         slice redraw, and the march is O(n) over every slice.
@@ -4876,8 +4876,12 @@ class InterpretWindow(QMainWindow):
         # no project, reads the same thing.
         st = compute_interslice_state(target)
         if not st.ok:
+            # v0.1.648 (D569) -- with its reason, the slice panel's: there
+            # was always a state, which could be another than the method's
             self.statusBar().showMessage(
-                tr("Line of thrust unavailable for this result"), 3000)
+                self._why_no_forces(tr("There is no line of thrust to "
+                                       "draw"), st)
+                or tr("Line of thrust unavailable for this result"), 8000)
             return
 
         # v0.1.596 (D504) -- in two strokes: dashed inside the mass, as it
@@ -4911,14 +4915,32 @@ class InterpretWindow(QMainWindow):
         from ogr_gui.labels import method_name
         msg = tr("Line of thrust — %s") % method_name(target.method_id)
         if st.e_max > 0 and st.relative_closure > 0.02:
-            msg += tr("  (closure %.1f%%: moment-only method)") % (
-                st.relative_closure * 100)
+            # v0.1.648 (D569) -- a method that resolves these forces is no
+            # moment-only method: what is left is its iteration's
+            msg += (tr("  (the iteration of the method leaves {0:.1f} % of "
+                       "the largest E at the end)").format(
+                           st.relative_closure * 100)
+                    if _SliceDataDock.solves_interslice(target) else
+                    tr("  (closure %.1f%%: moment-only method)") % (
+                        st.relative_closure * 100))
         faces = sum(thrust_outside(slist, st))
         if faces:
             msg += ". " + tr(
                 "Dotted outside the mass ({0} of {1} faces): {2}").format(faces, len(slist) - 1,
                               self._why_thrust_outside(target.method_id))
         self.statusBar().showMessage(msg, 10000 if faces else 4000)
+
+    @staticmethod
+    def _why_no_forces(what: str, st) -> str:
+        """``what`` is missing, and why, for a method that resolves the
+        forces between slices and left some that do not balance
+        (``InterSliceState.reason``); empty for any other state (v0.1.648,
+        D569)."""
+        if st.ok or not st.reason:
+            return ""
+        return tr("{0}: {1}. Those the method left on this surface do not "
+                  "balance over the whole mass; another method may give "
+                  "them.").format(what, tr(st.reason))
 
     @staticmethod
     def _why_no_thrust_line(mid) -> str:
@@ -5764,6 +5786,20 @@ class InterpretWindow(QMainWindow):
                     "recovered, so there is no free body diagram to draw."),
                     6000)
                 return
+        else:
+            # v0.1.214 (D173) -- the earthquake the method APPLIED, which the
+            # result carries (``details["kh"]``/``["kv"]``); the project's may
+            # have changed since the run, and the slice-data panel, which has
+            # no project, reads the same thing.
+            from ogr_slip2d.postprocess import compute_interslice_state
+            st = compute_interslice_state(target)
+            # v0.1.648 (D569) -- and where the method left forces that do not
+            # balance, no diagram: it drew another state
+            why = self._why_no_forces(
+                tr("There is no free body diagram to draw"), st)
+            if why:
+                self.statusBar().showMessage(why, 8000)
+                return
         # v0.1.420 (D360) -- asked and shown from 1, as every slice number
         # the reader sees; ``idx`` is the engine's, from 0
         number, ok = QInputDialog.getInt(
@@ -5795,14 +5831,7 @@ class InterpretWindow(QMainWindow):
             return self._wedge_free_body_diagram(target, idx, forces[idx])
 
         from ogr_gui.free_body_chart import free_body_figure, show_free_body
-        from ogr_slip2d.postprocess import (compute_interslice_state,
-                                            slice_forces_drawn,
-                                            thrust_outside)
-        # v0.1.214 (D173) -- the earthquake the method APPLIED, which the
-        # result carries (``details["kh"]``/``["kv"]``); the project's may
-        # have changed since the run, and the slice-data panel, which has
-        # no project, reads the same thing.
-        st = compute_interslice_state(target)
+        from ogr_slip2d.postprocess import slice_forces_drawn, thrust_outside
         s = list(target.slices)[idx]
         ring = [(s.base_x_left, s.base_y_left), (s.base_x_right, s.base_y_right),
                 (s.base_x_right, s.top_y_right), (s.base_x_left, s.top_y_left)]
@@ -5813,8 +5842,12 @@ class InterpretWindow(QMainWindow):
         # line both were cut
         note = ""
         if st.ok and st.e_max > 0 and st.relative_closure > 0.02:
-            note = tr("closure |E_n|/max|E| = {0:.1f} % — expected for "
-                      "moment-only methods").format(st.relative_closure * 100)
+            note = (tr("the iteration of the method leaves {0:.1f} % of the "
+                       "largest E at the last slice")
+                    if _SliceDataDock.solves_interslice(target) else
+                    tr("closure |E_n|/max|E| = {0:.1f} % — expected for "
+                       "moment-only methods")).format(
+                           st.relative_closure * 100)
         foot = []
         if getattr(s, "pore_pressure", 0.0) > 0:
             foot.append(tr("N is the total normal: it includes U."))

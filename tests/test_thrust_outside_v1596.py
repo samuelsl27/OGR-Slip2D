@@ -48,11 +48,24 @@ def _case(mid):
 
 
 def _moments(r, st, slices):
-    """Moment about the origin of what acts on ``slices`` but the faces."""
+    """Moment about the origin of what acts on ``slices`` but the faces.
+
+    v0.1.648 (D569) -- with what the iteration of the method left
+    unbalanced: its free end carries no force, so it stays on the last
+    slice, whose moments are taken about its base midpoint."""
     from ogr_slip2d.postprocess import slice_forces_drawn
-    return sum(f.x * f.fy - f.y * f.fx for i in slices
-               for f in slice_forces_drawn(r, i, st)
-               if f.balance and f.name not in ("Z_L", "Z_R"))
+    total = 0.0
+    for i in slices:
+        fs = [f for f in slice_forces_drawn(r, i, st) if f.balance]
+        total += sum(f.x * f.fy - f.y * f.fx for f in fs
+                     if f.name not in ("Z_L", "Z_R"))
+        if i == len(r.slices) - 1:
+            s = list(r.slices)[i]
+            total -= (0.5 * (s.base_x_left + s.base_x_right)
+                      * sum(f.fy for f in fs)
+                      - 0.5 * (s.base_y_left + s.base_y_right)
+                      * sum(f.fx for f in fs))
+    return total
 
 
 # ======================================================================

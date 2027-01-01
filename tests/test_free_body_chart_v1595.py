@@ -23,6 +23,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).parent))
 
 METHODS = ("bishop_simplified", "spencer", "corps_engineers_2")
+#: the ones that resolve the interslice forces
+RESOLVE = METHODS[1:]
 _CACHE: dict = {}
 
 
@@ -155,6 +157,14 @@ class TestTheForcesDrawnAreTheBalance:
                 fs = [f for f in slice_forces_drawn(r, i, st) if f.balance]
                 largest = max(math.hypot(f.fx, f.fy) for f in fs)
                 gap = math.hypot(sum(f.fx for f in fs), sum(f.fy for f in fs))
+                if i == len(list(r.slices)) - 1 and mid in RESOLVE:
+                    # v0.1.648 (D569) -- the forces are the method's, and
+                    # its free end carries none: what its iteration left
+                    # (``st.closure``) opens the last polygon, which says
+                    # it. 0.64 kN/m with Spencer here, of a largest E of
+                    # 368; the state solved again hid it.
+                    assert gap < 0.01 * st.e_max, (mid, i, gap)
+                    continue
                 assert gap < 1e-9 * largest, (mid, i, gap)
 
     def test_the_water_on_the_base_pushes_into_the_slice(self):

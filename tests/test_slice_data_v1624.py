@@ -46,9 +46,8 @@ def _circle():
 class TestAgainstTheManual:
     """EM 1110-2-1902, Appendix G: the published column of Z."""
 
-    def _column(self, rows, water, fos):
+    def _result(self, rows, water, fos):
         from ogr_slip2d.methods.base import LEMResult
-        from ogr_slip2d.slice_data import slice_data
         from ogr_slip2d.slicer import Slices
         from test_modified_swedish_v198 import EM_THETA_PRINTED, _em_slices
         slist, _h = _em_slices(rows, water)
@@ -69,13 +68,17 @@ class TestAgainstTheManual:
                         + (z[i + 1] - z[i]) * -sin)
                        / math.cos(s.base_angle)
                        for i, (r, s) in enumerate(zip(rows, slist))]
-        res = LEMResult(fos=fos, converged=True, iterations=1,
-                        method_id="corps_engineers_2", surface=_circle(),
-                        slices=Slices(slices=slist),
-                        base_normal_force=normals, base_shear_strength=shears,
-                        details={"boundary_ratios": [tan] * (n + 1),
-                                 "slide_sign": 1.0})
-        return slice_data(res)
+        return LEMResult(fos=fos, converged=True, iterations=1,
+                         method_id="corps_engineers_2", surface=_circle(),
+                         slices=Slices(slices=slist),
+                         base_normal_force=normals,
+                         base_shear_strength=shears,
+                         details={"boundary_ratios": [tan] * (n + 1),
+                                  "slide_sign": 1.0})
+
+    def _column(self, rows, water, fos):
+        from ogr_slip2d.slice_data import slice_data
+        return slice_data(self._result(rows, water, fos))
 
     def _check(self, rows, water, fos, pub):
         from ogr_slip2d.slice_data import NO_FACE_FORCE

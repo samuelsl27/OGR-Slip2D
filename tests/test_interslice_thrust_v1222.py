@@ -152,6 +152,21 @@ def _resolve(res):
     return out
 
 
+def _marched(res):
+    """The slices solved again from left to right with the ratios ``res``
+    carries, in the sense that closes better."""
+    from ogr_slip2d import postprocess as pp
+    d = res.details
+    ratios = d["boundary_ratios"]
+    found = [pp._march(list(res.slices), [g * r for r in ratios],
+                       pp.equilibrium_fos(res), 0.0, 0.0,
+                       envelope_stress=d.get("envelope_stress"),
+                       slide_sign=d["slide_sign"],
+                       zero_shear=d["tension_zero_strength"])
+             for g in (1.0, -1.0)]
+    return min((st for st in found if st.ok), key=lambda st: st.closure)
+
+
 def _centroid(s):
     """Centroid of the slice quadrilateral (the shoelace formula), written
     here rather than borrowed from the module under test."""
@@ -226,6 +241,19 @@ def _external_moment(res, st):
         total += sup_m[i] + x_c * sup_f[i][1] - y_c * sup_f[i][0]
     last = res.slices[-1]
     total += -last.base_x_right * st.X[-1] + st.y_thrust[-1] * st.E[-1]
+    # v0.1.648 (D569) -- a method that resolves these forces is shown with
+    # its own, and the free end with none: what its iteration left
+    # unbalanced is on the last slice, whose moments are about its base
+    # midpoint. Zero to rounding with the methods that are marched.
+    f, h_seis = _loads(res, last)
+    a, n, s = last.base_angle, st.N[-1], st.S[-1]
+    sup = sup_f[-1]
+    left_x = (st.E[-2] - st.E[-1] - n * math.sin(a) + s * math.cos(a)
+              + h_seis + f.h_water + sup[0])
+    left_y = (st.X[-2] - st.X[-1] + n * math.cos(a) + s * math.sin(a)
+              - f.w_total + sup[1])
+    total -= (0.5 * (last.base_x_left + last.base_x_right) * left_y
+              - 0.5 * (last.base_y_left + last.base_y_right) * left_x)
     return total
 
 
@@ -429,8 +457,14 @@ class TestTheFamilyMarchesWithItsOwnRatios:
                 res = _solve_fresh(mid)
             finally:
                 ms.THETA_AT_BOUNDARY = True
-            assert _gap(_state(res).N, _solved(res)) < 1e-6, mid
-            st = _state(res, as_solved=False)
+            assert _gap(_marched(res).N, _solved(res)) < 1e-6, mid
+            # v0.1.648 (D569) -- marched here: the state drawn no longer
+            # reads the ratios, but the forces the method published
+            ms.BOUNDARY_RATIOS_AS_SOLVED = False
+            try:
+                st = _marched(_resolve(res))
+            finally:
+                ms.BOUNDARY_RATIOS_AS_SOLVED = True
             assert _gap(st.N, _solved(res)) > 1.0, (
                 mid, _gap(st.N, _solved(res)))
             ms.THETA_FROM_SLOPE_AVERAGE = False
@@ -459,14 +493,18 @@ class TestTheFamilyMarchesWithItsOwnRatios:
 # ======================================================================
 class TestTheSwitchMovesTheLineAndNothingElse:
     """Rule 7 for ``THRUST_LINE_BALANCED``: off, the line is the old one
-    (on this slope Spencer's right free end came out at y = -608 237 m),
-    and no force moves by a bit either way."""
+    (on this slope Spencer's right free end came out at y = -608 237 m;
+    since v0.1.648, D569, that end carries no force at all and gets the
+    conventional height, so it is the face before it that shows the line run
+    away), and no force moves by a bit either way."""
 
     def test_off_the_line_is_the_old_one(self):
         res = _solve("spencer")
         on, off = _state(res), _state(res, balanced=False)
         assert on.y_thrust[-1] == res.slices[-1].base_y_right
-        assert abs(off.y_thrust[-1]) > 1e3, off.y_thrust[-1]
+        heights = [s.top_y_left - s.base_y_left for s in res.slices]
+        far = max(abs(a - b) for a, b in zip(on.y_thrust, off.y_thrust))
+        assert far > 0.5 * max(heights), far
         res_off = _residuals(res, off)
         assert sum(abs(r) > 1e-3 for r in res_off) > len(res_off) // 2
 

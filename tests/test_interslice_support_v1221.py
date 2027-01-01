@@ -164,21 +164,20 @@ class TestTheForceMethodsKeepTheirOwnState:
             assert st.ok and _gap(st.N, _solved(res)) < 1e-6, nail
 
     def test_spencer_and_gle_as_close_as_on_the_bare_slope(self):
-        """The march with their ratios only has to close (see
-        ``test_postprocess_v122``), not to reproduce their N: it re-solves
-        with the ratio scaled by a secant. So the yardstick is the bare
-        slope: with the nail they must stay as close to their own solution
-        as they are without one (a factor of two of room), and close."""
+        """Changed on purpose in v0.1.648 (D569): the state IS the method's,
+        so its N is the published one, where the march solved the slices
+        again with the ratio scaled by a secant and only came near. What is
+        left at the far end is the method's own, with its tolerance (1.0e-3
+        of the largest E with Spencer and the active nail), where the
+        secant made it vanish."""
         for mid in ("spencer", "gle_morgenstern_price"):
-            *_x, bare = _solve(mid, None)
-            g0 = _gap(_state(bare).N, _solved(bare))
-            for nail in ("active", "passive"):
+            for nail in (None, "active", "passive"):
                 *_x, res = _solve(mid, nail)
                 st = _state(res)
-                assert st.ok and st.relative_closure < 1e-6, (
+                assert st.ok and st.relative_closure < 5e-3, (
                     mid, nail, st.relative_closure)
-                assert _gap(st.N, _solved(res)) <= 2.0 * g0, (
-                    mid, nail, _gap(st.N, _solved(res)), g0)
+                assert _gap(st.N, _solved(res)) < 1e-12, (
+                    mid, nail, _gap(st.N, _solved(res)))
 
 
 # ======================================================================

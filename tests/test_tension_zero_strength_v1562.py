@@ -93,13 +93,18 @@ class TestTheInterpretationMarchesWhatWasSolved:
                                     rel_tol=1e-4), (mid, i, st.N[i])
 
     def test_with_the_list_emptied_it_does_not(self):
-        import copy
-        from ogr_slip2d.postprocess import compute_interslice_state
+        """v0.1.648 (D569) -- marched here: the state drawn is read from the
+        result and not solved again."""
+        from ogr_slip2d import postprocess as pp
         for mid in _METHODS:
-            r = copy.copy(_res(mid))
-            idx = r.details["tension_zero_strength"]
-            r.details = dict(r.details, tension_zero_strength=[])
-            st = compute_interslice_state(r)
+            r = _res(mid)
+            d, idx = r.details, r.details["tension_zero_strength"]
+            st = min((pp._march(list(r.slices),
+                                [g * q for q in d["boundary_ratios"]],
+                                pp.equilibrium_fos(r), d["kh"], d["kv"],
+                                envelope_stress=d.get("envelope_stress"),
+                                slide_sign=d["slide_sign"])
+                      for g in (1.0, -1.0)), key=lambda s: s.closure)
             assert any(
                 abs(st.N[i] - r.base_normal_force[i])
                 > 1e-2 * abs(r.base_normal_force[i]) for i in idx), mid

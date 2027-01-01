@@ -3220,6 +3220,23 @@ _DICTS: dict[str, dict[str, str]] = {
         "Iteration History...": "Historial de iteraciones...",
         "Line of thrust unavailable for this result":
             "La línea de empuje no está disponible para este resultado",
+        # v0.1.648 (D569)
+        "There is no line of thrust to draw":
+            "No hay línea de empuje que dibujar",
+        "There is no free body diagram to draw":
+            "No hay diagrama de cuerpo libre que dibujar",
+        "{0}: {1}. Those the method left on this surface do not balance over "
+        "the whole mass; another method may give them.":
+            "{0}: {1}. Las que dejó el método en esta superficie no "
+            "equilibran la masa entera; puede que otro método sí las dé.",
+        "  (the iteration of the method leaves {0:.1f} % of the largest E at "
+        "the end)":
+            "  (la iteración del método deja al final un {0:.1f} % de la E "
+            "mayor)",
+        "the iteration of the method leaves {0:.1f} % of the largest E at "
+        "the last slice":
+            "la iteración del método deja un {0:.1f} % de la E mayor en la "
+            "última dovela",
         "Method": "Método",
         "Method: <b>{0}</b><br><i>No valid surfaces ({1} invalid)</i>":
             "Método: <b>{0}</b><br><i>Ninguna superficie válida ({1} no "

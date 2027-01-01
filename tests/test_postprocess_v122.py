@@ -38,24 +38,6 @@ from ogr_slip2d.surface import SlipCircle  # noqa: E402
 _REF_CIRCLE = dict(centre_x=88.0, centre_y=70.5, radius=47.212)
 
 
-def _no_tension_floor(test):
-    """v0.1.562 (D536) -- the degenerate surface of this file
-    has no lambda bracket and publishes the reserve sample; with the floor of
-    ``settings.advanced.zero_strength_in_tension`` that sample moves (lambda 0.10
-    to 0.15, F 0.738 to 0.800) and the force branch at the averaged factor
-    the reserve publishes no longer closes. A reserve is not a solution
-    (``interslice.FALLBACK_RESIDUAL_LIMIT``); the reconstruction is checked
-    on the one this file was written for."""
-    import functools
-
-    @functools.wraps(test)
-    def run(*args, **kwargs):
-        import _tension_floor
-        with _tension_floor.floor_off():
-            return test(*args, **kwargs)
-    return run
-
-
 def _state_for(method):
     p = _ej1_project()
     ev = GridSearch(method=method, num_slices=25, min_area=0.0)
@@ -111,6 +93,12 @@ class TestInterSliceEquilibrium:
             rx = st.N[i] * nx + S * tx + st.E[i] - st.E[i + 1]
             ry = st.N[i] * ny + S * ty + st.X[i] - st.X[i + 1] - W
             scale = max(abs(W), 1.0)
+            if i == len(slist) - 1:
+                # v0.1.648 (D569) -- the method's own forces, and none on
+                # its free end: what its iteration left is on this slice
+                # (2.0 kN/m, of a largest E of 246.7)
+                assert math.hypot(rx, ry) < 0.01 * st.e_max, (rx, ry)
+                continue
             assert abs(rx) / scale < 1e-6, (i, rx)
             assert abs(ry) / scale < 1e-6, (i, ry)
 
@@ -204,26 +192,47 @@ class TestTensileAdmissibilityFilter:
     # the path the DEGENERATE surface takes — used to return an empty
     # ``details``. So it was being marched with ZERO inter-slice ratios: a
     # Janbu picture over a Spencer number, closing at 49 % instead of 1e-6.
+    #
+    # v0.1.648 (D569) -- changed on purpose: the tension of the degenerate
+    # wedge was that of a state solved again here, with the ratios scaled
+    # until it closed. Spencer found no lambda on that surface: it publishes
+    # the best of its sample (``details["lambda_residual"]``), whose forces
+    # leave 378.9 kN/m of 4424.1 at the far end, 8.6 %. They are in
+    # equilibrium with nothing, and no state is shown for them. On the
+    # healthy one it leaves 0.57 of 3896.9, 0.015 %.
     def _tension(self, pts):
         st = compute_interslice_state(self._eval(pts))
         interior = st.E[1:-1]
         return min(interior) / st.e_max, sum(1 for e in interior if e < 0)
 
-    def test_degenerate_surface_requires_interslice_tension(self):
-        """The wedge cannot stand without the slices pulling on each other,
-        which is what makes it a drawing rather than a mechanism."""
-        ratio, n_neg = self._tension(self._DEGENERATE)
-        assert ratio < -0.01, ratio
-        assert n_neg > 0, n_neg
+    def test_the_degenerate_surface_has_no_state(self):
+        """The method found no forces in equilibrium on the wedge, which is
+        what makes it a drawing rather than a mechanism."""
+        from ogr_slip2d.postprocess import NOT_RECOVERED
+        res = self._eval(self._DEGENERATE)
+        assert res.details["lambda_residual"] is not None
+        st = compute_interslice_state(res)
+        assert not st.ok and st.reason == NOT_RECOVERED
+        assert st.E == [] and st.y_thrust == []
 
     def test_the_two_surfaces_are_far_apart(self):
-        """Otherwise either assertion could pass on a coin toss. A full
-        percentage point of e_max between them, on a pair whose factors of
-        safety differ by more than three times."""
-        deg_ratio, deg_n = self._tension(self._DEGENERATE)
-        ok_ratio, ok_n = self._tension(self._HEALTHY)
-        assert deg_ratio < ok_ratio - 0.01, (deg_ratio, ok_ratio)
-        assert deg_n > ok_n, (deg_n, ok_n)
+        """Otherwise either assertion could pass on a coin toss: what is
+        left at the far end, of the largest force, differs by more than a
+        hundred times."""
+        from ogr_slip2d import postprocess as pp
+        left = {}
+        old, pp.END_LEFT = pp.END_LEFT, 1.0
+        try:
+            for pts in (self._DEGENERATE, self._HEALTHY):
+                res = self._eval(pts)
+                e, _x, end = pp._method_forces(res, res.details,
+                                               list(res.slices))
+                left[pts[0]] = abs(end) / max(abs(v) for v in e)
+        finally:
+            pp.END_LEFT = old
+        deg, ok = left.values()
+        assert deg > 100 * ok, (deg, ok)
+        assert ok < 0.01 * old < old < deg, (deg, ok)
 
     def test_healthy_surface_is_essentially_compressive(self):
         """Still an absolute statement, because "essentially compressive"
@@ -235,19 +244,15 @@ class TestTensileAdmissibilityFilter:
         assert ratio >= -0.01, ratio
         assert n_neg == 0, n_neg
 
-    @_no_tension_floor
-    def test_the_reconstruction_closes(self):
-        """And the control for all three: a march that does not close is not
+    def test_the_state_of_the_healthy_one_closes(self):
+        """And the control for all three: forces that do not close are not
         an equilibrium, and every number above would be furniture.
 
-        This is what caught the empty ``details`` of the no-bracket path —
-        the degenerate surface reconstructed at a relative closure of 0.49,
-        and nothing in the file was looking.
-        """
-        for pts in (self._DEGENERATE, self._HEALTHY):
-            st = compute_interslice_state(self._eval(pts))
-            assert st.ok, pts[0]
-            assert st.relative_closure < 1e-3, (pts[0], st.relative_closure)
+        This is what caught the empty ``details`` of the no-bracket path,
+        when the degenerate surface was still marched here."""
+        st = compute_interslice_state(self._eval(self._HEALTHY))
+        assert st.ok
+        assert st.relative_closure < 1e-3, st.relative_closure
 
     def test_filter_rejects_degenerate_keeps_healthy(self):
         """v0.1.32 — the admissibility filter became a POST-filter: the

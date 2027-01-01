@@ -3,11 +3,16 @@
 """
 Interslice-force and line-of-thrust post-processing.
 
-Given a converged :class:`LEMResult`, this module marches the slice
-force-equilibrium equations left → right at the converged Factor of
-Safety to recover the horizontal (E) and vertical (X) interslice forces
+Given a converged :class:`LEMResult`, this module recovers the horizontal (E) and vertical (X) interslice forces
 and the *line of thrust* — the locus of application points of the
 interslice resultants (Fredlund & Krahn, 1977; Abramson et al., 2001).
+
+v0.1.648 (D569) — for a method that resolves the interslice forces
+(Spencer, GLE, Lowe-Karafiath, the Corps of Engineers', the generalized
+Janbu) they are ITS forces: the sum, slice by slice, of what it published
+(``_method_forces``), or none when that does not balance. What follows is the
+march of the others, which solves the slice force-equilibrium equations left →
+right at the converged factor of safety.
 
 Formulation (per slice, raw signed geometry, no slide-sign flip):
 
@@ -43,19 +48,10 @@ to act (standard assumption). Since v0.1.222 (D221) the line is traversed
 from both free ends towards the centre slice, and the centre slice's faces
 take the average of the two traversals (see ``THRUST_LINE_BALANCED``).
 
-Boundary conditions: E = X = 0 at both free ends. For rigorous
-force-equilibrium methods (Spencer, GLE, Lowe-Karafiath) the closure
-residual E_n is small; for moment-only methods (Bishop, Ordinary) a
-non-zero closure is expected and reported, not hidden.
-
-The interslice ratios r_i (X/E at each boundary) come from
-``LEMResult.details["boundary_ratios"]`` when the method provides them
-(Spencer: λ; GLE: λ·f(x); Lowe-Karafiath and the Corps pair: tanθ of the
-slice left of each boundary, as their recursion solved it since v0.1.222,
-D220) and default to zeros
-(Bishop, Janbu, Ordinary). Because some methods compute λ in a
-slide-sign-flipped frame, both sign conventions are tried and the one
-with the smaller closure |E_n| is kept.
+Boundary conditions: E = X = 0 at the left free end. For moment-only methods
+(Bishop, Ordinary) a non-zero closure E_n at the right one is expected and
+reported, not hidden. The interslice ratios r_i (X/E at each boundary) are
+zero for the methods marched here (Bishop, Ordinary, the simplified Janbu).
 
 Author: Samuel Sáez López
 """
@@ -96,6 +92,10 @@ class InterSliceState:
     h_seismic: list = field(default_factory=list)
     kh: float = 0.0
     kv: float = 0.0
+    # v0.1.648 (D569) -- why there is no state (``ok`` False), in English,
+    # when the method resolved the forces between slices and they cannot be
+    # read back; empty otherwise
+    reason: str = ""
 
     @property
     def relative_closure(self) -> float:
@@ -205,6 +205,62 @@ def _per_slice_list(details, key, n):
     except TypeError:
         return None
     return vals if len(vals) == n else None
+
+
+def _right_height(st: InterSliceState, i, s, fx, H_seis, sup_m,
+                  other) -> None:
+    """The height of the thrust on the RIGHT face of slice ``i``, from the
+    moments about its base midpoint and the height on the left one, in
+    ``st.y_thrust[i + 1]``; and in ``other[i]`` the moment of everything but
+    the two interslice forces. ``st.E`` and ``st.X`` are known at both faces.
+    (Out of :func:`_march` in v0.1.648: the two states share it.)"""
+    E_R = st.E[i + 1]
+    x_cb = 0.5 * (s.base_x_left + s.base_x_right)
+    y_cb = 0.5 * (s.base_y_left + s.base_y_right)
+    x_g = _quad_centroid_x(s)
+    y_g = _quad_centroid_y(s)
+    x_L, x_R = s.base_x_left, s.base_x_right
+    y_tL = st.y_thrust[i]
+
+    # M_z of F=(Fx,Fy) applied at (px,py) about (x_cb,y_cb):
+    #     (px−x_cb)·Fy − (py−y_cb)·Fx
+    M_L = (x_L - x_cb) * st.X[i] - (y_tL - y_cb) * st.E[i]
+    # The soil at its centroid; the ponded water's vertical resultant
+    # at the middle of the slice top, which shares its x with the base
+    # midpoint (``slicer._apply_ponded_water``), so it has no arm here;
+    # the seismic force at the soil centroid; the horizontal water
+    # forces at their own elevation, through the moment the slicer
+    # stored about y = 0 because two of them can have opposite signs.
+    M_W = -(x_g - x_cb) * fx.w_soil
+    M_H = -(y_g - y_cb) * H_seis
+    M_Hw = y_cb * fx.h_water - fx.m_water_ref0
+    known = M_L + M_W + M_H + M_Hw
+    other[i] = M_W + M_H + M_Hw
+    # v0.1.221 (D212) -- the reinforcement's moment about this same
+    # point, published by the method (its tangential part acts along the
+    # chord, so only the normal part and the couples have one).
+    if sup_m:
+        known += sup_m
+        other[i] += sup_m
+    if abs(E_R) > 1e-9:
+        # v0.1.222 (D221) -- ``known`` is the ANTICLOCKWISE moment of
+        # every other force on the slice, and the right face pushes the
+        # slice with (-E_R, -X_R), whose moment about this point is
+        # -(x_R - x_c)*X_R + (y_R - y_c)*E_R. The balance is their sum
+        # equal to zero, so the height takes ``-known``. It took
+        # ``+known`` from v0.1.22 to v0.1.221: two equal horizontal
+        # thrusts with nothing else on the slice came out at opposite
+        # heights instead of collinear, the line sat on the base (with
+        # Spencer on ``test_support_normal_v1137``, 5th to 95th
+        # percentile of its height 0 to 3 % of the slice, against 8 to
+        # 18 % balanced), and every slice missed its moment balance by
+        # ``2*known``. See ``THRUST_LINE_BALANCED``.
+        sign = -1.0 if THRUST_LINE_BALANCED else 1.0
+        y_tR = y_cb + ((x_R - x_cb) * st.X[i + 1] + sign * known) / E_R
+    else:
+        # Undefined application point when E≈0 → conventional h/3.
+        y_tR = s.base_y_right + (s.top_y_right - s.base_y_right) / 3.0
+    st.y_thrust[i + 1] = y_tR
 
 
 def _march(slist, ratios, F, kh, kv,
@@ -328,53 +384,7 @@ def _march(slist, ratios, F, kh, kv,
         st.E[i + 1] = E_R
         st.X[i + 1] = r_R * E_R
 
-        # ---- line of thrust: moments about the base midpoint ---------
-        x_cb = 0.5 * (s.base_x_left + s.base_x_right)
-        y_cb = 0.5 * (s.base_y_left + s.base_y_right)
-        x_g = _quad_centroid_x(s)
-        y_g = _quad_centroid_y(s)
-        x_L, x_R = s.base_x_left, s.base_x_right
-        y_tL = st.y_thrust[i]
-
-        # M_z of F=(Fx,Fy) applied at (px,py) about (x_cb,y_cb):
-        #     (px−x_cb)·Fy − (py−y_cb)·Fx
-        M_L = (x_L - x_cb) * st.X[i] - (y_tL - y_cb) * st.E[i]
-        # The soil at its centroid; the ponded water's vertical resultant
-        # at the middle of the slice top, which shares its x with the base
-        # midpoint (``slicer._apply_ponded_water``), so it has no arm here;
-        # the seismic force at the soil centroid; the horizontal water
-        # forces at their own elevation, through the moment the slicer
-        # stored about y = 0 because two of them can have opposite signs.
-        M_W = -(x_g - x_cb) * fx.w_soil
-        M_H = -(y_g - y_cb) * H_seis
-        M_Hw = y_cb * fx.h_water - fx.m_water_ref0
-        known = M_L + M_W + M_H + M_Hw
-        other[i] = M_W + M_H + M_Hw
-        # v0.1.221 (D212) -- the reinforcement's moment about this same
-        # point, published by the method (its tangential part acts along the
-        # chord, so only the normal part and the couples have one).
-        if sup_m:
-            known += sup_m
-            other[i] += sup_m
-        if abs(E_R) > 1e-9:
-            # v0.1.222 (D221) -- ``known`` is the ANTICLOCKWISE moment of
-            # every other force on the slice, and the right face pushes the
-            # slice with (-E_R, -X_R), whose moment about this point is
-            # -(x_R - x_c)*X_R + (y_R - y_c)*E_R. The balance is their sum
-            # equal to zero, so the height takes ``-known``. It took
-            # ``+known`` from v0.1.22 to v0.1.221: two equal horizontal
-            # thrusts with nothing else on the slice came out at opposite
-            # heights instead of collinear, the line sat on the base (with
-            # Spencer on ``test_support_normal_v1137``, 5th to 95th
-            # percentile of its height 0 to 3 % of the slice, against 8 to
-            # 18 % balanced), and every slice missed its moment balance by
-            # ``2*known``. See ``THRUST_LINE_BALANCED``.
-            sign = -1.0 if THRUST_LINE_BALANCED else 1.0
-            y_tR = y_cb + ((x_R - x_cb) * st.X[i + 1] + sign * known) / E_R
-        else:
-            # Undefined application point when E≈0 → conventional h/3.
-            y_tR = s.base_y_right + (s.top_y_right - s.base_y_right) / 3.0
-        st.y_thrust[i + 1] = y_tR
+        _right_height(st, i, s, fx, H_seis, sup_m, other)
 
     st.closure = abs(st.E[n])
     st.e_max = max((abs(e) for e in st.E), default=0.0)
@@ -670,16 +680,118 @@ def slice_forces_drawn(result: LEMResult, idx: int,
 
 
 # ----------------------------------------------------------------------
+#: What the sum of the interslice forces may leave on the far free end, of
+#: the largest of them: where the iteration of the method stopped.
+END_LEFT = 0.05
+#: Why a result of a method that resolves the interslice forces shows none,
+#: in English (the window translates it).
+NOT_RECOVERED = "the interslice forces could not be recovered"
+
+
+def _sum_from_the_left(result, details, slices, kh=None, kv=None):
+    """``(E, X)`` on the faces, or None when the result does not carry the
+    forces on its bases or they do not balance over the whole mass."""
+    found = _method_forces(result, details, slices, kh, kv)
+    return None if found is None else found[:2]
+
+
+def _method_forces(result, details, slices, kh=None, kv=None):
+    """``(E, X, left)``: the normal and tangential force on the n + 1 faces
+    that the equilibrium of the slices to their left leaves, from the normal
+    and the strength the method published on the bases and the loads it
+    applied; ``left`` is the E the sum ends with on the far free end, which
+    carries none. None when the result does not carry those forces, or when
+    what is left is more than ``END_LEFT`` of the largest.
+
+    A sum, with nothing to solve and so nothing to solve differently. Out of
+    ``slice_data`` (spec 012, RF-1) in v0.1.648, for the slice panel, the line
+    of thrust and the free body to have one source (D569).
+    """
+    n = len(slices)
+    normals = list(getattr(result, "base_normal_force", None) or [])
+    strengths = list(getattr(result, "base_shear_strength", None) or [])
+    support = details.get("support_force") or [None] * n
+    sense, fos = details.get("slide_sign"), equilibrium_fos(result)
+    if (not n or len(normals) != n or len(strengths) != n
+            or len(support) != n or sense not in (1.0, -1.0) or not fos):
+        return None
+    kh = float(details.get("kh") or 0.0) if kh is None else kh
+    kv = float(details.get("kv") or 0.0) if kv is None else kv
+    e, x = [0.0], [0.0]
+    for s, normal, strength, held in zip(slices, normals, strengths,
+                                         support):
+        f = slice_forces(s, kh, kv)
+        shear = sense * strength / fos
+        cos, sin = math.cos(s.base_angle), math.sin(s.base_angle)
+        t_x, t_y = held or (0.0, 0.0)
+        e.append(e[-1] - normal * sin + shear * cos - sense * f.h_seismic
+                 + f.h_water + t_x)
+        x.append(x[-1] + normal * cos + shear * sin - f.w_total + t_y)
+    left = e[-1]
+    largest = max(math.hypot(a, b) for a, b in zip(e[:-1], x[:-1]))
+    if not math.hypot(e[-1], x[-1]) <= END_LEFT * largest:
+        return None
+    e[-1] = x[-1] = 0.0
+    return e, x, left
+
+
+def _method_state(result, details, slist, kh, kv) -> InterSliceState:
+    """The state of a method that resolved the interslice forces: ITS forces,
+    and the heights the moments of each slice give them (v0.1.648, D569)."""
+    st = InterSliceState(kh=kh, kv=kv)
+    found = _method_forces(result, details, slist, kh, kv)
+    if found is None:
+        st.reason = NOT_RECOVERED
+        return st
+    n = len(slist)
+    sense, fos = details["slide_sign"], equilibrium_fos(result)
+    st.E, st.X, left = found
+    st.N = [float(v) for v in result.base_normal_force]
+    st.S = [sense * v / fos for v in result.base_shear_strength]
+    sup_f = _per_slice_list(details, "support_force", n)
+    sup_m = _per_slice_list(details, "support_moment", n) or [0.0] * n
+    if sup_f is not None:
+        st.support_force = [list(f) if f is not None else [0.0, 0.0]
+                            for f in sup_f]
+        st.support_moment = list(sup_m)
+    st.y_thrust = [0.0] * (n + 1)
+    st.y_thrust[0] = slist[0].base_y_left
+    other = [0.0] * n
+    for i, s in enumerate(slist):
+        fx = slice_forces(s, kh, kv)
+        h_seismic = -sense * fx.h_seismic
+        st.h_seismic.append(h_seismic)
+        _right_height(st, i, s, fx, h_seismic,
+                      sup_m[i] if sup_f is not None else 0.0, other)
+    st.closure = abs(left)
+    st.e_max = max(abs(e) for e in st.E)
+    if THRUST_LINE_BALANCED:
+        _thrust_from_both_ends(st, slist, other)
+    st.ok = True
+    return st
+
+
+# ----------------------------------------------------------------------
 def compute_interslice_state(result: LEMResult,
                              kh: float | None = None,
                              kv: float | None = None) -> InterSliceState:
     """Interslice forces E/X, base N/S and line of thrust for a
     converged LEM result.
 
-    Uses ``result.details["boundary_ratios"]`` when the method provides
-    them, zeros otherwise. Both sign conventions of the ratios are tried
-    (some methods solve λ in a flipped frame); the march with the
-    smaller closure |E_n| wins.
+    A method that RESOLVES the interslice forces (it publishes
+    ``details["boundary_ratios"]``) gets its own: the sum, face by face, of
+    the base forces it published, which is what the slice panel shows
+    (v0.1.648, D569). Where they do not balance over the whole mass there is
+    no state, and ``reason`` says it: another state that does balance is not
+    the method's. Until then its slices were solved again here, trying both
+    signs of the ratios and then scaling them until E closed at the far end;
+    that closure has several roots, and with Janbu's generalized method on
+    problem 59 of the bank's manual 02 the first face got E = -15841 kN/m
+    where the method has 1075.
+
+    The others (Bishop, Ordinary, the simplified Janbu) assume those forces
+    away: the march below gives what their own equations leave on each face,
+    with no interslice shear, and ``closure`` what is missing at the end.
 
     ``kh``/``kv`` default to the coefficients the method APPLIED,
     ``details["kh"]`` and ``details["kv"]`` (v0.1.214, D173): the loads of
@@ -704,10 +816,9 @@ def compute_interslice_state(result: LEMResult,
     if kv is None:
         kv = float(details.get("kv", 0.0) or 0.0)
     slist = list(result.slices)
+    if details.get("boundary_ratios"):
+        return _method_state(result, details, slist, kh, kv)
     n = len(slist)
-    ratios = result.details.get("boundary_ratios") if result.details else None
-    if not ratios or len(ratios) != n + 1:
-        ratios = [0.0] * (n + 1)
     env = result.details.get("envelope_stress") if result.details else None
     if env is not None and len(env) != n:
         env = None
@@ -730,54 +841,7 @@ def compute_interslice_state(result: LEMResult,
     zero_shear = frozenset(
         i for i in (details.get("tension_zero_strength") or ())
         if isinstance(i, int) and 0 <= i < n)
-    kw = dict(envelope_stress=env, slide_sign=sense, support_force=sup_f,
-              support_moment=sup_m, support_load=sup_l,
-              zero_shear=zero_shear)
-
-    st_pos = _march(slist, ratios, F, kh, kv, **kw)
-    if all(abs(r) < 1e-12 for r in ratios):
-        return st_pos
-    st_neg = _march(slist, [-r for r in ratios], F, kh, kv, **kw)
-    if not st_pos.ok:
-        best, sgn = st_neg, -1.0
-    elif not st_neg.ok:
-        best, sgn = st_pos, 1.0
-    elif st_pos.closure <= st_neg.closure:
-        best, sgn = st_pos, 1.0
-    else:
-        best, sgn = st_neg, -1.0
-
-    # ---- scalar refinement of the ratio magnitude ---------------------
-    # The method's λ comes from its own inner discretisation; at OUR
-    # slice march the exact multiplier k that closes E_n = 0 can differ
-    # slightly. Keeping F fixed (the method's answer), find k by secant
-    # so the displayed interslice state is self-equilibrated. This is a
-    # display-consistency refinement; it never alters the FoS.
-    def closure_signed(k: float) -> float:
-        stk = _march(slist, [sgn * k * r for r in ratios], F, kh, kv, **kw)
-        return stk.E[n] if stk.ok else math.nan
-
-    k_lo, k_hi = 0.0, 2.0
-    f_lo, f_hi = closure_signed(k_lo), closure_signed(k_hi)
-    if (math.isfinite(f_lo) and math.isfinite(f_hi)
-            and f_lo * f_hi < 0):
-        for _ in range(40):
-            k_mid = (k_hi if abs(f_hi - f_lo) < 1e-15
-                     else k_hi - f_hi * (k_hi - k_lo) / (f_hi - f_lo))
-            if not (min(k_lo, k_hi) <= k_mid <= max(k_lo, k_hi)):
-                k_mid = 0.5 * (k_lo + k_hi)
-            f_mid = closure_signed(k_mid)
-            if not math.isfinite(f_mid):
-                break
-            if abs(f_mid) < 1e-6:
-                k_lo = k_mid
-                break
-            if f_lo * f_mid < 0:
-                k_hi, f_hi = k_mid, f_mid
-            else:
-                k_lo, f_lo = k_mid, f_mid
-        st_ref = _march(slist, [sgn * k_lo * r for r in ratios],
-                        F, kh, kv, **kw)
-        if st_ref.ok and st_ref.closure < best.closure:
-            return st_ref
-    return best
+    return _march(slist, [0.0] * (n + 1), F, kh, kv, envelope_stress=env,
+                  slide_sign=sense, support_force=sup_f,
+                  support_moment=sup_m, support_load=sup_l,
+                  zero_shear=zero_shear)

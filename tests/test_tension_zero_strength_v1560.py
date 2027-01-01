@@ -187,18 +187,23 @@ class TestTheInterpretationMarchesWhatWasSolved:
                                 rel_tol=1e-9), (i, st.N[i])
 
     def test_marching_them_with_strength_does_not(self):
-        """The control of the one above: the same result with the list
-        emptied marches the floored bases with their negative strength, and
-        their normals leave the method's (measured: by 7 to 49 %)."""
-        import copy
-        from ogr_slip2d.postprocess import compute_interslice_state
-        r = copy.copy(_res("corps_engineers_2"))
-        idx = r.details["tension_zero_strength"]
-        r.details = dict(r.details, tension_zero_strength=[])
-        st = compute_interslice_state(r)
+        """The control of the one above: marched with their negative
+        strength, the floored bases get normals that leave the method's
+        (measured: by 2 to 30 %; by 7 to 49 % with the ratios scaled until
+        the march closed). v0.1.648 (D569): marched here, because the state
+        drawn is no longer solved again but read from the result."""
+        from ogr_slip2d import postprocess as pp
+        r = _res("corps_engineers_2")
+        d, idx = r.details, r.details["tension_zero_strength"]
+        st = min((pp._march(list(r.slices),
+                            [g * q for q in d["boundary_ratios"]],
+                            pp.equilibrium_fos(r), d["kh"], d["kv"],
+                            envelope_stress=d.get("envelope_stress"),
+                            slide_sign=d["slide_sign"])
+                  for g in (1.0, -1.0)), key=lambda s: s.closure)
         for i in idx:
             assert st.S[i] < 0.0
-            assert abs(st.N[i] - r.base_normal_force[i]) > 0.05 * abs(
+            assert abs(st.N[i] - r.base_normal_force[i]) > 0.02 * abs(
                 r.base_normal_force[i]), (i, st.N[i])
 
 
