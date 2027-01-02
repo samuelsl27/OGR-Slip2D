@@ -511,6 +511,8 @@ class TestTheInterfaceDelegates:
         if _qt() is None:  # pragma: no cover
             return
         from PySide6.QtWidgets import QFileDialog, QInputDialog
+
+        from _last_folder import last_folder_kept
         from ogr_core.project.demo import build_demo_project
         from ogr_gui.i18n import tr
         tmp = Path(tempfile.mkdtemp(prefix="ogr_rules_"))
@@ -522,7 +524,8 @@ class TestTheInterfaceDelegates:
             with _swap(QFileDialog, "getOpenFileName",
                        staticmethod(lambda *a, **k: (str(path), ""))), \
                     _swap(QInputDialog, "getItem",
-                          staticmethod(lambda *a, **k: (tr("Both"), True))):
+                          staticmethod(lambda *a, **k: (tr("Both"), True))), \
+                    last_folder_kept():
                 w._import_properties()
             m = w.project.materials[-1]
             assert m.name == "Silty clay"

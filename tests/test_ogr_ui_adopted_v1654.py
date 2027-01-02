@@ -43,12 +43,10 @@ _BOTH = {
     "resources/__init__.py", "widgets/__init__.py",
     "i18n/__init__.py",                # the Spanish of this program
     "dialogs/preferences_dialog.py",   # asks the author and the company too
+    "user_prefs.py",                   # names the program; who signs
 }
-#: Still to adopt (spec 014, steps 2 to 5). Take out, never add.
+#: Still to adopt (spec 014, steps 3 to 5). Take out, never add.
 _PENDING = {
-    # step 2
-    "background.py", "dialog_size.py", "disabled_reasons.py",
-    "file_folders.py", "user_prefs.py",
     # step 3
     "canvas/snap_engine.py", "dialogs/snap_dialog.py",
     "widgets/number_box.py", "widgets/status_bar.py",
@@ -79,11 +77,13 @@ class TestOneCopy:
     def test_only_the_listed_modules_are_on_both_sides(self):
         assert _modules(_GUI) & _modules(_UI) == _BOTH | _PENDING
 
-    def test_the_pieces_of_step_one_are_gone_from_here(self):
+    def test_the_pieces_taken_are_gone_from_here(self):
         """The ones a program could still find under their old name."""
         for name in ("themes/__init__.py", "resources/icons.py",
                      "button_floor.py", "wheel_guard.py", "gc_guard.py",
-                     "qt_catalog.py"):
+                     "qt_catalog.py", "background.py", "dialog_size.py",
+                     "disabled_reasons.py", "file_folders.py",
+                     "dialogs/progress_dialog.py"):
             assert (_UI / name).is_file(), name
             assert not (_GUI / name).exists(), name
 

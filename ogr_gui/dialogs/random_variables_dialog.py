@@ -49,8 +49,8 @@ from ogr_core.statistics import (
 )
 from ogr_core.statistics.distributions import USES_STD_DEV
 from ogr_gui.i18n import tr  # noqa: E402
-from ogr_gui.dialog_size import list_width
-from ogr_gui.disabled_reasons import gate
+from ogr_ui.dialog_size import list_width
+from ogr_ui.disabled_reasons import gate
 from ogr_gui.labels import random_variable_label  # noqa: E402
 from ogr_gui.widgets.number_box import NumberBox
 

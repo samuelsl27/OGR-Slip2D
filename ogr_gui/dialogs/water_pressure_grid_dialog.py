@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QFileDialog,
     QHBoxLayout,
     QLabel,
     QMessageBox,
@@ -38,6 +37,7 @@ from ogr_gui.widgets.number_box import (
     number_columns,
 )
 from ogr_gui.i18n import tr  # noqa: E402
+from ogr_ui.file_folders import get_open_file_name
 
 
 class WaterPressureGridDialog(QDialog):
@@ -179,10 +179,11 @@ class WaterPressureGridDialog(QDialog):
 
     # ------------------------------------------------------------------
     def _import_csv(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(
+        path, _ = get_open_file_name(
             # v0.1.370 (D344) -- the title and the filter through tr()
-            self, tr("Import grid points"), "",
-            tr("CSV / text files (*.csv *.txt *.dat);;All files (*)"))
+            self.parentWidget() or self, tr("Import grid points"),
+            tr("CSV / text files (*.csv *.txt *.dat);;All files (*)"),
+            parent=self)
         if not path:
             return
         pts = parse_grid_csv_text(open(path, encoding="utf-8",

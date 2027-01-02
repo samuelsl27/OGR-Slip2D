@@ -85,7 +85,7 @@ def _done(w):
 def _held_writes(log, gate=None):
     """``write_results_file`` logged, and held at its start until ``gate``
     is set (restored on exit)."""
-    import ogr_gui.background as bg
+    import ogr_gui.results_writer as bg
     real = bg.write_results_file
 
     def held(path, result, project_id, fingerprint=None):

@@ -20,7 +20,7 @@ interface saw drawn wrong, each by its own measure.
 The census of every dialog (``test_dialogs_fit_v1315``) now also reports
 cut labels, check boxes and lists and squashed boxes; this file holds the
 three cases above, which that census sees only as one entry each, and the
-two pieces the census made necessary in ``ogr_gui/dialog_size.py``:
+two pieces the census made necessary in ``ogr_ui/dialog_size.py``:
 
 * ``WrappingCheckBox``: a check box keeps its text on one line, and three
   long ones set the minimum width of their dialogs (740 px in Spanish);
@@ -185,7 +185,7 @@ class TestTheWrappingCheckBox:
             "the bond")
 
     def _box(self):
-        from ogr_gui.dialog_size import WrappingCheckBox
+        from ogr_ui.dialog_size import WrappingCheckBox
         QApplication.instance() or QApplication([])
         box = WrappingCheckBox(self.TEXT)
         _WINDOWS.append(box)
@@ -261,7 +261,7 @@ class TestTheHoldKeepsNoCycle:
     def test_neither_holds_the_other_in_python(self):
         import gc
         from PySide6.QtWidgets import QDialog, QLabel, QVBoxLayout
-        from ogr_gui.dialog_size import _WrappedHeight, hold_wrapped_height
+        from ogr_ui.dialog_size import _WrappedHeight, hold_wrapped_height
         QApplication.instance() or QApplication([])
         d = QDialog()
         _WINDOWS.append(d)

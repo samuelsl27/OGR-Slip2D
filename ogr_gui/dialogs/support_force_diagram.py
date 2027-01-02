@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 )
 
 from ogr_gui.i18n import tr
-from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_ui.dialog_size import hold_wrapped_height
 
 #: Mode key -> English label. The keys are ASCII tokens that live in
 #: ``ogr_core``, which has no i18n; the label is user-visible text and

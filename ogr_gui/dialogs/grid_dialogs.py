@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 )
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.combo_values import select_stored_value
-from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_ui.dialog_size import hold_wrapped_height
 from ogr_ui.themes import theme_color
 from ogr_gui.widgets.number_box import NumberBox
 
@@ -460,7 +460,7 @@ class SurfaceOptionsDialog(QDialog):
         btn_box.addWidget(self.btn_ok)
         btn_box.addWidget(self.btn_cancel)
         # v0.1.326 (D321) — the options scroll; the buttons stay in sight
-        from ogr_gui.dialog_size import VerticalScrollArea
+        from ogr_ui.dialog_size import VerticalScrollArea
         self._scroll = VerticalScrollArea()
         self._scroll.setWidgetResizable(True)
         self._scroll.setWidget(body)
@@ -474,7 +474,7 @@ class SurfaceOptionsDialog(QDialog):
         self._refill_methods(initial=True)
         self._sync_auto_refine_rows()
         from PySide6.QtCore import QSize
-        from ogr_gui.dialog_size import open_at_content_size
+        from ogr_ui.dialog_size import open_at_content_size
         open_at_content_size(self, QSize(560, 660))
 
     # ----------------------------------------------------------------
@@ -832,7 +832,7 @@ class SurfaceOptionsDialog(QDialog):
         f.addRow(tr("Radius Increment:"), self._g_radius)
         # v0.1.326 (D321) — it wraps: on one line it set the minimum width
         # of the dialog (716 px in Spanish)
-        from ogr_gui.dialog_size import WrappingCheckBox
+        from ogr_ui.dialog_size import WrappingCheckBox
         self._g_composite = WrappingCheckBox(
             # v0.1.111 — the label said "a Material Boundary" and that is
             # not what it does: the surface follows the LOWER EDGE OF THE

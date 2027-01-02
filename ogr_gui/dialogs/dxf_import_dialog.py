@@ -56,7 +56,7 @@ from ogr_core.dxf import (
     read_dxf,
 )
 from ogr_gui.core_messages import preview_error_text, problem_text
-from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_ui.dialog_size import hold_wrapped_height
 from ogr_gui.dialogs.dxf_problems_panel import problem_title
 from ogr_gui.i18n import tr
 from PySide6.QtGui import QColor  # noqa: E402

@@ -224,9 +224,9 @@ def _diff(before, after):
 
 
 class TestTheEntries:
-    def test_they_are_eleven_and_none_is_the_suites(self):
+    def test_they_are_twelve_and_none_is_the_suites(self):
         keys = [a.key for a in W.ALLOWED]
-        assert len(keys) == 11, keys
+        assert len(keys) == 12, keys
         assert not set(keys) & {a.key for a in leaks.ALLOWED}
 
     def test_every_entry_says_why(self):

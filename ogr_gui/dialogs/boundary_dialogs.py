@@ -59,7 +59,7 @@ from ogr_core.geometry import (
     simplify_rdp,
 )
 from ogr_gui.i18n import tr  # noqa: E402
-from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_ui.dialog_size import hold_wrapped_height
 from ogr_gui.widgets.number_box import (
     NumberBox,
     cell_number,

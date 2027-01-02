@@ -44,7 +44,9 @@ from ogr_core.materials import (
     StrengthModel,
 )
 from ogr_gui.combo_values import select_stored_value
-from ogr_gui.dialog_size import VerticalScrollArea, clear_layout
+from ogr_ui.dialog_size import VerticalScrollArea
+
+from ogr_gui.layouts import clear_layout
 from ogr_gui.i18n import tr
 from ogr_gui.labels import (pore_pressure_label)  # noqa: E402
 

@@ -22,10 +22,10 @@ lo pida la propietaria.
 
 ## Paso 2 — diálogos, preferencias, carpetas y tareas
 
-- [ ] 12. `dialog_size`, `disabled_reasons` y `clear_layout` en su sitio
-- [ ] 13. `user_prefs` con un objeto `Preferences`; la firma de proyectos se queda
-- [ ] 14. `file_folders.attach` en la ventana del modelo y en Interpretar
-- [ ] 15. `background` y el diálogo de progreso, con `install_progress` y el texto de la optimización
+- [x] 12. `dialog_size`, `disabled_reasons` y `clear_layout` en su sitio
+- [x] 13. `user_prefs` con un objeto `Preferences`; la firma de proyectos se queda
+- [x] 14. `file_folders.attach` en la ventana del modelo y en Interpretar
+- [x] 15. `background` y el diálogo de progreso, con `install_progress` y el texto de la optimización
 
 ## Paso 3 — barra de estado, enganche y números
 

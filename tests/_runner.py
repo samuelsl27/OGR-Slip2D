@@ -94,6 +94,9 @@ ALLOWED = (
     leaks.Allow("mod:ogr_ui.themes._ORIGINAL_PALETTE", leaks.INSTALLED,
                 "the application's palette, captured the first time a theme "
                 "is applied, to go back to"),
+    leaks.Allow("mod:ogr_ui.background._SOURCE", leaks.INSTALLED,
+                "where the calculations report from, the core's checkpoints "
+                "and phase: every window installs the same (v0.1.655)"),
     # What the program's first use settles, once.
     leaks.Allow("mpl.rcParams",
                 leaks.from_value("[]", to="['backend_fallback']"),

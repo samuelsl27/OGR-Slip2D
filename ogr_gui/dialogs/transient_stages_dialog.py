@@ -41,7 +41,7 @@ from PySide6.QtWidgets import (
     QTableWidgetItem,
     QVBoxLayout,
 )
-from ogr_gui.dialog_size import open_at_content_size
+from ogr_ui.dialog_size import open_at_content_size
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.widgets.number_box import (
     NumberBox,

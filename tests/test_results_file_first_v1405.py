@@ -71,7 +71,7 @@ def _done(w):
 
 @contextlib.contextmanager
 def _held_writes(log, gate):
-    import ogr_gui.background as bg
+    import ogr_gui.results_writer as bg
     real = bg.write_results_file
 
     def held(path, result, project_id, fingerprint=None):
@@ -88,13 +88,13 @@ def _held_writes(log, gate):
 
 @contextlib.contextmanager
 def _dialog_titles(titles):
-    import ogr_gui.dialogs.misc_dialogs as md
+    import ogr_ui.dialogs.progress_dialog as md
     real = md.TaskProgressDialog
 
     class Spy(real):
-        def __init__(self, parent=None, title="", on_cancel=None):
+        def __init__(self, parent=None, title="", *a, **k):
             titles.append(title)
-            super().__init__(parent, title, on_cancel)
+            super().__init__(parent, title, *a, **k)
     md.TaskProgressDialog = Spy
     try:
         yield
@@ -105,7 +105,7 @@ def _dialog_titles(titles):
 class TestTheFileFirst:
 
     def test_a_calculation_waits_for_the_file(self):
-        from ogr_gui.background import run_task
+        from ogr_ui.background import run_task
         from ogr_gui.i18n import tr
         w = _window()
         log, titles, gate = [], [], threading.Event()
@@ -130,7 +130,7 @@ class TestTheFileFirst:
             _done(w)
 
     def test_nothing_to_wait_for(self):
-        from ogr_gui.background import run_task
+        from ogr_ui.background import run_task
         from ogr_gui.i18n import tr
         w = _window()
         log, titles = [], []

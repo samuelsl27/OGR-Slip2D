@@ -100,7 +100,7 @@ class TestTheResultsOfASearch:
     def test_the_modes_with_lines_say_why_they_are_not_offered(self):
         from ogr_gui.dialogs.contour_options_dialog import (
             ContourOptionsDialog)
-        from ogr_gui.disabled_reasons import no_iso_lines_reason
+        from ogr_gui.contours import no_iso_lines_reason
         for run in RUNS:
             with _seismic(run) as w:
                 why = no_iso_lines_reason()

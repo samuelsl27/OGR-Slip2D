@@ -87,6 +87,8 @@ class TestOpenForgetsThePreviousProject:
 
         from PySide6.QtWidgets import QFileDialog
 
+        from _last_folder import last_folder_kept
+
         from ogr_core.project import Project
         from ogr_gui.main_window import MainWindow
         folder = Path(tempfile.mkdtemp(prefix="ogr_open_"))
@@ -108,7 +110,8 @@ class TestOpenForgetsThePreviousProject:
             w.last_factor_report = sentinel
             w._gw_solver = sentinel
             w.last_drawdown_sweep = sentinel
-            w.act_open()
+            with last_folder_kept():
+                w.act_open()
             assert w.project.name == "Other"
             assert w.last_search_result is None
             assert w.last_search_results == {}

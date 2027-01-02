@@ -37,7 +37,7 @@ from PySide6.QtWidgets import (
 
 from ogr_gui.core_messages import problem_text
 from ogr_gui.i18n import tr
-from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_ui.dialog_size import hold_wrapped_height
 from PySide6.QtGui import QColor  # noqa: E402
 from ogr_ui.themes import theme_color  # noqa: E402
 

@@ -33,7 +33,7 @@ from ogr_core.materials import (
 )
 from ogr_gui.core_messages import note_text
 from ogr_gui.i18n import tr
-from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_ui.dialog_size import hold_wrapped_height
 from ogr_gui.widgets.number_box import NumberBox
 
 

@@ -308,7 +308,8 @@ class TestTheFileDialogsStartWhereItMakesSense:
     def test_open_starts_in_documents_then_in_the_last_folder(self):
         from PySide6.QtCore import QStandardPaths
         from PySide6.QtWidgets import QFileDialog
-        from ogr_gui.file_folders import get_open_file_name
+        from _last_folder import last_folder_kept
+        from ogr_ui.file_folders import get_open_file_name
         w = _window()
         try:
             calls, ask = self._recording()
@@ -321,7 +322,8 @@ class TestTheFileDialogsStartWhereItMakesSense:
             with tempfile.TemporaryDirectory() as tmp:
                 picked = os.path.join(tmp, "plano.dxf")
                 calls, ask = self._recording(picked)
-                with _swap(QFileDialog, "getOpenFileName", ask):
+                with _swap(QFileDialog, "getOpenFileName", ask), \
+                        last_folder_kept():
                     get_open_file_name(w, "t", "*")
                 calls, ask = self._recording()
                 with _swap(QFileDialog, "getOpenFileName", ask), \
@@ -352,7 +354,7 @@ class TestTheFileDialogsStartWhereItMakesSense:
 
     def test_the_report_proposes_its_name_inside_the_folder(self):
         from PySide6.QtWidgets import QFileDialog
-        from ogr_gui.file_folders import get_save_file_name
+        from ogr_ui.file_folders import get_save_file_name
         w = _window()
         try:
             with tempfile.TemporaryDirectory() as tmp:

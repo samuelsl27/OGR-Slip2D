@@ -13,7 +13,7 @@ calculation directly, on the window's thread; only *Compute* and the drawdown
 sweep had a thread, and the sweep's own comment said why the others needed
 one.
 
-``ogr_gui.background.run_task`` keeps each handler's shape — it returns the
+``ogr_ui.background.run_task`` keeps each handler's shape — it returns the
 result, so the code after the calculation, the undo step around it included,
 reads as before — and keeps the event loop running with a window-modal
 progress dialog in front. Without a display the calculation runs inline, as
@@ -382,7 +382,7 @@ class TestOptimisation:
 class TestTheDialog:
 
     def test_it_does_not_close_before_the_calculation_returns(self):
-        from ogr_gui.dialogs.misc_dialogs import TaskProgressDialog
+        from ogr_ui.dialogs.progress_dialog import TaskProgressDialog
         _app()
         d = TaskProgressDialog(None, "x")
         try:
@@ -401,7 +401,7 @@ class TestTheDialog:
             d.close()
 
     def test_without_a_display_it_runs_inline(self):
-        from ogr_gui.background import run_task, runs_inline
+        from ogr_ui.background import run_task, runs_inline
         w = _window()
         try:
             assert runs_inline(w)

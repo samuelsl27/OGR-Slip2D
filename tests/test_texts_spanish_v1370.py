@@ -273,32 +273,40 @@ _FORMATS = {"CSV", "PNG", "JPEG", "JPG", "PDF", "DXF", "OGR", "TXT", "DAT",
 
 
 def _file_dialog_literals():
-    """Every literal string argument of a ``QFileDialog.get*`` call in
-    ogr_gui that is NOT inside ``tr()``: ``(file, line, text)``."""
-    out = []
+    """Every literal string argument of a call that asks for a file in
+    ogr_gui and is NOT inside ``tr()``: ``(file, line, text)``, and how many
+    calls there are.
+
+    v0.1.655 -- by the names of ``file_folders`` too. Since v0.1.418 the
+    windows ask through them, and this census, which looked for
+    ``QFileDialog.get*`` alone, saw three calls of sixteen."""
+    out, calls = [], 0
     for path in sorted((_ROOT / "ogr_gui").rglob("*.py")):
         if "i18n" in path.parts:
             continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
-            if not (isinstance(node, ast.Call)
-                    and isinstance(node.func, ast.Attribute)
-                    and node.func.attr.startswith("get")
-                    and isinstance(node.func.value, ast.Name)
-                    and node.func.value.id == "QFileDialog"):
+            if not isinstance(node, ast.Call):
                 continue
+            name = ast.unparse(node.func)
+            if not (name.startswith("QFileDialog.get") or name in (
+                    "get_open_file_name", "get_save_file_name")):
+                continue
+            calls += 1
             for arg in list(node.args) + [k.value for k in node.keywords]:
                 if (isinstance(arg, ast.Constant)
                         and isinstance(arg.value, str)):
                     out.append((path.name, node.lineno, arg.value))
-    return out
+    return out, calls
 
 
 class TestTheFileDialogs:
 
     def test_no_word_outside_tr(self):
         found = []
-        for name, line, text in _file_dialog_literals():
+        literals, calls = _file_dialog_literals()
+        assert calls >= 16, calls
+        for name, line, text in literals:
             words = {w for w in re.findall(r"[A-Za-z]{2,}", text)
                      if w.upper() not in _FORMATS}
             if words:

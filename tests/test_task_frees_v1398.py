@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Samuel Sáez López
 """
-v0.1.398 (D382) — a calculation run through ``ogr_gui.background.run_task``
+v0.1.398 (D382) — a calculation run through ``ogr_ui.background.run_task``
 leaves nothing of itself alive once its exception has been handled or its
 result dropped.
 
@@ -74,7 +74,7 @@ def _alive(cls) -> int:
 class TestNothingOutlivesItsTask:
 
     def test_a_cancelled_task(self):
-        from ogr_gui.background import TaskCancelled, run_task
+        from ogr_ui.background import TaskCancelled, run_task
         w = _parent()
         refs = []
 
@@ -97,7 +97,7 @@ class TestNothingOutlivesItsTask:
                 "what the cancelled calculation computed is still alive")
 
     def test_a_failed_task(self):
-        from ogr_gui.background import run_task
+        from ogr_ui.background import run_task
         w = _parent()
         refs = []
 
@@ -117,7 +117,7 @@ class TestNothingOutlivesItsTask:
                 "what the failed calculation computed is still alive")
 
     def test_a_successful_task(self):
-        from ogr_gui.background import run_task
+        from ogr_ui.background import run_task
         w = _parent()
         refs = []
 
@@ -137,7 +137,7 @@ class TestNothingOutlivesItsTask:
         evaluations are in the frames of ``run_analysis`` when the stop
         comes."""
         from ogr_core.project.demo import build_demo_project
-        from ogr_gui.background import TaskCancelled, run_task
+        from ogr_ui.background import TaskCancelled, run_task
         from ogr_slip2d.analysis_runner import run_analysis
         from ogr_slip2d.methods.base import LEMResult
         p = build_demo_project()

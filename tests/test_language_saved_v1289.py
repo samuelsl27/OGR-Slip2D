@@ -84,15 +84,15 @@ class _Fresh:
 class TestTheStore:
     def test_nothing_saved_reads_none(self):
         with _Fresh():
-            assert user_prefs.saved_language() is None
-            assert user_prefs.saved_theme() is None
+            assert user_prefs.PREFERENCES.saved_language() is None
+            assert user_prefs.PREFERENCES.saved_theme() is None
 
     def test_a_saved_choice_is_read_back(self):
         with _Fresh() as f:
-            user_prefs.save_language("es")
-            user_prefs.save_theme("dark")
-            assert user_prefs.saved_language() == "es"
-            assert user_prefs.saved_theme() == "dark"
+            user_prefs.PREFERENCES.save_language("es")
+            user_prefs.PREFERENCES.save_theme("dark")
+            assert user_prefs.PREFERENCES.saved_language() == "es"
+            assert user_prefs.PREFERENCES.saved_theme() == "dark"
             assert os.path.exists(os.path.join(f.dir, "ogr-slip2d.ini"))
 
     def test_an_unknown_value_is_ignored(self):
@@ -102,16 +102,16 @@ class TestTheStore:
             s.setValue("language", "tlh")
             s.setValue("theme", "neon")
             s.sync()
-            assert user_prefs.saved_language() is None
-            assert user_prefs.saved_theme() is None
+            assert user_prefs.PREFERENCES.saved_language() is None
+            assert user_prefs.PREFERENCES.saved_theme() is None
 
 
 class TestTheStart:
     def test_the_saved_language_and_theme_are_applied(self):
         from ogr_gui.__main__ import apply_saved_preferences
         with _Fresh() as f:
-            user_prefs.save_language("es")
-            user_prefs.save_theme("dark")
+            user_prefs.PREFERENCES.save_language("es")
+            user_prefs.PREFERENCES.save_theme("dark")
             f.translators.append(apply_saved_preferences(_app()))
             assert current_language() == "es"
             assert _app().styleSheet() == THEMES["dark"]
@@ -120,7 +120,7 @@ class TestTheStart:
         from ogr_gui.__main__ import apply_saved_preferences
         from ogr_gui.main_window import MainWindow
         with _Fresh() as f:
-            user_prefs.save_language("es")
+            user_prefs.PREFERENCES.save_language("es")
             f.translators.append(apply_saved_preferences(_app()))
             w = MainWindow()
             try:
@@ -151,7 +151,7 @@ class TestTheWindow:
                 lambda _p, title, text, *a, **k: shown.append((title, text)))
             try:
                 w._apply_language("es")
-                assert user_prefs.saved_language() == "es"
+                assert user_prefs.PREFERENCES.saved_language() == "es"
                 title, text = shown[0]
                 assert title == "Idioma"
                 assert text == tr("Language changed. Restart OGR Slip2D to "
@@ -170,7 +170,7 @@ class TestTheWindow:
             w = MainWindow()
             try:
                 w._apply_theme("dark")
-                assert user_prefs.saved_theme() == "dark"
+                assert user_prefs.PREFERENCES.saved_theme() == "dark"
                 assert w.active_theme == "dark"
             finally:
                 w.close()

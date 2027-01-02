@@ -453,12 +453,17 @@ class TestTheOptimisationReportsItsProgress:
 
     def test_the_dialog_names_the_phase_in_spanish(self):
         from ogr_core.progress import OPTIMIZE
-        from ogr_gui.dialogs.misc_dialogs import TaskProgressDialog
+        from ogr_ui import background
+        from ogr_ui.dialogs.progress_dialog import TaskProgressDialog
         from ogr_gui.i18n import current_language, set_language
+        from ogr_gui.main_window import install_progress
         _app()
+        # v0.1.655 -- the text is this program's, handed to ``ogr_ui``
+        install_progress()
         was = current_language()
         set_language("es")
-        d = TaskProgressDialog(None, "x", on_cancel=lambda: None)
+        d = TaskProgressDialog(None, "x", on_cancel=lambda: None,
+                               phase_texts=background._SOURCE["phase_texts"])
         try:
             d.update_progress(5, 10, OPTIMIZE)
             assert d.lbl_status.text() == \
@@ -474,7 +479,7 @@ class TestTheOptimisationReportsItsProgress:
 
     def test_optimize_surfaces_through_the_window(self):
         import test_optimize_wiring_v1104 as ow
-        import ogr_gui.dialogs.misc_dialogs as md
+        import ogr_ui.dialogs.progress_dialog as md
         from PySide6.QtWidgets import QInputDialog
 
         from ogr_core.progress import OPTIMIZE

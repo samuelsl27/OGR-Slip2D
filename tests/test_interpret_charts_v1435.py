@@ -602,7 +602,7 @@ class TestTheActiveMethod:
             _close(tornado)
 
     def test_the_status_bar_names_the_method_of_a_run_of_two(self):
-        import ogr_gui.background as BG
+        import ogr_ui.background as BG
         w = _window()
         said = []
         kept = {k: getattr(w, k, None) for k in (
@@ -941,7 +941,7 @@ class TestTheGatesFollowTheResults:
         there is one (review of 0.1.435). The reason sends the user where the
         missing analysis is switched on when it is off: Compute Statistics
         alone could not help then."""
-        import ogr_gui.background as BG
+        import ogr_ui.background as BG
         from ogr_gui.interpret_window import InterpretWindow
         w = _window()
         _p, res = _results()

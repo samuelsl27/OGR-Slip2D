@@ -53,7 +53,7 @@ from ogr_core.project.units import (
     TimeUnit,
     UnitSystem,
 )
-from ogr_gui.dialog_size import (VerticalScrollArea, WrappingCheckBox,
+from ogr_ui.dialog_size import (VerticalScrollArea, WrappingCheckBox,
                                   list_width, open_at_content_size)
 from ogr_gui.combo_values import select_stored_value
 from ogr_gui.i18n import tr

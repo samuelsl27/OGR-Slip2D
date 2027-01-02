@@ -916,7 +916,7 @@ class TestTheWindowSaysItInSpanish:
         and its Copy all, and the Statistics window, each by its real path
         (the run replaced by its outcome); and the design standard's notes
         in that window through their codes, which it showed in English."""
-        import ogr_gui.background as BG
+        import ogr_ui.background as BG
         from types import SimpleNamespace as NS
         from ogr_core.messages import coded
         from ogr_core.project.design_factors import apply_design_factors
@@ -1077,6 +1077,8 @@ class TestTheWindowSaysItInSpanish:
         the reader's note (the review of 0.1.434 found only the first
         tested). The dialog edits a copy: the project is not touched."""
         import ogr_gui.dialogs.seismic_records_dialog as SD
+        import ogr_ui.file_folders as FF
+        from _last_folder import last_folder_kept
         w = _window()
         said = []
         with tempfile.TemporaryDirectory() as tmp:
@@ -1090,7 +1092,8 @@ class TestTheWindowSaysItInSpanish:
                          "0 1\n0.00001 2\n40 3\n", _D515_RECORD):
                 with open(path, "w", encoding="utf-8") as fh:
                     fh.write(text)
-                with _language("es"), _swapped(SD, "QFileDialog", _Files):
+                with _language("es"), last_folder_kept(), \
+                        _swapped(FF, "QFileDialog", _Files):
                     d = SD.SeismicRecordsDialog(w.project, w)
                     _KEPT.append(d)
                     d._import()

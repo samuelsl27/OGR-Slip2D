@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Samuel Sáez López
 """
 v0.1.289 (D290) — the application preferences that outlive a session: the
-language and the theme.
+language, the theme and, since v0.1.655, the folder last used.
 
 Until this version *Preferences* changed the language for the session and
 said «Restart the application to fully apply translations»; nothing stored
@@ -27,58 +27,24 @@ with the name of the program's author, and printed it. They are given to a
 project the WINDOW creates, once: an opened one keeps its own, and the API
 and the command line, which are nobody's desk, do not read them.
 
+v0.1.655 (spec 014, step 2) — where they are kept and the two choices above
+are ``ogr_ui.user_prefs.Preferences``'s; the signature is this program's. The
+folder is written by ``ogr_ui.file_folders``, which the two windows attach
+these preferences to.
+
 Author: Samuel Sáez López
 """
 from __future__ import annotations
 
-import os
-from typing import Optional
+from ogr_ui.user_prefs import Preferences
 
-from PySide6.QtCore import QSettings
-
-ORGANIZATION = "OpenGeoRock Suite"
-APPLICATION = "OGR Slip2D"
-
-
-def _settings() -> QSettings:
-    folder = os.environ.get("OGR_SETTINGS_DIR")
-    if folder:
-        return QSettings(os.path.join(folder, "ogr-slip2d.ini"),
-                         QSettings.Format.IniFormat)
-    return QSettings(ORGANIZATION, APPLICATION)
-
-
-def _read(key: str, allowed) -> Optional[str]:
-    value = _settings().value(key)
-    return value if isinstance(value, str) and value in allowed else None
-
-
-def saved_language() -> Optional[str]:
-    """The language chosen in a previous session, or None."""
-    from .i18n import available_languages
-    return _read("language", available_languages())
-
-
-def save_language(code: str) -> None:
-    s = _settings()
-    s.setValue("language", code)
-    s.sync()
-
-
-def saved_theme() -> Optional[str]:
-    """The theme chosen in a previous session, or None."""
-    from ogr_ui.themes import THEMES
-    return _read("theme", THEMES)
-
-
-def save_theme(name: str) -> None:
-    s = _settings()
-    s.setValue("theme", name)
-    s.sync()
+#: The preferences of this program: the language, the theme, the folder last
+#: used, and below who signs its projects.
+PREFERENCES = Preferences("OGR Slip2D", "ogr-slip2d")
 
 
 def _text(key: str) -> str:
-    value = _settings().value(key)
+    value = PREFERENCES.settings().value(key)
     return value.strip() if isinstance(value, str) else ""
 
 
@@ -93,7 +59,7 @@ def saved_company() -> str:
 
 def save_signature(author: str, company: str) -> None:
     """An empty one is taken away, not kept as an empty text."""
-    s = _settings()
+    s = PREFERENCES.settings()
     for key, text in (("new_project/author", author.strip()),
                       ("new_project/company", company.strip())):
         if text:

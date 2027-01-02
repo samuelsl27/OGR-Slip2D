@@ -61,8 +61,8 @@ from ogr_gui.contours import (
     ContourMode,
     ContourSettings,
     has_iso_lines,
+    no_iso_lines_reason,
 )
-from ogr_gui.disabled_reasons import no_iso_lines_reason
 from ogr_gui.i18n import tr
 from ogr_gui.widgets.number_box import NumberBox
 

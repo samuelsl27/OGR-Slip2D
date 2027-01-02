@@ -86,13 +86,16 @@ class TestOpeningAProjectFromOutside:
 
     def test_a_double_click_opens_the_project(self, tmp_path):
         _app()
+        from _last_folder import last_folder_kept
+
         from ogr_gui.selftest import acads_1a_project
         path = tmp_path / "Proyectos ñ" / "Talud de prueba.ogr"
         path.parent.mkdir()
         acads_1a_project().save(path)
         win = _window()
         try:
-            assert win.open_from_command_line(str(path)) is True
+            with last_folder_kept():
+                assert win.open_from_command_line(str(path)) is True
             assert win.windowTitle().endswith("— Talud de prueba.ogr")
             assert win.project.file_path == path
         finally:
@@ -124,6 +127,8 @@ class TestOpeningAProjectFromOutside:
         from PySide6.QtGui import QFileOpenEvent
         from PySide6.QtWidgets import QApplication
 
+        from _last_folder import last_folder_kept
+
         from ogr_gui.__main__ import install_file_open_filter
         from ogr_gui.selftest import acads_1a_project
         path = tmp_path / "evento.ogr"
@@ -131,7 +136,8 @@ class TestOpeningAProjectFromOutside:
         win = _window()
         flt = install_file_open_filter(app, win)
         try:
-            QApplication.sendEvent(app, QFileOpenEvent(str(path)))
+            with last_folder_kept():
+                QApplication.sendEvent(app, QFileOpenEvent(str(path)))
             assert win.windowTitle().endswith("— evento.ogr")
         finally:
             app.removeEventFilter(flt)

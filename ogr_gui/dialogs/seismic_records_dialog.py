@@ -21,7 +21,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -38,6 +37,7 @@ from ogr_core.loads.seismic_record import (
 )
 from ogr_gui.i18n import tr
 from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.file_folders import get_open_file_name
 
 _UNIT_CHOICES = (
     (AccelerationUnit.G, "g"),
@@ -185,9 +185,9 @@ class SeismicRecordsDialog(QDialog):
 
     # ------------------------------------------------------------------
     def _import(self) -> None:
-        path, _filter = QFileDialog.getOpenFileName(
-            self, tr("Import Seismic Record"), "",
-            tr("Text files (*.txt *.dat *.csv);;All files (*)"))
+        path, _filter = get_open_file_name(
+            self.parentWidget() or self, tr("Import Seismic Record"),
+            tr("Text files (*.txt *.dat *.csv);;All files (*)"), parent=self)
         if not path:
             return
         try:

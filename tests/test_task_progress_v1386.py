@@ -43,7 +43,7 @@ def _app():
 def _worker():
     """A worker that is never started, and what its signal sends. Emitted
     on this thread, the signal reaches the recorder at once."""
-    from ogr_gui.background import _TaskWorker
+    from ogr_ui.background import _TaskWorker
     _app()
     w = _TaskWorker(lambda cb: None)
     got = []
@@ -67,7 +67,7 @@ class TestOneSignalPerPercent:
 
     def test_the_stop_flag_is_read_on_every_call(self):
         import pytest
-        from ogr_gui.background import TaskCancelled
+        from ogr_ui.background import TaskCancelled
         w, got = _worker()
         w._progress(5, 441)                       # 1 %: sent
         w.stop.set()
@@ -97,9 +97,9 @@ class TestThroughTheRealDoor:
     """Invariant 4."""
 
     def test_run_task_on_its_thread(self):
-        import ogr_gui.dialogs.misc_dialogs as md
+        import ogr_ui.dialogs.progress_dialog as md
         from PySide6.QtWidgets import QWidget
-        from ogr_gui.background import run_task
+        from ogr_ui.background import run_task
 
         _app()
         window = QWidget()

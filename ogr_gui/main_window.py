@@ -79,12 +79,12 @@ from ogr_ui.resources import icon
 from ogr_ui.themes import apply_theme
 
 from .canvas import CanvasView, DisplayOptions, ToolMode
-from .file_folders import get_open_file_name, get_save_file_name
+from ogr_ui.file_folders import (get_open_file_name, get_save_file_name,
+                                 remember_folder)
 from .dialogs import (
     AboutDialog,
     AssignMaterialDialog,
     ChangeSlopeAngleDialog,
-    ComputeProgressDialog,
     ConvertBoundaryDialog,
     DisplayOptionsDialog,
     EditCoordinatesDialog,
@@ -151,7 +151,7 @@ class _ComputeWorker(QThread):
         on the instance and returned.
 
         v0.1.366 (D362) — apart from :meth:`run`, so *Compute* runs it
-        through ``ogr_gui.background.run_task``, the door that can stop it;
+        through ``ogr_ui.background.run_task``, the door that can stop it;
         ``run`` stays for the callers that drive the worker themselves.
         """
         from ogr_slip2d.analysis_runner import run_analysis
@@ -190,7 +190,7 @@ class _DrawdownSweepWorker(QThread):
     minutes. It reuses ``_ComputeWorker.build_search`` so the sweep
     honours exactly the search the user configured. (v0.1.365, D348: the
     statistics, the groundwater, the back analysis and the optimisation
-    have a thread too now, ``ogr_gui.background.run_task``.)
+    have a thread too now, ``ogr_ui.background.run_task``.)
     """
 
     finished_result = Signal(object)
@@ -249,9 +249,20 @@ class _DrawdownSweepWorker(QThread):
 
 
 # ======================================================================
-# v0.1.328 (D324) — DisabledReasonFilter lives in ogr_gui/disabled_reasons.py,
+# v0.1.328 (D324) — DisabledReasonFilter lives in ogr_ui/disabled_reasons.py,
 # so the Interpret window installs it too; the name stays importable here.
-from ogr_gui.disabled_reasons import DisabledReasonFilter, gate  # noqa: E402,F401
+from ogr_ui.disabled_reasons import DisabledReasonFilter, gate  # noqa: E402,F401
+
+
+def install_progress() -> None:
+    """Tell ``ogr_ui.background`` where the calculations of this program
+    report from: the core's checkpoints and phase (v0.1.655, spec 014).
+    Without it a Cancel would be read only on a counted step, and the bar
+    that starts again over the optimisation would not say why (D362)."""
+    from ogr_core.progress import OPTIMIZE, phase, watching
+    from ogr_ui import background
+    background.install_progress(watching, phase, {
+        OPTIMIZE: "Optimizing the critical surface..."})   # tr() is the bar's
 
 
 # ======================================================================
@@ -328,7 +339,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.654"
+    VERSION = "0.1.655"
 
     def __init__(self) -> None:
         super().__init__()
@@ -336,6 +347,11 @@ class MainWindow(QMainWindow):
         # a number box or a drop-down only when it has the focus.
         from ogr_ui.wheel_guard import install as _install_wheel_guard
         _install_wheel_guard()
+        install_progress()
+        # v0.1.655 (spec 014, P4) — the folder last used outlives the session
+        from ogr_ui.file_folders import attach as _attach_folders
+        from .user_prefs import PREFERENCES
+        _attach_folders(self, PREFERENCES)
         self.setWindowTitle(f"OGR Slip2D v{self.VERSION} — OpenGeoRock Suite")
         # v0.1.547 — its own icon too, not only the application's: a window
         # built without ``main()`` (a test, a script, the agent) still has it
@@ -352,8 +368,7 @@ class MainWindow(QMainWindow):
         # v0.1.289 (D290) — the theme the program started with
         # (``apply_saved_preferences``); "light" when none was saved, and in
         # the tests, which build the window directly.
-        from .user_prefs import saved_theme
-        self.active_theme = saved_theme() or "light"
+        self.active_theme = PREFERENCES.saved_theme() or "light"
         self.last_search_result = None
         self.last_search_results: dict = {}
         # v0.1.624 (spec 012, RF-6) -- the views Interpret keeps for the
@@ -1421,6 +1436,8 @@ class MainWindow(QMainWindow):
             QMessageBox.critical(self, tr("Error"), tr(
                 'Could not open project:\n{0}').format(error_text(e)))
             return False
+        # v0.1.655 — no dialog picked it, and the next session starts there
+        remember_folder(self, path)
         return True
 
     def _open_path(self, path) -> None:
@@ -2285,7 +2302,7 @@ class MainWindow(QMainWindow):
         # v0.1.201 — the analysis door: design factors, the settings
         # checks, the configured search. This searched the raw project.
         # v0.1.365 (D348) — off the window's thread: it is a full search
-        from .background import TaskCancelled, run_task
+        from ogr_ui.background import TaskCancelled, run_task
         try:
             res, _report, warnings = run_task(
                 self, lambda cb: run_configured_back_analysis(
@@ -2510,7 +2527,7 @@ class MainWindow(QMainWindow):
         # closed the dialog and the sweep went on
         from ogr_slip2d.analysis_runner import AnalysisNotConfigured
 
-        from .background import TaskCancelled, run_task
+        from ogr_ui.background import TaskCancelled, run_task
         try:
             run_task(self, self.sweep_worker.compute,
                      tr("Drawdown Level Sweep"))
@@ -2689,7 +2706,7 @@ class MainWindow(QMainWindow):
         from ogr_slip2d.analysis_runner import (AnalysisNotConfigured,
                                                 run_configured_statistics)
 
-        from .background import TaskCancelled, run_task
+        from ogr_ui.background import TaskCancelled, run_task
         from ogr_api.snapshot import model_hash
         variables = list(getattr(self.project, "random_variables", None) or [])
         # v0.1.608 (D517) — as the run STARTS, as Compute (D362)
@@ -3590,7 +3607,7 @@ class MainWindow(QMainWindow):
         # the walk starts
         from ogr_api.snapshot import model_hash
 
-        from .background import TaskCancelled, run_task
+        from ogr_ui.background import TaskCancelled, run_task
         fingerprint = model_hash(self.project)
         try:
             best, res, rep, _report, warnings = run_task(
@@ -4660,7 +4677,7 @@ class MainWindow(QMainWindow):
         # is taken back here (``_take_field``): each stage's search swaps its
         # water into the project, and a reader of the live model meanwhile
         # (the agent, the stale check) would see another model
-        from .background import run_task
+        from ogr_ui.background import run_task
         work = self._field_copy()
         try:
             outcome = run_task(self, lambda cb: run_transient_stability(
@@ -4756,7 +4773,7 @@ class MainWindow(QMainWindow):
                    if m.hydraulic is None and m.id in used]
         transient = bool(self.project.settings.groundwater.transient
                          and self.project.settings.groundwater.transient_stages)
-        from .background import TaskCancelled
+        from ogr_ui.background import TaskCancelled
         if transient:
             try:
                 results = self._compute_transient()
@@ -4813,7 +4830,7 @@ class MainWindow(QMainWindow):
         # here is now ``solve_project_groundwater``.
         # v0.1.365 (D348) — off the window's thread, on a copy whose field
         # is taken back here, as the API's groundwater_run does
-        from .background import run_task
+        from ogr_ui.background import run_task
         work = self._field_copy()
         try:
             result = run_task(self, lambda cb: solve_project_groundwater(
@@ -4989,7 +5006,7 @@ class MainWindow(QMainWindow):
         # stamped as current a result computed on a model edited meanwhile
         from ogr_api.snapshot import model_hash
 
-        from .background import TaskCancelled, run_task
+        from ogr_ui.background import TaskCancelled, run_task
         fingerprint = model_hash(self.project)
         # v0.1.366 (D362) — through the door that can stop it: Cancel closed
         # the dialog and set a flag nothing read, the thread published its
@@ -5126,7 +5143,7 @@ class MainWindow(QMainWindow):
 
     def _write_results(self, path, result) -> None:
         """The results file of a Compute, written off this thread
-        (v0.1.400, D385; ``ogr_gui.background.ResultsWriter``): the result
+        (v0.1.400, D385; ``results_writer.ResultsWriter``): the result
         is on screen at once, and the window answers while the file is
         written. Without a display it is written here, as before.
 
@@ -5134,7 +5151,9 @@ class MainWindow(QMainWindow):
         also what keeps its thread alive until it has finished. Nothing is
         said when it is written: the bar holds one message, and it is the
         factor of safety's (D96). A failure is said; it used to be silent."""
-        from .background import ResultsWriter, runs_inline, write_results_file
+        from ogr_ui.background import runs_inline
+
+        from .results_writer import ResultsWriter, write_results_file
         self._wait_results_writer()
         if runs_inline(self):
             self._on_results_written(
@@ -5351,7 +5370,7 @@ class MainWindow(QMainWindow):
         win.closed.connect(lambda: self._forget_interpret(win))
         self.interpret_windows.append(win)
         # v0.1.421 (D363) -- on this window's screen, within it
-        from .dialog_size import place_on_screen_of
+        from ogr_ui.dialog_size import place_on_screen_of
         place_on_screen_of(win, self, QSize(1200, 800))
         win.show()
 
@@ -6093,7 +6112,6 @@ class MainWindow(QMainWindow):
         drawn = bool(boundaries) or bool(self.project.annotations.ordered())
         for key in ("print", "print_preview"):
             if key in actions:
-                from ogr_gui.disabled_reasons import gate
                 gate(actions[key], drawn, tr(
                     "There is nothing to print: draw or open a model first."))
 
@@ -6104,7 +6122,6 @@ class MainWindow(QMainWindow):
         # was grey without a word on the status bar (D289b). The tooltip's
         # own sentence, on one line: the bar shows one. These two came out
         # in the review: a model with a tension crack or a water table.
-        from ogr_gui.disabled_reasons import gate
         one_crack = tr("Only one Tension Crack boundary is allowed.\n"
                        "Delete the existing one to add a new one.")
         if "add_crack" in actions:
@@ -6877,9 +6894,9 @@ class MainWindow(QMainWindow):
         translations» and store nothing, so the restart came back in
         English. The notice is in the language just chosen."""
         from ogr_ui.qt_catalog import switch_qt_translator
-        from .user_prefs import save_language
+        from .user_prefs import PREFERENCES
         set_language(code)
-        save_language(code)
+        PREFERENCES.save_language(code)
         # v0.1.329 (D327) — Qt's own texts too, BEFORE the notice: its
         # button, and the «Save first?» after it, were in the old language
         switch_qt_translator(QApplication.instance(), code)
@@ -6889,12 +6906,12 @@ class MainWindow(QMainWindow):
                "toolbars in it."))
 
     def _apply_theme(self, name: str) -> None:
-        from .user_prefs import save_theme
+        from .user_prefs import PREFERENCES
         self.active_theme = name
         apply_theme(QApplication.instance(), name)
         self._retheme()
         # v0.1.289 (D290) — kept for the next start, like the language
-        save_theme(name)
+        PREFERENCES.save_theme(name)
 
     def _retheme(self) -> None:
         """Redraw what this window keeps across a change of theme.

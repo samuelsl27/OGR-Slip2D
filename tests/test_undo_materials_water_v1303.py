@@ -186,6 +186,8 @@ class TestMaterialsAndProperties:
         import tempfile
 
         from PySide6.QtWidgets import QFileDialog, QInputDialog
+
+        from _last_folder import last_folder_kept
         from ogr_core.project.demo import build_demo_project
         other = build_demo_project()
         other.materials[0].name = "Imported clay"
@@ -194,8 +196,9 @@ class TestMaterialsAndProperties:
             other.save(path)
             w = _window()
             try:
-                with _swap(QFileDialog, "getOpenFileName",
-                           staticmethod(lambda *a, **k: (path, ""))):
+                with last_folder_kept(), _swap(
+                        QFileDialog, "getOpenFileName",
+                        staticmethod(lambda *a, **k: (path, ""))):
                     with _swap(QInputDialog, "getItem",
                                staticmethod(lambda *a, **k: ("", False))):
                         _cancelled(w, w._import_properties)

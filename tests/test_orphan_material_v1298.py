@@ -173,12 +173,15 @@ class TestTheWindow:
         path = Path(tempfile.mkdtemp(prefix="ogr_test_d298_")) / "orphan.ogr"
         p.save(path)
         ws.shutdown()
+        from _last_folder import last_folder_kept
+
         from ogr_core.project import Project
         w = self._window(Project("x"))
         raw = QFileDialog.__dict__.get("getOpenFileName")
         QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (str(path), ""))
         try:
-            w.act_open()
+            with last_folder_kept():
+                w.act_open()
             assert "no longer exists" in w.statusBar().currentMessage()
         finally:
             if raw is None:

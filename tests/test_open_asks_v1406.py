@@ -61,6 +61,8 @@ def _file_dialogs(open_path="", save_path=""):
     """``getOpenFileName`` and ``getSaveFileName`` answering with these
     paths ('' is Cancel); yields the list of dialogs shown."""
     from PySide6.QtWidgets import QFileDialog
+
+    from _last_folder import last_folder_kept
     shown = []
     raw = {n: QFileDialog.__dict__.get(n)
            for n in ("getOpenFileName", "getSaveFileName")}
@@ -75,7 +77,8 @@ def _file_dialogs(open_path="", save_path=""):
     QFileDialog.getOpenFileName = staticmethod(opening)
     QFileDialog.getSaveFileName = staticmethod(saving)
     try:
-        yield shown
+        with last_folder_kept():
+            yield shown
     finally:
         for n, v in raw.items():
             if v is None:

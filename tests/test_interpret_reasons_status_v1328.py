@@ -11,7 +11,7 @@ The defects, seen in the third test of the interface (H3):
   empty. Their reason was a tooltip, which no menu shows, and
   ``DisabledReasonFilter`` (D289) lived in ``main_window`` and was
   installed on the main window's menus only (D289b walked those alone).
-  The filter moves to ``ogr_gui/disabled_reasons.py`` and Interpret
+  The filter moves to ``ogr_gui/disabled_reasons.py`` (``ogr_ui``'s since v0.1.655) and Interpret
   installs it; every entry that can be disabled carries its reason as a
   status tip while it is, and none while it is enabled.
 * **D325.** QStatusBar draws its message under the permanent indicators,
@@ -136,7 +136,7 @@ class TestInterpretSaysWhy:
             menu.hide()
 
     def test_the_filter_keeps_no_python_reference_to_its_window(self):
-        from ogr_gui.disabled_reasons import DisabledReasonFilter
+        from ogr_ui.disabled_reasons import DisabledReasonFilter
         w = _interpret()
         filters = w.findChildren(DisabledReasonFilter)
         assert len(filters) == 1

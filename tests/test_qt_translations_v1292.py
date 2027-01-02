@@ -75,7 +75,7 @@ class TestTheCatalogue:
         palette = QPalette(app.palette())
         os.environ["OGR_SETTINGS_DIR"] = tempfile.mkdtemp(prefix="ogr_test_qt_")
         try:
-            user_prefs.save_language("es")
+            user_prefs.PREFERENCES.save_language("es")
             apply_saved_preferences(app)
             assert _yes() == "&Sí"
         finally:

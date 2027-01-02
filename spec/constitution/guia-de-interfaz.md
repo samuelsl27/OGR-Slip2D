@@ -40,13 +40,13 @@ texto no se copia** (Laws of UX es CC BY-NC-ND 4.0; Growth.Design se reserva los
 ### Slip2D y `ogr_ui`, hoy
 
 Slip2D usa `ogr_ui` desde v0.1.654 (spec 014), por pasos. Ya son de allí `themes` (con el estilo de
-la suite), `resources/icons`, `button_floor`, `wheel_guard`, `gc_guard`, `qt_catalog` y el mecanismo
-de `i18n`: **no se tocan aquí**, y lo que les falte se pide a OGR-GUI. El resto sigue en `ogr_gui/`
+la suite), `resources/icons`, `button_floor`, `wheel_guard`, `gc_guard`, `qt_catalog`, el mecanismo
+de `i18n` y, desde v0.1.655, `dialog_size`, `disabled_reasons`, `file_folders`, `background`, el diálogo
+de progreso y el objeto de `user_prefs`: **no se tocan aquí**, y lo que les falte se pide a OGR-GUI. El resto sigue en `ogr_gui/`
 como copia, y hasta que se adopte:
 
-- Un cambio en Slip2D a una pieza que tiene su gemela en `ogr_ui` (`dialog_size`,
-  `disabled_reasons`, `widgets/status_bar`, `widgets/number_box`, `widgets/legend`, `contours` y su
-  diálogo, `background`, el diálogo de progreso, `user_prefs`, `file_folders`, `xy_chart`,
+- Un cambio en Slip2D a una pieza que tiene su gemela en `ogr_ui` (`widgets/status_bar`,
+  `widgets/number_box`, `widgets/legend`, `contours` y su diálogo, `xy_chart`,
   `canvas/snap_engine`, `dialogs/snap_dialog`) se apunta en el changelog con la etiqueta **«gemela en ogr_ui»** y se avisa a la propietaria para que
   lo lleve a la sesión de OGR-GUI. Si no, las dos copias acaban diciendo cosas distintas.
 - Una mejora que pida una fuente y afecte a esas piezas (un color, un umbral de espera, un

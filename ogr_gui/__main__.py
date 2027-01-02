@@ -61,15 +61,15 @@ def apply_saved_preferences(app):
     Returns the Qt translator installed for the language (D302), or None."""
     from .i18n import set_language
     from ogr_ui.themes import apply_theme
-    from .user_prefs import saved_language, saved_theme
-    lang = saved_language()
+    from .user_prefs import PREFERENCES
+    lang = PREFERENCES.saved_language()
     translator = None
     if lang:
         set_language(lang)
         # v0.1.329 (D327) — switched, so that a language saved later in
         # this session takes its place instead of piling on it
         translator = switch_qt_translator(app, lang)
-    apply_theme(app, saved_theme() or "light")
+    apply_theme(app, PREFERENCES.saved_theme() or "light")
     return translator
 
 

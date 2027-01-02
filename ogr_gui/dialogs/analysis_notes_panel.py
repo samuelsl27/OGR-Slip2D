@@ -39,7 +39,7 @@ from PySide6.QtWidgets import (
 )
 
 from ogr_gui.i18n import tr
-from ogr_gui.dialog_size import hold_wrapped_height
+from ogr_ui.dialog_size import hold_wrapped_height
 
 #: Notes arrive as ``"<method id>: <sentence>"`` when they are about one
 #: method's reported surface, and bare when they are about the model —

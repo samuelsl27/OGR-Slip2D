@@ -66,8 +66,8 @@ from ogr_core.support import (
 )
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.combo_values import select_stored_value  # noqa: E402
-from ogr_gui.dialog_size import (clear_layout, hold_wrapped_height,
-                                 list_width)
+from ogr_gui.layouts import clear_layout
+from ogr_ui.dialog_size import hold_wrapped_height, list_width
 from ogr_gui.labels import (force_application_label,
                             force_orientation_label,
                             support_type_label)  # noqa: E402

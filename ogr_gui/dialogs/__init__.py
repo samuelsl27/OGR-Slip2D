@@ -18,7 +18,7 @@ from .boundary_dialogs import (
 from .display_options_dialog import DisplayOptionsDialog
 from .drawdown_strength_dialog import DrawdownStrengthDialog
 from .material_properties_dialog import MaterialPropertiesDialog
-from .misc_dialogs import AboutDialog, ComputeProgressDialog
+from .misc_dialogs import AboutDialog
 from .preferences_dialog import PreferencesDialog
 from .project_settings_dialog import ProjectSettingsDialog
 # v0.1.9 — old surface_options_dialog deprecated; the full version
@@ -31,7 +31,6 @@ __all__ = [
     "AssignMaterialDialog",
     "BlockObjectDialog",
     "ChangeSlopeAngleDialog",
-    "ComputeProgressDialog",
     "ConvertBoundaryDialog",
     "DisplayOptionsDialog",
     "DrawdownStrengthDialog",

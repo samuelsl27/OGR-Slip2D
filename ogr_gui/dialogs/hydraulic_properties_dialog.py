@@ -50,7 +50,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QFileDialog,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -77,7 +76,8 @@ from ogr_core.hydraulic.permeability_models import (library_source,
                                                      parse_user_curve_text)
 from ogr_core.project.rules import (retention_field_is_read,
                                     transient_storage_is_read)
-from ogr_gui.dialog_size import VerticalScrollArea, open_at_content_size
+from ogr_ui.dialog_size import VerticalScrollArea, open_at_content_size
+from ogr_ui.file_folders import get_open_file_name
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_ui.themes import theme_color
 
@@ -501,9 +501,9 @@ class HydraulicPropertiesDialog(QDialog):
         self._on_curve_edited()
 
     def _import_curve(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(
-            self, tr("Import CSV…"), "",
-            tr("Text files (*.csv *.txt);;All files (*)"))
+        path, _ = get_open_file_name(
+            self.parentWidget() or self, tr("Import CSV…"),
+            tr("Text files (*.csv *.txt);;All files (*)"), parent=self)
         if path:
             with open(path, encoding="utf-8", errors="replace") as fh:
                 self.import_curve_text(fh.read())

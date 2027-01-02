@@ -58,10 +58,11 @@ código por ruta, y los pasos 2 a 5 no se han ensayado enteros, solo las piezas 
 | Archivo | Qué cambia |
 |---|---|
 | `ogr_gui/dialog_size.py` | se queda solo `clear_layout`, en un módulo con nombre propio, `layouts.py` |
-| `ogr_gui/disabled_reasons.py` | se queda `no_iso_lines_reason` hasta el paso 4 |
+| `ogr_gui/disabled_reasons.py` | se borra; `no_iso_lines_reason` pasa a `contours.py` (hecho así en la 0.1.655: no queda un módulo homónimo) |
 | `ogr_gui/user_prefs.py` | `PREFERENCES = Preferences("OGR Slip2D", "ogr-slip2d")` y la firma de los proyectos |
 | `ogr_gui/file_folders.py` | se borra; `attach` en las dos ventanas |
-| `ogr_gui/background.py` | se quedan `ResultsWriter` y `write_results_file` |
+| `ogr_gui/background.py` | se borra; `ResultsWriter` y `write_results_file` pasan a `results_writer.py` |
+| `dialogs/hydraulic_properties`, `seismic_records` y `water_pressure_grid` | preguntaban a Qt directamente: pasan por `file_folders` (no estaba previsto) |
 | `ogr_gui/dialogs/misc_dialogs.py` | fuera los dos diálogos de progreso |
 | `ogr_gui/main_window.py` | `install_progress`, junto a la guarda de la rueda |
 

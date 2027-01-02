@@ -439,6 +439,8 @@ class TestSurfacesAndFocus:
 class TestAnnotations:
     def test_draw_image_visibility_and_delete_all(self):
         from PySide6.QtWidgets import QFileDialog, QInputDialog, QMessageBox
+
+        from _last_folder import last_folder_kept
         from ogr_core.annotations import AnnotationKind
         w = _window()
         try:
@@ -453,8 +455,9 @@ class TestAnnotations:
                       lambda: w._on_annotation_drawn(
                           AnnotationKind.LINE, [(0.0, 0.0), (10.0, 10.0)]))
             _clean(w)
-            with _swap(QFileDialog, "getOpenFileName",
-                       staticmethod(lambda *a, **k: ("photo.png", ""))):
+            with last_folder_kept(), _swap(
+                    QFileDialog, "getOpenFileName",
+                    staticmethod(lambda *a, **k: ("photo.png", ""))):
                 _accepted(w, "Set annotation", w._add_image)
             _clean(w)
             _accepted(w, "Set annotation",
@@ -491,6 +494,8 @@ class TestImportAndTerminal:
         from types import SimpleNamespace
 
         from PySide6.QtWidgets import QFileDialog
+
+        from _last_folder import last_folder_kept
         from ogr_core.geometry import (Boundary, BoundaryType, Polyline,
                                        Vertex)
         import ogr_core.dxf as dxf
@@ -523,8 +528,9 @@ class TestImportAndTerminal:
 
         w = _window()
         try:
-            with _swap(QFileDialog, "getOpenFileName",
-                       staticmethod(lambda *a, **k: ("model.dxf", ""))), \
+            with last_folder_kept(), _swap(
+                    QFileDialog, "getOpenFileName",
+                    staticmethod(lambda *a, **k: ("model.dxf", ""))), \
                     _swap(dxf, "apply_to_project", apply):
                 with _swap(did, "DxfImportDialog", _No):
                     _cancelled(w, w.act_import_dxf)

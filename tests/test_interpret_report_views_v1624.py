@@ -59,9 +59,10 @@ def _report(main, answer=None):
     import tempfile
 
     import ogr_core.report as R
-    import ogr_gui.file_folders as ff
+    import ogr_ui.file_folders as ff
     import ogr_gui.main_window as mw
     from ogr_gui.dialogs.report_dialog import ReportDialog
+    from _last_folder import last_folder_kept
     from test_report_figures_v1339 import _pdf_text
     tmp, asked = Path(tempfile.mkdtemp(prefix="ogr_rf6_")), []
 
@@ -96,7 +97,8 @@ def _report(main, answer=None):
     ReportDialog.exec, ff.QFileDialog, mw.QMessageBox = run, _Files, _Box
     R.generate_report = spy
     try:
-        main.act_generate_report()
+        with last_folder_kept():
+            main.act_generate_report()
         return asked[-1], _pdf_text(tmp / "r.pdf")
     finally:
         ReportDialog.exec, ff.QFileDialog, mw.QMessageBox = saved

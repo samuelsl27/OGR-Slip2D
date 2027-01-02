@@ -595,14 +595,17 @@ class TestTheWindowAction:
             warning = critical = information
 
         # v0.1.418 (D355) -- the window asks for the file through
-        # ``ogr_gui.file_folders``, which starts it in a sensible folder:
+        # ``ogr_ui.file_folders``, which starts it in a sensible folder:
         # the dialog is swapped where that module looks it up
-        import ogr_gui.file_folders as ff
+        import ogr_ui.file_folders as ff
+
+        from _last_folder import last_folder_kept
         saved = (ReportDialog.exec, ff.QFileDialog, mw.QMessageBox)
         ReportDialog.exec = _exec
         ff.QFileDialog, mw.QMessageBox = _Files, _Box
         try:
-            w.act_generate_report()
+            with last_folder_kept():
+                w.act_generate_report()
             pdf = tmp / "r.pdf"
             return asked, (pdf.read_bytes() if pdf.exists() else None)
         finally:

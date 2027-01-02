@@ -43,12 +43,14 @@ from ogr_ui.resources import icon
 from ogr_ui.themes import theme_color
 
 from .canvas import CanvasView
-from .disabled_reasons import gate, no_iso_lines_reason
-from .file_folders import get_save_file_name
-from .disabled_reasons import install as install_disabled_reasons
+from ogr_ui.disabled_reasons import gate
+from ogr_ui.disabled_reasons import install as install_disabled_reasons
+from ogr_ui.file_folders import attach as attach_folders
+from ogr_ui.file_folders import get_save_file_name
 from .i18n import tr
 from .labels import circle_cells, method_name
 from .reported_quantity import reported_quantity
+from .user_prefs import PREFERENCES
 
 
 # ======================================================================
@@ -1031,6 +1033,8 @@ class InterpretWindow(QMainWindow):
             project_label(project)))
         self.resize(1200, 800)
         self.project = project
+        # v0.1.655 (spec 014, P4) — the folder last used outlives the session
+        attach_folders(self, PREFERENCES)
 
         # v0.1.9: accept either {method_id: SearchResult} or a single
         # SearchResult (back-compat). Normalize to dict.
@@ -3383,7 +3387,8 @@ class InterpretWindow(QMainWindow):
         act = getattr(self, "_act_supp_contours", None)
         if act is None:
             return          # the legend is refreshed before the menus exist
-        from ogr_gui.contours import ContourMode, has_iso_lines
+        from ogr_gui.contours import (ContourMode, has_iso_lines,
+                                      no_iso_lines_reason)
         lines = has_iso_lines(self.contours.field)
         gate(act, lines, no_iso_lines_reason())
         was = act.blockSignals(True)

@@ -81,12 +81,15 @@ def _assert_upright(image: QImage) -> None:
 @contextmanager
 def _answers(path, width=1000):
     from PySide6.QtWidgets import QFileDialog, QInputDialog
+
+    from _last_folder import last_folder_kept
     raw = (QFileDialog.__dict__.get("getSaveFileName"),
            QInputDialog.__dict__.get("getInt"))
     QFileDialog.getSaveFileName = staticmethod(lambda *a, **k: (path, ""))
     QInputDialog.getInt = staticmethod(lambda *a, **k: (width, True))
     try:
-        yield
+        with last_folder_kept():
+            yield
     finally:
         for cls, name, old in ((QFileDialog, "getSaveFileName", raw[0]),
                                (QInputDialog, "getInt", raw[1])):
