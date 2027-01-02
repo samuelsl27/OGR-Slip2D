@@ -29,16 +29,10 @@ from ogr_gui.labels import (force_application_label, force_orientation_label,
                             param_label, pore_pressure_label,
                             support_type_label)
 from ogr_core.materials.material import PorePressureType
+from ogr_ui.data_tip_mode import DataTipMode
 
 import math
-from enum import Enum
 from typing import Optional
-
-
-class DataTipMode(Enum):
-    NONE = "none"
-    MINIMUM = "min"
-    MAXIMUM = "max"
 
 
 # Unit suffix per parameter name. Anything absent is shown unitless.

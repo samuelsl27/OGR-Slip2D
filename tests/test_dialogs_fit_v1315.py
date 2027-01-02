@@ -207,9 +207,10 @@ def _explicit(w):
     from ogr_core.project.settings import GroundwaterSettings
     from ogr_core.support import SupportInstance
     from ogr_gui.dialogs import (annotations_dialog, load_dialogs,
-                                 material_properties_dialog, snap_dialog,
+                                 material_properties_dialog,
                                  support_properties_dialog,
                                  transient_stages_dialog)
+    from ogr_ui.dialogs import snap_dialog
     from ogr_gui.dialogs.boundary_dialogs import AssignMaterialDialog
     from ogr_gui.dialogs.project_settings_dialog import ProjectSettingsDialog
     # found by name, wherever they live: one import line per module

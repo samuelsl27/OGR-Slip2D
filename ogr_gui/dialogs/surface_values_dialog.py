@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog,
 
 from ogr_gui import surface_values as V
 from ogr_gui.i18n import tr
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 
 
 class SurfaceValuesDialog(QDialog):

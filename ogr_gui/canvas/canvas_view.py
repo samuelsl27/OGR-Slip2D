@@ -42,7 +42,14 @@ from PySide6.QtWidgets import (
 )
 
 from ogr_core.geometry import BoundaryType, Vertex
+from ogr_core.numbers import nice_step
 from ogr_core.project import Project
+from ogr_ui.canvas.snap_engine import (
+    SnapEngine,
+    SnapPoint,
+    SnapSettings,
+    SnapShape,
+)
 
 from .graphics_items import (
     BoundaryItem,
@@ -54,12 +61,8 @@ from .graphics_items import (
     SupportItem,
     VertexHandleItem,
 )
-from .snap_engine import SnapEngine, SnapSettings, nice_step
-from ogr_gui.widgets.number_box import (
-    cell_number,
-    number_cell,
-    number_columns,
-)
+from .snap_shapes import BoundaryShapes, reach_of
+from ogr_ui.widgets.number_box import cell_number, number_cell, number_columns
 from .tool_mode import ToolMode
 from ogr_gui.i18n import tr  # noqa: E402
 
@@ -370,6 +373,8 @@ class CanvasView(QGraphicsView):
 
     # v0.1.3 — snap / drawing signals
     snap_changed = Signal(object)           # emits SnapResult
+    #: the last point of the drawing in progress, or None (v0.1.656)
+    draw_reference_changed = Signal(object)
     drawing_state_changed = Signal(bool)    # True while a draw is in progress
     vertex_drag_finished = Signal(int, object)  # (boundary_idx, Boundary snapshot BEFORE drag)
 
@@ -406,6 +411,7 @@ class CanvasView(QGraphicsView):
         self.project: Project | None = None
         self._snap_settings = SnapSettings()
         self.snap_engine = SnapEngine(self._snap_settings)
+        self._snap_shapes = BoundaryShapes()
         self.display_options = DisplayOptions()
         # v0.1.639 (D563) -- Interpret's Hide Geometry: of everything this
         # view knows how to draw, one slip surface (``alone``, an evaluation
@@ -459,6 +465,7 @@ class CanvasView(QGraphicsView):
 
         # v0.1.2 — interactive drawing state
         self._draw_points: list[tuple[float, float]] = []
+        self._told_reference: Optional[tuple[float, float]] = None
         # v0.1.198 — the toe picked by the first click of Change Slope
         # Angle; only trusted while ``_draw_points`` still holds its dot.
         self._slope_toe_idx: Optional[int] = None
@@ -2319,6 +2326,21 @@ class CanvasView(QGraphicsView):
         if need and len(self._draw_points) >= need:
             self._finish_drawing()
 
+    def draw_reference(self) -> Optional[tuple[float, float]]:
+        """The last point of the drawing in progress, or None: what ORTHO
+        locks to, and what a typed ``@dx, dy`` or ``@distance<angle`` is
+        measured from (v0.1.656)."""
+        if self._draw_points and self._tool_mode.collects_points:
+            x, y = self._draw_points[-1]
+            return float(x), float(y)
+        return None
+
+    def _tell_draw_reference(self) -> None:
+        now = self.draw_reference()
+        if now != self._told_reference:
+            self._told_reference = now
+            self.draw_reference_changed.emit(now)
+
     def is_drawing(self) -> bool:
         return bool(self._draw_points) and self._tool_mode.collects_points
 
@@ -2336,15 +2358,10 @@ class CanvasView(QGraphicsView):
         passed as a pseudo-boundary so the user can snap to their own
         vertices while drawing — critical for closing polygons exactly.
         """
-        from PySide6.QtCore import QPointF as _QP
-        from ogr_core.geometry import Boundary, BoundaryType, Polyline, Vertex
-
         # Set the reference point for ortho
-        if self._draw_points and self._tool_mode.collects_points:
-            lx, ly = self._draw_points[-1]
-            self.snap_engine.set_reference(Vertex(lx, ly))
-        else:
-            self.snap_engine.set_reference(None)
+        last = self.draw_reference()
+        self.snap_engine.set_reference(
+            None if last is None else SnapPoint(*last))
 
         # Keep grid spacing aligned with what the user sees
         ppu = self._pixels_per_unit()
@@ -2353,22 +2370,25 @@ class CanvasView(QGraphicsView):
             self.snap_engine.settings.grid_h = step
             self.snap_engine.settings.grid_v = step
 
-        cursor_v = Vertex(scene_pt.x(), scene_pt.y())
-        boundaries = list(self.project.boundaries) if self.project else []
+        cursor = SnapPoint(scene_pt.x(), scene_pt.y())
+        # v0.1.656 (spec 014) -- kept between moves, and only what is near
+        # enough to be snapped to (``snap_shapes``)
+        s = self.snap_engine.settings
+        shapes = (self._snap_shapes.near(
+            self.project.boundaries, cursor, reach_of(s, ppu),
+            self.snap_engine.reference if s.ortho else None)
+            if self.project else [])
 
         # v0.1.4 — include in-progress draw points as a pseudo-boundary
         if self._draw_points:
-            draft_verts = [Vertex(x, y) for (x, y) in self._draw_points]
-            draft_pline = Polyline(vertices=draft_verts, closed=False)
-            draft_b = Boundary(polyline=draft_pline,
-                                btype=BoundaryType.EXTERNAL)
-            boundaries = boundaries + [draft_b]
+            shapes.append(SnapShape.polyline(
+                [SnapPoint(x, y) for (x, y) in self._draw_points]))
 
-        result = self.snap_engine.resolve(cursor_v, boundaries, ppu)
+        result = self.snap_engine.resolve(cursor, shapes, ppu)
         self._last_snap = result
         self.snap_changed.emit(result)
 
-        return _QP(result.point.x, result.point.y), result
+        return QPointF(result.point.x, result.point.y), result
 
     def _snap_xy(self, scene_pt: QPointF) -> QPointF:
         """Convenience wrapper that returns only the snapped QPointF."""
@@ -2513,8 +2533,8 @@ class CanvasView(QGraphicsView):
         if mode.block_kind_drawn is not None:
             from ogr_core.geometry import BlockObjectSpec
             boundary.block_object = BlockObjectSpec(kind=mode.block_kind_drawn)
-        self._clear_draw_preview()
         self._draw_points = []
+        self._clear_draw_preview()
         self._last_snap = None
         self.boundary_drawn.emit(boundary)
         self.set_tool_mode(ToolMode.SELECT)
@@ -2631,6 +2651,10 @@ class CanvasView(QGraphicsView):
         self.status_message.emit(tr("Drawing cancelled."))  # v0.1.432 (D399)
 
     def _clear_draw_preview(self) -> None:
+        """Take the preview off the scene. Whatever changes the points of a
+        drawing comes through here AFTER changing them, so this is also
+        where the reference of a typed point is told (v0.1.656)."""
+        self._tell_draw_reference()
         scene = self.scene()
         for it in self._draw_preview_items:
             try:
@@ -4409,7 +4433,7 @@ class CanvasView(QGraphicsView):
     # v0.1.3 — overlay: snap glyphs and OSNAP extension lines
     def drawForeground(self, painter: QPainter, rect: QRectF) -> None:  # noqa: N802
         super().drawForeground(painter, rect)
-        from .snap_engine import SnapKind
+        from ogr_ui.canvas.snap_engine import SnapKind
         snap = self._last_snap
         if snap is None or snap.kind == SnapKind.NONE:
             # No active snap — nothing to draw

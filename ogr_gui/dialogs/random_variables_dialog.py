@@ -52,7 +52,7 @@ from ogr_gui.i18n import tr  # noqa: E402
 from ogr_ui.dialog_size import list_width
 from ogr_ui.disabled_reasons import gate
 from ogr_gui.labels import random_variable_label  # noqa: E402
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 
 _DIST_LABELS = [
     (DistributionType.NORMAL, "Normal"),

@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
 )
 from ogr_core.project.rules import SEISMIC_COEFFICIENT_LIMIT
 from ogr_gui.i18n import tr  # noqa: E402
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 
 #: Decimals of the two spin boxes, and the largest magnitude they can hold:
 #: one step inside the limit that ``rules.seismic_coefficient_refusal``

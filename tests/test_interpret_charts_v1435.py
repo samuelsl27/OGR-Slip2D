@@ -751,7 +751,7 @@ class TestTheFactorUnderAStandard:
         asking anything. So that window is built AFTER the standard is set
         (a hand-built window takes the model as it is), with the run's
         report still saying there was none -- which is what this reads."""
-        from PySide6.QtWidgets import QInputDialog
+        from ogr_gui import interpret_window
         import ogr_slip2d.back_analysis as BA
         from ogr_gui.interpret_window import InterpretWindow
         settings = _iw().project.settings
@@ -783,7 +783,7 @@ class TestTheFactorUnderAStandard:
                     with ExitStack() as stack:
                         stack.enter_context(_language("es"))
                         stack.enter_context(_swapped(
-                            QInputDialog, "getDouble",
+                            interpret_window, "ask_number",
                             staticmethod(get_double)))
                         stack.enter_context(_swapped(
                             iw, "_info", lambda m, *a, **k: said.append(m)))

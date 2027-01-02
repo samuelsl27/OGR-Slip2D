@@ -36,7 +36,7 @@ from PySide6.QtWidgets import (
 from ogr_core.materials.drawdown_envelopes import Kc1Envelope, REnvelope
 from ogr_gui.i18n import tr
 from ogr_ui.dialog_size import hold_wrapped_height
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 
 
 def envelope_summary(envelope) -> str:

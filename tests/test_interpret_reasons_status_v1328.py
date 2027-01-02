@@ -233,6 +233,6 @@ class TestALongMessageIsNotHidden:
             _done(w)
 
     def test_interpret_has_the_same_bar(self):
-        from ogr_gui.widgets.status_bar import ElidingStatusBar
+        from ogr_ui.widgets.status_bar import ElidingStatusBar
         w = _interpret()
         assert isinstance(w.statusBar(), ElidingStatusBar)

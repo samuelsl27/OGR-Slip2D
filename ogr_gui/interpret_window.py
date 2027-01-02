@@ -65,7 +65,8 @@ from ogr_slip2d.interpretation import (  # noqa: E402
     slip_centre as _slip_centre,
     surface_path as _surface_path,
 )
-from ogr_gui.widgets.number_box import NumberBox, ask_number
+from ogr_ui.dialogs.number_prompt import ask_number
+from ogr_ui.widgets.number_box import NumberBox
 
 
 def _ring_distance(ring, x: float, y: float) -> float:
@@ -1024,7 +1025,7 @@ class InterpretWindow(QMainWindow):
                                    else opened_on)
         # v0.1.328 (D325) — set before anything writes to it: a long message
         # ends in «…» where the indicators begin, whole in its tooltip
-        from .widgets.status_bar import ElidingStatusBar
+        from ogr_ui.widgets.status_bar import ElidingStatusBar
         self.setStatusBar(ElidingStatusBar(self))
         self.factor_report = factor_report
         # v0.1.433 (D411) -- a default project name translated
@@ -1213,7 +1214,7 @@ class InterpretWindow(QMainWindow):
         which have their own Delete; and the method, which is not a way of
         drawing."""
         from .contours import ContourSettings
-        from .data_tips import DataTipMode
+        from ogr_ui.data_tip_mode import DataTipMode
         from .widgets.legend import PANEL
         self._leave_query_modes()
         # first what is drawn the most, so that the rest redraws little
@@ -1587,14 +1588,14 @@ class InterpretWindow(QMainWindow):
     # are ONE setting: the mode, and the last one that was not None, which is
     # what the word brings back.
     def _on_datatips_toggled(self, on: bool) -> None:
-        from ogr_gui.data_tips import DataTipMode
+        from ogr_ui.data_tip_mode import DataTipMode
         self._set_data_tips_mode(self._data_tips_last if on
                                  else DataTipMode.NONE)
 
     def _set_data_tips_mode(self, mode) -> None:
         """Data Tips: None, Maximum or Minimum, for the canvas, the menu and
         the word on the status bar alike."""
-        from ogr_gui.data_tips import DataTipMode
+        from ogr_ui.data_tip_mode import DataTipMode
         self._data_tips_mode = mode
         if mode != DataTipMode.NONE:
             self._data_tips_last = mode
@@ -1615,7 +1616,8 @@ class InterpretWindow(QMainWindow):
         The label of a factor first, then the surface's own line (whose item
         already says its factor), then what the modeller window reads:
         loads, supports, materials (``data_tips.tip_at``)."""
-        from ogr_gui.data_tips import DataTipMode, surface_tip, tip_at
+        from ogr_gui.data_tips import surface_tip, tip_at
+        from ogr_ui.data_tip_mode import DataTipMode
         mode = self._data_tips_mode
         if mode == DataTipMode.NONE:
             self.canvas.setToolTip("")
@@ -1729,7 +1731,7 @@ class InterpretWindow(QMainWindow):
         m_tips = m_view.addMenu(tr("Data Tips"))
         from PySide6.QtGui import QActionGroup
 
-        from ogr_gui.data_tips import DataTipMode
+        from ogr_ui.data_tip_mode import DataTipMode
         self._data_tips_mode = self._data_tips_last = DataTipMode.MAXIMUM
         self._data_tip_actions: dict = {}
         tips_group = QActionGroup(self)      # one mode at a time (D528)

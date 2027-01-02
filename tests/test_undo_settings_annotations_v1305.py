@@ -254,7 +254,7 @@ class TestCancelCancels:
 # ----------------------------------------------------------------------
 class TestSettingsAndSearch:
     def test_auto_grid_limits_and_axis(self):
-        from PySide6.QtWidgets import QInputDialog
+        from ogr_gui import main_window
         from ogr_gui.dialogs.slope_limits_dialog import SlopeLimitsDialog
         w = _window()
         try:
@@ -275,10 +275,10 @@ class TestSettingsAndSearch:
             _clean(w)
             _accepted(w, "Change settings", w._reset_slope_limits)
             _clean(w)
-            with _swap(QInputDialog, "getDouble",
+            with _swap(main_window, "ask_number",
                        _answers((20.0, True), (0.0, False))):
                 _cancelled(w, w._define_moment_axis)
-            with _swap(QInputDialog, "getDouble",
+            with _swap(main_window, "ask_number",
                        _answers((20.0, True), (30.0, True))):
                 _accepted(w, "Change settings", w._define_moment_axis)
             _clean(w)
@@ -389,11 +389,12 @@ class TestSettingsAndSearch:
 class TestSurfacesAndFocus:
     def test_focus(self):
         from PySide6.QtWidgets import QInputDialog
+        from ogr_gui import main_window
         from ogr_slip2d.focus import FocusKind
         w = _window()
         try:
             with _swap(w, "_read_points", lambda title, n: [(20.0, 22.0)]), \
-                    _swap(QInputDialog, "getDouble",
+                    _swap(main_window, "ask_number",
                           _answers((0.5, True))):
                 _accepted(w, "Set focus object",
                           lambda: w._add_focus(FocusKind.POINT))
@@ -411,12 +412,13 @@ class TestSurfacesAndFocus:
 
     def test_user_surfaces(self):
         from PySide6.QtWidgets import QInputDialog
+        from ogr_gui import main_window
         w = _window()
         try:
             # v0.1.335 (D142a) — the action enters the canvas mode now; the
             # typed path is Enter in the mode, and the clicked one its slot
             with _swap(w, "_read_points", lambda title, n: [(30.0, 40.0)]), \
-                    _swap(QInputDialog, "getDouble",
+                    _swap(main_window, "ask_number",
                           _answers((25.0, True))):
                 _accepted(w, "Add user surface",
                           w._type_surface_centre_radius)

@@ -209,7 +209,8 @@ class TestTheSupportTipAndVariable:
         from ogr_core.geometry import Vertex
         from ogr_core.project.project import Project
         from ogr_core.support import GroutedTieback, SupportInstance
-        from ogr_gui.data_tips import DataTipMode, support_tip
+        from ogr_gui.data_tips import support_tip
+        from ogr_ui.data_tip_mode import DataTipMode
         from ogr_gui.i18n import current_language, set_language
         before = current_language()
         p = Project(name="D300")

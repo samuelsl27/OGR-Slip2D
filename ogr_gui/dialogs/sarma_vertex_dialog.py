@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt
 
 from ogr_gui.i18n import tr
-from ogr_gui.widgets.number_box import number_columns
+from ogr_ui.widgets.number_box import number_columns
 
 
 class _NotANumber:

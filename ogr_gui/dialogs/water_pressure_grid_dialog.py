@@ -29,11 +29,11 @@ from PySide6.QtWidgets import (
 from ogr_core.hydraulic import GridValueType, WaterPressureGrid
 from ogr_core.hydraulic.water_pressure_grid import value_type_for_method
 from ogr_gui.combo_values import select_stored_value  # noqa: E402
-from ogr_gui.widgets.number_box import (
+from ogr_gui.widgets.number_item import file_cell
+from ogr_ui.widgets.number_box import (
     cell_number,
     keep_value,
     kept_value,
-    number_cell,
     number_columns,
 )
 from ogr_gui.i18n import tr  # noqa: E402
@@ -163,7 +163,7 @@ class WaterPressureGridDialog(QDialog):
         self.table.insertRow(r)
         for c, value in enumerate((x, y, val)):
             # v0.1.617 (D559) -- shown with six figures, kept whole
-            self.table.setItem(r, c, number_cell(value, f"{value:g}"))
+            self.table.setItem(r, c, file_cell(value, f"{value:g}"))
         self._update_count()
 
     def _delete_selected(self) -> None:

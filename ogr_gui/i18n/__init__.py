@@ -3225,10 +3225,6 @@ _OWN: dict[str, dict[str, str]] = {
         "Vertex ({0:.3f}, {1:.3f})": "Vértice ({0:.3f}, {1:.3f})",
         "Vertex {0}/{1} — ({2:.3f}, {3:.3f})":
             "Vértice {0}/{1} — ({2:.3f}, {3:.3f})",
-        "While drawing a boundary, type X,Y and press Enter to add\nthat "
-        "exact vertex to the in-progress polyline.":
-            "Mientras dibujas un contorno, escribe X,Y y pulsa Intro para "
-            "añadir\nese vértice exacto a la polilínea en curso.",
         "at ({0:.3f}, {1:.3f})": "en ({0:.3f}, {1:.3f})",
         "from ({0:.3f}, {1:.3f}) to ({2:.3f}, {3:.3f})":
             "de ({0:.3f}, {1:.3f}) a ({2:.3f}, {3:.3f})",

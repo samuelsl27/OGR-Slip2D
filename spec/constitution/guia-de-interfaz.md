@@ -42,12 +42,12 @@ texto no se copia** (Laws of UX es CC BY-NC-ND 4.0; Growth.Design se reserva los
 Slip2D usa `ogr_ui` desde v0.1.654 (spec 014), por pasos. Ya son de allí `themes` (con el estilo de
 la suite), `resources/icons`, `button_floor`, `wheel_guard`, `gc_guard`, `qt_catalog`, el mecanismo
 de `i18n` y, desde v0.1.655, `dialog_size`, `disabled_reasons`, `file_folders`, `background`, el diálogo
-de progreso y el objeto de `user_prefs`: **no se tocan aquí**, y lo que les falte se pide a OGR-GUI. El resto sigue en `ogr_gui/`
+de progreso y el objeto de `user_prefs`; desde v0.1.656, `widgets/status_bar`, `widgets/number_box` (con
+`numbers` y `dialogs/number_prompt`), `canvas/snap_engine` y `dialogs/snap_dialog`: **no se tocan aquí**, y lo que les falte se pide a OGR-GUI. El resto sigue en `ogr_gui/`
 como copia, y hasta que se adopte:
 
-- Un cambio en Slip2D a una pieza que tiene su gemela en `ogr_ui` (`widgets/status_bar`,
-  `widgets/number_box`, `widgets/legend`, `contours` y su diálogo, `xy_chart`,
-  `canvas/snap_engine`, `dialogs/snap_dialog`) se apunta en el changelog con la etiqueta **«gemela en ogr_ui»** y se avisa a la propietaria para que
+- Un cambio en Slip2D a una pieza que tiene su gemela en `ogr_ui` (`widgets/legend`,
+  `contours` y su diálogo, `xy_chart`) se apunta en el changelog con la etiqueta **«gemela en ogr_ui»** y se avisa a la propietaria para que
   lo lleve a la sesión de OGR-GUI. Si no, las dos copias acaban diciendo cosas distintas.
 - Una mejora que pida una fuente y afecte a esas piezas (un color, un umbral de espera, un
   espaciado) **no se hace primero en Slip2D**: se pide a OGR-GUI, como el núcleo se pide a OGR-Core.
@@ -65,7 +65,7 @@ spec, no una mejora de paso.
 | **Mayúsculas** | En inglés, tipo título («Define Hydraulic Properties...»); en español, tipo oración; «...» sin espacio en lo que abre un diálogo | Decidido en OGR-GUI frente a Fluent 2: cambiarlo rompe la coherencia y todas las claves de `tr()` |
 | **Terminología** | La geotécnica castellana estándar: dovela, nivel freático, grieta de tracción, coeficiente parcial, superficie de deslizamiento | Regla 2; D-6. La notación del oficio (φ′, c′, kPa, kN/m³), nunca una clave interna |
 | **Leyenda del factor de seguridad** | «Rainbow (24 bands)» por defecto: 0–6 en bandas de 0,25, rojo = inseguro, la última «6.000+», pintada con la misma función que el dibujo | v0.1.49, v0.1.82: es la leyenda que el ingeniero lee de un vistazo. «Accessible» (Okabe-Ito) y «Greyscale» están siempre a un clic (D-10, D-12) |
-| **Barra de estado** | Coordenadas, entrada X,Y tolerante, palancas DATA TIPS / SNAP / GRID / ORTHO / OSNAP que se pulsan sobre la palabra, texto largo cortado con «…» y entero en su *tooltip* | v0.1.328, v0.1.418 (D325, D355) |
+| **Barra de estado** | Coordenadas, entrada de un punto (`x, y`, `@dx, dy` o `@d<a` desde el último, v0.1.656) que dice por qué rechaza lo que no lee, palancas DATA TIPS / SNAP / GRID / ORTHO / OSNAP que se pulsan sobre la palabra, texto largo cortado con «…» y entero en su *tooltip* | v0.1.328, v0.1.418 (D325, D355) |
 | **Enganche en píxeles** | Tolerancias en píxeles de pantalla convertidas con el zoom, y el diálogo lo dice | v0.1.3, v0.1.51; D-11 |
 | **Deshabilitar con su porqué** | Una acción que no aplica sale gris, con un *tooltip* y un mensaje en la barra de estado que dicen qué hacer antes; nunca se oculta | v0.1.288–0.1.328 (D289, D324); D-4. Doce acciones invisibles en v0.1.42 son el porqué de la regla 3 |
 | **Notas del análisis enteras** | Todo lo que dijo el cálculo, en un panel no modal, no solo la primera frase en la barra de estado | `analysis_notes_panel`: la interfaz decía menos que la línea de órdenes |
@@ -140,7 +140,7 @@ punto necesita su ficha, y los marcados «OGR-GUI» se deciden allí primero.
 
 | Qué | Dónde | Choca con |
 |---|---|---|
-| «Orthogonal window» del diálogo de enganche: `SnapSettings.ortho_snap_angle_deg` se edita y se guarda, pero el motor de enganche no lo lee | `canvas/snap_engine.py`, `dialogs/snap_dialog.py` | Regla 7; D-4. Igual en OGR-GUI |
+| «Orthogonal window» del diálogo de enganche: `SnapSettings.ortho_snap_angle_deg` se edita y se guarda, pero el motor de enganche no lo lee | `ogr_ui`: `canvas/snap_engine.py`, `dialogs/snap_dialog.py` | Regla 7; D-4. OGR-GUI |
 | «Fit to results» habilitado cuando no hace nada (entre dos campos automáticos) | `dialogs/contour_options_dialog.py` | D-4, D-9. OGR-GUI |
 | Dos papeles del tema claro por debajo de 4,5:1 (`warning` 4,37, `accent` 4,48); el test exige 4,0. `toggle_off` era el tercero (4,08) y da 8,02 desde v0.1.654 | `themes`, `test_dark_theme_v1316` | D-10. OGR-GUI |
 | El diálogo de progreso aparece al arrancar, aunque el cálculo dure medio segundo | `background` | D-5. OGR-GUI |

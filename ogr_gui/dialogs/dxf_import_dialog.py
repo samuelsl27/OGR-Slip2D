@@ -61,7 +61,7 @@ from ogr_gui.dialogs.dxf_problems_panel import problem_title
 from ogr_gui.i18n import tr
 from PySide6.QtGui import QColor  # noqa: E402
 from ogr_ui.themes import theme_color  # noqa: E402
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 
 _KIND_LABELS = [
     (K.IGNORE, "(ignore)"),

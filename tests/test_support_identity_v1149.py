@@ -490,7 +490,8 @@ class TestTheInterface:
         assert p.supports[1].type_ref == a.id
 
     def test_the_data_tip_shows_the_set_and_its_parameters(self):
-        from ogr_gui.data_tips import DataTipMode, support_tip
+        from ogr_gui.data_tips import support_tip
+        from ogr_ui.data_tip_mode import DataTipMode
         a, b, p = self._two_nails()
         tip = support_tip(p.supports[0], DataTipMode.MAXIMUM, project=p)
         assert tip.splitlines()[0] == "B"

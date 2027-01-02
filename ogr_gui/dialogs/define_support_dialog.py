@@ -86,12 +86,12 @@ from ogr_ui.themes import theme_color
 # v0.1.433 (D411) -- the lists live in ogr_gui.labels (SUPPORT_CHOICES),
 # where the Support Properties Table reads them too
 from ogr_gui.labels import SUPPORT_CHOICES as _CHOICES  # noqa: E402
-from ogr_gui.widgets.number_box import (
+from ogr_gui.widgets.number_item import file_cell
+from ogr_ui.widgets.number_box import (
     NumberBox,
     cell_number,
     keep_value,
     kept_value,
-    number_cell,
     number_columns,
 )
 
@@ -318,8 +318,8 @@ class _SupportParamPanel(QWidget):
             pts = list(getattr(type_cls(), field, None) or [])
         tbl.setRowCount(len(pts))
         for i, (x, f) in enumerate(pts):
-            tbl.setItem(i, 0, number_cell(x, f"{x:.3f}"))
-            tbl.setItem(i, 1, number_cell(f, f"{f:.3f}"))
+            tbl.setItem(i, 0, file_cell(x, f"{x:.3f}"))
+            tbl.setItem(i, 1, file_cell(f, f"{f:.3f}"))
         v.addWidget(tbl)
         btns = QHBoxLayout()
         b_add = QPushButton(tr("+ Add row"))

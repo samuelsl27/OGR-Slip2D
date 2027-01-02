@@ -577,7 +577,8 @@ class TestTheRun:
 class TestTheDoors:
 
     def _interpret(self, target, elevation):
-        from PySide6.QtWidgets import QApplication, QInputDialog
+        from PySide6.QtWidgets import QApplication
+        from ogr_gui import interpret_window
         from ogr_gui.interpret_window import InterpretWindow
         from ogr_slip2d.analysis_runner import run_analysis
         QApplication.instance() or QApplication([])
@@ -590,7 +591,7 @@ class TestTheDoors:
         answers = iter([(target, True), (elevation, True)])
         said = []
         try:
-            with _swapped(QInputDialog, "getDouble",
+            with _swapped(interpret_window, "ask_number",
                           staticmethod(lambda *a, **k: next(answers))), \
                     _swapped(w, "_info", lambda text, *a: said.append(text)):
                 w._back_analysis_report()

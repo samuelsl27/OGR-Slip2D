@@ -45,11 +45,8 @@ _BOTH = {
     "dialogs/preferences_dialog.py",   # asks the author and the company too
     "user_prefs.py",                   # names the program; who signs
 }
-#: Still to adopt (spec 014, steps 3 to 5). Take out, never add.
+#: Still to adopt (spec 014, steps 4 and 5). Take out, never add.
 _PENDING = {
-    # step 3
-    "canvas/snap_engine.py", "dialogs/snap_dialog.py",
-    "widgets/number_box.py", "widgets/status_bar.py",
     # step 4
     "contours.py", "dialogs/contour_options_dialog.py",
     # step 5
@@ -83,7 +80,9 @@ class TestOneCopy:
                      "button_floor.py", "wheel_guard.py", "gc_guard.py",
                      "qt_catalog.py", "background.py", "dialog_size.py",
                      "disabled_reasons.py", "file_folders.py",
-                     "dialogs/progress_dialog.py"):
+                     "dialogs/progress_dialog.py", "canvas/snap_engine.py",
+                     "dialogs/snap_dialog.py", "widgets/number_box.py",
+                     "widgets/status_bar.py"):
             assert (_UI / name).is_file(), name
             assert not (_GUI / name).exists(), name
 

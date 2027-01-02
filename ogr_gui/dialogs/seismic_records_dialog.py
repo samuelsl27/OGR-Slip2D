@@ -36,7 +36,7 @@ from ogr_core.loads.seismic_record import (
     parse_record_text,
 )
 from ogr_gui.i18n import tr
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 from ogr_ui.file_folders import get_open_file_name
 
 _UNIT_CHOICES = (

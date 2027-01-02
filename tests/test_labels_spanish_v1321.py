@@ -1095,8 +1095,8 @@ class TestTheDataTipsSpeakSpanish:
         from test_reference_validation_ej1 import _ej1_project
         from ogr_core.geometry import Vertex
         from ogr_core.loads import DistributedLoad
-        from ogr_gui.data_tips import (DataTipMode, boundary_tip, load_tip,
-                                       material_tip)
+        from ogr_gui.data_tips import boundary_tip, load_tip, material_tip
+        from ogr_ui.data_tip_mode import DataTipMode
         from ogr_gui.i18n import current_language, set_language
         before = current_language()
         p = _ej1_project()

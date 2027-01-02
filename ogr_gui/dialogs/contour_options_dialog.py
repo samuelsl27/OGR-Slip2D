@@ -64,7 +64,7 @@ from ogr_gui.contours import (
     no_iso_lines_reason,
 )
 from ogr_gui.i18n import tr
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 
 _MODE_LABELS = [
     (ContourMode.FILLED, "Filled"),

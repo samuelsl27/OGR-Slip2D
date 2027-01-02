@@ -29,7 +29,7 @@ from ogr_core.geometry.tension_crack import TensionCrackProperties, WaterLevelMo
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import WATER_LEVEL_MODE, water_surface_label
 from ogr_ui.themes import theme_color
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 
 
 # ======================================================================

@@ -50,7 +50,7 @@ def _type(box, text):
 class TestTheBox:
 
     def _box(self):
-        from ogr_gui.widgets.number_box import NumberBox
+        from ogr_ui.widgets.number_box import NumberBox
         box = NumberBox()
         box.setDecimals(4)
         box.setRange(0.0, 1000.0)
@@ -103,7 +103,7 @@ class TestTheBox:
 
     def test_the_precise_one_follows_the_same_rule(self):
         def run():
-            from ogr_gui.widgets.number_box import PreciseNumberBox
+            from ogr_ui.widgets.number_box import PreciseNumberBox
             box = PreciseNumberBox()
             box.setRange(-1e12, 1e12)
             assert _type(box, "4.54e-5") == 4.54e-5
@@ -117,7 +117,7 @@ class TestWhatIsShownIsWhatIsUsed:
     last text it had accepted under the one it showed."""
 
     def _box(self, cls="NumberBox", lo=0.0, hi=100.0, decimals=3):
-        import ogr_gui.widgets.number_box as M
+        import ogr_ui.widgets.number_box as M
         QApplication.instance() or QApplication([])
         box = getattr(M, cls)()
         if cls == "NumberBox":
@@ -184,7 +184,7 @@ class TestWhatIsShownIsWhatIsUsed:
 
     def test_a_cell_can_be_emptied(self):
         from PySide6.QtWidgets import QTableWidget
-        from ogr_gui.widgets.number_box import number_columns
+        from ogr_ui.widgets.number_box import number_columns
         QApplication.instance() or QApplication([])
         t = QTableWidget(1, 1)
         number_columns(t, 0)
@@ -233,7 +233,7 @@ class TestTheTablesOfNumbers:
 
     def test_the_editor_of_a_cell_refuses_the_comma(self):
         from PySide6.QtWidgets import QTableWidget, QTableWidgetItem
-        from ogr_gui.widgets.number_box import number_columns
+        from ogr_ui.widgets.number_box import number_columns
         QApplication.instance() or QApplication([])
         t = QTableWidget(1, 2)
         t.setItem(0, 0, QTableWidgetItem("0"))
@@ -250,7 +250,7 @@ class TestTheTablesOfNumbers:
     def test_the_vertex_table_has_it(self):
         from ogr_core.geometry import Boundary, BoundaryType, Polyline, Vertex
         from ogr_gui.dialogs.boundary_dialogs import EditCoordinatesDialog
-        from ogr_gui.widgets.number_box import NumberCellDelegate
+        from ogr_ui.widgets.number_box import NumberCellDelegate
         QApplication.instance() or QApplication([])
         b = Boundary(polyline=Polyline([Vertex(0, 0), Vertex(1, 0)]),
                      btype=BoundaryType.MATERIAL)
@@ -262,35 +262,23 @@ class TestTheTablesOfNumbers:
 
 class TestTheNumberPrompts:
     """v0.1.594 — ``QInputDialog.getDouble`` builds its own spin box, with
-    the machine's locale: thirteen prompts of the two windows."""
+    the machine's locale: thirteen prompts of the two windows. Since
+    v0.1.656 they ask with the dialog of ``ogr_ui``."""
 
-    def test_the_prompt_is_built_with_the_point(self):
-        from PySide6.QtWidgets import QDoubleSpinBox, QInputDialog
-        from ogr_gui.widgets.number_box import ask_number
-        raw = QInputDialog.__dict__.get("getDouble")
-        seen = []
-
-        def fake(*_a):
-            box = QDoubleSpinBox()
-            seen.append((box.valueFromText("1.2"),
-                         box.validate("1,2", 3)[0]))
-            return 1.2, True
+    def test_the_prompt_takes_the_point_and_gives_back_the_number(self):
+        from ogr_ui.dialogs.number_prompt import NumberPrompt
 
         def run():
-            QInputDialog.getDouble = staticmethod(fake)
-            try:
-                assert ask_number(None, "t", "l", 1.0, 0.0, 9.0, 3) \
-                    == (1.2, True)
-            finally:
-                if raw is None:
-                    del QInputDialog.getDouble
-                else:
-                    QInputDialog.getDouble = raw
+            dlg = NumberPrompt(None, "t", "l", 1 / 3, 0.0, 9.0, 3)
+            assert dlg.box.text() == "0.333"
+            assert dlg.number() == 1 / 3        # untouched, whole
+            assert dlg.box.validate("1,2", 3)[0] \
+                == QValidator.State.Invalid
+            assert _type(dlg.box, "1.2") == dlg.number() == 1.2
             assert QLocale().name() == "es_ES"
         _on_machine("es_ES", run)
-        assert seen == [(1.2, QValidator.State.Invalid)], seen
 
     def test_no_window_asks_past_it(self):
         found = [f.name for f in _GUI.rglob("*.py")
-                 if ".getDouble(" in f.read_text(encoding="utf-8")]
-        assert found == ["number_box.py"], found
+                 if "getDouble" in f.read_text(encoding="utf-8")]
+        assert not found, found

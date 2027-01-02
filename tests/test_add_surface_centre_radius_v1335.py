@@ -67,11 +67,11 @@ def _ready():
     typed path replaced by a refusal: on a tree where the action still opens
     them (0.1.334) a case fails instead of blocking the run, and a case that
     expects one replaces it again inside."""
-    from PySide6.QtWidgets import QInputDialog
+    from ogr_gui import main_window
     swap, _answers = _swaps()
     with _helpers()._canvas_ready() as (w, c), \
             swap(w, "_read_points", _no_dialog), \
-            swap(QInputDialog, "getDouble", staticmethod(_no_dialog)):
+            swap(main_window, "ask_number", staticmethod(_no_dialog)):
         yield w, c
 
 
@@ -155,11 +155,11 @@ class TestTwoClicksMakeACircle:
 class TestEnterTypesWhatWasNotClicked:
 
     def test_after_the_centre_it_asks_for_the_radius(self):
-        from PySide6.QtWidgets import QInputDialog
+        from ogr_gui import main_window
         h = _helpers()
         swap, answers = _swaps()
         with _ready() as (w, c), \
-                swap(QInputDialog, "getDouble", answers((12.5, True))), \
+                swap(main_window, "ask_number", answers((12.5, True))), \
                 swap(w, "_read_points", _refuse):
             _cr(w)
             h._press(c, 300, 300)
@@ -169,11 +169,11 @@ class TestEnterTypesWhatWasNotClicked:
             assert s.radius == 12.5
 
     def test_with_nothing_clicked_it_asks_for_both(self):
-        from PySide6.QtWidgets import QInputDialog
+        from ogr_gui import main_window
         h = _helpers()
         swap, answers = _swaps()
         with _ready() as (w, c), \
-                swap(QInputDialog, "getDouble", answers((7.0, True))), \
+                swap(main_window, "ask_number", answers((7.0, True))), \
                 swap(w, "_read_points", lambda title, n: [(5.0, 6.0)]):
             _cr(w)
             h._key(c, Qt.Key_Enter)
@@ -181,11 +181,11 @@ class TestEnterTypesWhatWasNotClicked:
             assert (s.centre_x, s.centre_y, s.radius) == (5.0, 6.0, 7.0)
 
     def test_a_cancelled_radius_adds_nothing_and_leaves_no_step(self):
-        from PySide6.QtWidgets import QInputDialog
+        from ogr_gui import main_window
         h = _helpers()
         swap, answers = _swaps()
         with _ready() as (w, c), \
-                swap(QInputDialog, "getDouble", answers((0.0, False))):
+                swap(main_window, "ask_number", answers((0.0, False))):
             before = list(w.command_stack.history()[0])
             _cr(w)
             h._press(c, 300, 300)

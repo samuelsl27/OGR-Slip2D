@@ -68,7 +68,7 @@ def _write(table, row, col, text):
 class TestTheCell:
 
     def _table(self):
-        from ogr_gui.widgets.number_box import number_cell, number_columns
+        from ogr_ui.widgets.number_box import number_cell, number_columns
         _app()
         t = QTableWidget(1, 1)
         number_columns(t, 0)
@@ -76,7 +76,7 @@ class TestTheCell:
         return t
 
     def test_opened_and_left_it_keeps_its_number(self):
-        from ogr_gui.widgets.number_box import cell_number
+        from ogr_ui.widgets.number_box import cell_number
         t = self._table()
         d, ed, index = _editor(t, 0, 0)
         assert float(ed.text()) == T, ed.text()
@@ -85,20 +85,20 @@ class TestTheCell:
         assert cell_number(t.item(0, 0)) == T
 
     def test_the_text_shown_written_by_the_user_is_the_users(self):
-        from ogr_gui.widgets.number_box import cell_number
+        from ogr_ui.widgets.number_box import cell_number
         t = self._table()
         _write(t, 0, 0, "0.3333")
         assert cell_number(t.item(0, 0)) == 0.3333
 
     def test_a_text_set_by_the_program_counts_too(self):
-        from ogr_gui.widgets.number_box import cell_number
+        from ogr_ui.widgets.number_box import cell_number
         t = self._table()
         t.item(0, 0).setText("2.5")
         assert cell_number(t.item(0, 0)) == 2.5
 
     def test_in_a_real_view(self):
         """The view's own order of calls: open, type, Enter; open, Enter."""
-        from ogr_gui.widgets.number_box import cell_number
+        from ogr_ui.widgets.number_box import cell_number
         t = self._table()
         t.show()
         try:
@@ -119,7 +119,7 @@ class TestTheCell:
             t.deleteLater()
 
     def test_no_number_is_said(self):
-        from ogr_gui.widgets.number_box import cell_number
+        from ogr_ui.widgets.number_box import cell_number
         t = self._table()
         t.item(0, 0).setText("")
         for item in (None, t.item(0, 0)):

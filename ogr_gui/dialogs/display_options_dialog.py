@@ -36,7 +36,7 @@ from PySide6.QtWidgets import (
 
 from ogr_gui.canvas import DisplayOptions
 from ogr_gui.i18n import tr
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 
 
 # ----------------------------------------------------------------------

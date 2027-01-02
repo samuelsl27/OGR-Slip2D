@@ -279,18 +279,19 @@ class TestLoads:
 
     def test_modify_load_cancel_on_the_second_question_cancels(self):
         from PySide6.QtWidgets import QInputDialog
+        from ogr_gui import main_window
         pick_first = staticmethod(lambda *a, **k: (a[3][0], True))
         w = _window()
         try:
             _a_load(w, magnitude_2=40.0)
             _clean(w)
             with _swap(QInputDialog, "getItem", pick_first), \
-                    _swap(QInputDialog, "getDouble",
+                    _swap(main_window, "ask_number",
                           _answers((55.0, True), (0.0, False))):
                 _cancelled(w, w._modify_load)
             assert w.project.distributed_loads[0].magnitude_1 == 20.0
             with _swap(QInputDialog, "getItem", pick_first), \
-                    _swap(QInputDialog, "getDouble",
+                    _swap(main_window, "ask_number",
                           _answers((55.0, True), (65.0, True))):
                 _accepted(w, "Set load", w._modify_load)
         finally:
@@ -413,6 +414,7 @@ class TestSupports:
 
     def test_modify_move_and_ungroup(self):
         from PySide6.QtWidgets import QInputDialog
+        from ogr_gui import main_window
         w = _window()
         try:
             _two_types(w)
@@ -433,7 +435,7 @@ class TestSupports:
             _clean(w)
             pick_first = staticmethod(lambda *a, **k: (a[3][0], True))
             with _swap(QInputDialog, "getItem", pick_first), \
-                    _swap(QInputDialog, "getDouble",
+                    _swap(main_window, "ask_number",
                           _answers((1.5, True), (-0.5, True))):
                 _accepted(w, "Move support", w._move_support)
             _clean(w)

@@ -84,7 +84,12 @@ from ogr_ui.themes import theme_color
 # v0.1.433 (D411) -- the names live in ogr_gui.labels (PERMEABILITY_MODEL),
 # where the Hydraulic Properties Table reads them too
 from ogr_gui.labels import PERMEABILITY_MODEL  # noqa: E402
-from ogr_gui.widgets.number_box import NumberBox, PreciseNumberBox, exact_text, number_columns
+from ogr_ui.numbers import exact_text
+from ogr_ui.widgets.number_box import (
+    NumberBox,
+    PreciseNumberBox,
+    number_columns,
+)
 
 _MODEL_LABELS = list(PERMEABILITY_MODEL.items())
 

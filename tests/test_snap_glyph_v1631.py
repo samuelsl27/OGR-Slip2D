@@ -81,7 +81,7 @@ class TestEverySnapGlyphIsPainted:
 
     def test_each_kind_shows_its_shape(self):
         from ogr_core.geometry import Vertex
-        from ogr_gui.canvas.snap_engine import SnapKind, SnapResult
+        from ogr_ui.canvas.snap_engine import SnapKind, SnapResult
         kinds = [k for k in SnapKind if k is not SnapKind.NONE]
         # a kind added later has to say here what it looks like
         assert {k.name for k in kinds} == set(_THROUGH)
@@ -104,7 +104,7 @@ class TestEverySnapGlyphIsPainted:
         from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
         from PySide6.QtGui import QMouseEvent
         from PySide6.QtWidgets import QApplication
-        from ogr_gui.canvas.snap_engine import SnapKind
+        from ogr_ui.canvas.snap_engine import SnapKind
         from ogr_gui.canvas.tool_mode import ToolMode
         c = _canvas()
         try:

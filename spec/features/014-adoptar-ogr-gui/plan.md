@@ -73,6 +73,8 @@ código por ruta, y los pasos 2 a 5 no se han ensayado enteros, solo las piezas 
 | `ogr_gui/canvas/canvas_view.py`, `canvas/__init__.py` | formas de enganche guardadas, punto de referencia del dibujo, `nice_step` del núcleo |
 | `ogr_gui/canvas/snap_engine.py`, `dialogs/snap_dialog.py`, `widgets/status_bar.py`, `widgets/number_box.py` | se borran |
 | `ogr_gui/data_tips.py` y quien compara el modo | `DataTipMode` de `ogr_ui` |
+| `ogr_gui/canvas/snap_shapes.py` | nuevo: las formas guardadas **y solo las cercanas al cursor**. Guardarlas no bastaba: el motor de `ogr_ui` costaba un 11–20 % más por movimiento |
+| `ogr_gui/widgets/number_item.py` | `file_cell`, para un número no finito de un proyecto (no estaba previsto) |
 | los 32 archivos que usan las casillas | importaciones; `ask_number`, `exact_text` y `read_number` viven en otros módulos |
 
 ### Paso 4

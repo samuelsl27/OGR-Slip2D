@@ -1013,7 +1013,7 @@ class TestALoadByItsMagnitudeNow:
         assert p.distributed_loads[0].name == "Dist 20.0 kN/m²"
 
     def test_the_data_tip(self):
-        from ogr_gui.data_tips import DataTipMode as M
+        from ogr_ui.data_tip_mode import DataTipMode as M
         from ogr_gui.data_tips import load_tip
         p = self._loads()
         with _Language("es"):

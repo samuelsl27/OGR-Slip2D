@@ -29,10 +29,10 @@ lo pida la propietaria.
 
 ## Paso 3 — barra de estado, enganche y números
 
-- [ ] 16. Batería de posiciones del enganche, apuntada con el motor de hoy **antes** de cambiarlo
-- [ ] 17. Enganche con las formas guardadas, su diálogo y `DataTipMode`
-- [ ] 18. Barra de estado con el punto de referencia del dibujo
-- [ ] 19. Casillas, celdas y `ask_number`
+- [x] 16. Batería de posiciones del enganche, apuntada con el motor de hoy **antes** de cambiarlo
+- [x] 17. Enganche con las formas guardadas, su diálogo y `DataTipMode`
+- [x] 18. Barra de estado con el punto de referencia del dibujo
+- [x] 19. Casillas, celdas y `ask_number`
 
 ## Paso 4 — contornos (espera a OGR-GUI)
 

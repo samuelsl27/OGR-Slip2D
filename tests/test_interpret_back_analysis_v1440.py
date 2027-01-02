@@ -317,7 +317,7 @@ def _ask(w, target, elevation=_ELEV):
     """Interpret's back analysis with its two inputs answered and its box
     captured (no modal opens): what it said, what it asked, and every call
     it made to ``required_force`` with what that returned."""
-    from PySide6.QtWidgets import QInputDialog
+    from ogr_gui import interpret_window
     import ogr_slip2d.back_analysis as BA
     answers = iter([(target, True), (elevation, True)])
     said, asked, calls = [], [], []
@@ -335,7 +335,7 @@ def _ask(w, target, elevation=_ELEV):
                         result=r))
         return r
 
-    with _swapped(QInputDialog, "getDouble", staticmethod(get_double)), \
+    with _swapped(interpret_window, "ask_number", staticmethod(get_double)), \
             _swapped(BA, "required_force", spy), \
             _swapped(w, "_info", lambda text, *a: said.append(text)):
         w._back_analysis_report()
@@ -527,7 +527,7 @@ class TestInterpretRefusesAnotherModel:
         """The two inputs are modal and an agent's edit goes through the
         event loop they keep running: the model is asked again once they
         are answered, and the run is not priced against what it became."""
-        from PySide6.QtWidgets import QInputDialog
+        from ogr_gui import interpret_window
         import ogr_slip2d.back_analysis as BA
         run, edit, undo = _EDITS["a nail added"]
         p = _run(run)[0]
@@ -544,7 +544,7 @@ class TestInterpretRefusesAnotherModel:
             calls.append(a)
         try:
             with _language("en"), \
-                    _swapped(QInputDialog, "getDouble",
+                    _swapped(interpret_window, "ask_number",
                              staticmethod(get_double)), \
                     _swapped(BA, "required_force", spy), \
                     _swapped(w, "_info", lambda text, *a: said.append(text)):

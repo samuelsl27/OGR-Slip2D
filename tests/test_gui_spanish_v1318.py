@@ -158,10 +158,6 @@ EXCEPTIONS: dict = {
         "notation: the coordinates of the pointer",
     ("widgets/legend.py", "X: {}   Y: {}"):
         "notation: the coordinates of the pointer",
-    ("widgets/status_bar.py", "X: {}   Y: {}"):
-        "notation: the coordinates of the pointer",
-    ("widgets/status_bar.py", "x, y"):
-        "notation: the format of the coordinates to type",
     # v0.1.320 — the rest
     ("agent_bridge.py", "The window is in the middle of an edit ({}); an "
                         "edit now would land inside it."):

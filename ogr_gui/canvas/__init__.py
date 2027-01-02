@@ -10,7 +10,6 @@ from .graphics_items import (
     SupportItem,
     VertexHandleItem,
 )
-from .snap_engine import SnapEngine, SnapSettings, nice_step
 from .tool_mode import ToolMode
 
 __all__ = [
@@ -23,7 +22,4 @@ __all__ = [
     "SupportItem",
     "VertexHandleItem",
     "SlipSurfaceItem",
-    "SnapEngine",
-    "SnapSettings",
-    "nice_step",
 ]

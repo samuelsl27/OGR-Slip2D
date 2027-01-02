@@ -130,8 +130,7 @@ class TestWhatTheUserWrites:
     def test_the_rounded_number_typed_is_taken(self):
         from PySide6.QtTest import QTest
         from PySide6.QtWidgets import QApplication
-        from ogr_gui.widgets.number_box import (NumberBox, keep_value,
-                                                kept_value)
+        from ogr_ui.widgets.number_box import NumberBox, keep_value, kept_value
         QApplication.instance() or QApplication([])
         box = NumberBox()
         box.setDecimals(3)

@@ -45,10 +45,12 @@ code is changed only there. In the diagram, the `ogr_core` box and the
 Since v0.1.654 (spec 014) the pieces of the interface that the programs of
 the suite share -- themes, icons, `tr()`, the guards that keep a Qt window
 usable, and since v0.1.655 the background tasks with their progress, the saved
-preferences and where the file dialogs start -- are another: `ogr_ui`, the package of `ogr-gui` (OGR-GUI), pinned
+preferences and where the file dialogs start, and since v0.1.656 the status
+bar, the snap engine and the number boxes -- are another: `ogr_ui`, the package of `ogr-gui` (OGR-GUI), pinned
 the same way. Only `ogr_gui` imports it; the Spanish of this program stays in
 `ogr_gui/i18n` and is registered there. `ogr_ui` does not know the core: the
-window hands it the checkpoints and the phase (`install_progress`).
+window hands it the checkpoints and the phase (`install_progress`), and the
+canvas the boundaries near the cursor (`canvas/snap_shapes.py`).
 
 ## File persistence (hybrid)
 

@@ -104,7 +104,7 @@ tests»).
 | Ruta | Contenido |
 |---|---|
 | `ogr_core` (dependencia, **no está aquí**) | En OGR-Core: geometría, materiales, cargas, soportes, proyecto, hidráulica, estadística, anotaciones, DXF, informes, y en `ogr_core.fem` la malla y la filtración (lo que era `ogr_fem2d`) |
-| `ogr_ui` (dependencia, **no está aquí**) | En OGR-GUI: las piezas de interfaz de la suite. Adoptadas: temas, iconos, el mecanismo de `tr()`, el catálogo de Qt, las guardas de la rueda, de los botones y del recolector, el tamaño de los diálogos, los motivos en gris, las preferencias, la carpeta de los diálogos de archivo y las tareas con su progreso. Las demás, por pasos (spec 014) |
+| `ogr_ui` (dependencia, **no está aquí**) | En OGR-GUI: las piezas de interfaz de la suite. Adoptadas: temas, iconos, el mecanismo de `tr()`, el catálogo de Qt, las guardas de la rueda, de los botones y del recolector, el tamaño de los diálogos, los motivos en gris, las preferencias, la carpeta de los diálogos de archivo, las tareas con su progreso, la barra de estado, el enganche y las casillas de números. Las demás, por pasos (spec 014) |
 | `ogr_slip2d/` | Motor LEM: 10 métodos, 7 búsquedas, rebanado, foco, optimización, retroanálisis |
 | `ogr_gui/` | Interfaz PySide6: lienzo, ~30 diálogos, ventanas de interpretación, i18n |
 | `ogr_cli/` | Interfaz de línea de comandos |

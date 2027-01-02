@@ -89,7 +89,7 @@ def _label_point(w):
 
 
 def _modes():
-    from ogr_gui.data_tips import DataTipMode as M
+    from ogr_ui.data_tip_mode import DataTipMode as M
     return M.MAXIMUM, M.MINIMUM, M.NONE
 
 

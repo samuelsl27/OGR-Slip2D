@@ -43,12 +43,12 @@ from PySide6.QtWidgets import (
 )
 from ogr_ui.dialog_size import open_at_content_size
 from ogr_gui.i18n import tr  # noqa: E402
-from ogr_gui.widgets.number_box import (
+from ogr_gui.widgets.number_item import file_cell
+from ogr_ui.widgets.number_box import (
     NumberBox,
     cell_number,
     keep_value,
     kept_value,
-    number_cell,
     number_columns,
 )
 
@@ -242,7 +242,7 @@ class TransientStagesDialog(QDialog):
                  label: str) -> None:
         r = self.table.rowCount()
         self.table.insertRow(r)
-        self.table.setItem(r, 0, number_cell(time_value, f"{time_value:g}"))
+        self.table.setItem(r, 0, file_cell(time_value, f"{time_value:g}"))
         chk = QTableWidgetItem()
         chk.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
         chk.setCheckState(Qt.Checked if calc_sf else Qt.Unchecked)

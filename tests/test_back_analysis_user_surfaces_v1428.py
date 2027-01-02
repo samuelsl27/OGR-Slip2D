@@ -369,7 +369,8 @@ class TestBishopLeavesOutWhatIsNotACircle:
         """Interpret prices the critical surface; with Bishop and a polyline
         it said back analysis is "only available for Bishop"."""
         os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-        from PySide6.QtWidgets import QApplication, QInputDialog
+        from PySide6.QtWidgets import QApplication
+        from ogr_gui import interpret_window
         QApplication.instance() or QApplication([])
         from ogr_gui.core_messages import note_text
         from ogr_gui.interpret_window import InterpretWindow
@@ -380,7 +381,7 @@ class TestBishopLeavesOutWhatIsNotACircle:
         w = InterpretWindow(project, {"bishop_simplified": result}, None)
         said = []
         try:
-            with _swap(QInputDialog, "getDouble",
+            with _swap(interpret_window, "ask_number",
                        staticmethod(lambda *a, **k: (1.5, True))), \
                     _swap(w, "_info", lambda text, *a: said.append(text)):
                 w._back_analysis_report()

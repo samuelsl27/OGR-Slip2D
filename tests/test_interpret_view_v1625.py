@@ -231,7 +231,7 @@ class TestResetView:
     def test_after_changing_everything_it_is_as_it_opened(self):
         from ogr_gui.surface_values import SurfaceValues
         from ogr_gui.contours import ContourMode
-        from ogr_gui.data_tips import DataTipMode
+        from ogr_ui.data_tip_mode import DataTipMode
         with _Shown() as w:
             w._show_method("spencer")
             w._show_slice(w.search_result.critical.slices[0],

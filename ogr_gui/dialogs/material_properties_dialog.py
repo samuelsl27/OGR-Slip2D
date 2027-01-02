@@ -62,7 +62,8 @@ from ogr_core.project.rules import (  # noqa: E402
     SURFACE_READING_MODEL_IDS as _ANISOTROPIC_MODEL_IDS,
 )
 from ogr_ui.themes import theme_color
-from ogr_gui.widgets.number_box import PreciseNumberBox, exact_text, number_columns
+from ogr_ui.numbers import exact_text
+from ogr_ui.widgets.number_box import PreciseNumberBox, number_columns
 
 
 class _StrengthParamPanel(QWidget):

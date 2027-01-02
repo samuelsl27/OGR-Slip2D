@@ -272,11 +272,11 @@ def _csv(name) -> list:
 
 def _back_analysis(name, target=_TARGET, elevation=_ELEVATION) -> list:
     """What Interpret's back analysis says, with its two inputs answered."""
-    from PySide6.QtWidgets import QInputDialog
+    from ogr_gui import interpret_window
     w = _window(name)
     answers = iter([(target, True), (elevation, True)])
     said = []
-    with _swapped(QInputDialog, "getDouble",
+    with _swapped(interpret_window, "ask_number",
                   staticmethod(lambda *a, **k: next(answers))), \
             _swapped(w, "_info", lambda text, *a: said.append(text)):
         w._back_analysis_report()

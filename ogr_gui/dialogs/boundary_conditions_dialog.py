@@ -54,7 +54,7 @@ from ogr_core.fem.bc_targets import (
 from ogr_core.fem.seepage import BCType, SeepageBoundaryConditions
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import BC_LABELS, bc_type_label
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 
 #: The core's sides under the names this dialog shows.
 _SIDE_NAMES = {"left": "Left edge", "right": "Right edge",

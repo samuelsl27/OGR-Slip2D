@@ -35,8 +35,6 @@ _CI_EXTRAS = ("mcp",)
 _ALLOWED = {
     "pytest": "the runner supplies a stand-in (tests/_runner.py)",
     "examples": "the repository's own examples/ folder",
-    "ogr_snap_engine_test": "test_snap_engine.py registers it in "
-                            "sys.modules itself",
     "httpx2": "a requirement of mcp, installed by the [mcp] extra; used "
               "only when mcp is importable",
     "starlette": "a requirement of mcp, installed by the [mcp] extra",

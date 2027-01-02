@@ -207,23 +207,20 @@ def _messages(c):
 
 @contextlib.contextmanager
 def _typed(value):
-    """``QInputDialog.getDouble`` answering ``value`` (None: cancelled),
-    recording every question asked."""
-    from PySide6.QtWidgets import QInputDialog
+    """The number prompt of the window answering ``value`` (None:
+    cancelled), recording every question asked."""
+    from ogr_gui import main_window
     asked = []
-    raw = QInputDialog.__dict__.get("getDouble")
+    raw = main_window.ask_number
 
     def fake(_parent, title, label, start, low, high, decimals, *a, **k):
         asked.append((title, label, start, low, high, decimals))
         return (0.0, False) if value is None else (value, True)
-    QInputDialog.getDouble = staticmethod(fake)
+    main_window.ask_number = fake
     try:
         yield asked
     finally:
-        if raw is None:
-            del QInputDialog.getDouble
-        else:
-            QInputDialog.getDouble = raw
+        main_window.ask_number = raw
 
 
 def _angle(w, up=None):

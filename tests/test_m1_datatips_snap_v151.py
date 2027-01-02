@@ -268,7 +268,7 @@ class TestKeyboardAndEngineStayInStep:
 @_requires_qt
 class TestSnapDialog:
     def _dlg(self, w=None):
-        from ogr_gui.dialogs.snap_dialog import SnapDialog
+        from ogr_ui.dialogs.snap_dialog import SnapDialog
         _p, w = _window() if w is None else (None, w)
         return w, SnapDialog(w.canvas.snap_settings,
                              DataTipMode.MAXIMUM, None)
@@ -318,7 +318,7 @@ class TestSnapDialog:
         assert "SCREEN PIXELS" in text
 
     def test_defaults_restore(self):
-        from ogr_gui.canvas.snap_engine import SnapSettings
+        from ogr_ui.canvas.snap_engine import SnapSettings
         _w, d = self._dlg()
         d.sp_gh.setValue(99.0)
         d._defaults()

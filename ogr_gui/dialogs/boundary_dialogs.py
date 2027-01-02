@@ -60,12 +60,8 @@ from ogr_core.geometry import (
 )
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_ui.dialog_size import hold_wrapped_height
-from ogr_gui.widgets.number_box import (
-    NumberBox,
-    cell_number,
-    number_cell,
-    number_columns,
-)
+from ogr_gui.widgets.number_item import file_cell
+from ogr_ui.widgets.number_box import NumberBox, cell_number, number_columns
 
 
 # ======================================================================
@@ -97,8 +93,8 @@ class EditCoordinatesDialog(QDialog):
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         for r, v in enumerate(boundary.vertices):
             # v0.1.617 (D559) -- shown with four decimals, kept whole
-            self.table.setItem(r, 0, number_cell(v.x, f"{v.x:.4f}"))
-            self.table.setItem(r, 1, number_cell(v.y, f"{v.y:.4f}"))
+            self.table.setItem(r, 0, file_cell(v.x, f"{v.x:.4f}"))
+            self.table.setItem(r, 1, file_cell(v.y, f"{v.y:.4f}"))
         root.addWidget(self.table, 1)
 
         # Row controls

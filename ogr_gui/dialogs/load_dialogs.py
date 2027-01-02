@@ -27,7 +27,7 @@ from ogr_core.loads import LoadAction, LoadDistribution, LoadOrientation
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import (load_distribution_label,  # noqa: E402
                             load_orientation_label)
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 
 
 # ======================================================================

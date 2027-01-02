@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
+    QSizePolicy,
     QToolBar,
 )
 
@@ -63,7 +64,8 @@ from ogr_core.project.commands import (
     RemoveBoundaryCommand,
     ReplaceBoundaryCommand,
 )
-from ogr_gui.widgets.number_box import NumberBox, ask_number
+from ogr_ui.dialogs.number_prompt import ask_number
+from ogr_ui.widgets.number_box import NumberBox
 
 #: v0.1.303 (D292) — what a step of the finite-element mesh or of the
 #: computed field captures: the model and the mesh and fields, as the API's
@@ -77,6 +79,7 @@ _WITH_FIELDS = LIGHT_ATTRS + HEAVY_ATTRS
 
 from ogr_ui.resources import icon
 from ogr_ui.themes import apply_theme
+from ogr_ui.widgets.status_bar import OgrStatusBar
 
 from .canvas import CanvasView, DisplayOptions, ToolMode
 from ogr_ui.file_folders import (get_open_file_name, get_save_file_name,
@@ -102,7 +105,7 @@ from .dialogs import (
 )
 from .i18n import set_language, tr
 from .interpret_window import InterpretWindow
-from .widgets import AssignMaterialsPanel, OgrStatusBar, ResultsDock, TerminalDock
+from .widgets import AssignMaterialsPanel, ResultsDock, TerminalDock
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import method_name  # noqa: E402
 from ogr_gui.reported_quantity import fos_label  # noqa: E402
@@ -339,7 +342,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.655"
+    VERSION = "0.1.656"
 
     def __init__(self) -> None:
         super().__init__()
@@ -557,6 +560,13 @@ class MainWindow(QMainWindow):
         # Status bar
         self.ogr_status = OgrStatusBar(self)
         self.setStatusBar(self.ogr_status)
+        # v0.1.656 (spec 014) -- the box of a typed point shows the three ways
+        # of writing one, and its fixed width took the narrowest window from
+        # 861 to 1043 pixels: it did not fit in half of a 1920 screen any
+        # more. It gives way when there is no room.
+        box = self.ogr_status.coord_input
+        box.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
+        box.setMinimumWidth(60)
         self.canvas.cursor_moved.connect(self.ogr_status.update_coords)
         self.canvas.status_message.connect(lambda m: self.ogr_status.showMessage(m, 3000))
         self.ogr_status.snap_toggled.connect(self._on_snap_toggle)
@@ -565,6 +575,9 @@ class MainWindow(QMainWindow):
         self.ogr_status.osnap_toggled.connect(self._on_osnap_toggle)
         self.canvas.snap_flag_changed.connect(
             lambda attr, on: getattr(self.ogr_status, attr).setChecked(on))
+        # v0.1.656 (spec 014) -- what a typed «@dx, dy» is measured from
+        self.canvas.draw_reference_changed.connect(
+            self.ogr_status.set_point_reference)
         # v0.1.3 — manual coord input forwards to the canvas' drawing state
         self.ogr_status.manual_coords_submitted.connect(self._on_manual_coords)
 
@@ -585,11 +598,11 @@ class MainWindow(QMainWindow):
 
         # v0.1.51 (phase M1) — data tips, plus a dialog and keyboard
         # shortcuts for the snap engine that ALREADY existed in the
-        # canvas (ogr_gui/canvas/snap_engine.py). The audit wrongly
+        # canvas (ogr_ui/canvas/snap_engine.py). The audit wrongly
         # listed snapping as missing: the engine and the status-bar
         # toggles were there, only the configuration dialog, the F3/F8/F9
         # keys and the data tips were not.
-        from ogr_gui.data_tips import DataTipMode
+        from ogr_ui.data_tip_mode import DataTipMode
         self.data_tip_mode = DataTipMode.MAXIMUM
         self._build_m1_extras()
 
@@ -2893,7 +2906,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"{attr.upper()}: {state}", 2000)
 
     def _on_data_tips_toggled(self, on: bool) -> None:
-        from ogr_gui.data_tips import DataTipMode
+        from ogr_ui.data_tip_mode import DataTipMode
         self.data_tip_mode = (DataTipMode.MAXIMUM if on
                               else DataTipMode.NONE)
 
@@ -2903,7 +2916,8 @@ class MainWindow(QMainWindow):
         Asked for in the opening paragraph of the project brief: hovering
         over a material, a support or a load shows its properties.
         """
-        from ogr_gui.data_tips import DataTipMode, tip_at
+        from ogr_gui.data_tips import tip_at
+        from ogr_ui.data_tip_mode import DataTipMode
         if self.data_tip_mode == DataTipMode.NONE:
             self.canvas.setToolTip("")
             return
@@ -2919,7 +2933,7 @@ class MainWindow(QMainWindow):
 
     def _snap_options(self) -> None:
         """Configure the existing snap engine."""
-        from .dialogs.snap_dialog import SnapDialog
+        from ogr_ui.dialogs.snap_dialog import SnapDialog
 
         dlg = SnapDialog(self.canvas.snap_settings, self.data_tip_mode,
                          self)
@@ -2933,7 +2947,7 @@ class MainWindow(QMainWindow):
                             ("osnap", self.ogr_status.osnap)):
             label.setChecked(getattr(self.canvas.snap_settings, attr))
         if self._data_tips_label is not None:
-            from ogr_gui.data_tips import DataTipMode
+            from ogr_ui.data_tip_mode import DataTipMode
             self._data_tips_label.setChecked(
                 self.data_tip_mode != DataTipMode.NONE)
 

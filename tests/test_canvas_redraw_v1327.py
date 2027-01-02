@@ -255,7 +255,7 @@ class TestTheDataTipIsSeen:
         return w.canvas._data_tip_for(w.canvas.mapFromScene(QPointF(x, y)))
 
     def test_on_it_shows_inside_the_slope_and_off_the_region_speaks(self):
-        from ogr_gui.data_tips import DataTipMode
+        from ogr_ui.data_tip_mode import DataTipMode
         w = _shown_window(computed=False)
         try:
             on = self._decided(w, 10.0, 10.0, DataTipMode.MAXIMUM)
@@ -268,7 +268,7 @@ class TestTheDataTipIsSeen:
             _done(w)
 
     def test_the_minimum_is_the_name_alone(self):
-        from ogr_gui.data_tips import DataTipMode
+        from ogr_ui.data_tip_mode import DataTipMode
         w = _shown_window(computed=False)
         try:
             name = self._decided(w, 10.0, 10.0, DataTipMode.MINIMUM)
@@ -277,7 +277,7 @@ class TestTheDataTipIsSeen:
             _done(w)
 
     def test_on_a_boundary_line_the_boundary_keeps_its_own(self):
-        from ogr_gui.data_tips import DataTipMode
+        from ogr_ui.data_tip_mode import DataTipMode
         w = _shown_window(computed=False)
         try:
             assert self._decided(w, 25.0, 0.0, DataTipMode.MAXIMUM) == ""
@@ -289,7 +289,7 @@ class TestTheDataTipIsSeen:
         from PySide6.QtCore import QEvent
         from PySide6.QtGui import QHelpEvent
         from PySide6.QtWidgets import QToolTip
-        from ogr_gui.data_tips import DataTipMode
+        from ogr_ui.data_tip_mode import DataTipMode
         w = _shown_window(computed=False)
         try:
             self._decided(w, 10.0, 10.0, DataTipMode.MAXIMUM)

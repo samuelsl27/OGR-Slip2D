@@ -35,7 +35,7 @@ from ogr_core.support import (
 from ogr_gui.i18n import tr  # noqa: E402
 from ogr_gui.labels import (force_application_label,
                             force_orientation_label, support_type_label)  # noqa: E402
-from ogr_gui.widgets.number_box import NumberBox
+from ogr_ui.widgets.number_box import NumberBox
 
 
 class AddSupportPatternDialog(QDialog):

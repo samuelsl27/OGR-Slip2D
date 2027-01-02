@@ -258,7 +258,7 @@ class TestOpeningAndAcceptingIsTheIdentity:
     def test_the_text_reads_back_as_the_same_number(self):
         """What makes the identity robust rather than lucky: a box that
         re-reads its own text (on focus-out, say) gets the same double."""
-        from ogr_gui.widgets.number_box import PreciseNumberBox
+        from ogr_ui.widgets.number_box import PreciseNumberBox
         QApplication.instance() or QApplication([])
         box = PreciseNumberBox()
         box.setRange(-1e12, 1e12)
@@ -272,7 +272,7 @@ class TestOpeningAndAcceptingIsTheIdentity:
 
     def test_scientific_notation_can_be_typed(self):
         from PySide6.QtGui import QValidator
-        from ogr_gui.widgets.number_box import PreciseNumberBox
+        from ogr_ui.widgets.number_box import PreciseNumberBox
         QApplication.instance() or QApplication([])
         box = PreciseNumberBox()
         box.setRange(-1e12, 1e12)

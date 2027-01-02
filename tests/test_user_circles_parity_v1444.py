@@ -439,6 +439,7 @@ def _inputs(w, radius=(10.0, True)):
     """The input boxes replaced (nothing modal opens): ``asked`` gets the
     label of each one that would have opened."""
     from PySide6.QtWidgets import QInputDialog
+    from ogr_gui import main_window
     asked = []
 
     def get_double(_parent, _title, label, *a, **k):
@@ -449,7 +450,7 @@ def _inputs(w, radius=(10.0, True)):
         asked.append(label)
         return "", False
 
-    with _swapped(QInputDialog, "getDouble", staticmethod(get_double)), \
+    with _swapped(main_window, "ask_number", staticmethod(get_double)), \
             _swapped(QInputDialog, "getText", staticmethod(get_text)), \
             _swapped(w, "_read_points",
                      lambda *a, **k: asked.append("points") or None):
