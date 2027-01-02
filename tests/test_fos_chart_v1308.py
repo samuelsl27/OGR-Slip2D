@@ -159,7 +159,7 @@ class TestBothWindowsPlotOneSeries:
         """Both windows go through ``fos_history`` and ``show_xy_chart``."""
         import types
 
-        import ogr_gui.xy_chart as xy
+        import ogr_ui.xy_chart as xy
         from ogr_gui.interpret_window import InterpretWindow
         from ogr_slip2d.transient_stability import fos_history
         p, w = _drawdown(calc_sf=True)

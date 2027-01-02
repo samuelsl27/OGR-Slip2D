@@ -7,7 +7,7 @@ random-variable plot, by the owner's decisions of 2026-11-09.
 Invariants protected here:
 
 * **Every informative chart opens non-modal** and stays on its window
-  (``ogr_gui.xy_chart.keep_chart``): the histogram, the cumulative, the
+  (``ogr_ui.xy_chart.keep_chart``): the histogram, the cumulative, the
   scatter, Show Values Along Surface, the free-body diagram, the Result Table
   and the main window's drawdown sweep were modal (``exec()``), against
   AGENTS.md. Each is checked visible and not modal, with an identity on its

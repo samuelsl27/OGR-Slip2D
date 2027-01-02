@@ -23,6 +23,7 @@ own colours. Invariants protected:
 """
 from __future__ import annotations
 
+import copy
 import sys
 from pathlib import Path
 
@@ -113,6 +114,31 @@ class TestTheLegendOptions:
                 assert d.numbers()["intervals"] == 7
             finally:
                 d.deleteLater()
+
+
+class TestTheLegend:
+    def test_it_says_what_it_is_before_it_has_a_scale(self):
+        """v0.1.658: the shared legend has no title of its own, and a search
+        that left no valid surface never configures it."""
+        from ogr_gui.i18n import current_language, set_language
+        from ogr_gui.interpret_window import InterpretWindow
+        from test_interpret_water_contours_v1626 import _case
+        QApplication.instance() or QApplication([])
+        was = current_language()
+        p, res = _case()
+        nothing = {}
+        for mid, r in res.items():
+            nothing[mid] = copy.copy(r)
+            nothing[mid].evaluations = []
+        set_language("en")
+        w = InterpretWindow(p, nothing, None)
+        try:
+            assert w.current_field_values() == []
+            assert w.legend._title == "Factor of safety"
+        finally:
+            w.close()
+            w.deleteLater()
+            set_language(was)
 
 
 class TestWhatThisProgramTellsIt:

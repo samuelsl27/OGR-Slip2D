@@ -141,7 +141,7 @@ class TestTheFosVsTimeLegend:
         import types
 
         import test_fos_chart_v1308 as fc
-        import ogr_gui.xy_chart as xy
+        import ogr_ui.xy_chart as xy
         from ogr_gui.interpret_window import InterpretWindow
         seen = []
 

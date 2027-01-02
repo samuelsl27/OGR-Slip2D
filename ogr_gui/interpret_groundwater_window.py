@@ -176,13 +176,13 @@ class InterpretGroundwaterWindow(QMainWindow):
 
         v0.1.308 (D311) — NON-modal, and the same series and chart as
         *Interpret > Graph SF with Time* (``fos_history``,
-        ``ogr_gui.xy_chart``). It opened its own dialog with ``exec()``,
+        ``ogr_ui.xy_chart``). It opened its own dialog with ``exec()``,
         which blocked the application, and said "no factor" with a modal
         box; that goes to the status bar now. Returns the chart window, or
         None."""
         from ogr_slip2d.transient_stability import fos_history
 
-        from .xy_chart import show_xy_chart
+        from ogr_ui.xy_chart import show_xy_chart
         series = fos_history(self.stages, self.initial)
         if not series:
             warn = next((r.notes.get("fos_warning") for r in self.stages

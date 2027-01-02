@@ -69,7 +69,7 @@ def _corner_of(w):
 
 class TestTheLegendInACorner:
     def test_each_corner_and_back_to_the_panel(self):
-        from ogr_gui.widgets.legend import CORNERS, PANEL
+        from ogr_ui.widgets.legend import CORNERS, PANEL
         with _Shown() as w:
             assert w.legend_dock.isVisible() and w.legend.corner() is None
             for corner in CORNERS:

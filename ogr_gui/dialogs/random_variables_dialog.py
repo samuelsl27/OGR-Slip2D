@@ -427,7 +427,7 @@ class RandomVariablesDialog(QDialog):
         ax.grid(True, alpha=0.3)
         ax.legend(fontsize=8)
         v.addWidget(FigureCanvasQTAgg(fig))
-        from ogr_gui.xy_chart import keep_chart
+        from ogr_ui.xy_chart import keep_chart
         return keep_chart(self, dlg)
 
     # ------------------------------------------------------------------

@@ -46,8 +46,8 @@ Since v0.1.654 (spec 014) the pieces of the interface that the programs of
 the suite share -- themes, icons, `tr()`, the guards that keep a Qt window
 usable, and since v0.1.655 the background tasks with their progress, the saved
 preferences and where the file dialogs start, since v0.1.656 the status
-bar, the snap engine and the number boxes, and since v0.1.657 the contours and
-their options -- are another: `ogr_ui`, the package of `ogr-gui` (OGR-GUI),
+bar, the snap engine and the number boxes, since v0.1.657 the contours and
+their options, and since v0.1.658 the colour legend and the charts -- are another: `ogr_ui`, the package of `ogr-gui` (OGR-GUI),
 pinned the same way. Only `ogr_gui` imports it; the Spanish of this program stays in
 `ogr_gui/i18n` and is registered there. `ogr_ui` does not know the core: the
 window hands it the checkpoints and the phase (`install_progress`), and the

@@ -342,7 +342,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.657"
+    VERSION = "0.1.658"
 
     def __init__(self) -> None:
         super().__init__()
@@ -2633,7 +2633,7 @@ class MainWindow(QMainWindow):
                  else tr("Factor of safety vs drawdown level"))
         try:
             from .dialogs.chart_dialogs import MultiLineDialog
-            from .xy_chart import keep_chart
+            from ogr_ui.xy_chart import keep_chart
             # v0.1.435 (D413) -- non-modal, as every chart
             keep_chart(self, MultiLineDialog(
                 None, series=series,
@@ -3174,7 +3174,7 @@ class MainWindow(QMainWindow):
         # v0.1.435 (D413, the owner's decision in its review) -- non-modal,
         # as the Result Table: a table that only shows blocked the model it
         # is read beside
-        from .xy_chart import keep_chart
+        from ogr_ui.xy_chart import keep_chart
         return keep_chart(self, dlg)
 
 
@@ -8151,7 +8151,7 @@ class MainWindow(QMainWindow):
         dlg = GeometryCleanupDialog("\n".join(report_lines), self)
         # v0.1.435 (D413, the owner's decision in its review) -- a report
         # that only shows, non-modal as the charts
-        from .xy_chart import keep_chart
+        from ogr_ui.xy_chart import keep_chart
         return keep_chart(self, dlg)
 
     def act_edit_coordinates(self) -> None:

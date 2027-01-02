@@ -43,12 +43,10 @@ Slip2D usa `ogr_ui` desde v0.1.654 (spec 014), por pasos. Ya son de allí `theme
 la suite), `resources/icons`, `button_floor`, `wheel_guard`, `gc_guard`, `qt_catalog`, el mecanismo
 de `i18n` y, desde v0.1.655, `dialog_size`, `disabled_reasons`, `file_folders`, `background`, el diálogo
 de progreso y el objeto de `user_prefs`; desde v0.1.656, `widgets/status_bar`, `widgets/number_box` (con
-`numbers` y `dialogs/number_prompt`), `canvas/snap_engine` y `dialogs/snap_dialog`; y desde v0.1.657, `contours` y su diálogo: **no se tocan aquí**, y lo que les falte se pide a OGR-GUI. El resto sigue en `ogr_gui/`
-como copia, y hasta que se adopte:
+`numbers` y `dialogs/number_prompt`), `canvas/snap_engine` y `dialogs/snap_dialog`; desde v0.1.657, `contours` y su diálogo,
+y desde v0.1.658, `widgets/legend` y `xy_chart`. **No se tocan aquí**, y lo que les falte se pide a OGR-GUI. En `ogr_gui/` no
+queda ninguna copia, y un test falla si vuelve una:
 
-- Un cambio en Slip2D a una pieza que tiene su gemela en `ogr_ui` (`widgets/legend`,
-  `xy_chart`) se apunta en el changelog con la etiqueta **«gemela en ogr_ui»** y se avisa a la propietaria para que
-  lo lleve a la sesión de OGR-GUI. Si no, las dos copias acaban diciendo cosas distintas.
 - Una mejora que pida una fuente y afecte a esas piezas (un color, un umbral de espera, un
   espaciado) **no se hace primero en Slip2D**: se pide a OGR-GUI, como el núcleo se pide a OGR-Core.
 

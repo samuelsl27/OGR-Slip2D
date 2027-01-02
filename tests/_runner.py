@@ -101,7 +101,7 @@ ALLOWED = (
     leaks.Allow("mpl.rcParams",
                 leaks.from_value("[]", to="['backend_fallback']"),
                 "matplotlib.use(), which the program calls before its first "
-                "chart (ogr_gui/xy_chart.py and six more), always sets "
+                "chart (ogr_ui/xy_chart.py and six more), always sets "
                 "backend_fallback to False (matplotlib/__init__.py). Only "
                 "that key, and only from a clean rcParams: any other one "
                 "changed is still a leak"),

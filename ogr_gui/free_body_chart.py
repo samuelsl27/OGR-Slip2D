@@ -229,7 +229,7 @@ def show_free_body(owner, window_title, fig):
     """``fig`` in a non-modal window of ``owner``; returns the window."""
     from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
     from PySide6.QtWidgets import QDialog, QVBoxLayout
-    from .xy_chart import keep_chart
+    from ogr_ui.xy_chart import keep_chart
     dlg = QDialog(owner)
     dlg.setWindowTitle(window_title)
     dlg.resize(980, 560)

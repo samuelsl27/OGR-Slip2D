@@ -154,10 +154,6 @@ EXCEPTIONS: dict = {
         "a line load's magnitude and its unit",
     # v0.1.436 (D415): "{}: {} kPa" left, the unit is a value (kN/m for a
     # line load), so the format has no letters of its own
-    ("widgets/legend.py", "X: 0.000   Y: 0.000"):
-        "notation: the coordinates of the pointer",
-    ("widgets/legend.py", "X: {}   Y: {}"):
-        "notation: the coordinates of the pointer",
     # v0.1.320 — the rest
     ("agent_bridge.py", "The window is in the middle of an edit ({}); an "
                         "edit now would land inside it."):

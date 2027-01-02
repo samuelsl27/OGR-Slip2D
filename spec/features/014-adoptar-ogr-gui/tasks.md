@@ -39,9 +39,9 @@ lo pida la propietaria.
 - [x] 20. Subir la fijación; un `ContourField` por campo y por magnitud de la corrida
 - [x] 21. El diálogo, Interpretar y los contornos del agua; imágenes iguales a las de antes
 
-## Paso 5 — leyenda y gráficas (espera a OGR-GUI)
+## Paso 5 — leyenda y gráficas
 
-- [ ] 22. Adoptar `legend` y `xy_chart`; borrar las últimas copias
+- [x] 22. Adoptar `legend` y `xy_chart`; borrar las últimas copias
 
 ## Al cerrar cada paso
 
@@ -53,4 +53,4 @@ lo pida la propietaria.
 
 ## Al terminar
 
-- [ ] 23. Aviso para la sesión de OGR-GUI: qué versión se fija, desde qué commit y qué queda sin adoptar
+- [x] 23. Aviso para la sesión de OGR-GUI: qué versión se fija, desde qué commit y qué queda sin adoptar

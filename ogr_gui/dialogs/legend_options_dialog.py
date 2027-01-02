@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog,
                                QVBoxLayout)
 
 from ogr_gui.i18n import tr
-from ogr_gui.widgets.legend import CORNERS, PANEL
+from ogr_ui.widgets.legend import CORNERS, PANEL
 
 _PLACES = dict(zip((PANEL,) + CORNERS, (
     "In its own panel", "Top left corner", "Top right corner",

@@ -84,13 +84,14 @@ _VISIBLE = [
 #
 # v0.1.321 (D300) - 210 until 0.1.320, against a real count of 20 and then
 # 18, so it could not fail. Now the real count, and pinned like the message
-# budget below. None of the nine is interface text: five are the separator
+# budget below. None of them is interface text: five are the separator
 # of a `"\n".join(...)` handed to setText, which the pattern reads as the
 # argument; three are the Hoek-Brown symbols of the parameter calculator
-# ("mb:", "s:", "a:"); one is the coordinate readout of the legend. The AST
+# ("mb:", "s:", "a:"). The ninth, the coordinate readout of the status bar,
+# went to ogr_ui with the legend's module (v0.1.658). The AST
 # census of test_gui_spanish_v1318 names each exemption with its reason;
 # this count only keeps the regex view from going slack.
-_UNWRAPPED_BUDGET = 9
+_UNWRAPPED_BUDGET = 8
 
 # v0.1.167 (D103) - a SECOND list with a SECOND budget, deliberately not
 # seven more entries in _VISIBLE. The patterns above match constructors

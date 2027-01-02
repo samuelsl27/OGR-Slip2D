@@ -1215,7 +1215,7 @@ class InterpretWindow(QMainWindow):
         drawing."""
         from ogr_ui.data_tip_mode import DataTipMode
         from .contour_fields import start_of_results
-        from .widgets.legend import PANEL
+        from ogr_ui.widgets.legend import PANEL
         self._leave_query_modes()
         # first what is drawn the most, so that the rest redraws little
         self._fos_filter = self._error_filter = None
@@ -1276,9 +1276,13 @@ class InterpretWindow(QMainWindow):
         """
         from PySide6.QtWidgets import QDockWidget
 
-        from ogr_gui.widgets.legend import ColourScaleLegend
+        from ogr_ui.widgets.legend import ColourScaleLegend
 
         self.legend = ColourScaleLegend(self)
+        # v0.1.657 -- the shared piece has no title of its own, and a search
+        # with no valid surface configures no scale
+        self.legend.configure(*self.legend.value_range(), None,
+                              title=tr("Factor of safety"))
         dock = QDockWidget(tr("Legend"), self)
         dock.setWidget(self.legend)
         dock.setAllowedAreas(Qt.LeftDockWidgetArea | Qt.RightDockWidgetArea)
@@ -1289,7 +1293,7 @@ class InterpretWindow(QMainWindow):
     def _place_legend(self, *_args) -> None:
         """The legend where Legend Options says, if View > Show Legend is
         ticked. It is one widget: in a corner, its panel is not shown."""
-        from .widgets.legend import PANEL
+        from ogr_ui.widgets.legend import PANEL
         shown = self._act_legend.isChecked()
         if self._legend_place == PANEL:
             self.legend.leave_view()
@@ -1543,7 +1547,7 @@ class InterpretWindow(QMainWindow):
     def _build_status_indicators(self) -> None:
         """Coordinates plus the clickable SNAP / GRID / ORTHO / OSNAP and
         DATA TIPS words the specification requires in the status bar."""
-        from ogr_gui.widgets.legend import StatusIndicators
+        from ogr_ui.widgets.legend import StatusIndicators
 
         self.indicators = StatusIndicators(
             self.statusBar(),
@@ -1699,7 +1703,7 @@ class InterpretWindow(QMainWindow):
 
         # -- Data ------------------------------------------------------
         # -- View ------------------------------------------------------
-        from .widgets.legend import PANEL
+        from ogr_ui.widgets.legend import PANEL
         m_view = mb.addMenu(tr("View"))
         m_zoom = m_view.addMenu(tr("Zoom"))
         m_zoom.addAction(QAction(tr("Zoom All"), self,
@@ -3085,10 +3089,10 @@ class InterpretWindow(QMainWindow):
         eight subtly different charts appear. ``yscale`` is matplotlib's
         (v0.1.269: the convergence chart spans ten decades, and plotting
         log10 of the values instead would turn a zero change into -inf).
-        v0.1.308 (D311): the chart itself is ``ogr_gui.xy_chart``, which
+        v0.1.308 (D311): the chart itself is ``ogr_ui.xy_chart``, which
         *Interpret Groundwater* uses too.
         """
-        from .xy_chart import show_xy_chart
+        from ogr_ui.xy_chart import show_xy_chart
         dlg = show_xy_chart(self, title, series, xlabel, ylabel,
                             marker=marker, yscale=yscale)
         if dlg is None:
@@ -3123,7 +3127,7 @@ class InterpretWindow(QMainWindow):
 
     def _chart_by_method(self):
         """The critical value of each method of the run, on one axis."""
-        from .xy_chart import show_value_chart
+        from ogr_ui.xy_chart import show_value_chart
         rows = []
         for (_mid, name, text), result in zip(
                 self.methods_table_rows(), self.results_by_method.values()):
@@ -3177,7 +3181,7 @@ class InterpretWindow(QMainWindow):
 
         def branch(values):
             return [gap if v is None else v for v in values]
-        from .xy_chart import show_xy_chart
+        from ogr_ui.xy_chart import show_xy_chart
         name = (tr("Over-design factor") if self._factored_view()
                 else tr("Factor of safety"))
         return self._said_chart(show_xy_chart(
@@ -3241,7 +3245,7 @@ class InterpretWindow(QMainWindow):
         )
         res = self.search_result
         crit = res.critical if res else None
-        from .xy_chart import keep_chart
+        from ogr_ui.xy_chart import keep_chart
         return keep_chart(self, SupportForceDiagramWindow(
             self.project, crit, self, support_index=support_index))
 
@@ -4291,7 +4295,7 @@ class InterpretWindow(QMainWindow):
         xlabel = (tr("Range of the over-design factor over the variable's "
                      "sweep (positive: larger at the variable's maximum)")
                   if self._stat_factored() else None)
-        from .xy_chart import keep_chart
+        from ogr_ui.xy_chart import keep_chart
         return self._statistics_chart(keep_chart(self, SensitivityDialog(
             effects, xlabel=xlabel, method=mid, parent=self)))
 
@@ -5622,7 +5626,7 @@ class InterpretWindow(QMainWindow):
         # Chart in a dialog
         try:
             from .dialogs.chart_dialogs import MultiLineDialog
-            from .xy_chart import keep_chart
+            from ogr_ui.xy_chart import keep_chart
             keep_chart(self, MultiLineDialog(
                 xs,
                 series=series,
@@ -6114,7 +6118,7 @@ class InterpretWindow(QMainWindow):
         tbl.setSortingEnabled(True)
         v.addWidget(tbl)
         # v0.1.435 (D413) -- non-modal, as every chart
-        from .xy_chart import keep_chart
+        from ogr_ui.xy_chart import keep_chart
         return keep_chart(self, dlg)
 
     # ------------------------------------------------------------------
@@ -6201,7 +6205,7 @@ class InterpretWindow(QMainWindow):
         # v0.1.433 (D411) -- drawn by SFAlongSlopeDialog, by the owner's
         # decision: the same numbers, one chart; non modal, as before
         from .dialogs.chart_dialogs import SFAlongSlopeDialog
-        from .xy_chart import keep_chart
+        from ogr_ui.xy_chart import keep_chart
         return keep_chart(self, SFAlongSlopeDialog(
             xs, ys, binned=rb_bin.isChecked(), parent=self,
             factored=self._factored_view()))
@@ -6221,7 +6225,7 @@ class InterpretWindow(QMainWindow):
         ys = [r.fos for r in valid]
         try:
             from .dialogs.chart_dialogs import ScatterDialog
-            from .xy_chart import keep_chart
+            from ogr_ui.xy_chart import keep_chart
             odf = self._factored_view()
             return keep_chart(self, ScatterDialog(
                 xs, ys,
@@ -6246,7 +6250,7 @@ class InterpretWindow(QMainWindow):
             return
         try:
             from .dialogs.chart_dialogs import HistogramDialog
-            from .xy_chart import keep_chart
+            from ogr_ui.xy_chart import keep_chart
             return keep_chart(self, HistogramDialog(
                 valid, self, factored=self._factored_view()))
         except ImportError:
@@ -6264,7 +6268,7 @@ class InterpretWindow(QMainWindow):
             return
         try:
             from .dialogs.chart_dialogs import CumulativeDialog
-            from .xy_chart import keep_chart
+            from ogr_ui.xy_chart import keep_chart
             return keep_chart(self, CumulativeDialog(
                 valid, self, factored=self._factored_view()))
         except ImportError:

@@ -9,8 +9,8 @@ Invariants protected:
 * **One copy.** A piece taken from ``ogr_ui`` has no twin in ``ogr_gui``.
   Two copies are how this began: a defect mended on one side stayed on the
   other, and a theme or a language set on one would not reach the other. The
-  modules that still are on both sides are listed by name, and the list only
-  gets shorter.
+  modules with one name on both sides are listed, each with its reason; the
+  last copy went in v0.1.658.
 * **One direction.** Only ``ogr_gui`` imports ``ogr_ui``: the engine, the
   operations and the two terminals work with no interface.
 * **One language.** ``ogr_gui.i18n`` hands out the functions of
@@ -45,10 +45,6 @@ _BOTH = {
     "dialogs/preferences_dialog.py",   # asks the author and the company too
     "user_prefs.py",                   # names the program; who signs
 }
-#: Still to adopt (spec 014, step 5). Take out, never add.
-_PENDING = {
-    "widgets/legend.py", "xy_chart.py",
-}
 
 
 def _modules(folder: Path) -> set:
@@ -69,7 +65,7 @@ def _imported(path: Path) -> set:
 
 class TestOneCopy:
     def test_only_the_listed_modules_are_on_both_sides(self):
-        assert _modules(_GUI) & _modules(_UI) == _BOTH | _PENDING
+        assert _modules(_GUI) & _modules(_UI) == _BOTH
 
     def test_the_pieces_taken_are_gone_from_here(self):
         """The ones a program could still find under their old name."""
@@ -80,7 +76,8 @@ class TestOneCopy:
                      "dialogs/progress_dialog.py", "canvas/snap_engine.py",
                      "dialogs/snap_dialog.py", "widgets/number_box.py",
                      "widgets/status_bar.py", "contours.py",
-                     "dialogs/contour_options_dialog.py"):
+                     "dialogs/contour_options_dialog.py",
+                     "widgets/legend.py", "xy_chart.py"):
             assert (_UI / name).is_file(), name
             assert not (_GUI / name).exists(), name
 
