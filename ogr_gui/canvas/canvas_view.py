@@ -61,7 +61,7 @@ from .graphics_items import (
     SupportItem,
     VertexHandleItem,
 )
-from .snap_shapes import BoundaryShapes, reach_of
+from .snap_shapes import BoundaryShapes
 from ogr_ui.widgets.number_box import cell_number, number_cell, number_columns
 from .tool_mode import ToolMode
 from ogr_gui.i18n import tr  # noqa: E402
@@ -2371,13 +2371,9 @@ class CanvasView(QGraphicsView):
             self.snap_engine.settings.grid_v = step
 
         cursor = SnapPoint(scene_pt.x(), scene_pt.y())
-        # v0.1.656 (spec 014) -- kept between moves, and only what is near
-        # enough to be snapped to (``snap_shapes``)
-        s = self.snap_engine.settings
-        shapes = (self._snap_shapes.near(
-            self.project.boundaries, cursor, reach_of(s, ppu),
-            self.snap_engine.reference if s.ortho else None)
-            if self.project else [])
+        # v0.1.656 (spec 014) -- kept between moves (``snap_shapes``)
+        shapes = (self._snap_shapes.of(self.project.boundaries)
+                  if self.project else [])
 
         # v0.1.4 — include in-progress draw points as a pseudo-boundary
         if self._draw_points:

@@ -32,7 +32,6 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMenu,
     QMessageBox,
-    QSizePolicy,
     QToolBar,
 )
 
@@ -342,7 +341,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.658"
+    VERSION = "0.1.659"
 
     def __init__(self) -> None:
         super().__init__()
@@ -560,13 +559,6 @@ class MainWindow(QMainWindow):
         # Status bar
         self.ogr_status = OgrStatusBar(self)
         self.setStatusBar(self.ogr_status)
-        # v0.1.656 (spec 014) -- the box of a typed point shows the three ways
-        # of writing one, and its fixed width took the narrowest window from
-        # 861 to 1043 pixels: it did not fit in half of a 1920 screen any
-        # more. It gives way when there is no room.
-        box = self.ogr_status.coord_input
-        box.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Fixed)
-        box.setMinimumWidth(60)
         self.canvas.cursor_moved.connect(self.ogr_status.update_coords)
         self.canvas.status_message.connect(lambda m: self.ogr_status.showMessage(m, 3000))
         self.ogr_status.snap_toggled.connect(self._on_snap_toggle)

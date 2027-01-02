@@ -51,7 +51,7 @@ their options, and since v0.1.658 the colour legend and the charts -- are anothe
 pinned the same way. Only `ogr_gui` imports it; the Spanish of this program stays in
 `ogr_gui/i18n` and is registered there. `ogr_ui` does not know the core: the
 window hands it the checkpoints and the phase (`install_progress`), and the
-canvas the boundaries near the cursor (`canvas/snap_shapes.py`), and Interpret
+canvas the shapes of its boundaries (`canvas/snap_shapes.py`), and Interpret
 the fields it can contour (`contour_fields.py`).
 
 ## File persistence (hybrid)

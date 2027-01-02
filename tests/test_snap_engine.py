@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from ogr_core.geometry import Boundary, BoundaryType, Polyline, Vertex
-from ogr_gui.canvas.snap_shapes import BoundaryShapes, reach_of
+from ogr_gui.canvas.snap_shapes import BoundaryShapes
 from ogr_ui.canvas.snap_engine import SnapEngine, SnapKind, SnapSettings
 
 
@@ -20,9 +20,8 @@ def _square_boundary() -> Boundary:
 
 def _resolve(engine, cursor, boundary, pixels_per_unit):
     """As ``CanvasView._snap_point`` asks it."""
-    near = BoundaryShapes().near(
-        [boundary], cursor, reach_of(engine.settings, pixels_per_unit))
-    return engine.resolve(cursor, near, pixels_per_unit)
+    return engine.resolve(cursor, BoundaryShapes().of([boundary]),
+                          pixels_per_unit)
 
 
 # ======================================================================

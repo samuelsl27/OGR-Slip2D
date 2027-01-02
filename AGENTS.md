@@ -33,7 +33,7 @@ AGPL-3.0-or-later.
 - **Núcleo**: `ogr-core`, fijado a una etiqueta en `pyproject.toml`
   (`ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.41`).
 - **Piezas de interfaz**: `ogr-gui`, fijado igual (v0.1.654, spec 014); se
-  importa como `ogr_ui` (`ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@v0.2.13`).
+  importa como `ogr_ui` (`ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@v0.2.14`).
 - **Tests**: el runner compartido de `ogr_core.testing.runner`, con
   `tests/_runner.py` como envoltorio que le dice lo de este repositorio
   (aporta un `pytest` simulado; **no** hay pytest real instalado).

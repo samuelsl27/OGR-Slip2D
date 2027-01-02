@@ -5,9 +5,10 @@ this program uses them (v0.1.656, spec 014, step 3).
 
 Invariants:
 
-* The canvas gives the engine only what is near the cursor, and the answer is
-  the one of the engine with the WHOLE model, after any edit too. The
-  reference is the engine itself, given every boundary.
+* The shapes the canvas keeps are the ones of the model as it is NOW, after
+  any edit too: the answer is the one of the engine given new ones, made for
+  that move. And an untouched boundary keeps its shape, which is what makes
+  a move over a large model cheap (v0.1.659, with ``ogr-gui`` 0.2.14).
 * A typed ``@dx, dy`` or ``@distance<angle`` is measured from the last point
   placed, which the status bar knows at every moment of a drawing.
 * A table that takes numbers out of a project opens with any number the
@@ -31,7 +32,7 @@ from ogr_core.geometry import (Boundary, BoundaryType, Polyline,  # noqa: E402
                                Vertex)
 from ogr_core.project import Project  # noqa: E402
 from ogr_gui.canvas import ToolMode  # noqa: E402
-from ogr_gui.canvas.snap_shapes import BoundaryShapes, reach_of  # noqa: E402
+from ogr_gui.canvas.snap_shapes import BoundaryShapes  # noqa: E402
 from ogr_ui.canvas.snap_engine import (SnapEngine, SnapKind,  # noqa: E402
                                        SnapPoint, SnapSettings, SnapShape)
 
@@ -42,7 +43,7 @@ def _line(points, btype=BoundaryType.MATERIAL, closed=False):
 
 
 def _model():
-    """Boundaries longer than a piece (64 segments), closed and open, one of
+    """Boundaries longer than a part of the engine (64), closed and open, one of
     a single vertex and one of none."""
     ring = [(50 + 40 * math.cos(2 * math.pi * k / 150),
              50 + 40 * math.sin(2 * math.pi * k / 150)) for k in range(150)]
@@ -61,7 +62,7 @@ def _answer(r):
             [tuple((p.x, p.y) for p in line) for line in r.extension_lines])
 
 
-class TestWhatIsNearIsEnough:
+class TestTheShapesKept:
 
     def _compare(self, boundaries, shapes, rnd, times):
         seen = set()
@@ -77,15 +78,13 @@ class TestWhatIsNearIsEnough:
             engine = SnapEngine(s)
             engine.set_reference(None if k % 7 == 0 else SnapPoint(
                 rnd.uniform(0, 100), rnd.uniform(0, 100)))
-            near = shapes.near(boundaries, cursor, reach_of(s, ppu),
-                               engine.reference if s.ortho else None)
-            a = _answer(engine.resolve(cursor, near, ppu))
+            a = _answer(engine.resolve(cursor, shapes.of(boundaries), ppu))
             b = _answer(engine.resolve(cursor, _whole(boundaries), ppu))
             assert a == b, (k, cursor, a, b)
             seen.add(a[1])
         return seen
 
-    def test_the_same_answer_as_with_the_whole_model(self):
+    def test_the_same_answer_as_with_new_ones(self):
         seen = self._compare(_model(), BoundaryShapes(), random.Random(1),
                              400)
         assert {SnapKind.VERTEX, SnapKind.LINE, SnapKind.EXTENSION,
@@ -127,21 +126,24 @@ class TestWhatIsNearIsEnough:
         s, cursor = SnapSettings(ortho=True), SnapPoint(10.0, 0.1)
         engine = SnapEngine(s)
         engine.set_reference(SnapPoint(-80.0, 50.0))
-        near = BoundaryShapes().near(boundaries, cursor, reach_of(s, 20.0),
-                                     engine.reference)
-        r = engine.resolve(cursor, near, 20.0)
-        assert (r.kind, r.point.x, r.point.y) == (SnapKind.LINE, 10.2, 50.0)
+        shapes = BoundaryShapes()
+        for _move in range(3):          # whole the first time, then in parts
+            r = engine.resolve(cursor, shapes.of(boundaries), 20.0)
+            assert (r.kind, r.point.x, r.point.y) == (
+                SnapKind.LINE, 10.2, 50.0)
 
-    def test_a_large_model_gives_the_engine_a_few_pieces(self):
-        """What makes a mouse move cheap, without a clock: of the 20 000
-        vertices the engine looks at some hundreds."""
-        n = 20000
-        b = _line([(50 + 40 * math.cos(2 * math.pi * k / n),
-                    50 + 40 * math.sin(2 * math.pi * k / n))
-                   for k in range(n)], BoundaryType.EXTERNAL, closed=True)
-        near = BoundaryShapes().near([b], SnapPoint(90.0, 50.0), 0.5)
-        count = sum(len(s.vertices) for s in near)
-        assert 0 < count < 1000, count
+    def test_an_untouched_boundary_keeps_its_shape(self):
+        """What makes a mouse move cheap, without a clock: the engine
+        measures a shape whole the first time it is given it. An edit
+        changes the shape of its boundary and of no other."""
+        boundaries, shapes = _model(), BoundaryShapes()
+        first = shapes.of(boundaries)
+        again = shapes.of(list(boundaries))
+        assert all(a is b for a, b in zip(first, again, strict=True))
+        boundaries[1].polyline.vertices[3] = Vertex(1.0, 40.0)
+        last = shapes.of(boundaries)
+        assert [a is b for a, b in zip(first, last, strict=True)] == [
+            True, False, True, True, True]
 
 
 @contextmanager
