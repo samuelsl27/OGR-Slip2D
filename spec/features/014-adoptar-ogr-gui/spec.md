@@ -1,7 +1,8 @@
 # OGR Slip2D usa las piezas de interfaz de `ogr-gui`
 
 > Del 2027-01-01, sobre la 0.1.653 (`0f89b1fd`) y `ogr-gui` v0.2.12 (`efd161e`). **Aprobada por la
-> propietaria el 2027-01-01, con las recomendaciones de P1 a P6. Paso 1 hecho en la 0.1.654 paso 2 en la 0.1.655 y paso 3 en la 0.1.656.** El encargo lo escribió la sesión de OGR-GUI; lo que aquí se afirma se ha vuelto a medir.
+> propietaria el 2027-01-01, con las recomendaciones de P1 a P6. Paso 1 hecho en la 0.1.654, paso 2 en la 0.1.655, paso 3 en la 0.1.656 y paso 4 en la 0.1.657,
+> con la v0.2.13 de `ogr-gui`.** El encargo lo escribió la sesión de OGR-GUI; lo que aquí se afirma se ha vuelto a medir.
 
 ## Qué hace
 

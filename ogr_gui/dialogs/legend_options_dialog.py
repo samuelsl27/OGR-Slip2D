@@ -33,8 +33,17 @@ class LegendOptionsDialog(QDialog):
         self.sp_decimals.setValue(contours.decimals)
         form.addRow(tr("Decimal places:"), self.sp_decimals)
         self.sp_intervals = QSpinBox()
-        self.sp_intervals.setRange(2, 40)      # those of the contour options
+        # those of the contour options, or the ones there are
+        self.sp_intervals.setRange(min(2, contours.intervals),
+                                   max(40, contours.intervals))
         self.sp_intervals.setValue(contours.intervals)
+        # v0.1.657 -- the contour options can give the intervals by their
+        # size: their number is then a result, and one written here would
+        # change nothing
+        self.sp_intervals.setEnabled(not contours.interval_size)
+        if contours.interval_size:
+            self.sp_intervals.setToolTip(
+                tr("It comes out of the size of the intervals."))
         form.addRow(tr("Number of intervals:"), self.sp_intervals)
         self.chk_scientific = QCheckBox(tr("Scientific notation"))
         self.chk_scientific.setChecked(contours.scientific)
@@ -69,6 +78,8 @@ class LegendOptionsDialog(QDialog):
 
     def numbers(self) -> dict:
         """The fields of ``ContourSettings`` this dialog edits."""
-        return {"decimals": self.sp_decimals.value(),
-                "intervals": self.sp_intervals.value(),
-                "scientific": self.chk_scientific.isChecked()}
+        out = {"decimals": self.sp_decimals.value(),
+               "scientific": self.chk_scientific.isChecked()}
+        if self.sp_intervals.isEnabled():
+            out["intervals"] = self.sp_intervals.value()
+        return out

@@ -114,7 +114,7 @@ class TestTheLegendInACorner:
                 Qt.WA_TransparentForMouseEvents)
 
     def test_the_background_is_only_for_a_corner(self):
-        from ogr_gui.contours import ContourSettings
+        from ogr_ui.contours import ContourSettings
         from ogr_gui.dialogs.legend_options_dialog import LegendOptionsDialog
         QApplication.instance() or QApplication([])
         dlg = LegendOptionsDialog(ContourSettings(), "panel", False)
@@ -230,7 +230,7 @@ class TestResetView:
 
     def test_after_changing_everything_it_is_as_it_opened(self):
         from ogr_gui.surface_values import SurfaceValues
-        from ogr_gui.contours import ContourMode
+        from ogr_ui.contours import ContourMode
         from ogr_ui.data_tip_mode import DataTipMode
         with _Shown() as w:
             w._show_method("spencer")

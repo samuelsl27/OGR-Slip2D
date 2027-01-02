@@ -97,7 +97,7 @@ def grid_data(search_result, project=None) -> Optional[dict]:
            "quantity": caption,
            "centres": ([c[0] for c in centres], [c[1] for c in centres])}
     # v0.1.506 -- Viridis, dark at the critical end, as Interpret draws it
-    # (``ContourSettings.for_reported``): the lowest Ky, and the largest
+    # (``contour_fields.start_of_results``): the lowest Ky, and the largest
     # displacement (reversed). The factor keeps the drawing's default.
     if caption == KY:
         out["cmap"] = "viridis"

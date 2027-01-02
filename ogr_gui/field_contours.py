@@ -18,7 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from .contours import ContourMode, ContourSettings
+from ogr_ui.contours import ContourMode, ContourSettings
 
 #: A smooth gradient is this many bands: the eye does not tell them apart.
 SMOOTH_BANDS = 96

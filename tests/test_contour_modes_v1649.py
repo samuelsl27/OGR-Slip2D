@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from PySide6.QtCore import Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from ogr_gui.contours import ContourMode  # noqa: E402
+from ogr_ui.contours import ContourMode  # noqa: E402
 
 RUNS = ("fos", "ky", "newmark")
 WITH_LINES = (ContourMode.LINES, ContourMode.FILLED_LINES)
@@ -98,18 +98,15 @@ class TestTheResultsOfASearch:
             assert _cells(w)
 
     def test_the_modes_with_lines_say_why_they_are_not_offered(self):
-        from ogr_gui.dialogs.contour_options_dialog import (
-            ContourOptionsDialog)
-        from ogr_gui.contours import no_iso_lines_reason
+        from ogr_gui.contour_fields import NO_ISO_LINES, options_dialog
         for run in RUNS:
             with _seismic(run) as w:
-                why = no_iso_lines_reason()
-                d = ContourOptionsDialog(w.contours, ["fos"], [], w,
-                                         quantity=run)
+                why = NO_ISO_LINES
+                d = options_dialog(w.contours, parent=w, quantity=run)
                 try:
                     for mode, (on, tip) in _offered(d).items():
                         assert (on, tip) == (
-                            (False, why) if mode in WITH_LINES
+                            (False, f"<qt>{why}</qt>") if mode in WITH_LINES
                             else (True, None)), (run, mode)
                 finally:
                     d.deleteLater()
@@ -118,11 +115,11 @@ class TestTheResultsOfASearch:
                         act.statusTip()) == (False, False, why), run
 
     def test_a_scale_that_came_with_lines_opens_filled(self):
-        from ogr_gui.contours import ContourSettings
-        from ogr_gui.dialogs.contour_options_dialog import (
-            ContourOptionsDialog)
+        from ogr_gui.contour_fields import options_dialog, start_of_results
         QApplication.instance() or QApplication([])
-        d = ContourOptionsDialog(ContourSettings(mode=ContourMode.LINES))
+        start = start_of_results()
+        start.mode = ContourMode.LINES
+        d = options_dialog(start)
         try:
             assert d.cbo_mode.currentData() == ContourMode.FILLED
         finally:
@@ -131,11 +128,10 @@ class TestTheResultsOfASearch:
 
 class TestAFieldOfTheGroundwater:
     def test_the_five_modes_are_offered_and_follow_the_field(self):
-        from ogr_gui.dialogs.contour_options_dialog import (
-            ContourOptionsDialog)
+        from ogr_gui.contour_fields import options_dialog
         from test_interpret_water_contours_v1626 import _window
         with _window() as w:
-            d = ContourOptionsDialog(w.contours, ["fos", "total_head"], [], w)
+            d = options_dialog(w.contours, ["fos", "total_head"], [], w)
             try:
                 field = d.cbo_field
                 field.setCurrentIndex(field.findData("total_head"))

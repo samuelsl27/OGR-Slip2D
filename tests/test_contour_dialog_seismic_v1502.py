@@ -5,7 +5,7 @@ v0.1.502 — Interpret's Contour Options dialog starts, fits and restores the
 scale the window draws on a Ky or Newmark run.
 
 Since v0.1.500 (D438) the factor field of a seismic run paints the run's
-number, on a scale of its own (``ContourSettings.for_reported``), and the
+number, on a scale of its own (``contour_fields.start_of_results``), and the
 window fits a Newmark displacement over its whole range (percentile 1.0):
 its critical end is its top, which the 0.98 that keeps a deep-seated factor
 from squashing the scale would cut. The dialog did not know the run's
@@ -39,6 +39,9 @@ window's maximum 31.083 cm, the 0.98 percentile 19.589 cm):
   with its own tooltip, on a run of factors, where nothing else changes
   (*Restore Defaults* is 0 to 6 in 24 bands, the fit is the 0.98 one).
 
+Since v0.1.657 the dialog is ``ogr_ui``'s and ``contour_fields`` tells it
+these rules; the tests ask the same of it, through the window's own call.
+
 Cost: three runs of small grids (under half a second each) and three
 Interpret windows offscreen, each closed after it is read.
 """
@@ -71,7 +74,7 @@ def _case(mode):
         w = InterpretWindow(p, out.results, None,
                             factor_report=out.factor_report)
         try:
-            from ogr_gui.contours import ContourSettings
+            from ogr_ui.contours import ContourSettings
             from ogr_gui.reported_quantity import centre_value
             res = w.search_result
             kind = w._run_quantity()
@@ -87,15 +90,9 @@ def _case(mode):
 
 
 def _dialog(mode):
-    from ogr_gui.dialogs.contour_options_dialog import ContourOptionsDialog
-    import inspect
+    from ogr_gui.contour_fields import options_dialog
     contours, values, kind, _crit = _case(mode)
-    # the window's call; a dialog that does not take the run's quantity (the
-    # tree before 0.1.502) is asked without it, so that it fails by what it
-    # proposes and not by its signature
-    known = "quantity" in inspect.signature(ContourOptionsDialog).parameters
-    return ContourOptionsDialog(contours, ["fos"], values, None,
-                                **({"quantity": kind} if known else {}))
+    return options_dialog(contours, ["fos"], values, quantity=kind)
 
 
 def _close(d):
@@ -108,7 +105,7 @@ def _close(d):
 class TestThePremise:
 
     def test_the_percentile_would_cut_the_critical_displacement(self):
-        from ogr_gui.contours import ContourSettings
+        from ogr_ui.contours import ContourSettings
         contours, values, kind, crit = _case("newmark")
         assert kind == "newmark"
         assert abs(contours.vmax - crit) <= 1e-9 * max(1.0, crit)
@@ -182,17 +179,19 @@ class TestTheZeroToSixButton:
         for mode in ("ky", "newmark"):
             d = _dialog(mode)
             try:
-                assert not d.btn_0to6.isEnabled(), mode
-                assert "Restore Defaults" in d.btn_0to6.toolTip(), mode
+                button, = d.preset_buttons
+                assert not button.isEnabled(), mode
+                assert "Restore Defaults" in button.toolTip(), mode
             finally:
                 _close(d)
 
     def test_a_run_of_factors_is_what_it_was(self):
-        from ogr_gui.contours import ContourSettings
+        from ogr_ui.contours import ContourSettings
         d = _dialog("fos")
         try:
-            assert d.btn_0to6.isEnabled()
-            assert d.btn_0to6.toolTip().startswith(
+            button, = d.preset_buttons
+            assert button.isEnabled()
+            assert button.toolTip().startswith(
                 "Restore the default factor-of-safety range")
             values = _case("fos")[1]
             d._range_fit()

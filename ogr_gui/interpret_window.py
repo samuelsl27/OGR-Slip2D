@@ -1168,14 +1168,14 @@ class InterpretWindow(QMainWindow):
         # critical surface.
         # v0.1.50 (phase I2) — contour settings drive both the canvas
         # colours and the legend, so the two are one source of truth.
-        from ogr_gui.contours import ContourSettings
+        from .contour_fields import start_of_results
         # v0.1.500 (D438) -- by what the run reports: a Ky or a Newmark
         # displacement is not drawn on the fixed scale of a factor
         self._contours_for = self._run_quantity()
         self._contours_edited = False
         # v0.1.650 (D573) -- of *Define User Data*; of this window alone
         self._user_expression = ""
-        self.contours = ContourSettings.for_reported(self._contours_for)
+        self.contours = start_of_results(self._contours_for)
         self._build_legend_dock()
         self._build_status_indicators()
         self.canvas.scalar_field_shapes = self._scalar_field_shapes
@@ -1213,8 +1213,8 @@ class InterpretWindow(QMainWindow):
         The work stays: the queries, the factor labels and the annotations,
         which have their own Delete; and the method, which is not a way of
         drawing."""
-        from .contours import ContourSettings
         from ogr_ui.data_tip_mode import DataTipMode
+        from .contour_fields import start_of_results
         from .widgets.legend import PANEL
         self._leave_query_modes()
         # first what is drawn the most, so that the rest redraws little
@@ -1246,7 +1246,7 @@ class InterpretWindow(QMainWindow):
         self.canvas.display_options = copy.deepcopy(self._opening_options)
         self._contours_edited = False
         self._contours_for = self._run_quantity()
-        self.contours = ContourSettings.for_reported(self._contours_for)
+        self.contours = start_of_results(self._contours_for)
         self._draw_contours()
         self.canvas.zoom_all()
         self.statusBar().showMessage(tr("The view is as it opened."), 3000)
@@ -1317,20 +1317,20 @@ class InterpretWindow(QMainWindow):
         """A method switch to a result that reports another quantity takes
         that quantity's starting scale, unless the user set one in the
         contour options (v0.1.500, D438)."""
-        from ogr_gui.contours import ContourSettings
+        from .contour_fields import start_of, start_of_results
         kind = self._run_quantity()
         if kind != getattr(self, "_contours_for", kind) and not getattr(
                 self, "_contours_edited", False):
             field = self.contours.field
-            self.contours = ContourSettings.for_reported(kind)
+            self.contours = start_of_results(kind)
             if field != "fos":
-                self.contours = ContourSettings.for_field(field)
+                self.contours = start_of(field)
         self._contours_for = kind
 
     def _field_title(self) -> str:
         """The title of a groundwater field's scale, with its unit; of the
         user's, the expression, whose unit only they know."""
-        from ogr_gui.contours import SCALAR_FIELDS, USER_FIELD, field_unit
+        from .contour_fields import SCALAR_FIELDS, USER_FIELD, field_unit
         field = self.contours.field
         if field == USER_FIELD:
             return self._user_expression
@@ -1338,12 +1338,12 @@ class InterpretWindow(QMainWindow):
                             field_unit(self.project, field)[1])
 
     def _nodal_field(self, field: str):
-        """``contours.nodal_field``, and the user's field (v0.1.650, D573):
+        """``contour_fields.nodal_field``, and the user's field (v0.1.650, D573):
         its EXPRESSION is what the window keeps, so that a new groundwater
         run has its own values. Evaluated once per run, expression and system
         of units; None where it cannot be."""
-        from ogr_gui.contours import (USER_FIELD, UserFieldError,
-                                      nodal_field, user_field)
+        from .contour_fields import (USER_FIELD, UserFieldError, nodal_field,
+                                     user_field)
         if field != USER_FIELD:
             return nodal_field(self.project, field)
         if not self._user_expression:
@@ -1370,12 +1370,12 @@ class InterpretWindow(QMainWindow):
         The field is the one the project has NOW, so a new groundwater run
         is drawn, on a scale fitted to it, and one that is gone leaves the
         scale of the results instead of a legend of nothing."""
-        from ogr_gui.contours import ContourSettings
+        from .contour_fields import start_of_results
         if self.contours.field == "fos":
             return None
         found = self._nodal_field(self.contours.field)
         if found is None:
-            self.contours = ContourSettings.for_reported(self._run_quantity())
+            self.contours = start_of_results(self._run_quantity())
             self._contours_edited = False
             self._refresh_legend()
             return None
@@ -1408,7 +1408,6 @@ class InterpretWindow(QMainWindow):
         heat map does not read this list: it paints the minimum per centre
         of ``valid()``, which has the user's circles.
         """
-        from ogr_gui.contours import ContourMode  # noqa: F401
         field = self.contours.field
         if field == "fos":
             res = self.search_result
@@ -1443,7 +1442,8 @@ class InterpretWindow(QMainWindow):
         # v0.1.626 (D570) -- the field chosen owns the colours: with one of
         # the groundwater, no factor is painted in its scale, neither the
         # centres' nor the surfaces'
-        from ogr_gui.contours import USER_FIELD, ContourMode as _CMode
+        from ogr_ui.contours import ContourMode as _CMode
+        from .contour_fields import USER_FIELD, fit_percentile
         water = self.contours.field != "fos"
         # v0.1.649 (D572) -- and with the contours off there is no map: it
         # was painted all the same, in the fixed bands of the main window
@@ -1459,10 +1459,8 @@ class InterpretWindow(QMainWindow):
         if self.contours.auto_range:
             # v0.1.500 (D438) -- a displacement's critical end is its TOP,
             # which the percentile that trims a deep-seated factor would cut
-            self.contours.fit_to(
-                values, percentile=(
-                    self.contours.fit_percentile_for(kind)
-                    if self.contours.field == "fos" else 0.98))
+            self.contours.fit_to(values, percentile=fit_percentile(
+                self.contours.field, kind))
         res = self.search_result
         crit = (res.critical.fos
                 if (self.contours.field == "fos" and res
@@ -1510,10 +1508,8 @@ class InterpretWindow(QMainWindow):
 
     def _edit_contours(self, start) -> None:
         """The contour options, opened on the settings ``start``."""
-        from ogr_gui.contours import USER_FIELD, available_fields
-        from ogr_gui.dialogs.contour_options_dialog import (
-            ContourOptionsDialog,
-        )
+        from .contour_fields import (USER_FIELD, available_fields,
+                                     options_dialog)
         fields = available_fields(self.project, self.search_result) \
             or ["fos"]
         if self._nodal_field(USER_FIELD) is not None:
@@ -1525,9 +1521,9 @@ class InterpretWindow(QMainWindow):
         else:
             found = self._nodal_field(start.field)
             values = [] if found is None else found[1]
-        dlg = ContourOptionsDialog(start, fields, values, self,
-                                   quantity=self._run_quantity(),
-                                   names={USER_FIELD: self._user_expression})
+        dlg = options_dialog(start, fields, values, self,
+                             quantity=self._run_quantity(),
+                             expression=self._user_expression)
         if not dlg.exec():
             return
         self.contours = dlg.settings
@@ -2405,7 +2401,7 @@ class InterpretWindow(QMainWindow):
         with a field (v0.1.597)."""
         reason = tr("Requires a computed groundwater analysis.")
         has_field = self._seepage_field() is not None
-        from .contours import nodal_field
+        from .contour_fields import nodal_field
         contourable = nodal_field(self.project, "pore_pressure") is not None
         for act, can in ((self._act_gw_vectors, has_field),
                          (self._act_gw_streams, has_field),
@@ -3389,17 +3385,17 @@ class InterpretWindow(QMainWindow):
         act = getattr(self, "_act_supp_contours", None)
         if act is None:
             return          # the legend is refreshed before the menus exist
-        from ogr_gui.contours import (ContourMode, has_iso_lines,
-                                      no_iso_lines_reason)
+        from ogr_ui.contours import ContourMode
+        from .contour_fields import NO_ISO_LINES, has_iso_lines
         lines = has_iso_lines(self.contours.field)
-        gate(act, lines, no_iso_lines_reason())
+        gate(act, lines, tr(NO_ISO_LINES))
         was = act.blockSignals(True)
         act.setChecked(lines
                        and self.contours.mode == ContourMode.FILLED_LINES)
         act.blockSignals(was)
 
     def _toggle_supplemental_contours(self, on: bool) -> None:
-        from ogr_gui.contours import ContourMode
+        from ogr_ui.contours import ContourMode
         self.contours.mode = (ContourMode.FILLED_LINES if on
                               else ContourMode.FILLED)
         self._draw_contours()
@@ -4030,12 +4026,12 @@ class InterpretWindow(QMainWindow):
 
         v0.1.626 (D570) -- one set of contours for the window: this entry
         wrote one of its own, which nothing drew. Each field starts from its
-        own scale (``ContourSettings.for_field``): a head and a factor of
+        own scale (``contour_fields.start_of``): a head and a factor of
         safety in one range would make both useless."""
-        from ogr_gui.contours import ContourSettings
+        from .contour_fields import start_of
         self._edit_contours(
             self.contours if self.contours.field != "fos"
-            else ContourSettings.for_field("pore_pressure"))
+            else start_of("pore_pressure"))
 
     def _gw_query(self) -> None:
         """Nodal values at a point of the mesh."""
@@ -4076,8 +4072,8 @@ class InterpretWindow(QMainWindow):
         it must not be while ``user_field`` evaluates it with Python."""
         from PySide6.QtWidgets import QInputDialog
 
-        from ogr_gui.contours import (USER_FIELD, ContourSettings,
-                                      UserFieldError, field_unit, user_field)
+        from .contour_fields import (USER_FIELD, UserFieldError, field_unit,
+                                     start_of, user_field)
         head = field_unit(self.project, "total_head")[1]
         text, ok = QInputDialog.getText(
             self, tr("Define User Data"),
@@ -4106,7 +4102,7 @@ class InterpretWindow(QMainWindow):
             return
         self._user_expression = text
         values = found[1]
-        self.contours = ContourSettings.for_field(USER_FIELD)
+        self.contours = start_of(USER_FIELD)
         # two figures of its step, which may be of any size
         step = (max(values) - min(values)) / self.contours.intervals
         if step > 0.0:

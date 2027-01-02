@@ -146,6 +146,9 @@ ALLOWED = {
     ("test_contour_modes_v1649", "test_interpret_water_contours_v1626", "_window"):
         "a new InterpretWindow per call on the owner's project, whose field is put back "
         "before and after each one; the reader only changes the window",
+    ("test_contours_of_ogr_ui_v1657", "test_interpret_water_contours_v1626", "_window"):
+        "a new InterpretWindow per call; the reader only changes that window's contour "
+        "scale, through its dialog or on the window itself",
     ("test_interpret_i3_v153", "test_interpret_water_contours_v1626", "_window"):
         "a new InterpretWindow per call; the reader only changes its contour mode",
     ("test_user_water_field_v1650", "test_interpret_water_contours_v1626", "_window"):

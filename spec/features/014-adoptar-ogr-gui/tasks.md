@@ -34,10 +34,10 @@ lo pida la propietaria.
 - [x] 18. Barra de estado con el punto de referencia del dibujo
 - [x] 19. Casillas, celdas y `ask_number`
 
-## Paso 4 — contornos (espera a OGR-GUI)
+## Paso 4 — contornos
 
-- [ ] 20. Subir la fijación; un `ContourField` por campo y por magnitud de la corrida
-- [ ] 21. El diálogo, Interpretar y los contornos del agua; imágenes iguales a las de antes
+- [x] 20. Subir la fijación; un `ContourField` por campo y por magnitud de la corrida
+- [x] 21. El diálogo, Interpretar y los contornos del agua; imágenes iguales a las de antes
 
 ## Paso 5 — leyenda y gráficas (espera a OGR-GUI)
 

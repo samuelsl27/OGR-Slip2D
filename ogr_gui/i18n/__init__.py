@@ -1003,22 +1003,6 @@ _OWN: dict[str, dict[str, str]] = {
             'el tipo de objeto de búsqueda por bloques',
         'an end of a block search polyline':
             'un extremo de la polilínea de búsqueda por bloques',
-        "{name!r} used a water surface of the other project; assign one of "
-        "this model to it.":
-            '«{name}» usaba una superficie de agua del otro proyecto; '
-            'asígnale una de este modelo.',
-        "{name!r} lost its anisotropic surface, which belonged to the other "
-        "project.":
-            '«{name}» ha perdido su superficie anisótropa, que era del otro '
-            'proyecto.',
-        "{name!r}: {who} now takes the strength of {here!r}, the material of "
-        "that name in this model.":
-            '«{name}»: {who} toma ahora la resistencia de «{here}», el '
-            'material de ese nombre en este modelo.',
-        "{name!r}: {who} linked a material this model cannot link; it keeps "
-        "the strength it had, unlinked.":
-            '«{name}»: {who} enlazaba un material que este modelo no puede '
-            'enlazar; conserva la resistencia que tenía, sin enlace.',
         # D429 (ogr-core 0.2.11): a value no reader knows, and a field of an
         # item of another type; the field and the section by their keys
         'a list': 'una lista',
@@ -8576,5 +8560,6 @@ _OWN: dict[str, dict[str, str]] = {
 OWN_ES: dict[str, str] = _OWN["es"]
 
 #: The keys whose Spanish ``ogr_ui`` has in other words, and this program's
-#: wins: two name its button «Adoptar esta forma», and four quote with «».
+#: wins: the two that name its button «Adoptar esta forma». The four that
+#: quoted with «» are ``ogr_ui``'s since its 0.2.13 (v0.1.657).
 OVERRIDDEN: tuple[str, ...] = tuple(add_translations("es", OWN_ES))

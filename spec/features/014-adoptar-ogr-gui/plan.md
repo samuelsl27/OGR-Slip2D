@@ -81,9 +81,10 @@ código por ruta, y los pasos 2 a 5 no se han ensayado enteros, solo las piezas 
 
 | Archivo | Qué cambia |
 |---|---|
-| `ogr_gui/contours.py` | quedan los campos de Slip2D, que pasan a dar `ContourField`. Ya comprobado: los arranques del factor, el Ky, el Newmark y el agua salen iguales a los de hoy, ajuste a ajuste |
+| `ogr_gui/contours.py` | pasa a llamarse `contour_fields.py`, para no tener el nombre de su gemela. Quedan los campos de Slip2D, que pasan a dar `ContourField`. Ya comprobado: los arranques del factor, el Ky, el Newmark y el agua salen iguales a los de hoy, ajuste a ajuste |
 | `ogr_gui/interpret_window.py`, `field_contours.py` | usan esos campos y su `fit_percentile` |
-| `ogr_gui/dialogs/contour_options_dialog.py`, `disabled_reasons.py` | se borran |
+| `ogr_gui/dialogs/contour_options_dialog.py` | se borra (`disabled_reasons.py` se borró en el paso 2) |
+| `ogr_gui/dialogs/legend_options_dialog.py` | con los intervalos dados por su tamaño, su número se ve y no se ofrece cambiarlo (no estaba previsto) |
 
 El campo de usuario se llama como su expresión, y el diálogo pasa los nombres por `tr()`: un test comprueba que una expresión que coincida
 con una clave del diccionario no salga traducida.

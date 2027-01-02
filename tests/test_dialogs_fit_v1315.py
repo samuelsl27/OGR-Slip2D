@@ -211,6 +211,7 @@ def _explicit(w):
                                  support_properties_dialog,
                                  transient_stages_dialog)
     from ogr_ui.dialogs import snap_dialog
+    from ogr_gui import contour_fields
     from ogr_gui.dialogs.boundary_dialogs import AssignMaterialDialog
     from ogr_gui.dialogs.project_settings_dialog import ProjectSettingsDialog
     # found by name, wherever they live: one import line per module
@@ -252,6 +253,12 @@ def _explicit(w):
             lambda: AssignMaterialDialog(p.materials, None, w),
         "SnapDialog": lambda: snap_dialog.SnapDialog(w.canvas.snap_settings,
                                                      parent=w),
+        # v0.1.657 -- ``ogr_ui``'s, with the fields of Interpret
+        "ContourOptionsDialog":
+            lambda: contour_fields.options_dialog(
+                contour_fields.start_of_results(),
+                [*contour_fields.SCALAR_FIELDS, "user"], [1.0, 2.0], w,
+                expression="H - 25"),
         "DistributedLoadDialog":
             lambda: load_dialogs.DistributedLoadDialog(parent=w),
         "LineLoadDialog": lambda: load_dialogs.LineLoadDialog(parent=w),

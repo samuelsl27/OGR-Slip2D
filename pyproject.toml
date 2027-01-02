@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ogr-slip2d"
-version = "0.1.656"
+version = "0.1.657"
 description = "OGR Slip2D — open-source slope stability and groundwater analysis (OpenGeoRock Suite)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -100,7 +100,7 @@ dependencies = [
     # pinned to their tag as the core is. Until this version this program
     # carried its own copy of them. Their code is changed only in OGR-GUI,
     # and only ogr_gui imports them.
-    "ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@v0.2.12",
+    "ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@v0.2.13",
     "numpy>=1.26",
     "scipy>=1.14",
     "shapely>=2.0",

@@ -45,11 +45,8 @@ _BOTH = {
     "dialogs/preferences_dialog.py",   # asks the author and the company too
     "user_prefs.py",                   # names the program; who signs
 }
-#: Still to adopt (spec 014, steps 4 and 5). Take out, never add.
+#: Still to adopt (spec 014, step 5). Take out, never add.
 _PENDING = {
-    # step 4
-    "contours.py", "dialogs/contour_options_dialog.py",
-    # step 5
     "widgets/legend.py", "xy_chart.py",
 }
 
@@ -82,7 +79,8 @@ class TestOneCopy:
                      "disabled_reasons.py", "file_folders.py",
                      "dialogs/progress_dialog.py", "canvas/snap_engine.py",
                      "dialogs/snap_dialog.py", "widgets/number_box.py",
-                     "widgets/status_bar.py"):
+                     "widgets/status_bar.py", "contours.py",
+                     "dialogs/contour_options_dialog.py"):
             assert (_UI / name).is_file(), name
             assert not (_GUI / name).exists(), name
 
@@ -138,16 +136,13 @@ class TestOneLanguage:
             ogr_ui.i18n.set_language(before)
 
     def test_what_this_program_says_otherwise(self):
-        """Six, each a decision of the owner's (spec 014, P3)."""
-        assert len(ogr_gui.i18n.OVERRIDDEN) == 6
+        """Two, each a decision of the owner's (spec 014, P3). They were
+        six: ``ogr_ui`` 0.2.13 quotes with «» as this program does."""
+        assert len(ogr_gui.i18n.OVERRIDDEN) == 2
         starts = sorted(k[:44] for k in ogr_gui.i18n.OVERRIDDEN)
         assert starts == [
             "The Anisotropic Strength Function of materia",
             "The Snowden Modified Anisotropic Linear mate",
-            "{name!r} lost its anisotropic surface, which",
-            "{name!r} used a water surface of the other p",
-            "{name!r}: {who} linked a material this model",
-            "{name!r}: {who} now takes the strength of {h",
         ]
         package = ogr_ui.i18n.package_translations("es")
         for key in ogr_gui.i18n.OVERRIDDEN:

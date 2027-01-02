@@ -342,7 +342,7 @@ class _ReshapeRefused(ValueError):
 
 
 class MainWindow(QMainWindow):
-    VERSION = "0.1.656"
+    VERSION = "0.1.657"
 
     def __init__(self) -> None:
         super().__init__()

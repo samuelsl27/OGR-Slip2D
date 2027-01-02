@@ -29,13 +29,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from ogr_gui.contours import (  # noqa: E402
+from ogr_gui.contour_fields import (  # noqa: E402
+    SCALAR_FIELDS,
+    available_fields,
+    options_dialog,
+    start_of_results,
+)
+from ogr_ui.contours import (  # noqa: E402
     DEFAULT_PALETTE,
     PALETTES,
-    SCALAR_FIELDS,
     ContourMode,
     ContourSettings,
-    available_fields,
     sample_palette,
 )
 
@@ -240,16 +244,13 @@ class TestDialog:
         QApplication.instance() or QApplication([])
         from ogr_gui.i18n import set_language
         set_language("en")
-        from ogr_gui.dialogs.contour_options_dialog import (
-            ContourOptionsDialog,
-        )
-        return ContourOptionsDialog(ContourSettings(), ["fos"],
-                                    values or [1.0, 1.5, 2.0, 2.5], None)
+        return options_dialog(start_of_results(), ["fos"],
+                              values or [1.0, 1.5, 2.0, 2.5])
 
     def test_offers_every_mode_and_palette(self):
         d = self._dlg()
         assert d.cbo_mode.count() == 5
-        assert d.cbo_palette.count() == len(PALETTES)
+        assert d.cbo_palette.count() == len(PALETTES) + 1   # and a table
 
     def test_auto_range_disables_the_bounds(self):
         d = self._dlg()
@@ -270,7 +271,7 @@ class TestDialog:
         d.sp_min.setValue(0.0)
         d.sp_max.setValue(1.0)
         d.sp_int.setValue(4)
-        assert d.lbl_step.text().startswith("0.25")
+        assert d.sp_size.value() == 0.25
 
     def test_preview_follows_the_settings(self):
         d = self._dlg()
@@ -284,11 +285,11 @@ class TestDialog:
         d.chk_auto.setChecked(False)
         d.sp_int.setValue(11)
         d.chk_rev.setChecked(True)
-        d.cbo_mode.setCurrentIndex(d.cbo_mode.findData(ContourMode.LINES))
+        d.cbo_mode.setCurrentIndex(d.cbo_mode.findData(ContourMode.SMOOTH))
         d._accept()
         assert d.settings.intervals == 11
         assert d.settings.reverse is True
-        assert d.settings.mode == ContourMode.LINES
+        assert d.settings.mode == ContourMode.SMOOTH
 
     def test_defaults_restore(self):
         d = self._dlg()

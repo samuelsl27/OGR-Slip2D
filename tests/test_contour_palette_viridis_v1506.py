@@ -59,15 +59,16 @@ class TestTheLightnessGrowsWithTheValue:
         assert abs(_lightness("#777777") - 50.03) < 0.01
 
     def test_viridis_stops_and_bands(self):
-        from ogr_gui.contours import FIELD_PALETTE, PALETTES, ContourSettings
+        from ogr_gui.contour_fields import start_of
+        from ogr_ui.contours import FIELD_PALETTE, PALETTES
         assert FIELD_PALETTE == "Viridis"
         assert _increasing([_lightness(c) for c in PALETTES[FIELD_PALETTE]])
-        s = ContourSettings.for_field("total_head")
+        s = start_of("total_head")
         s.vmin, s.vmax = 0.0, 1.0
         assert _increasing([_lightness(c) for c in s.band_colours()])
 
     def test_the_control_hot_to_cold_is_not(self):
-        from ogr_gui.contours import PALETTES
+        from ogr_ui.contours import PALETTES
         ls = [_lightness(c) for c in PALETTES["Hot to cold"]]
         top = ls.index(max(ls))
         assert 0 < top < len(ls) - 1, ls      # light in its middle
@@ -77,25 +78,24 @@ class TestWhichFieldStartsWithIt:
 
     def test_the_hydraulic_fields(self):
         # the palette by its name, so the old tree fails on the value
-        from ogr_gui.contours import ContourSettings
+        from ogr_gui.contour_fields import start_of
         FIELD_PALETTE = "Viridis"
         for field in ("pore_pressure", "total_head", "pressure_head"):
-            s = ContourSettings.for_field(field)
+            s = start_of(field)
             assert (s.palette, s.reverse, s.auto_range) == (
                 FIELD_PALETTE, False, True), field
 
     def test_the_factor_keeps_its_legend(self):
-        from ogr_gui.contours import ContourSettings
-        for s in (ContourSettings.for_field("fos"),
-                  ContourSettings.for_reported("fos")):
+        from ogr_gui.contour_fields import start_of, start_of_results
+        for s in (start_of("fos"), start_of_results("fos")):
             assert (s.palette, s.vmin, s.vmax, s.intervals, s.auto_range) \
                 == ("Rainbow (24 bands)", 0.0, 6.0, 24, False)
 
     def test_a_ky_run_is_dark_at_its_lowest(self):
         # the palette by its name, so the old tree fails on the value
-        from ogr_gui.contours import ContourSettings
+        from ogr_gui.contour_fields import start_of_results
         FIELD_PALETTE = "Viridis"
-        s = ContourSettings.for_reported("ky")
+        s = start_of_results("ky")
         assert (s.palette, s.reverse) == (FIELD_PALETTE, False)
         s.vmin, s.vmax = 0.1, 0.4
         lows = _lightness(s.colour_for(0.1001))
@@ -103,9 +103,9 @@ class TestWhichFieldStartsWithIt:
 
     def test_a_newmark_run_is_dark_at_its_largest(self):
         # the palette by its name, so the old tree fails on the value
-        from ogr_gui.contours import ContourSettings
+        from ogr_gui.contour_fields import start_of_results
         FIELD_PALETTE = "Viridis"
-        s = ContourSettings.for_reported("newmark")
+        s = start_of_results("newmark")
         assert (s.palette, s.reverse) == (FIELD_PALETTE, True)
         s.vmin, s.vmax = 0.0, 31.0
         top = _lightness(s.colour_for(30.99))

@@ -327,7 +327,7 @@ class TestGroundwaterEntries:
         """Their names are not there. It is no sandbox, and nothing but what
         the user types in the session reaches it (v0.1.650, D573: this read
         ``eval`` itself, and now the function of the entry)."""
-        from ogr_gui.contours import UserFieldError, user_field
+        from ogr_gui.contour_fields import UserFieldError, user_field
         p = self._with_seepage()
         try:
             user_field(p, "__import__('os').getpid()")
@@ -342,7 +342,7 @@ class TestGroundwaterEntries:
 @_requires_qt
 class TestDataEntries:
     def test_supplemental_contours_switches_the_mode(self):
-        from ogr_gui.contours import ContourMode
+        from ogr_ui.contours import ContourMode
         from test_interpret_water_contours_v1626 import _accept, _window
         _p, _r, w = _interpret()
         # v0.1.649 (D572) -- it is for a field with iso-lines: over the map

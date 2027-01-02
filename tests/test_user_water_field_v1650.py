@@ -72,7 +72,7 @@ class TestItIsDrawn:
             assert not _cells(w)
 
     def test_zero_is_one_colour(self):
-        from ogr_gui.contours import user_field
+        from ogr_gui.contour_fields import user_field
         with _window() as w, _typing(w) as (type_, said):
             units = w.project.settings.groundwater
             gamma = getattr(units, "pore_fluid_unit_weight", 9.81)
@@ -93,7 +93,7 @@ class TestItIsDrawn:
             assert max(values) - min(values) > 1e-11
 
     def test_every_option_moves_it(self):
-        from ogr_gui.contours import ContourMode
+        from ogr_ui.contours import ContourMode
         with _window() as w, _typing(w) as (type_, _said):
             type_("P - 2")
             for change in (dict(mode=ContourMode.LINES), dict(intervals=4),
@@ -158,8 +158,7 @@ class TestTheExpressionIsWhatIsKept:
 class TestTheUnits:
     def test_the_options_and_the_legend_in_feet_and_psf(self):
         from ogr_core.units.quantities import Quantity
-        from ogr_gui.dialogs.contour_options_dialog import (
-            ContourOptionsDialog)
+        from ogr_gui.contour_fields import options_dialog
         p, _res = _case()
         units = p.settings.units
         was = units.system_id
@@ -173,9 +172,9 @@ class TestTheUnits:
                     min(p.seepage_result.total_head), Quantity.LENGTH)
                 assert abs(w.contours.vmin - (feet - 25)) < 1e-9
                 assert w.legend._vmin == w.contours.vmin
-                d = ContourOptionsDialog(
+                d = options_dialog(
                     w.contours, ["user"], w.current_field_values(), w,
-                    names={"user": "H - 25"})
+                    expression="H - 25")
                 try:
                     assert d.cbo_field.currentText() == "H - 25"
                     assert abs(d.sp_min.value() - w.legend._vmin) < 1e-4

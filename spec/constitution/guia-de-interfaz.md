@@ -43,11 +43,11 @@ Slip2D usa `ogr_ui` desde v0.1.654 (spec 014), por pasos. Ya son de allí `theme
 la suite), `resources/icons`, `button_floor`, `wheel_guard`, `gc_guard`, `qt_catalog`, el mecanismo
 de `i18n` y, desde v0.1.655, `dialog_size`, `disabled_reasons`, `file_folders`, `background`, el diálogo
 de progreso y el objeto de `user_prefs`; desde v0.1.656, `widgets/status_bar`, `widgets/number_box` (con
-`numbers` y `dialogs/number_prompt`), `canvas/snap_engine` y `dialogs/snap_dialog`: **no se tocan aquí**, y lo que les falte se pide a OGR-GUI. El resto sigue en `ogr_gui/`
+`numbers` y `dialogs/number_prompt`), `canvas/snap_engine` y `dialogs/snap_dialog`; y desde v0.1.657, `contours` y su diálogo: **no se tocan aquí**, y lo que les falte se pide a OGR-GUI. El resto sigue en `ogr_gui/`
 como copia, y hasta que se adopte:
 
 - Un cambio en Slip2D a una pieza que tiene su gemela en `ogr_ui` (`widgets/legend`,
-  `contours` y su diálogo, `xy_chart`) se apunta en el changelog con la etiqueta **«gemela en ogr_ui»** y se avisa a la propietaria para que
+  `xy_chart`) se apunta en el changelog con la etiqueta **«gemela en ogr_ui»** y se avisa a la propietaria para que
   lo lleve a la sesión de OGR-GUI. Si no, las dos copias acaban diciendo cosas distintas.
 - Una mejora que pida una fuente y afecte a esas piezas (un color, un umbral de espera, un
   espaciado) **no se hace primero en Slip2D**: se pide a OGR-GUI, como el núcleo se pide a OGR-Core.
@@ -141,7 +141,7 @@ punto necesita su ficha, y los marcados «OGR-GUI» se deciden allí primero.
 | Qué | Dónde | Choca con |
 |---|---|---|
 | «Orthogonal window» del diálogo de enganche: `SnapSettings.ortho_snap_angle_deg` se edita y se guarda, pero el motor de enganche no lo lee | `ogr_ui`: `canvas/snap_engine.py`, `dialogs/snap_dialog.py` | Regla 7; D-4. OGR-GUI |
-| «Fit to results» habilitado cuando no hace nada (entre dos campos automáticos) | `dialogs/contour_options_dialog.py` | D-4, D-9. OGR-GUI |
+| «Fit to results» habilitado cuando no hace nada (entre dos campos automáticos) | `ogr_ui`: `dialogs/contour_options_dialog.py` | D-4, D-9. OGR-GUI |
 | Dos papeles del tema claro por debajo de 4,5:1 (`warning` 4,37, `accent` 4,48); el test exige 4,0. `toggle_off` era el tercero (4,08) y da 8,02 desde v0.1.654 | `themes`, `test_dark_theme_v1316` | D-10. OGR-GUI |
 | El diálogo de progreso aparece al arrancar, aunque el cálculo dure medio segundo | `background` | D-5. OGR-GUI |
 | Sin rampa de espaciado ni escala tipográfica con nombre: cada diálogo escribe sus márgenes | todos los diálogos | D-2, D-3. OGR-GUI |

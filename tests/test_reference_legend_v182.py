@@ -31,7 +31,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from ogr_gui.contours import (  # noqa: E402
+from ogr_gui.contour_fields import start_of  # noqa: E402
+from ogr_ui.contours import (  # noqa: E402
     DEFAULT_PALETTE,
     DISCRETE_PALETTES,
     PALETTES,
@@ -68,7 +69,7 @@ class TestTheMeasuredPalette:
 
     def test_it_is_the_default_for_a_factor_of_safety(self):
         assert DEFAULT_PALETTE == "Rainbow (24 bands)"
-        s = ContourSettings.for_field("fos")
+        s = start_of("fos")
         assert s.palette == "Rainbow (24 bands)"
         assert (s.vmin, s.vmax, s.intervals) == (0.0, 6.0, 24)
 
@@ -77,7 +78,7 @@ class TestTheMeasuredPalette:
         every pair of measured colours, so none of the reference colours
         would ever actually be drawn. Discrete palettes are indexed."""
         assert "Rainbow (24 bands)" in DISCRETE_PALETTES
-        s = ContourSettings.for_field("fos")
+        s = start_of("fos")
         # Band i covers [0.25 i, 0.25 (i+1)).
         for i, want in enumerate(_MEASURED):
             v = 0.25 * i + 0.125
@@ -85,21 +86,21 @@ class TestTheMeasuredPalette:
 
     def test_a_failing_surface_is_red_and_a_safe_one_is_not(self):
         """The convention the whole scale exists to carry."""
-        s = ContourSettings.for_field("fos")
+        s = start_of("fos")
         assert s.colour_for(0.10).lower() == "#ff0000"
         assert s.colour_for(0.883).lower().startswith("#ff")
         # 5.6 falls in band 22 (5.50–5.75); 5.9 is already in the last.
         assert s.colour_for(5.6).lower() == "#0054ff"
 
     def test_everything_above_six_shares_the_last_band(self):
-        s = ContourSettings.for_field("fos")
+        s = start_of("fos")
         assert s.colour_for(6.0) == s.colour_for(31.34)
         assert s.colour_for(6.0).lower() == "#0000ff"
 
     def test_the_last_label_says_it_saturates(self):
         """Labelling the top boundary "6.000" would claim the scale stops
         there when in fact everything above it is drawn the same."""
-        s = ContourSettings.for_field("fos")
+        s = start_of("fos")
         assert s.band_label(0) == "0.000"
         assert s.band_label(2) == "0.500"
         assert s.band_label(24) == "6.000+"
@@ -107,14 +108,14 @@ class TestTheMeasuredPalette:
 
 class TestRangePolicyPerField:
     def test_factor_of_safety_does_not_auto_range(self):
-        s = ContourSettings.for_field("fos")
+        s = start_of("fos")
         assert s.auto_range is False
 
     def test_hydraulic_fields_still_do(self):
         """A total head in metres has no natural fixed range, and no one
         value would suit two models."""
         for field in ("total_head", "pore_pressure", "pressure_head"):
-            s = ContourSettings.for_field(field)
+            s = start_of(field)
             assert s.auto_range is True, field
             assert s.palette != "Rainbow (24 bands)", field
 
@@ -138,8 +139,7 @@ class TestRangePolicyPerField:
         assert any(a.colour_for(v) != b.colour_for(v) for v in probes), (
             [(a.colour_for(v), b.colour_for(v)) for v in probes])
 
-        fa, fb = (ContourSettings.for_field("fos"),
-                  ContourSettings.for_field("fos"))
+        fa, fb = start_of("fos"), start_of("fos")
         assert fa.auto_range is False and fb.auto_range is False
         assert all(fa.colour_for(v) == fb.colour_for(v)
                    for v in probes + [0.883])

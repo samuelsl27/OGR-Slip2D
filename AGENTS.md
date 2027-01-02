@@ -33,7 +33,7 @@ AGPL-3.0-or-later.
 - **Núcleo**: `ogr-core`, fijado a una etiqueta en `pyproject.toml`
   (`ogr-core @ git+https://github.com/samuelsl27/OGR-Core@v0.2.41`).
 - **Piezas de interfaz**: `ogr-gui`, fijado igual (v0.1.654, spec 014); se
-  importa como `ogr_ui` (`ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@v0.2.12`).
+  importa como `ogr_ui` (`ogr-gui @ git+https://github.com/samuelsl27/OGR-GUI@v0.2.13`).
 - **Tests**: el runner compartido de `ogr_core.testing.runner`, con
   `tests/_runner.py` como envoltorio que le dice lo de este repositorio
   (aporta un `pytest` simulado; **no** hay pytest real instalado).
@@ -104,7 +104,7 @@ tests»).
 | Ruta | Contenido |
 |---|---|
 | `ogr_core` (dependencia, **no está aquí**) | En OGR-Core: geometría, materiales, cargas, soportes, proyecto, hidráulica, estadística, anotaciones, DXF, informes, y en `ogr_core.fem` la malla y la filtración (lo que era `ogr_fem2d`) |
-| `ogr_ui` (dependencia, **no está aquí**) | En OGR-GUI: las piezas de interfaz de la suite. Adoptadas: temas, iconos, el mecanismo de `tr()`, el catálogo de Qt, las guardas de la rueda, de los botones y del recolector, el tamaño de los diálogos, los motivos en gris, las preferencias, la carpeta de los diálogos de archivo, las tareas con su progreso, la barra de estado, el enganche y las casillas de números. Las demás, por pasos (spec 014) |
+| `ogr_ui` (dependencia, **no está aquí**) | En OGR-GUI: las piezas de interfaz de la suite. Adoptadas: temas, iconos, el mecanismo de `tr()`, el catálogo de Qt, las guardas de la rueda, de los botones y del recolector, el tamaño de los diálogos, los motivos en gris, las preferencias, la carpeta de los diálogos de archivo, las tareas con su progreso, la barra de estado, el enganche, las casillas de números y los contornos. Las demás, por pasos (spec 014) |
 | `ogr_slip2d/` | Motor LEM: 10 métodos, 7 búsquedas, rebanado, foco, optimización, retroanálisis |
 | `ogr_gui/` | Interfaz PySide6: lienzo, ~30 diálogos, ventanas de interpretación, i18n |
 | `ogr_cli/` | Interfaz de línea de comandos |

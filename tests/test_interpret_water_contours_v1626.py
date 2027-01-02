@@ -103,7 +103,7 @@ def _window():
 
 def _accept(open_dialog, field=None, **changes):
     """The real dialog, a field chosen in its list, and accepted."""
-    from ogr_gui.dialogs import contour_options_dialog as COD
+    from ogr_ui.dialogs import contour_options_dialog as COD
     seen = {}
 
     def run(self):
@@ -209,7 +209,7 @@ class TestEachFieldIsDrawnInItsOwnScale:
 
 class TestEveryOptionMovesTheDrawing:
     def test_from_both_entries(self):
-        from ogr_gui.contours import ContourMode
+        from ogr_ui.contours import ContourMode
         with _window() as w:
             _accept(w._contour_options, "pore_pressure")
             for entry in (w._act_gw_contours.trigger, w._contour_options):
@@ -294,7 +294,7 @@ class TestTheResultsAreBack:
         """The total head of water at rest is one number, with the round-off
         of a solver on it: at a level of 1000 m that is 1e-13 of it, and
         eight levels in so little are one number too."""
-        from ogr_gui.contours import ContourMode
+        from ogr_ui.contours import ContourMode
         with _window() as w:
             p = w.project
             n = len(p.fem_mesh.nodes)
